@@ -4,6 +4,7 @@ import 'package:campus_app/mobil/features/reports/data/http_reports_source.dart'
 import 'package:campus_app/mobil/features/reports/data/report_json.dart';
 import 'package:campus_app/mobil/features/reports/data/report_list_item.dart';
 import 'package:campus_app/mobil/features/reports/data/reports_source.dart';
+import 'package:campus_app/mobil/features/reports/data/staff_reports_source.dart';
 import 'package:campus_app/mobil/shared/api/api_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -125,5 +126,31 @@ void main() {
 
       expect(result, isA<ReportsPageFailed>(), reason: response.body);
     }
+  });
+
+  test('staffFetchPage_sendsViewAndCategory', () async {
+    final (:api, :requests) = apiWith(() => json(page([]), 200));
+    final source = HttpStaffReportsSource(api);
+
+    await source.fetchPage(
+      StaffReportsView.incoming,
+      category: ReportCategory.temizlik,
+      offset: 0,
+      limit: 20,
+    );
+    await source.fetchPage(StaffReportsView.mine, offset: 0, limit: 20);
+
+    expect(requests.first.url.path, '/api/reports');
+    expect(requests.first.url.queryParameters, {
+      'page': '1',
+      'pageSize': '20',
+      'status': 'Yeni',
+      'category': 'Temizlik',
+    });
+    expect(requests.last.url.queryParameters, {
+      'page': '1',
+      'pageSize': '20',
+      'assignee': 'me',
+    });
   });
 }
