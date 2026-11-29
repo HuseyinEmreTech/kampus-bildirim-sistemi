@@ -1,0 +1,76 @@
+name: Infrastructure PostgreSQL
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  infrastructure-db:
+    name: Infrastructure PostgreSQL (3 paralel koşu)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: postgres://campus:campus_ci_tests@127.0.0.1:5432/campus_test?sslmode=disable&max_connection_count=10
+      PGPASSWORD: campus_ci_tests
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: campus_test
+          POSTGRES_USER: campus
+          POSTGRES_PASSWORD: campus_ci_tests
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U campus -d campus_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.0
+          cache: true
+      - name: Bağımlılıklar
+        run: flutter pub get
+      - name: Boş test veritabanına migration uygula
+        run: |
+          set -euo pipefail
+          for migration in $(find db/migrations -maxdepth 1 -name 'V*__*.sql' | sort -V); do
+            psql -h 127.0.0.1 -U campus -d campus_test -v ON_ERROR_STOP=1 -f "$migration"
+          done
+      - name: Tam paketi normal paralellikle üç kez çalıştır
+        working-directory: packages/infrastructure
+        run: |
+          set -euo pipefail
+          for round in 1 2 3; do
+            result="$RUNNER_TEMP/infrastructure-$round.json"
+            dart test --reporter=json > "$result"
+            python3 - "$result" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          result = Path(sys.argv[1])
+          events = [json.loads(line) for line in result.read_text().splitlines() if line.strip()]
+          completed = any(event.get("type") == "done" and event.get("success") for event in events)
+          skipped = any(event.get("type") == "testDone" and event.get("skipped") for event in events)
+          if not completed or skipped:
+              raise SystemExit(f"{result.name}: başarısız, eksik veya atlanan test var")
+          print(f"{result.name}: tam paket geçti, atlanan test yok")
+          PY
+          done
+      - name: Test kayıtlarını sakla
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: infrastructure-postgresql-testleri
+          path: ${{ runner.temp }}/infrastructure-*.json
+          if-no-files-found: warn
