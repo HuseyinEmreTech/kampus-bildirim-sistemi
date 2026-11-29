@@ -110,6 +110,40 @@ void main() {
     expect((result as ReportRejected).message, 'Konum kampüs dışında.');
   });
 
+  test('create_maps400ToRejected', () async {
+    // Arrange: sunucu alan doğrulamasında 400 VALIDATION_ERROR döner.
+    final rejected = apiWith(
+      () => error(400, 'VALIDATION_ERROR', 'Açıklama en az 5 karakter olmalı.'),
+    );
+
+    // Act
+    final result = await HttpReportCreator(rejected.api)
+        .create(report(const GpsChoice(latitude: 0, longitude: 0)));
+
+    // Assert: sunucunun mesajı kullanıcıya gösterilecek.
+    expect(
+      (result as ReportRejected).message,
+      'Açıklama en az 5 karakter olmalı.',
+    );
+  });
+
+  test('create_maps413ToRejected', () async {
+    // Arrange: fotoğraf 5 MB'tan büyükse sunucu 413 döner (Rule 07).
+    final rejected = apiWith(
+      () => error(413, 'PAYLOAD_TOO_LARGE', 'Fotoğraf en fazla 5 MB olabilir.'),
+    );
+
+    // Act
+    final result = await HttpReportCreator(rejected.api)
+        .create(report(const GpsChoice(latitude: 0, longitude: 0)));
+
+    // Assert
+    expect(
+      (result as ReportRejected).message,
+      'Fotoğraf en fazla 5 MB olabilir.',
+    );
+  });
+
   test('create_omitsPlace_whenEmpty', () async {
     // Arrange: yer tarifi isteğe bağlı (#198).
     final (:api, :requests) = apiWith(
