@@ -74,6 +74,15 @@ void main() async {
     return;
   }
 
+  final loginRule = RateLimitRule.loginFromEnvironment(env);
+  if (loginRule == null) {
+    serverLog(
+      'Sunucu açılamadı: ${RateLimitRule.loginLimitKey} pozitif tam sayı olmalı.',
+    );
+    exitCode = 1;
+    return;
+  }
+
   final db = Database.fromUrl(databaseUrl);
   final tokens = TokenService(jwtConfig);
   final auth = AuthEndpoints(
@@ -127,7 +136,7 @@ void main() async {
       .addMiddleware(bodyLimit())
       .addMiddleware(rateLimit(RateLimitRule.general, keyOf: clientKey))
       .addMiddleware(
-        rateLimit(RateLimitRule.login, appliesTo: _isLogin, keyOf: clientKey),
+        rateLimit(loginRule, appliesTo: _isLogin, keyOf: clientKey),
       )
       .addHandler(
         Cascade().add(health.call).add(auth.router.call).add(protected).handler,
