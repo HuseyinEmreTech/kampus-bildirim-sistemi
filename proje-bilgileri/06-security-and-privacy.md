@@ -1,7 +1,7 @@
 ---
 title: Güvenlik ve Gizlilik
 durum: Taslak
-son-guncelleme: 2026-09-30
+son-guncelleme: 2026-11-29
 ---
 
 # Güvenlik ve Gizlilik
@@ -42,3 +42,7 @@ Sunumda ve testte yalnızca sahte kullanıcı ve sahte fotoğraf kullanılır; g
 - Yanlış rol, başkasının bildirimi, geçersiz dosya türü ve boyutu
 - Rate limit
 - EXIF temizleme
+
+## Giriş denemesi sınırı
+
+Sunucu `LOGIN_RATE_LIMIT_PER_MINUTE` değerini başlangıçta okur. Tanımsızsa IP başına dakikada 5 giriş isteği kabul edilir. Başarılı ve başarısız girişler sayılır. Sıfır, negatif, boş veya tam sayı olmayan değerde sunucu açılmaz. Test ve yerel demo ortamında daha yüksek değer verilebilir. Canlı compose varsayılanı 5 olarak kalır.

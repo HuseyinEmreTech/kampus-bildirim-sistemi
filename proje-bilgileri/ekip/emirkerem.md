@@ -1,7 +1,7 @@
 ---
 title: Emir Kerem Çakıcı - Kişisel Plan
 durum: Taslak
-son-guncelleme: 2026-11-01
+son-guncelleme: 2026-11-29
 ---
 
 # Emir Kerem Çakıcı - Kişisel Plan
@@ -118,3 +118,7 @@ son-guncelleme: 2026-11-01
 ## Bağımlılıklar
 - **Hüseyin Emre**: Görev atama, code review, pair programming
 - **Tüm takım**: Yardım istediğinde 30 dk kuralı (AGENTS.md Madde 9)
+
+## Raporlar
+
+- [2026-11-29](raporlar/KeremC23/2026-11-29.md) — Görevler, testler ve PR inceleme düzeltmeleri.

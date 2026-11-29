@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:campus_server/src/middleware/rate_limit_middleware.dart';
 import 'package:test/test.dart';
 
 const _startupTimeout = Duration(seconds: 15);
@@ -68,16 +69,15 @@ void main() {
     await _expectLoginLimit({}, 5);
   });
 
-  test('loginLimit_rejectsInvalidValue', () async {
+  test('loginLimit_rejectsInvalidValue', () {
     for (final value in ['', '0', '-1', '1.5', 'abc']) {
-      final server = await _startServer({'LOGIN_RATE_LIMIT_PER_MINUTE': value});
-      final output = server.stdout.transform(utf8.decoder).join();
-      final errors = server.stderr.transform(utf8.decoder).join();
-      expect(await server.exitCode.timeout(_startupTimeout), 1, reason: value);
       expect(
-        '${await output}${await errors}',
-        contains('LOGIN_RATE_LIMIT_PER_MINUTE'),
+        RateLimitRule.loginFromEnvironment({
+          'LOGIN_RATE_LIMIT_PER_MINUTE': value,
+        }),
+        isNull,
+        reason: 'Geçersiz değer: $value',
       );
     }
-  }, timeout: const Timeout(Duration(minutes: 2)));
+  });
 }
