@@ -5,6 +5,7 @@ E2E_ZORUNLU=1 ile CI ve kabul koşusunda sunucu yokluğu hatadır.
 Sunucu adresi E2E_BASE_URL ile değiştirilebilir.
 """
 
+import os
 import socket
 from urllib.parse import urlparse
 
