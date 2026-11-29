@@ -1,8 +1,9 @@
 import base64
+import os
 
 import requests
 
-from conftest import BASE_URL
+BASE_URL = os.environ.get("E2E_BASE_URL", "http://localhost:8080")
 PAROLA = "Demo.1234"
 
 # 1x1 piksellik geçerli PNG (sahte test fotoğrafı)

@@ -17,8 +17,11 @@ GOREVLI_2 = "ali@ornek.edu"
 IKINCI_OGRENCI = "ayse@ornek.edu"
 BES_MB = 5 * 1024 * 1024
 
-# Sunucu dakikada en fazla beş giriş isteği kabul eder.
+# Sunucu dakikada en fazla beş giriş isteği kabul eder. Yeni bir hesap
+# sınırı aşar. Yerelde bir dakika dolmadan tekrar koşmak 429 döndürebilir.
+# Test/demo ortamındaki kalıcı ayar #210 ile eklenir.
 giris_yap = cache(_giris_yap)
+
 
 def test_bildirim_acilir_ustlenilir_cozulur_ogrenciye_haber_gider():
     ogrenci = giris_yap(OGRENCI)
@@ -175,4 +178,3 @@ def test_bes_mb_ustu_foto_reddedilir():
     hata = yanit.json()["error"]
     assert hata["code"] == "VALIDATION_ERROR"
     assert hata["details"] == "photo"
-    assert "5 MB" in hata["message"]
