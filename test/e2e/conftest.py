@@ -1,4 +1,9 @@
-"""Sunucunun erişilebilirliğini kontrol eder; CI'da sunucu zorunludur."""
+"""E2E sunucusunun erişilebilirliğini kontrol eder.
+
+Yerelde sunucu kapalıysa testler neden belirtilerek atlanır.
+E2E_ZORUNLU=1 ile CI ve kabul koşusunda sunucu yokluğu hatadır.
+Sunucu adresi E2E_BASE_URL ile değiştirilebilir.
+"""
 
 import os
 import socket
@@ -6,7 +11,7 @@ from urllib.parse import urlparse
 
 import pytest
 
-BASE_URL = os.environ.get("E2E_BASE_URL", "http://localhost:8080")
+from yardimci import BASE_URL
 
 _TIMEOUT_SECONDS = 0.5
 
