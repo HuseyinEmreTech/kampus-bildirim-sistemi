@@ -114,7 +114,9 @@ void main() {
     final notifications = await demo.notifications.fetchFirstPage();
     expect(
       (notifications as NotificationsLoaded).items.first.message,
-      contains(report.place),
+      // Sunucudaki metinle aynı (report_repository_impl.dart): demodan gerçek
+      // sunucuya geçince metin değişmesin.
+      'Bildiriminiz çözüldü.',
     );
   });
 
