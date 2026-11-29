@@ -1,10 +1,12 @@
 ---
 title: Emir Kerem Çakıcı - Kişisel Plan
 durum: Taslak
-son-guncelleme: 2026-11-29
+son-guncelleme: 2026-11-30
 ---
 
 # Emir Kerem Çakıcı - Kişisel Plan
+
+← [İndeks](../00-index.md)
 
 > **Güncel görevler (1 Kasım 2026):** [Kalan işler planı](../planlar/2026-11-01-kalan-isler.md) ve `gh issue list --assignee KeremC23`. Son tarih yok; sıra bağımlılığa göre. Bu dosyadaki haftalık hedefler geçmiş kayıttır.
 
@@ -121,4 +123,6 @@ son-guncelleme: 2026-11-29
 
 ## Raporlar
 
-- [2026-11-29](raporlar/KeremC23/2026-11-29.md) — Görevler, testler ve PR inceleme düzeltmeleri.
+- [2026-11-15](raporlar/KeremC23/2026-11-15.md) — E2E, CI ve demo taslakları (#204, #205, #206).
+- [2026-11-29](raporlar/KeremC23/2026-11-29.md) — Giriş ayarı ve paralel PostgreSQL testleri (#257, #258).
+- [2026-11-30](raporlar/KeremC23/2026-11-30.md) — Eski incelemelerin düzeltmeleri, çakışma çözümü ve gerçek HTTP doğrulaması.
