@@ -1,7 +1,7 @@
 ---
 title: Demo senaryosu ve elle kabul turu
 durum: Taslak
-son-guncelleme: 2026-11-15
+son-guncelleme: 2026-11-30
 ---
 
 # Demo senaryosu ve elle kabul turu
@@ -12,8 +12,8 @@ son-guncelleme: 2026-11-15
 
 ## Hazırlık
 
-- Kerem demo ortamını açar, `/health` yanıtını kontrol eder ve [test rehberine](test-rehberi.md#3-sunucu-ve-demo-verisi) göre `001_ornek.sql` verisini yükler. APK ve web aynı test sunucusuna bağlanır.
-- Kerem APK'yı Android telefonda öğrenci olarak, Murat web'i görevli olarak açar. İkinci öğrenci ve ikinci görevli için ayrı oturum kullanılır.
+- Demo yerel ağda yapılır, seed verisi canlıya yüklenmez. Kerem demo ortamını açar, `/health` yanıtını kontrol eder ve [test rehberine](test-rehberi.md#3-sunucu-ve-demo-verisi) göre `001_ornek.sql` verisini yükler. APK ve web aynı test sunucusuna bağlanır.
+- Kerem APK'yı Android telefonda öğrenci olarak, Murat web'i görevli olarak açar. İkinci öğrenci ve ikinci görevli için ayrı tarayıcı sekmesi kullanılır. Web oturumu sekmeye özel sessionStorage içinde tutulur.
 - Öğrenciler `mehmet@ornek.edu` ve `ayse@ornek.edu`. Görevliler `zeynep@ornek.edu` ve `ali@ornek.edu`. Yalnızca test rehberindeki ortak demo parolası kullanılır.
 - Bildirim ve çözüm için önceden hazırlanmış iki sahte PNG kullanılır. Uygulama kamera açarsa yalnızca yapay örneği çerçevele. Ekran kaydına kişisel bildirim, dosya, erişim anahtarı veya gerçek kullanıcı verisi girmez.
 
