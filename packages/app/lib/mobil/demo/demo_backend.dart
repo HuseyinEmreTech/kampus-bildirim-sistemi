@@ -16,6 +16,10 @@ import '../features/reports/data/staff_reports_source.dart';
 import '../shared/location/location_source.dart';
 import '../shared/photo/photo_picker.dart';
 
+/// Görevli çözünce öğrenciye giden bildirimin metni; sunucudakiyle aynı
+/// (`report_repository_impl.dart`), demodan sunucuya geçince değişmesin.
+const resolvedNotificationMessage = 'Bildiriminiz çözüldü.';
+
 /// Sunucu hazır olana kadar uygulamayı telefonda çalıştırmak için bellekte
 /// duran sahte veri. Bütün ekranlar aynı veriyi paylaşır; uygulama kapanınca
 /// sıfırlanır. Gerçek kişi verisi ve şifre yoktur.
@@ -82,7 +86,7 @@ class DemoBackend {
       NotificationItem(
         id: 'n1',
         reportId: resolved.id,
-        message: 'Bildiriminiz çözüldü: Kütüphane',
+        message: resolvedNotificationMessage,
         createdAt: _day(13),
         isRead: false,
       ),
@@ -275,7 +279,7 @@ class _DemoStaffReports
       NotificationItem(
         id: 'n${_demo._nextId++}',
         reportId: report.id,
-        message: 'Bildiriminiz çözüldü: ${report.place}',
+        message: resolvedNotificationMessage,
         createdAt: DateTime.now(),
         isRead: false,
       ),
