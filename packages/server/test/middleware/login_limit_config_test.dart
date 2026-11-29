@@ -20,7 +20,13 @@ Future<Process> _startServer(Map<String, String> config) async {
       'JWT_REFRESH_SECRET': 'test-refresh-secret-with-at-least-32-characters',
       ...config,
     });
-  final server = await Process.start(Platform.resolvedExecutable, [
+  // flutter test altında resolvedExecutable, Dart CLI yerine flutter_tester'dır.
+  final flutterRoot = Platform.environment['FLUTTER_ROOT'];
+  final dartExecutable = flutterRoot == null
+      ? Platform.resolvedExecutable
+      : '$flutterRoot/bin/cache/dart-sdk/bin/'
+            'dart${Platform.isWindows ? '.exe' : ''}';
+  final server = await Process.start(dartExecutable, [
     'run',
     'bin/server.dart',
   ], environment: environment);
