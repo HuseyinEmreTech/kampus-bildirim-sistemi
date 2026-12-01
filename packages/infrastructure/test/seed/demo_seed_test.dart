@@ -84,8 +84,6 @@ const _tableCounts = [
   'SELECT count(*)::int FROM notifications WHERE report_id::text $_seedId',
 ];
 
-final class _Rollback implements Exception {}
-
 // Seed dosyası kendi BEGIN/COMMIT satırlarını taşır; test kendi işlemini
 // açtığı için bu satırlar çıkarılır, geri kalan SQL olduğu gibi çalışır.
 String _withoutTransaction(String path) =>
@@ -112,22 +110,18 @@ void main() {
     tearDownAll(() => db.close());
 
     // [check] demo verisi yüklüyken çalışır; sonunda her şey geri alınır.
-    Future<void> withDemo(Future<void> Function(TxSession tx) check) async {
-      try {
-        await db.transaction((tx) async {
-          final sampleLoaded = await _count(
-            tx,
-            "SELECT count(*)::int FROM buildings WHERE building_id = '$_sampleBuilding'",
-          );
-          if (sampleLoaded == 0) await _runFile(tx, _sampleSeed);
-          await _runFile(tx, _demoSeed);
-          await check(tx);
-          throw _Rollback();
-        });
-      } on _Rollback {
-        return;
-      }
-    }
+    Future<void> withDemo(
+      Future<void> Function(TxSession tx) check,
+    ) => db.transaction((tx) async {
+      final sampleLoaded = await _count(
+        tx,
+        "SELECT count(*)::int FROM buildings WHERE building_id = '$_sampleBuilding'",
+      );
+      if (sampleLoaded == 0) await _runFile(tx, _sampleSeed);
+      await _runFile(tx, _demoSeed);
+      await check(tx);
+      await tx.rollback();
+    });
 
     test('load_onTopOfSample_passesAllConstraints', () async {
       await withDemo((tx) async {

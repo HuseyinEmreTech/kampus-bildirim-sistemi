@@ -251,11 +251,13 @@ cmd /c "docker compose exec -T db psql -U campus -d campus < db\seed\001_ornek.s
 cmd /c "docker compose exec -T db psql -v ON_ERROR_STOP=1 -U campus -d campus < db\seed\002_demo.sql"
 ```
 
-Demo canlı ortamda (`compose.prod.yaml`) yapılıyorsa fotoğrafları sunucunun klasörüne kopyala; yoksa uygulamada resimler görünmez:
+**Demo verisi yalnızca kendi bilgisayarında ya da yerel ağdaki demoda kullanılır; canlı sunucuya (VPS) yüklenmez.** Demo hesaplarının parolası (`Demo.1234`) bu repoda açık yazıyor; herkese açık bir sunucuda bu parolayla görevli olarak girilebilirdi. Canlıda hesaplar `db/hesap/hesap-ekle.sql` ile ayrı parolalarla açılır (bkz. "Canlıda hesap açmak"). Yerel ağ demosunda (`compose.prod.yaml`) fotoğrafların uygulamada görünmesi için dosyaları sunucunun klasörüne kopyala:
 
 ```bash
 docker compose -f compose.prod.yaml cp db/seed/demo-fotolar/. server:/data/files/
 ```
+
+Canlıya yanlışlıkla yüklendiyse demo hesapları hemen silinir ya da parolaları değiştirilir.
 
 **Veritabanı yedeği** (ör. demodan önce)
 

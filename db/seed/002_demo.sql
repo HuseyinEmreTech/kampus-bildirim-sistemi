@@ -5,6 +5,8 @@
 -- Parola: Demo.1234 (001 ile aynı). Tarihler NOW()'a göre: sunum günü yüklenince taze görünür.
 -- İki kez çalıştırmak güvenlidir (var olan satır atlanır). Fotoğraflar: db/seed/demo-fotolar/ (README).
 -- Dağılım: 4 Yeni (görevlinin canlı üstlenmesi için), 3 Ustlenildi, 3 Cozuldu.
+-- Bildirim kimlikleri ...201-...212; ...205 ve ...211 kullanılmıyor (atlanmış kimlik, eksik satır değil).
+-- Test ve sayımlar kimlik önekine (...0000000002) göre çalışır, boşluk sonucu etkilemez.
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
