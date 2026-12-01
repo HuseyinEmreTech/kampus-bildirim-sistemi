@@ -236,13 +236,28 @@ Sahte örnek veri (5 bina, 2 öğrenci, 2 görevli, 3 bildirim; parola `Demo.123
 podman compose exec -T db psql -U campus -d campus < db/seed/001_ornek.sql
 ```
 
+Sunum için demo verisi (001'in üstüne: 5 bina, 3 öğrenci, 1 görevli, 10 bildirim). Tarihler yükleme anına göredir; sunum günü yüklenirse bildirimler "bugün", "dün" görünür. İki kez çalıştırmak güvenlidir. Bildirimlerin örnek fotoğrafları `db/seed/demo-fotolar/` klasöründedir (gerçek fotoğraf değil, düz renkli "Demo fotoğrafı" resimleri):
+
+```bash
+podman compose exec -T db psql -v ON_ERROR_STOP=1 -U campus -d campus < db/seed/002_demo.sql
+```
+
 Docker kullanan, bu komutlarda `podman` yerine `docker` yazar.
 
 Windows PowerShell `<` işaretini desteklemez (`RedirectionNotSupported` hatası verir). Komutu `cmd /c` içinde çalıştır:
 
 ```powershell
 cmd /c "docker compose exec -T db psql -U campus -d campus < db\seed\001_ornek.sql"
+cmd /c "docker compose exec -T db psql -v ON_ERROR_STOP=1 -U campus -d campus < db\seed\002_demo.sql"
 ```
+
+**Demo verisi yalnızca kendi bilgisayarında ya da yerel ağdaki demoda kullanılır; canlı sunucuya (VPS) yüklenmez.** Demo hesaplarının parolası (`Demo.1234`) bu repoda açık yazıyor; herkese açık bir sunucuda bu parolayla görevli olarak girilebilirdi. Canlıda hesaplar `db/hesap/hesap-ekle.sql` ile ayrı parolalarla açılır (bkz. "Canlıda hesap açmak"). Yerel ağ demosunda (`compose.prod.yaml`) fotoğrafların uygulamada görünmesi için dosyaları sunucunun klasörüne kopyala:
+
+```bash
+docker compose -f compose.prod.yaml cp db/seed/demo-fotolar/. server:/data/files/
+```
+
+Canlıya yanlışlıkla yüklendiyse demo hesapları hemen silinir ya da parolaları değiştirilir.
 
 **Veritabanı yedeği** (ör. demodan önce)
 
