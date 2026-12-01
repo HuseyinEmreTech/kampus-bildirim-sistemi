@@ -23,11 +23,15 @@ class ReportCreationEndpoint {
     required this._createReport,
     required this._photos,
     required this._buildings,
+    this.bodyTimeout = bodyReadTimeout,
   });
 
   final ReportCreateUseCase _createReport;
   final LocalFileStorage _photos;
   final BuildingRepositoryImpl _buildings;
+
+  /// Gövdenin iki parçası arasında beklenen en uzun süre.
+  final Duration bodyTimeout;
 
   /// Metin alanlarının en büyük boyutu (bayt). Açıklama en fazla 500
   /// karakterdir; Türkçe harfler 2 bayt tuttuğu için pay bırakıldı.

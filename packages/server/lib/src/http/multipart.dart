@@ -7,6 +7,10 @@ import 'package:shelf/shelf.dart';
 /// bildirdiği içerik türü (dosyada) ve gövde akışı.
 typedef FormPart = ({String name, String? contentType, Stream<List<int>> body});
 
+/// Gövdenin iki parçası arasında beklenen en uzun süre; bundan uzun sessizlikte
+/// istek zaman aşımına uğrar (#231). İskelet: henüz kullanılmıyor.
+const bodyReadTimeout = Duration(seconds: 30);
+
 final _boundary = RegExp(r'boundary="?([^";]+)"?', caseSensitive: false);
 final _fieldName = RegExp(r'(?:^|;)\s*name="([^"]*)"');
 
