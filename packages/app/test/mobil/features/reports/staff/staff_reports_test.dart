@@ -1,8 +1,13 @@
+import 'dart:convert';
+
 import 'package:campus_app/mobil/features/reports/data/report_assigner.dart';
 import 'package:campus_app/mobil/features/reports/data/report_list_item.dart';
+import 'package:campus_app/mobil/features/reports/data/report_resolver.dart';
 import 'package:campus_app/mobil/features/reports/data/reports_source.dart';
 import 'package:campus_app/mobil/features/reports/data/staff_reports_source.dart';
+import 'package:campus_app/mobil/features/reports/presentation/staff/resolve_screen.dart';
 import 'package:campus_app/mobil/features/reports/presentation/staff/staff_reports_screen.dart';
+import 'package:campus_app/mobil/shared/photo/photo_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -15,12 +20,18 @@ class FakeStaffReportsSource implements StaffReportsSource {
   /// İstenen sekme ve kategori (`null`: tüm kategoriler).
   final requested = <(StaffReportsView, ReportCategory?)>[];
 
+  /// İstenen sayfaların başlangıç sırası.
+  final offsets = <int>[];
+
   @override
-  Future<ReportsPageResult> fetchFirstPage(
+  Future<ReportsPageResult> fetchPage(
     StaffReportsView view, {
     ReportCategory? category,
+    required int offset,
+    required int limit,
   }) async {
     requested.add((view, category));
+    offsets.add(offset);
     return results[view]!.removeAt(0);
   }
 }
@@ -39,10 +50,53 @@ class FakeReportAssigner implements ReportAssigner {
   }
 }
 
-ReportListItem report(String place, {String id = 'r1'}) => ReportListItem(
+/// Bu testlerde çözme ekranı yalnızca açılıyor; gönderim kendi testinde.
+class UnusedResolver implements ReportResolver {
+  @override
+  Future<ReportResolveResult> resolve({
+    required String reportId,
+    required PickedPhoto photo,
+    String? note,
+  }) async => const ReportResolveFailed();
+}
+
+/// Her çözme isteğini kabul eden sahte kaynak.
+class AcceptingResolver implements ReportResolver {
+  @override
+  Future<ReportResolveResult> resolve({
+    required String reportId,
+    required PickedPhoto photo,
+    String? note,
+  }) async => const ReportResolved();
+}
+
+/// Her seferinde 1x1 PNG veren sahte seçici.
+class PngPicker implements PhotoPicker {
+  @override
+  Future<PhotoPickResult> pick(PhotoSource source) async => PhotoPicked(
+    PickedPhoto(
+      bytes: base64Decode(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      ),
+      contentType: 'image/png',
+    ),
+  );
+}
+
+class UnusedPicker implements PhotoPicker {
+  @override
+  Future<PhotoPickResult> pick(PhotoSource source) async =>
+      const PhotoPickCancelled();
+}
+
+ReportListItem report(
+  String place, {
+  String id = 'r1',
+  ReportStatus status = ReportStatus.yeni,
+}) => ReportListItem(
   id: id,
   category: ReportCategory.ariza,
-  status: ReportStatus.yeni,
+  status: status,
   place: place,
   createdAt: DateTime(2026, 10, 17),
 );
@@ -51,12 +105,16 @@ Future<void> pumpScreen(
   WidgetTester tester,
   StaffReportsSource source, {
   ReportAssigner? assigner,
+  ReportResolver? resolver,
+  PhotoPicker? photoPicker,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
       home: StaffReportsScreen(
         source: source,
         assigner: assigner ?? FakeReportAssigner(),
+        resolver: resolver ?? UnusedResolver(),
+        photoPicker: photoPicker ?? UnusedPicker(),
       ),
     ),
   );
@@ -194,6 +252,11 @@ void main() {
       ReportCategory.temizlik,
     ));
     expect(find.textContaining('Yemekhane'), findsOneWidget);
+    // Seçilen kategori açılır listede görünür.
+    final dropdown = tester.widget<DropdownButton<ReportCategory?>>(
+      find.byType(DropdownButton<ReportCategory?>),
+    );
+    expect(dropdown.value, ReportCategory.temizlik);
   });
 
   testWidgets('keepsCategory_whenTabChanges', (tester) async {
@@ -234,5 +297,87 @@ void main() {
 
     expect(find.textContaining('Kimliksiz'), findsOneWidget);
     expect(find.text('Üstlen'), findsNothing);
+  });
+
+  testWidgets('loadsMore_onScroll', (tester) async {
+    final source = FakeStaffReportsSource({
+      StaffReportsView.incoming: [
+        ReportsPageLoaded([
+          for (var i = 0; i < reportsPageSize; i++) report('Yer $i', id: 'r$i'),
+        ]),
+        ReportsPageLoaded([report('Son yer', id: 'son')]),
+      ],
+    });
+    await pumpScreen(tester, source);
+
+    await tester.drag(find.byType(ListView), const Offset(0, -10000));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.textContaining('Son yer'), 300);
+
+    expect(source.offsets, [0, reportsPageSize]);
+    expect(find.textContaining('Son yer'), findsOneWidget);
+  });
+
+  testWidgets('resolveButton_opensResolveScreen_forAssignedInMine', (
+    tester,
+  ) async {
+    final source = FakeStaffReportsSource({
+      StaffReportsView.incoming: [const ReportsPageLoaded([])],
+      StaffReportsView.mine: [
+        ReportsPageLoaded([
+          report('A Blok', id: 'r7', status: ReportStatus.ustlenildi),
+          report('Kütüphane', id: 'r8', status: ReportStatus.cozuldu),
+        ]),
+      ],
+    });
+    await pumpScreen(tester, source);
+    await tester.tap(find.text('Benimkiler'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Çöz'), findsOneWidget);
+
+    await tester.tap(find.text('Çöz'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ResolveScreen), findsOneWidget);
+  });
+
+  testWidgets('resolve_reloadsMine_whenResolved', (tester) async {
+    // Arrange: Benimkiler önce üstlenilmiş bildirimi, çözüldükten sonra
+    // boş listeyi döndürür.
+    final source = FakeStaffReportsSource({
+      StaffReportsView.incoming: [const ReportsPageLoaded([])],
+      StaffReportsView.mine: [
+        ReportsPageLoaded([
+          report('A Blok', id: 'r7', status: ReportStatus.ustlenildi),
+        ]),
+        const ReportsPageLoaded([]),
+      ],
+    });
+    await pumpScreen(
+      tester,
+      source,
+      resolver: AcceptingResolver(),
+      photoPicker: PngPicker(),
+    );
+    await tester.tap(find.text('Benimkiler'));
+    await tester.pumpAndSettle();
+
+    // Act: Çöz → fotoğraf → işaretle; ekran pop(true) ile kapanır.
+    await tester.tap(find.text('Çöz'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fotoğraf çek'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Çözüldü olarak işaretle'));
+    await tester.tap(find.text('Çözüldü olarak işaretle'));
+    await tester.pumpAndSettle();
+
+    // Assert: liste yeniden istendi ve çözülen kart kalktı.
+    expect(find.byType(ResolveScreen), findsNothing);
+    expect(
+      source.requested.where((r) => r.$1 == StaffReportsView.mine),
+      hasLength(2),
+    );
+    expect(find.textContaining('A Blok'), findsNothing);
   });
 }
