@@ -1,7 +1,7 @@
 ---
 title: Teknoloji Değişiklikleri
 durum: Güncel
-son-guncelleme: 2026-11-01
+son-guncelleme: 2026-12-01
 ---
 
 # Teknoloji Değişiklikleri
@@ -54,6 +54,7 @@ Projede teknoloji yığınına eklenen, değiştirilen veya elenen her şey bura
 | 2026-10-27 | Mobil konum (GPS) | Flutter paketi seçilmedi; ekranlar `LocationProvider` arayüzüyle sahte konumla çalışıyordu | `geolocator` 14.1.2 (`flutter pub add` ile); 15 sn zaman aşımı, yüksek doğruluk; Android manifest'e `ACCESS_COARSE_LOCATION` ve `ACCESS_FINE_LOCATION` | USR 01 konum; izin yoksa ya da alınamazsa bina listesi. Hüseyin onayı: #21 yorumu (2026-10-18). Cihazda denenmedi |
 | 2026-10-27 | Mobil oturum saklama | Oturum yalnızca bellekte; uygulama kapanınca düşüyordu | `flutter_secure_storage` 11.2.0, varsayılan Android şifrelemesi (README: RSA OAEP + AES-GCM); oturum tek anahtarda JSON. Manifest'te `android:allowBackup="false"` | USR 07 otomatik giriş; belirteçler düz metin saklanmasın. Yedekleme kapalı: paket README'sine göre yedekten dönen kayıt "Failed to unwrap key" hatası verebilir. En düşük Android SDK 23 gerekir, uygulama `flutter.minSdkVersion` kullanıyor. Hüseyin onayı: #21 yorumu (2026-10-18). Cihazda denenmedi |
 | 2026-10-27 | Mobil fotoğraf (kamera/galeri) | Seçilmedi; ekranlar `PhotoPicker` arayüzüyle sahte seçiciyle çalışıyordu | `image_picker` 1.2.4 (`flutter pub add` ile); fotoğraf en fazla 1920 px genişlik ve %85 JPEG kalitesiyle istenir | USR 01 ve USR 06 fotoğraf zorunlu; 5 MB sınırı (Rule 07) aşılmasın. Hüseyin onayı: #21 yorumu (2026-10-18). Android'de ek ayar gerekmediği varsayıldı, cihazda doğrulanmadı |
+| 2026-11-09 | Canlı ortamda HTTPS | Yok (sunucu yalnızca HTTP, 8080) | Caddy 2 (`caddy:2-alpine`), `compose.prod.yaml`'da isteğe bağlı `https` profili; ayarlar `Caddyfile` (6 MB istek sınırı, HSTS, `nosniff`, sunucu başlıkları gizli). Caddy ağda sabit IP alır, sunucu `TRUSTED_PROXIES` ile yalnızca ona güvenir; `8080` varsayılan olarak yalnızca `127.0.0.1`'e açık | Sertifikayı kendisi alıp yeniler, yapılandırması birkaç satır (Nginx + certbot'a göre sade). Ürün koduna bağımlılık eklemez, yalnızca imaj. Gerçek alan adıyla sertifika alma doğrulanmadı. İnceleme düzeltmeleri: PR #203 (26 Kasım denetimi, #249) |
 
 ## Elenenler
 

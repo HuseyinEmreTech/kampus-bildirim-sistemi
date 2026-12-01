@@ -328,18 +328,19 @@ Sunucunun önüne Caddy konur: dışarıdan gelen istekleri şifreli (HTTPS) kar
 
 ```bash
 # .env: ALAN_ADI=kampus.example.com (alan adı bu bilgisayarın IP'sini göstermeli)
-# .env: SUNUCU_ADRESI=127.0.0.1 (sunucunun 8080'i dışarıya kapanır, istekler yalnızca HTTPS'ten gelir)
+# SUNUCU_ADRESI varsayılanı 127.0.0.1: sunucunun 8080'i dışarıya kapalıdır, istekler yalnızca HTTPS'ten gelir
 docker compose -f compose.prod.yaml --profile https up -d --build
 # https://kampus.example.com/health
 ```
 
 - Gerçek bir alan adında Caddy, Let's Encrypt sertifikasını kendisi alır ve yeniler; 80 ve 443 portlarının dışarıya açık olması gerekir. `ALAN_ADI=localhost` ise Caddy kendi yerel sertifikasını kullanır; tarayıcı uyarı verir, yalnızca deneme içindir.
 - HTTP'ye gelen istek HTTPS'e yönlendirilir. 6 MB'tan büyük istek (Rule 07: fotoğraf en fazla 5 MB) sunucuya ulaşmadan reddedilir (413).
-- Profil verilmezse Caddy açılmaz; sunucu eskisi gibi `8080`'den HTTP ile çalışır. Hangi yolun kullanılacağı dağıtım kararına bağlı (hafta 11).
+- Caddy ağda sabit bir adres alır (`172.29.77.2`) ve sunucuya `TRUSTED_PROXIES` olarak o adres verilir; sunucu `X-Forwarded-For` başlığına yalnızca oradan gelen istekte güvenir. Böylece istek sınırı her kullanıcı için ayrı sayılır (yoksa herkes tek IP görünür ve biri hatalı girişle herkesi kilitleyebilir). Bilgisayarda `172.29.77.0/24` başka bir ağla çakışıyorsa `compose.prod.yaml`'daki subnet, Caddy adresi ve `TRUSTED_PROXIES` birlikte değiştirilir.
+- Sunucunun `8080` portu varsayılan olarak yalnızca `127.0.0.1`'e açılır; HTTPS'i atlayıp doğrudan erişilemez. Profil verilmezse Caddy açılmaz ve sunucuya yalnızca o bilgisayardan `http://localhost:8080` ile ulaşılır. HTTPS olmadan yerel ağdan erişmek (demo) için `.env`'de `SUNUCU_ADRESI=0.0.0.0` yazılır; bu durumda trafik şifresiz gider. Hangi yolun kullanılacağı dağıtım kararına bağlı (hafta 11).
 
 **Canlıda hesap açmak**
 
-Kayıt ekranı yok ve demo seed'i (`Demo.1234`) canlıya yüklenmez; hesaplar `db/hesap/hesap-ekle.sql` ile tek tek açılır. Parola komut satırına yazılmaz, `PAROLA` ortam değişkeninden okunur (en az 10 karakter). Rol `Student` ya da `Staff`.
+Kayıt ekranı yok ve demo seed'i (`Demo.1234`) canlıya yüklenmez; hesaplar `db/hesap/hesap-ekle.sql` ile tek tek açılır. Parola komut satırına yazılmaz, `PAROLA` ortam değişkeninden okunur (en az 10 karakter). Rol `Student` ya da `Staff`. Betik ad (3-100 karakter), e-posta biçimi ve e-postanın daha önce kayıtlı olup olmadığını hesabı açmadan önce denetler; hata olursa parola ve parola özeti ne ekrana ne de veritabanı günlüğüne yazılır (`db/hesap/hesap-ekle-test.sh` bunu sınar).
 
 ```bash
 read -rs PAROLA && export PAROLA
