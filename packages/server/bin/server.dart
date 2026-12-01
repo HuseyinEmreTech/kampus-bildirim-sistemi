@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:campus_infrastructure/campus_infrastructure.dart';
 import 'package:campus_application/campus_application.dart';
 import 'package:campus_domain/campus_domain.dart' show Clock;
+import 'package:campus_server/src/endpoint/file_endpoints.dart';
 import 'package:campus_server/src/endpoint/report_creation_endpoint.dart';
 import 'package:campus_server/src/endpoint/report_endpoints.dart';
 import 'package:campus_server/src/endpoint/report_resolution_endpoint.dart';
@@ -95,6 +96,10 @@ void main() async {
     assignReport: ReportAssignUseCase(reports),
     getReport: GetReportUseCase(reports),
   );
+  final fileEndpoints = FileEndpoints(
+    getReport: GetReportUseCase(reports),
+    photos: photos,
+  );
   final reportCreation = ReportCreationEndpoint(
     createReport: ReportCreateUseCase(reports, const SystemClock()),
     photos: photos,
@@ -113,6 +118,7 @@ void main() async {
             .add(buildings.router.call)
             .add(notifications.router.call)
             .add(reportEndpoints.router.call)
+            .add(fileEndpoints.router.call)
             .add(reportCreation.router.call)
             .add(reportResolution.router.call)
             .handler,
