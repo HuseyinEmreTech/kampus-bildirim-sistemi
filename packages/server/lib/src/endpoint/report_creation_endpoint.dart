@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:campus_application/campus_application.dart';
 import 'package:campus_domain/campus_domain.dart'
     show Failure, ReportId, Success;
 import 'package:campus_infrastructure/campus_infrastructure.dart';
+import 'package:mime/mime.dart' show MimeMultipartException;
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 
@@ -67,33 +70,43 @@ class ReportCreationEndpoint {
     final fields = <String, String>{};
     StoredPhoto? photo;
     Response? rejected;
-    await for (final part in formParts(request, boundary)) {
-      if (rejected != null) {
-        await part.body.drain<void>();
-      } else if (textFields.contains(part.name)) {
-        final value = await readTextField(part.body, maxFieldBytes);
-        if (value == null) {
-          rejected = validationError('${part.name} çok uzun.', part.name);
+    try {
+      await for (final part in formParts(
+        request,
+        boundary,
+        idleTimeout: bodyTimeout,
+      )) {
+        if (rejected != null) {
+          await part.body.drain<void>();
+        } else if (textFields.contains(part.name)) {
+          final value = await readTextField(part.body, maxFieldBytes);
+          if (value == null) {
+            rejected = validationError('${part.name} çok uzun.', part.name);
+          } else {
+            fields[part.name] = value;
+          }
+        } else if (part.name == photoField && photo == null) {
+          // Bildirimin kimliği kayıtta üretildiği için fotoğraf ayrı bir
+          // yükleme kimliğiyle klasörlenir.
+          final saved = await _photos.save(
+            ReportId.generate().value,
+            part.body,
+            part.contentType ?? '',
+          );
+          switch (saved) {
+            case PhotoSaved(photo: final stored):
+              photo = stored;
+            case PhotoRejected(:final reason):
+              rejected = photoRejected(reason, photoField);
+          }
         } else {
-          fields[part.name] = value;
+          await part.body.drain<void>();
         }
-      } else if (part.name == photoField && photo == null) {
-        // Bildirimin kimliği kayıtta üretildiği için fotoğraf ayrı bir
-        // yükleme kimliğiyle klasörlenir.
-        final saved = await _photos.save(
-          ReportId.generate().value,
-          part.body,
-          part.contentType ?? '',
-        );
-        switch (saved) {
-          case PhotoSaved(photo: final stored):
-            photo = stored;
-          case PhotoRejected(:final reason):
-            rejected = photoRejected(reason, photoField);
-        }
-      } else {
-        await part.body.drain<void>();
       }
+    } on MimeMultipartException {
+      rejected = malformedBody();
+    } on TimeoutException {
+      rejected = bodyTimedOut();
     }
 
     final response = rejected ?? await _save(request, fields, photo);
