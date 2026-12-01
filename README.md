@@ -320,7 +320,36 @@ docker compose -f compose.prod.yaml up -d --build
 - Sonradan eklenen bir migration yönetici hesabıyla elle uygulanır; yeni tablolara sunucu hesabının izni kendiliğinden verilir:
   `docker compose -f compose.prod.yaml exec -T db psql -U campus -d campus < db/migrations/V5__ornek.sql` (PowerShell'de `cmd /c "..."` içinde).
 
-Fotoğraflar `files` adlı kalıcı diskte (`/data/files`) durur. HTTPS (Caddy) dağıtım kararından sonra eklenecek.
+Fotoğraflar `files` adlı kalıcı diskte (`/data/files`) durur.
+
+**HTTPS (isteğe bağlı, `https` profili)**
+
+Sunucunun önüne Caddy konur: dışarıdan gelen istekleri şifreli (HTTPS) karşılar, içeride sunucuya iletir. Ayarlar `Caddyfile`'dadır.
+
+```bash
+# .env: ALAN_ADI=kampus.example.com (alan adı bu bilgisayarın IP'sini göstermeli)
+# SUNUCU_ADRESI varsayılanı 127.0.0.1: sunucunun 8080'i dışarıya kapalıdır, istekler yalnızca HTTPS'ten gelir
+docker compose -f compose.prod.yaml --profile https up -d --build
+# https://kampus.example.com/health
+```
+
+- Gerçek bir alan adında Caddy, Let's Encrypt sertifikasını kendisi alır ve yeniler; 80 ve 443 portlarının dışarıya açık olması gerekir. `ALAN_ADI=localhost` ise Caddy kendi yerel sertifikasını kullanır; tarayıcı uyarı verir, yalnızca deneme içindir.
+- HTTP'ye gelen istek HTTPS'e yönlendirilir. 6 MB'tan büyük istek (Rule 07: fotoğraf en fazla 5 MB) sunucuya ulaşmadan reddedilir (413).
+- Caddy ağda sabit bir adres alır (`172.29.77.2`) ve sunucuya `TRUSTED_PROXIES` olarak o adres verilir; sunucu `X-Forwarded-For` başlığına yalnızca oradan gelen istekte güvenir. Böylece istek sınırı her kullanıcı için ayrı sayılır (yoksa herkes tek IP görünür ve biri hatalı girişle herkesi kilitleyebilir). Bilgisayarda `172.29.77.0/24` başka bir ağla çakışıyorsa `compose.prod.yaml`'daki subnet, Caddy adresi ve `TRUSTED_PROXIES` birlikte değiştirilir.
+- Sunucunun `8080` portu varsayılan olarak yalnızca `127.0.0.1`'e açılır; HTTPS'i atlayıp doğrudan erişilemez. Profil verilmezse Caddy açılmaz ve sunucuya yalnızca o bilgisayardan `http://localhost:8080` ile ulaşılır. HTTPS olmadan yerel ağdan erişmek (demo) için `.env`'de `SUNUCU_ADRESI=0.0.0.0` yazılır; bu durumda trafik şifresiz gider. Hangi yolun kullanılacağı dağıtım kararına bağlı (hafta 11).
+
+**Canlıda hesap açmak**
+
+Kayıt ekranı yok ve demo seed'i (`Demo.1234`) canlıya yüklenmez; hesaplar `db/hesap/hesap-ekle.sql` ile tek tek açılır. Parola komut satırına yazılmaz, `PAROLA` ortam değişkeninden okunur (en az 10 karakter). Rol `Student` ya da `Staff`. Betik ad (3-100 karakter), e-posta biçimi ve e-postanın daha önce kayıtlı olup olmadığını hesabı açmadan önce denetler; hata olursa parola ve parola özeti ne ekrana ne de veritabanı günlüğüne yazılır (`db/hesap/hesap-ekle-test.sh` bunu sınar).
+
+```bash
+read -rs PAROLA && export PAROLA
+docker compose -f compose.prod.yaml exec -T -e PAROLA db psql -U campus -d campus \
+  -v ad="Zeynep Demir" -v eposta=zeynep@kampus.edu.tr -v rol=Staff < db/hesap/hesap-ekle.sql
+unset PAROLA
+```
+
+PowerShell'de (5.1 dahil): `$p = Read-Host -AsSecureString "Parola"; $env:PAROLA = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($p))`, sonra `Get-Content db\hesap\hesap-ekle.sql | docker compose -f compose.prod.yaml exec -T -e PAROLA db psql -U campus -d campus -v ad="Zeynep Demir" -v eposta=zeynep@kampus.edu.tr -v rol=Staff`, en sonda `Remove-Item Env:PAROLA`.
 
 **Mobil / Web istemci**
 
