@@ -19,6 +19,7 @@ const _mine = (
   category: null,
   assigneeId: null,
   reporterId: _student,
+  buildingId: null,
 );
 
 NewReport _report(
@@ -139,6 +140,7 @@ void main() {
         category: null,
         assigneeId: null,
         reporterId: _student,
+        buildingId: null,
       );
       expect(await idsOf(taken), [created[0]]);
     });
@@ -149,8 +151,34 @@ void main() {
         category: 'Temizlik',
         assigneeId: null,
         reporterId: _student,
+        buildingId: null,
       );
       expect(await idsOf(cleaning), [created[1]]);
+    });
+
+    test('list_filtersByBuilding', () async {
+      final inBuilding = (
+        status: null,
+        category: null,
+        assigneeId: null,
+        reporterId: _student,
+        buildingId: _building,
+      );
+
+      expect(await idsOf(inBuilding), [created[1]]);
+    });
+
+    test('list_totalMatchesBuildingFilter', () async {
+      final inBuilding = (
+        status: null,
+        category: null,
+        assigneeId: null,
+        reporterId: _student,
+        buildingId: _building,
+      );
+
+      expect(await repository.count(inBuilding), 1);
+      expect(await repository.count(_mine), 3);
     });
 
     test('list_byAssignee_returnsOnlyTheirs', () async {
@@ -161,6 +189,7 @@ void main() {
         category: null,
         assigneeId: _staff,
         reporterId: null,
+        buildingId: null,
       );
       expect(await idsOf(theirs), [created[2]]);
     });
@@ -173,12 +202,14 @@ void main() {
         category: null,
         assigneeId: 'abc',
         reporterId: null,
+        buildingId: null,
       );
       final badReporter = (
         status: null,
         category: null,
         assigneeId: null,
         reporterId: 'abc',
+        buildingId: null,
       );
       expect(await idsOf(badAssignee), isEmpty);
       expect(await idsOf(badReporter), isEmpty);
@@ -218,6 +249,7 @@ void main() {
           category: 'Temizlik',
           assigneeId: null,
           reporterId: _student,
+          buildingId: null,
         )),
         1,
       );
@@ -230,6 +262,7 @@ void main() {
           category: null,
           assigneeId: null,
           reporterId: 'abc',
+          buildingId: null,
         )),
         0,
       );

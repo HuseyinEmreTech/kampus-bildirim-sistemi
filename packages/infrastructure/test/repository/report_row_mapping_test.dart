@@ -99,7 +99,18 @@ void main() {
         category: null,
         assigneeId: null,
         reporterId: null,
+        buildingId: null,
       ));
+    });
+
+    test('buildingId_isCopiedToRow', () {
+      final row = filterRow(
+        const ReportListFilter(
+          buildingId: 'b0000000-0000-4000-8000-000000000001',
+        ),
+      );
+
+      expect(row.buildingId, 'b0000000-0000-4000-8000-000000000001');
     });
 
     test('fullFilter_usesDatabaseSpelling', () {

@@ -58,6 +58,7 @@ typedef ReportFilter = ({
   String? category,
   String? assigneeId,
   String? reporterId,
+  String? buildingId,
 });
 
 /// Liste ekranındaki bir bildirim kartı. Application'daki `ReportSummary` ile
