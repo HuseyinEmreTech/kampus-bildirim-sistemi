@@ -1,5 +1,5 @@
 ---
-title: Veritabanı Şeması (ER diyagramı)
+title: Veritabanı Şeması
 durum: Taslak
 son-guncelleme: 2026-12-02
 ---
@@ -8,92 +8,9 @@ son-guncelleme: 2026-12-02
 
 ← [İndeks](00-index.md) · [Domain tasarımı](03-domain-design.md) · [Mimari](02-architecture-overview.md)
 
-PostgreSQL 16'daki altı tablo ve aralarındaki ilişkiler. Kaynak: `db/migrations/V1__init.sql` ve onu değiştiren `V2`-`V5` (aşağıda "Şemayı değiştiren migration'lar"). Diyagram, V1-V5 uygulanmış **son hâli** gösterir. Alanların anlamı ve iş kuralları: [Domain tasarımı](03-domain-design.md).
+PostgreSQL 16'daki altı tablo ve aralarındaki ilişkiler. Kaynak: `db/migrations/V1__init.sql` ve onu değiştiren `V2`-`V5` (aşağıda "Şemayı değiştiren migration'lar"). Diyagram, V1-V5 uygulanmış **son hâli** gösterir ve 03 numaralı dokümandadır. Alanların anlamı ve iş kuralları: [Domain tasarımı](03-domain-design.md).
 
-## ER diyagramı
-
-```mermaid
-erDiagram
-    users ||--o{ sessions : "oturum açar"
-    users ||--o{ reports : "bildirir (reporter_id)"
-    users |o--o{ reports : "üstlenir (assignee_id)"
-    buildings |o--o{ reports : "bina kaynaklı konum"
-    reports ||--o{ status_history : "geçmişi"
-    users ||--o{ status_history : "değiştirir (changed_by)"
-    users ||--o{ notifications : "haber alır"
-    reports ||--o{ notifications : "haberin konusu"
-
-    users {
-        uuid user_id PK
-        varchar full_name "3-100 karakter"
-        varchar email UK "büyük/küçük harf fark etmez"
-        varchar password_hash "bcrypt"
-        varchar role "Student | Staff"
-        timestamptz created_at
-    }
-
-    sessions {
-        uuid session_id PK
-        uuid user_id FK
-        varchar refresh_token_hash UK "yalnızca hash"
-        timestamptz created_at
-        timestamptz expires_at "created_at'ten sonra"
-        timestamptz revoked_at "boşsa geçerli"
-    }
-
-    buildings {
-        uuid building_id PK
-        varchar name UK "2-100 karakter"
-        double latitude "-90..90"
-        double longitude "-180..180"
-    }
-
-    reports {
-        uuid report_id PK
-        uuid reporter_id FK
-        uuid assignee_id FK "Yeni iken boş"
-        varchar category "Ariza | Temizlik | Guvenlik | Diger"
-        varchar description "5-500 karakter"
-        varchar photo_url
-        varchar photo_content_type "image/jpeg | image/png"
-        bigint photo_size_bytes "en çok 5 MB"
-        double latitude
-        double longitude
-        varchar place "isteğe bağlı, yer tarifi"
-        varchar location_source "Gps | Building"
-        uuid building_id FK "Building kaynağında zorunlu"
-        varchar status "Yeni | Ustlenildi | Cozuldu"
-        timestamptz created_at
-        timestamptz taken_at
-        timestamptz resolved_at
-        varchar resolution_photo_url "Cozuldu iken zorunlu"
-        varchar resolution_photo_content_type
-        bigint resolution_photo_size_bytes "en çok 5 MB"
-        varchar resolution_note "en çok 500 karakter"
-    }
-
-    status_history {
-        uuid status_history_id PK
-        uuid report_id FK
-        varchar from_status "oluşmada boş"
-        varchar to_status
-        uuid changed_by FK
-        timestamptz changed_at
-        varchar note
-    }
-
-    notifications {
-        uuid notification_id PK
-        uuid user_id FK
-        uuid report_id FK
-        varchar type "ReportResolved"
-        varchar message "en çok 200 karakter"
-        timestamptz created_at
-        timestamptz read_at "boşsa okunmadı"
-    }
-```
-
-`PK` birincil anahtar, `FK` yabancı anahtar, `UK` tekil. Bütün anahtarlar `UUID` ve veritabanı üretir (`gen_random_uuid()`). Tablolar arasındaki çizgilerde `||` "tam bir", `o{` "sıfır ya da çok", `|o` "sıfır ya da bir" demektir.
+Diyagram [Domain tasarımı](03-domain-design.md) içindedir (ER diyagramı bölümü); bu sayfa onu tamamlar.
 
 ## İlişkiler
 
