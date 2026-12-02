@@ -106,6 +106,33 @@ void main() {
       expect(history.first.changedAt.isBefore(history.last.changedAt), isTrue);
     });
 
+    test('findHistory_sameTimestamp_ordersByHistoryId', () async {
+      final reportId = await repository.create(_report);
+      await repository.assign(reportId, _staff);
+      await repository.resolve(reportId, _staff, _resolution);
+
+      // Üç satırın zamanı aynı; kimlikler hikâye sırasında artıyor. Satırlar
+      // ters sırayla güncellenir ki veritabanında fiziksel sıra ters olsun:
+      // yalnızca zamana göre sıralayan sorgu bu durumda sırayı bozar.
+      final sameTime = DateTime.utc(2026, 12, 2, 10);
+      const idsByStory = {
+        'Cozuldu': 'd0000000-0000-4000-8000-0000000000c3',
+        'Ustlenildi': 'd0000000-0000-4000-8000-0000000000c2',
+        'Yeni': 'd0000000-0000-4000-8000-0000000000c1',
+      };
+      for (final MapEntry(key: toStatus, value: id) in idsByStory.entries) {
+        await db.execute(
+          r'UPDATE status_history SET changed_at = $2, '
+          r'status_history_id = $3 WHERE report_id = $1 AND to_status = $4',
+          [reportId, sameTime, id, toStatus],
+        );
+      }
+
+      final history = await repository.findHistory(reportId);
+
+      expect(history.map((c) => c.toStatus), ['Yeni', 'Ustlenildi', 'Cozuldu']);
+    });
+
     test('findHistory_whenMissing_returnsEmpty', () async {
       expect(await repository.findHistory(_missing), isEmpty);
     });
