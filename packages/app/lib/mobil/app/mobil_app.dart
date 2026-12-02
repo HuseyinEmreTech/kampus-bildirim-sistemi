@@ -20,11 +20,13 @@ import '../features/reports/data/http_report_detail_source.dart';
 import '../features/reports/data/http_reports_source.dart';
 import '../features/reports/data/report_assigner.dart';
 import '../features/reports/data/report_creator.dart';
+import '../features/reports/data/report_detail.dart';
 import '../features/reports/data/report_detail_source.dart';
 import '../features/reports/data/report_resolver.dart';
 import '../features/reports/data/report_list_item.dart';
 import '../features/reports/data/reports_source.dart';
 import '../features/reports/data/staff_reports_source.dart';
+import '../features/reports/presentation/staff/staff_report_actions.dart';
 import '../features/reports/presentation/staff/staff_reports_screen.dart';
 import '../features/reports/presentation/student/report_create_screen.dart';
 import '../features/reports/presentation/student/report_detail_screen.dart';
@@ -179,20 +181,31 @@ class MobilApp extends StatelessWidget {
 
   Widget _buildHome(BuildContext context) {
     void signOut() => unawaited(auth.signOut());
-    void openDetail(String reportId) => unawaited(
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => ReportDetailScreen(
-            reportId: reportId,
-            source: sources.reportDetail,
+    // Görevli detayda Üstlen / Çöz de görür; öğrenci yalnızca bilgileri.
+    void openDetail(String reportId, {ReportActionBuilder? actions}) =>
+        unawaited(
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => ReportDetailScreen(
+                reportId: reportId,
+                source: sources.reportDetail,
+                actionBuilder: actions,
+              ),
+            ),
           ),
-        ),
-      ),
-    );
+        );
+    Widget staffActions(ReportDetail detail, Future<void> Function() reload) =>
+        StaffReportActions(
+          detail: detail,
+          assigner: sources.assigner,
+          resolver: sources.resolver,
+          photoPicker: sources.photoPicker,
+          onChanged: reload,
+        );
     // Kimliği olmayan kartta dokunma bir şey yapmaz.
-    void openReport(ReportListItem report) {
+    void openReport(ReportListItem report, {ReportActionBuilder? actions}) {
       final reportId = report.id;
-      if (reportId != null) openDetail(reportId);
+      if (reportId != null) openDetail(reportId, actions: actions);
     }
 
     return switch (auth.session?.role) {
@@ -241,7 +254,8 @@ class MobilApp extends StatelessWidget {
               assigner: sources.assigner,
               resolver: sources.resolver,
               photoPicker: sources.photoPicker,
-              onReportTap: openReport,
+              onReportTap: (report) =>
+                  openReport(report, actions: staffActions),
             ),
           ),
         ],

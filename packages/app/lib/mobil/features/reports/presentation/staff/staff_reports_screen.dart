@@ -11,6 +11,7 @@ import '../../state/report_pager.dart';
 import '../student/widgets/report_card.dart';
 import '../widgets/report_list_body.dart';
 import 'resolve_screen.dart';
+import 'staff_report_actions.dart';
 
 /// Görevlinin bildirim listesi: "Gelen" ve "Benimkiler" sekmeleri ve kategori
 /// filtresi (USR 04); "Gelen"deki bildirimler buradan üstlenilir (USR 05),
@@ -88,13 +89,8 @@ class _StaffReportsScreenState extends State<StaffReportsScreen> {
     if (!mounted) return;
 
     setState(() => _assigningId = null);
-    final message = switch (result) {
-      ReportAssigned() => 'Bildirim üstlenildi',
-      ReportAlreadyTaken() => 'Bu bildirimi başka bir görevli üstlendi',
-      ReportAssignFailed() => 'Üstlenilemedi, tekrar deneyin',
-    };
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+        .showSnackBar(SnackBar(content: Text(assignResultMessage(result))));
     if (result is ReportAssignFailed) return;
     await _pager.reload();
   }
