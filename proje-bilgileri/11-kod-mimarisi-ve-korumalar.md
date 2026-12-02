@@ -1,7 +1,7 @@
 ---
 title: Kod Mimarisi ve Korumalar
 durum: Onaylandı
-son-guncelleme: 2026-11-01
+son-guncelleme: 2026-12-02
 ---
 
 # Kod Mimarisi ve Korumalar
@@ -124,7 +124,7 @@ Kim hangi yolun sahibi: `.github/CODEOWNERS`, [ekip ve yol haritası](10-ekip-ve
 Örnek, üstlenme kuralı (Rule 00, 02, 05):
 
 ```dart
-// packages/domain/lib/src/report/report.dart (taslak; hafta 4-5'te yazılır)
+// packages/domain/lib/src/report/report.dart (kuralın belgesi ve testi; üretimde aynı kural SQL'de uygulanır, ADR-08)
 final class Report {
   Report._({required this.id, required this.reporterId, required this.status, this.assigneeId});
 
@@ -145,7 +145,7 @@ final class Report {
 Kurallar:
 - Domain hiçbir zaman istisna (exception) fırlatarak akış kontrol etmez; sonuç tipi döner.
 - Domain saati kendisi okumaz; zaman `Clock` arayüzüyle verilir (testlerde sabit saat).
-- Rule 02'nin **eşzamanlı** kısmı domain'de değil veritabanındadır: `UPDATE reports SET ... WHERE id = $1 AND assignee_id IS NULL`. Etkilenen satır 0 ise `409`.
+- Rule 02 ve Rule 03'ün **gerçekten uygulanan** hâli veritabanındadır: `UPDATE reports SET ... WHERE report_id = $1 AND assignee_id IS NULL AND status = 'Yeni'` (üstlenme), `... AND assignee_id = $2 AND status = 'Ustlenildi'` (çözme). Etkilenen satır 0 ise geçiş olmamıştır. Use case'ler `Report.assign` / `Report.resolve`'u çağırmaz, depoyu çağırır; domain metotları kuralın belgesi ve testidir. Gerekçe: [ADR-08](adr/08-durum-gecisi-sql-atomik.md).
 
 ## 5. Konum
 
