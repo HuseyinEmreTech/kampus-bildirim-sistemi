@@ -1,7 +1,7 @@
 ---
 title: Domain Tasarımı
 durum: Taslak
-son-guncelleme: 2026-10-15
+son-guncelleme: 2026-12-02
 ---
 
 # Domain Tasarımı
@@ -108,6 +108,93 @@ Her durum değişimi denetim izi olarak kaydedilir: `reportId`, `from`, `to`, `c
 | Category | `Ariza`, `Temizlik`, `Guvenlik`, `Diger` |
 | ReportStatus | `Yeni`, `Ustlenildi`, `Cozuldu` |
 | NotificationType | `ReportResolved` |
+
+## Veritabanı şeması (ER diyagramı)
+
+Altı tablo ve ilişkileri (V1-V5 uygulanmış son hâl). Kısıtlar, indeksler, migration listesi ve doğrulama notları: [Veritabanı şeması](12-veritabani-semasi.md).
+
+```mermaid
+erDiagram
+    users ||--o{ sessions : "oturum açar"
+    users ||--o{ reports : "bildirir (reporter_id)"
+    users |o--o{ reports : "üstlenir (assignee_id)"
+    buildings |o--o{ reports : "bina kaynaklı konum"
+    reports ||--o{ status_history : "geçmişi"
+    users ||--o{ status_history : "değiştirir (changed_by)"
+    users ||--o{ notifications : "haber alır"
+    reports ||--o{ notifications : "haberin konusu"
+
+    users {
+        uuid user_id PK
+        varchar full_name "3-100 karakter"
+        varchar email UK "büyük/küçük harf fark etmez"
+        varchar password_hash "bcrypt"
+        varchar role "Student | Staff"
+        timestamptz created_at
+    }
+
+    sessions {
+        uuid session_id PK
+        uuid user_id FK
+        varchar refresh_token_hash UK "yalnızca hash"
+        timestamptz created_at
+        timestamptz expires_at "created_at'ten sonra"
+        timestamptz revoked_at "boşsa geçerli"
+    }
+
+    buildings {
+        uuid building_id PK
+        varchar name UK "2-100 karakter"
+        double latitude "-90..90"
+        double longitude "-180..180"
+    }
+
+    reports {
+        uuid report_id PK
+        uuid reporter_id FK
+        uuid assignee_id FK "Yeni iken boş"
+        varchar category "Ariza | Temizlik | Guvenlik | Diger"
+        varchar description "5-500 karakter"
+        varchar photo_url
+        varchar photo_content_type "image/jpeg | image/png"
+        bigint photo_size_bytes "en çok 5 MB"
+        double latitude
+        double longitude
+        varchar place "isteğe bağlı, yer tarifi"
+        varchar location_source "Gps | Building"
+        uuid building_id FK "Building kaynağında zorunlu"
+        varchar status "Yeni | Ustlenildi | Cozuldu"
+        timestamptz created_at
+        timestamptz taken_at
+        timestamptz resolved_at
+        varchar resolution_photo_url "Cozuldu iken zorunlu"
+        varchar resolution_photo_content_type
+        bigint resolution_photo_size_bytes "en çok 5 MB"
+        varchar resolution_note "en çok 500 karakter"
+    }
+
+    status_history {
+        uuid status_history_id PK
+        uuid report_id FK
+        varchar from_status "oluşmada boş"
+        varchar to_status
+        uuid changed_by FK
+        timestamptz changed_at
+        varchar note
+    }
+
+    notifications {
+        uuid notification_id PK
+        uuid user_id FK
+        uuid report_id FK
+        varchar type "ReportResolved"
+        varchar message "en çok 200 karakter"
+        timestamptz created_at
+        timestamptz read_at "boşsa okunmadı"
+    }
+```
+
+`PK` birincil anahtar, `FK` yabancı anahtar, `UK` tekil. Bütün anahtarlar `UUID` ve veritabanı üretir (`gen_random_uuid()`). Tablolar arasındaki çizgilerde `||` "tam bir", `o{` "sıfır ya da çok", `|o` "sıfır ya da bir" demektir.
 
 ## Kurallar (Rules)
 
