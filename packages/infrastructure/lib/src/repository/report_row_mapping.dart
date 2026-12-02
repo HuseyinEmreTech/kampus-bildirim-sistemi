@@ -50,7 +50,7 @@ ReportFilter filterRow(ReportListFilter filter) => (
   category: _optional(filter.category, categoryText),
   assigneeId: filter.assigneeId?.value,
   reporterId: filter.reporterId?.value,
-  buildingId: null,
+  buildingId: filter.buildingId,
 );
 
 ReportSummary summaryOf(ReportListRow row) => ReportSummary(
