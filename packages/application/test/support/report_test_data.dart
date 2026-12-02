@@ -9,7 +9,9 @@ const staffId = '6a98741b-64c8-49de-9e68-3d7a2f44802b';
 const otherStaffId = '7a98741b-64c8-49de-9e68-3d7a2f44802b';
 final createdAt = DateTime.utc(2026, 10, 12, 10, 0, 0);
 
-Report newReport({String? reporterId, String? category}) {
+const buildingId = 'b0000000-0000-4000-8000-000000000001';
+
+Report newReport({String? reporterId, String? category, String? inBuilding}) {
   final result = Report.create(
     reporterId: reporterId ?? studentId,
     category: category ?? 'Ariza',
@@ -19,7 +21,8 @@ Report newReport({String? reporterId, String? category}) {
     photoSizeBytes: 812345,
     latitude: 36.5871,
     longitude: 36.1742,
-    locationSource: 'Gps',
+    locationSource: inBuilding == null ? 'Gps' : 'Building',
+    buildingId: inBuilding,
     createdAt: createdAt,
   );
   return (result as Success<Report, DomainError>).value;
