@@ -196,6 +196,44 @@ void main() {
     expect(demo.photoPicker, isNot(same(picker)));
     expect(demo.gps, isNot(same(gps)));
   });
+
+  testWidgets('studentReportTap_opensDetail', (tester) async {
+    await pumpApp(tester);
+    await login(tester, 'ogrenci@ornek.edu');
+
+    await tester.tap(find.textContaining('B Blok 2. kat'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ReportDetailScreen), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Üstlen'), findsNothing);
+    expect(find.widgetWithText(FilledButton, 'Çöz'), findsNothing);
+  });
+
+  testWidgets('staffReportTap_opensDetailWithActions', (tester) async {
+    await pumpApp(tester);
+    await login(tester, 'gorevli@ornek.edu');
+
+    await tester.tap(find.textContaining('B Blok 2. kat'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ReportDetailScreen), findsOneWidget);
+
+    final assign = find.descendant(
+      of: find.byType(ReportDetailScreen),
+      matching: find.widgetWithText(FilledButton, 'Üstlen'),
+    );
+    await tester.ensureVisible(assign);
+    await tester.tap(assign);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bildirim üstlenildi'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(ReportDetailScreen),
+        matching: find.widgetWithText(FilledButton, 'Çöz'),
+      ),
+      findsOneWidget,
+    );
+  });
 }
 
 /// Gerçek kameranın yerine geçen boş seçici (yalnızca kimliği karşılaştırılır).
