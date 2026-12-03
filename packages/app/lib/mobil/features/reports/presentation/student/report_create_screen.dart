@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../shared/form_padding.dart';
 import '../../../../shared/location/location_field.dart';
 import '../../../../shared/location/location_source.dart';
 import '../../../../shared/photo/photo_field.dart';
@@ -117,7 +118,7 @@ class _ReportCreateScreenState extends State<ReportCreateScreen> {
         // Bütün alanlar her zaman oluşturulsun ki ekran dışında kalanların
         // doğrulaması da çalışsın (ListView görünmeyeni oluşturmaz).
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
+          padding: scrollPadding(context),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
