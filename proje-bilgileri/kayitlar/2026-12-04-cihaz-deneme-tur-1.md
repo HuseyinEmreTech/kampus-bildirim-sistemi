@@ -8,7 +8,7 @@ son-guncelleme: 2026-12-04
 
 ← [İndeks](../00-index.md)
 
-Birleşen mobil işlerin gerçek Android telefonda denenmesi. Tablo henüz doldurulmadı. Sonuç sütununa "geçti", "kaldı" ya da "denenemedi" yazılır; kalan her satır için ayrı bir `fix` issue'su açılıp bağlantısı eklenir. Ekran görüntüleri yalnızca seed verisiyle alınır.
+Birleşen mobil işlerin gerçek Android telefonda denenmesi. Sonuç sütununa "geçti", "kaldı" ya da "denenemedi" yazılır; kalan her satır için ayrı bir `fix` issue'su açılıp bağlantısı eklenir. Ekran görüntüleri yalnızca seed verisiyle alınır.
 
 ## Ortam
 
@@ -22,7 +22,7 @@ Birleşen mobil işlerin gerçek Android telefonda denenmesi. Tablo henüz doldu
 
 ## Denemeler
 
-Aşağıdaki sonuçlar görevdeki sürümle (`c23ba74`) alındı. Daha önce kişisel yerel sürümle yapılan ilk tur (`996704b`) sayılmadı. 7. satır `adb` ile, "Etkinlikleri tutma" açıkken denendi.
+Aşağıdaki sonuçlar görevdeki sürümle (`c23ba74`) alındı. Daha önce kişisel yerel sürümle yapılan ilk tur (`996704b`) sayılmadı. 7. satır `adb` ile, "Etkinlikleri tutma" açıkken denendi. 12. satır için aynı commit sunucu adresiyle ayrıca derlendi.
 
 | # | Ne denenir | Nasıl | Beklenen | Sonuç | Not |
 | --- | --- | --- | --- | --- | --- |
@@ -35,11 +35,16 @@ Aşağıdaki sonuçlar görevdeki sürümle (`c23ba74`) alındı. Daha önce ki�
 | 7 | Kaybolan fotoğraf (#195) | Geliştirici seçeneklerinde "Etkinlikleri tutma" açık; kamera açıkken uygulama kapanır | Oluşturma ekranında fotoğraf geri gelir ve "önceki çekimden" mesajı görünür. Çöz ekranında gelmez | geçti | Oluşturmada geri geldi, Çöz ekranında gelmedi. Kusur: bulgu 2 |
 | 8 | Yer tarifi (#198) | 101 karakter yazmayı dene | 100'de durur; boş bırakılınca da gönderilebilir | geçti |  |
 | 9 | Form uyarıları (#200) | Boş gönder, sonra alanları düzelt | Düzeltilen alanın uyarısı hemen kalkar | geçti |  |
-| 10 | Dar ekran | En küçük yazı boyutu ve en büyük yazı boyutu | Kategori seçimi ve kartlar taşmaz |  |  |
-| 11 | TalkBack | Giriş, liste, oluşturma ekranlarını TalkBack ile gez | Her düğme ve alan okunur; süs simgesi (#214) okunmaz |  |  |
-| 12 | Bağlantı yok | Uçak modunda bir istek at | Uygulama çökmez, "ulaşılamadı" mesajı (#201 `ApiUnreachable`) |  |  |
+| 10 | Dar ekran | En küçük yazı boyutu ve en büyük yazı boyutu | Kategori seçimi ve kartlar taşmaz | kaldı | En küçük boyutta sorun yok. En büyük boyutta (2.0) kategori düğmelerinde ve liste kartında kelimeler ortadan bölünüyor (bulgu 3). `adb` ile ayarlandı, sonra 1.0'a döndürüldü |
+| 11 | TalkBack | Giriş, liste, oluşturma ekranlarını TalkBack ile gez | Her düğme ve alan okunur; süs simgesi (#214) okunmaz | kaldı | TalkBack açılıp sesli dinlenmedi; yalnızca erişilebilirlik ağacı okundu. Düğme ve alanların adı var; bulgu 4 |
+| 12 | Bağlantı yok | Uçak modunda bir istek at | Uygulama çökmez, "ulaşılamadı" mesajı (#201 `ApiUnreachable`) | geçti | `API_URL=https://192.0.2.1` derlemesi, uçak modu: çökme yok; listede "Bildirimler yüklenemedi", girişte "Sunucu hatası, tekrar deneyin" (mesaj bağlantıdan söz etmiyor) |
 
 ## Bulgular
 
 1. Yeni bildirim formunda "Gönder" düğmesi, en alta kaydırılınca da alttaki sistem gezinme tuşlarının arkasında kalıyor (Android 16, kenardan kenara ekran). Basılabiliyor. `fix` issue'su henüz açılmadı.
 2. Görevli Çöz ekranında çekilip uygulama kapandığı için kaybolan fotoğraf, çıkış yapılıp öğrenci hesabıyla girildikten sonra yeni bildirim formunda "Önceki çekimden kalan fotoğraf eklendi" diye geliyor. Çöz ekranı fotoğrafı geri koymuyor ama bekleyen kaydı da silmiyor. `fix` issue'su henüz açılmadı.
+3. En büyük yazı boyutunda "Temizlik" ve "Güvenlik" düğmeleri, listedeki yer adı ve tarih ortadan bölünüyor ("Temi/zlik", "12.10.202/6"). Kart ortak dosyada (`lib/ortak/`). `fix` issue'su henüz açılmadı.
+4. Ekran okuyucu etiketlerinde "Back", "Tab 1 of 3", "500 characters remaining" İngilizce; oluşturma formundaki seçilen fotoğrafın etiketi yok. `fix` issue'su henüz açılmadı.
+
+Not: 10-12. satırlar ve 7. satır `adb` ile denendi. Denemeler sırasında Samsung Otomatik Engelleyici süresiz kapatıldı; telefonun sahibi geri açacak.
+
