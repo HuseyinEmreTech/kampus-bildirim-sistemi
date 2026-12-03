@@ -48,3 +48,16 @@ Aşağıdaki sonuçlar görevdeki sürümle (`c23ba74`) alındı. Daha önce ki�
 
 Not: 10-12. satırlar ve 7. satır `adb` ile denendi. Denemeler sırasında Samsung Otomatik Engelleyici süresiz kapatıldı; telefonun sahibi geri açacak.
 
+
+## Düzeltmelerin yerel doğrulaması (tur sonrası)
+
+Düzeltmeler yalnızca yerel `fix/238-cihaz-bulgulari` dalındadır (`c5013d6`); `main`'de değildir ve yukarıdaki tablo sonuçlarını değiştirmez. Aynı telefonda, demo derlemesiyle `adb` üzerinden denendi.
+
+| Bulgu | Durum | Telefonda denenen |
+| --- | --- | --- |
+| 1 Gezinme tuşları | Düzeltildi | En büyük yazıda yeni bildirim formunda "Gönder" tuşların üstünde. Çöz ve detay ekranları telefonda ayrıca denenmedi (Çöz için otomatik test var) |
+| 2 Kaybolan fotoğraf | Düzeltildi | Görevli Çöz ekranında "Etkinlikleri saklama" açıkken çekildi; çıkış ve öğrenci girişinden sonra yeni formda fotoğraf çıkmadı. Ayar sonra kapatıldı |
+| 3 Büyük yazı | Düzeltildi | Kategori adları dikey dizilişte bütün; liste kartında yer adı ve tarih bütün. Kart ortak dosyada |
+| 4 Ekran okuyucu | Kısmen | Seçilen fotoğraf "Seçilen fotoğraf" etiketiyle görünüyor. "Back", "Tab 1 of 3", "characters remaining" hâlâ İngilizce; `flutter_localizations` onayı gerekiyor |
+
+Otomatik testler: 216 test ve 13 mimari testi geçti, `flutter analyze --fatal-infos` temiz.
