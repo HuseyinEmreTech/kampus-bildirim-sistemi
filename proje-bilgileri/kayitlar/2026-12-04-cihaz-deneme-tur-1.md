@@ -58,6 +58,6 @@ Düzeltmeler yalnızca yerel `fix/238-cihaz-bulgulari` dalındadır (`c5013d6`);
 | 1 Gezinme tuşları | Düzeltildi | En büyük yazıda yeni bildirim formunda "Gönder" tuşların üstünde. Çöz ve detay ekranları telefonda ayrıca denenmedi (Çöz için otomatik test var) |
 | 2 Kaybolan fotoğraf | Düzeltildi | Görevli Çöz ekranında "Etkinlikleri saklama" açıkken çekildi; çıkış ve öğrenci girişinden sonra yeni formda fotoğraf çıkmadı. Ayar sonra kapatıldı |
 | 3 Büyük yazı | Düzeltildi | Kategori adları dikey dizilişte bütün; liste kartında yer adı ve tarih bütün. Kart ortak dosyada |
-| 4 Ekran okuyucu | Kısmen | Seçilen fotoğraf "Seçilen fotoğraf" etiketiyle görünüyor. "Back", "Tab 1 of 3", "characters remaining" hâlâ İngilizce; `flutter_localizations` onayı gerekiyor |
+| 4 Ekran okuyucu | Düzeltildi | Seçilen fotoğraf "Seçilen fotoğraf" etiketiyle görünüyor; `flutter_localizations` ile (ayrı yerel dal `fix/238-turkce-etiketler`, `b5ad09d`, Hüseyin onayı bekliyor) "Geri", "Sekme 1 / 3", "500 karakter kaldı" okunuyor. Erişilebilirlik ağacından bakıldı, TalkBack sesli dinlenmedi |
 
-Otomatik testler: 216 test ve 13 mimari testi geçti, `flutter analyze --fatal-infos` temiz.
+Otomatik testler: 216 test (Türkçe dil dalında 217) ve 13 mimari testi geçti, `flutter analyze --fatal-infos` temiz.
