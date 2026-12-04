@@ -55,7 +55,7 @@ Düzeltmeler yalnızca yerel `fix/238-cihaz-bulgulari` dalındadır (`c5013d6`);
 
 | Bulgu | Durum | Telefonda denenen |
 | --- | --- | --- |
-| 1 Gezinme tuşları | Düzeltildi | En büyük yazıda yeni bildirim formunda "Gönder" tuşların üstünde. Çöz ve detay ekranları telefonda ayrıca denenmedi (Çöz için otomatik test var) |
+| 1 Gezinme tuşları | Düzeltildi | En büyük yazıda yeni bildirim formunda "Gönder" tuşların üstünde. Çöz ve görevli detay ekranları da denendi: ekran yoğunluğu geçici olarak 600 yapılıp (sonra sıfırlandı) en alta kaydırıldığında son öğe tuşların üstünde. Yalnızca bu uç ayarda Çöz başlığı "Çözüldü işare…" diye kısalıyor ve düğme yazısı iki satıra inip kenara yaklaşıyor; normal yoğunlukta en büyük yazıda sorun yok |
 | 2 Kaybolan fotoğraf | Düzeltildi | Görevli Çöz ekranında "Etkinlikleri saklama" açıkken çekildi; çıkış ve öğrenci girişinden sonra yeni formda fotoğraf çıkmadı. Ayar sonra kapatıldı |
 | 3 Büyük yazı | Düzeltildi | Kategori adları dikey dizilişte bütün; liste kartında yer adı ve tarih bütün. Kart ortak dosyada |
 | 4 Ekran okuyucu | Düzeltildi | Seçilen fotoğraf "Seçilen fotoğraf" etiketiyle görünüyor; `flutter_localizations` ile (ayrı yerel dal `fix/238-turkce-etiketler`, `b5ad09d`, Hüseyin onayı bekliyor) "Geri", "Sekme 1 / 3", "500 karakter kaldı" okunuyor. Erişilebilirlik ağacından bakıldı, TalkBack sesli dinlenmedi |
