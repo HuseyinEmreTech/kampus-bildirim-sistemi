@@ -63,6 +63,7 @@ Projede olan biten her şey bu kayıtlarda tutulur.
 | [25-26 Ekim 2026 - PR inceleme notları](kayitlar/2026-10-26-pr-inceleme-notlari.md) | 21 açık PR'ın inceleme sonucu, kime ne yazıldığı ve gerekçeleri |
 | [1 Kasım 2026 - PR inceleme ve birleştirme turu](kayitlar/2026-11-01-pr-inceleme-ve-birlesme.md) | 40+ PR'ın tek tek incelenmesi, zincir rebase'leri, kurtarma PR'ları ve süreç önlemleri |
 | [1 Kasım 2026 - Görev dağılımı ve dokümantasyon denetimi](kayitlar/2026-11-01-gorev-dagilimi-ve-dokumantasyon-denetimi.md) | Durum tespiti, kararlar, ekip genelinde dokümantasyon denetimi ve herkesten istenenler |
+| [Cihazda deneme, tur 1](kayitlar/2026-12-04-cihaz-deneme-tur-1.md) | Mobil uygulamanın gerçek Android telefonda deneme tablosu (#238): 12 satırın sonuçları ve dört bulgu |
 
 ## Dokümantasyon kuralları
 
