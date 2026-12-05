@@ -36,6 +36,16 @@ class FakePicker implements PhotoPicker {
       PhotoPicked(tinyPng);
 }
 
+/// Android'in kapattığı uygulamadan kalan fotoğrafı veren sahte seçici.
+class LostPhotoPicker implements PhotoPicker, LostPhotoRecovery {
+  @override
+  Future<PhotoPickResult> pick(PhotoSource source) async =>
+      const PhotoPickCancelled();
+
+  @override
+  Future<PickedPhoto?> recoverLostPhoto() async => tinyPng;
+}
+
 class FakeGps implements LocationProvider {
   @override
   Future<GpsResult> current() async =>
@@ -48,7 +58,11 @@ class FakeBuildings implements BuildingsSource {
 }
 
 /// Ekranı bir önceki sayfadan açar; böylece kapanınca geri dönüş görülebilir.
-Future<void> openScreen(WidgetTester tester, ReportCreator creator) async {
+Future<void> openScreen(
+  WidgetTester tester,
+  ReportCreator creator, {
+  PhotoPicker? picker,
+}) async {
   await tester.pumpWidget(
     MaterialApp(
       home: Scaffold(
@@ -59,7 +73,7 @@ Future<void> openScreen(WidgetTester tester, ReportCreator creator) async {
                 builder: (_) => ReportCreateScreen(
                   sources: ReportCreateSources(
                     creator: creator,
-                    photoPicker: FakePicker(),
+                    photoPicker: picker ?? FakePicker(),
                     gps: FakeGps(),
                     buildings: FakeBuildings(),
                   ),
@@ -199,6 +213,27 @@ void main() {
     expect(creator.received, isEmpty);
   });
 
+  testWidgets('errors_clear_whenFieldsFixed_afterFailedSubmit', (tester) async {
+    // Arrange: boş formla gönderilince uyarılar çıkar.
+    await openScreen(tester, FakeReportCreator(const ReportCreated()));
+    await submit(tester);
+    expect(find.text('Açıklama en az 5 karakter olmalı'), findsOneWidget);
+    expect(find.text('Fotoğraf ekleyin'), findsOneWidget);
+    expect(find.text('Kategori seçin'), findsOneWidget);
+
+    // Act: alanlar düzeltilir, yeniden gönderilmez.
+    await tester.tap(find.text('Temizlik'));
+    await tester.enterText(field('Açıklama'), validDescription);
+    await tapVisible(tester, 'Fotoğraf çek');
+    await tapVisible(tester, 'Konumumu al');
+
+    // Assert: uyarılar hemen kalkar.
+    expect(find.text('Açıklama en az 5 karakter olmalı'), findsNothing);
+    expect(find.text('Fotoğraf ekleyin'), findsNothing);
+    expect(find.text('Kategori seçin'), findsNothing);
+    expect(find.textContaining('Konum seçin'), findsNothing);
+  });
+
   testWidgets('showsValidationError_whenLocationMissing', (tester) async {
     final creator = FakeReportCreator(const ReportCreated());
     await openScreen(tester, creator);
@@ -211,5 +246,17 @@ void main() {
       findsOneWidget,
     );
     expect(creator.received, isEmpty);
+  });
+
+  testWidgets('createScreen_restoresLostPhoto', (tester) async {
+    // Arrange / Act: önceki çekimden kalan fotoğraf var, oluşturma açılır.
+    await openScreen(
+      tester,
+      FakeReportCreator(const ReportCreated()),
+      picker: LostPhotoPicker(),
+    );
+
+    // Assert: yalnızca oluşturmada geri konur ve kullanıcıya söylenir.
+    expect(find.text('Önceki çekimden kalan fotoğraf eklendi'), findsOneWidget);
   });
 }
