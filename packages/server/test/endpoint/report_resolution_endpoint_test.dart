@@ -157,6 +157,7 @@ void main() {
     expect(res.statusCode, 400);
     expect((await _errorOf(res))['details'], 'note');
     expect(reports.lastResolve, isNull);
+    expect(photos.deleted, photos.saved);
   });
 
   test('resolve_note500Chars_returns200', () async {
