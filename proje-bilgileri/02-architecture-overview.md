@@ -22,8 +22,8 @@ son-guncelleme: 2026-11-26
 | Fotoğraf depolama | Sunucu diski, veritabanında yol | İlk sürüm için yeterli; canlıda kalıcı disk gerekir |
 | Test | Dart `test` paketi, `mocktail` | Domain ve servis testleri; bir entegrasyon testi |
 | Entegrasyon testi | Gerçek PostgreSQL konteyneri | Sahte veritabanı yerine gerçeği test eder |
-| Konteyner | Podman, podman-compose | Docker yerine; aynı komut ve compose dosyası |
-| Kod kalitesi | `dart analyze`, `flutter analyze`, `dart test --coverage`; Dart taraması için SonarQube Cloud (öneri) | Community'de Dart yok; Cloud denenmedi |
+| Konteyner | Podman + podman-compose **veya** Docker + Docker Compose | Aynı compose dosyaları (`compose.yaml`, `compose.prod.yaml`) ikisinde de çalışır; herkes kendi ortamını seçer |
+| Kod kalitesi | `dart analyze`, `flutter analyze`, `dart test --coverage`; PR'larda SonarQube Cloud | Community'de Dart yok; Cloud kuruldu ve her PR'da tarıyor ([ADR-02](adr/02-kalite-araci-sonarqube-cloud.md)) |
 | Dağıtım | VPS üzerinde compose, HTTPS | Deneme ve demo için |
 
 Paket sürümleri pub.dev üzerinde kontrol edildikten sonra bu tabloya eklenir.
@@ -64,7 +64,7 @@ flowchart LR
     csharp -- "salt okunur SQL" --> db
 ```
 
-- **Mobil ve web** yalnızca çekirdeğin REST API'siyle konuşur; mobil, yanıt sınıflarını `contracts` paketinden okur.
+- **Mobil ve web** yalnızca çekirdeğin REST API'siyle konuşur. `contracts` paketi mobilin okuyacağı yanıt sınıfları için ayrıldı; şu an boş, #94 ile doluyor (diyagramdaki kesikli ok bu yüzden).
 - **Python rapor servisi** çekirdek API'yi görevlinin belirteciyle çağırır ve CSV üretir; veritabanına bağlanmaz.
 - **C# istatistik servisi** veritabanını salt okunur bağlantıyla okur, çekirdeğin erişim belirtecini aynı sırla doğrular.
 
@@ -92,7 +92,7 @@ Zengin domain nesnesi: `private` alanlar, doğrulama `Create` fabrika metodunda;
 ## Dil, kapsam ve bilinçli sadeleştirmeler
 
 - **Ölçek:** ders projesi, tek kampüs, birkaç yüz kullanıcı, canlı demo. Bu ölçekte mikroservis, kuyruk ve önbellek **gereksiz karmaşıklık borcudur** (hocanın ders notları, Gün 06). Mimari sınır: **tek dağıtılabilir backend, katmanlı mimari, tek veritabanı** ([kapsam](01-project-scope.md)).
-- **Dil:** ders "dil ve framework bağlayıcı değil, hâkim olduğunla git" diyor; ancak ürün **tek dilli** (Dart/Flutter) kalır. Farklı dilde katkı, ürünün içine değil **dağıtıma girmeyen araçlara** (test/QA, seed, benchmark, doküman araçları) yönlendirilir. Böylece herkes güçlü olduğu dilde katkı verirken sistem dağıtık karmaşıklığa sürüklenmez.
+- **Dil:** ders "dil ve framework bağlayıcı değil, hâkim olduğunla git" diyor. Başta ürün tek dilli (Dart/Flutter) planlanmıştı ([ADR-03](adr/03-katmanli-mimari-ve-tek-dil.md)); [ADR-04](adr/04-cok-dilli-web-ve-servisler.md) ile karar değişti: **çekirdek Dart'ta sabit, kenarlar çok dilli**. Web istemcisi HTML/CSS/JS, rapor dışa aktarma Python, istatistik C# ile yazıldı. Yan servisler yalnızca okur; transaction gerektiren işler ve kimlik doğrulama çekirdekte kalır. Böylece herkes güçlü olduğu dilde katkı verirken sistem dağıtık karmaşıklığa sürüklenmez.
 - Gerekçe ve karar: [ADR-03](adr/03-katmanli-mimari-ve-tek-dil.md).
 
 ## Uyulacak ilkeler
@@ -115,4 +115,4 @@ Ayrıntı: [API tasarımı](05-api-design.md).
 
 ## Dağıtım
 
-VPS üzerinde `docker-compose.yml` ile backend ve PostgreSQL; fotoğraflar için kalıcı disk; HTTPS. Yapılandırma ve sırlar `.env` ile verilir, repo'ya girmez. Yerelde aynı dosya Podman ile çalışır.
+Canlı ortamda `compose.prod.yaml` ile sunucu ve PostgreSQL (veritabanı dışarıya açılmaz); fotoğraflar için kalıcı disk; HTTPS ayrı iş (#167). Yerel geliştirmede `compose.yaml` yalnızca PostgreSQL'i açar. Yapılandırma ve sırlar `.env` ile verilir, repo'ya girmez. İki dosya da Podman ve Docker ile çalışır. Çalıştırma adımları: [README §10](../README.md#10-kurulum-ve-çalıştırma).
