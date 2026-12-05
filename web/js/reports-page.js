@@ -48,13 +48,14 @@ function goToPage(page) {
 }
 
 async function loadBuildings() {
+  // #160 birleşince bu iki satır kalkar ve seçili bina yeniden adresten okunur.
+  // Liste alınamasa da uygulanır: sunucu süzgeci tanımadığı sürece seçim açık kalmamalı.
+  markBuildingFilterPending(form.buildingId);
+  filters = { ...filters, buildingId: '' };
   const result = await api.listBuildings();
   if (!result.ok) return;
   const buildings = normalizeBuildings(result.data);
   addOptions(form.buildingId, buildings.map((b) => [b.buildingId, b.name]));
-  // #160 birleşince bu iki satır kalkar ve seçili bina yeniden adresten okunur.
-  markBuildingFilterPending(form.buildingId);
-  filters = { ...filters, buildingId: '' };
 }
 
 function start() {
