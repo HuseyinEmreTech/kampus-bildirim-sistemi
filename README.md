@@ -379,7 +379,20 @@ Puanlar ve bulgu günlüğü: [SonarQube puanları](proje-bilgileri/kayitlar/son
 
 ## 14. Yapay zeka kullanımı
 
-**Araçlar:** Claude Code (Claude Haiku 4.5 ve Sonnet 5.x). **Kullanılan Skill'ler:** `obsidian-cli`, `obsidian-bases`, `superpowers:brainstorming`. **Otomatik etkin:** `ponytail`, `using-superpowers`. **Planlanan:** TDD, doğrulama ve inceleme Skill'leri (kodlama aşamasında). **Değerlendirilen:** Graphify (bilgi grafiği), kod oluşunca denenecek.
+Yapay zeka geliştirme, test ve inceleme sırasında araç olarak kullanıldı. Aşağıdaki kayıtlar PR beyanlarından derlendi. Model ve skill adı kaydedilmemişse doğrulanmadı olarak gösterildi.
+
+| Araç ve model | Kim, ne için | Skill ve kanıt |
+| --- | --- | --- |
+| Claude Code, Sonnet 5.5 ve Opus 5.5 | Hüseyin Emre, proje dokümanı ve mimari plan | Skill PR'da belirtilmemiş. [PR #14](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/14) |
+| Claude Code, önceki PR’larda model adı belirtilmemiş; güncel #202’de Sonnet 5.5 | Ertuğrul, atomik üstlenme, EXIF temizleme ve demo verisi | #202’de skill yok; eski PR’larda doğrulanmadı. [PR #202](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/202). [PR #43](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/43), [PR #53](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/53) |
+| OpenCode, DeepSeek V4 Pro / V4.1 Flash ve GLM-5.3 Flash | Hüseyin Emre, Sonar kapsamı, PR inceleme ve süreç | Araç günlüğünde systematic-debugging ve github-code-review. [PR #104](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/104), [PR #158](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/158), [PR #251](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/251) |
+| OpenCode, Kimi K2.7 Code (`kimi-k2.7-code`) | Hüseyin Emre, application use case ve kabul testleri | Skill adı belirtilmemiş. [PR #72](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/72), [PR #73](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/73) |
+| GitHub Copilot / Copilot SDK, gpt-6-luna ve mai-code-2-flash | Müberra, web listesi ve Python CSV servisi | #129 ve #207'de skill yok. [PR #74](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/74), [PR #129](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/129), [PR #207](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/207) |
+| OpenAI Codex, GPT-6 | Kerem, E2E testleri, CI ve demo belgesi | İlk teslimde skill yok; 29–30 Kasım düzeltmelerinde gorev-kontrol. [PR #257](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/257), [PR #258](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/258), [PR #204](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/204), [PR #206](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/206) |
+| Gemini, model adı doğrulanmadı | Çağdaş, sunucu iskeleti ve Sonar kurulumu | [15 Ekim raporu](proje-bilgileri/ekip/raporlar/cagdas3307/2026-10-15.md); skill adı kaydedilmemiş |
+| Claude Code, Opus 5.5; OpenCode GO, DeepSeek V4.1 Flash | Hüseyin Emre, teslim denetimi | gorev-kontrol. [PR #251](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/251) |
+
+Kaynaklar 6 Aralık 2026’da yeniden kontrol edildi. Kimi beyanı #72/#73 ile doğrulandı. Cursor araç kullanımı için kişi/model/iş beyanı bulunamadı; aramadaki “cursor” sayfalama terimi araç kullanımı sayılmadı. Gemini’nin model sürümü eski kayıtta yoktur. Kayıtlı olmayan sürüm ve skill adları tahmin edilmedi.
 
 Çalışma ilkeleri: yapay zekaya proje bağlamı verilir (gereksiz karmaşıklık üretmesin); küçük parçalar istenir; çıktının özeti ve varsayımları önce okunur; sır ve kişisel veri prompt'lara girmez; anlaşılmayan kod projeye alınmaz; yapay zekanın yazdığı test ve ADR taslak sayılır.
 
@@ -396,6 +409,19 @@ Yapılan hatalar ve düzeltmeleri [hata kayıtlarında](proje-bilgileri/kayitlar
 | Çıkarım, kural gibi sunuldu | "Ders söyledi" ile "çıkarım" ayrımı yazılıyor |
 | Doküman bağlantıları kırıktı | Obsidian CLI taramasıyla bulundu ve düzeltildi |
 | Kişisel notların herkese açık repo'da olma riski | Ayrı ve ignore edilen bir klasöre taşındı |
+
+### Teknik zorluklar ve çözümleri
+
+| Zorluk | Çözüm ve doğrulama |
+| --- | --- |
+| İki görevlinin aynı bildirimi üstlenmesi | Koşullu SQL güncellemesi ve yarış testiyle bir üstlenme başarılı, diğeri reddedilir. [PR #43](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/43) |
+| Fotoğraftaki EXIF/GPS ve yön bilgisi | Görüntü çözülüp yeniden kodlanır, EXIF taşınmaz, görünen yön korunur. [PR #53](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/53) |
+| Multipart yüklemenin belleği sınırsız kullanması | Akış okuma ve gövde boyutu sınırı eklenir, büyük istek 413 döner. [PR #118](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/118), [PR #124](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/124) |
+| Yığın PR'ın tabanı silinince çocuğun kapanması | Birleşmeden önce bağımlı PR kontrolü ve ortak geçmiş denetimi eklendi. [PR #158](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/158) |
+| Python CSV ile gerçek sunucunun place alanının farklı olması | Servisin düz place yanıtını okuması düzenlendi ve gerçek çekirdekle test edildi. PR'ın birleşme durumu ayrıca izlenir. [PR #207](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/207) |
+| Eksik detay ucunun yetki testini yanlışlıkla geçirmesi | Diğer öğrenci için 404 kontrolünden önce sahibin 200 yanıtı şart koşuldu. 30 Kasım revizyonunun Actions koşusunda 7/8 geçti; #216 ve #252 birleşmeden main üzerinde kabul tamamlanmadı. [PR #206](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/206) |
+| Dart kaynaklarının SonarCloud taramasından yanlışlıkla dışlanması | Fazla geniş `**/web/**` dışlaması kaldırıldı, `server.dart` taramaya eklendi; 78/83 dosya karşılaştırmasıyla eksikler bulundu. [PR #100](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/100) ve [Sonar kaydı](proje-bilgileri/kayitlar/sonarqube-puanlari.md) |
+| Beş giriş sınırının E2E denemelerini kısıtlaması | Üretim varsayılanı 5 korundu; #257 ayarı başlangıçta doğrular, #204 CI işi 100 değerini Docker’a aktarır. Bu PR’lar henüz birleşmedi. [PR #257](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/257), [PR #204](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/204) |
 
 ## 16. Proje durumu ve yol haritası
 
