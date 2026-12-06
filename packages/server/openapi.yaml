@@ -188,8 +188,11 @@ paths:
         '400':
           description: >
             Zorunlu alan eksik, `latitude`/`longitude` sayı değil, fotoğraf
-            JPEG/PNG değil ya da 5 MB'ı geçiyor, açıklama 5-500 karakter değil
-            (`VALIDATION_ERROR`, `details` alan adı).
+            JPEG/PNG değil ya da 5 MB'ı geçiyor (`VALIDATION_ERROR`, `details`
+            alan adı); açıklama 5-500 karakter değil (`details: description`),
+            kategori geçersiz (`details: category`), `place` 100 karakteri
+            aşıyor (`details: place`) ya da koordinat sonlu bir sayı değil
+            (NaN, sonsuz; `details: location`).
           content:
             application/json:
               schema:
@@ -258,6 +261,14 @@ paths:
       security:
         - bearerAuth: []
       parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/ReportStatus'
+        - name: category
+          in: query
+          schema:
+            $ref: '#/components/schemas/Category'
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PageSize'
       responses:
@@ -350,8 +361,8 @@ paths:
         '400':
           description: >
             Sonuç fotoğrafı yok, JPEG/PNG değil ya da 5 MB'ı geçiyor
-            (`VALIDATION_ERROR`, `details: resolutionPhoto`); not çok uzun
-            (`details: note`).
+            (`VALIDATION_ERROR`, `details: resolutionPhoto`); not 500
+            karakteri aşıyor (`details: note`).
           content:
             application/json:
               schema:
@@ -685,6 +696,7 @@ components:
           description: '`Building` kaynağında zorunlu.'
         place:
           type: string
+          maxLength: 100
           example: B blok 2. kat
         photo:
           type: string
@@ -774,7 +786,8 @@ components:
           description: JPEG ya da PNG, en fazla 5 MB.
         note:
           type: string
-          description: İsteğe bağlı, en fazla 2000 bayt.
+          maxLength: 500
+          description: İsteğe bağlı, en fazla 500 karakter.
           example: Lamba değiştirildi.
 
     ResolveResult:
