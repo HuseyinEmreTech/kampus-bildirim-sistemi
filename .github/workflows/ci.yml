@@ -67,8 +67,7 @@ jobs:
         working-directory: packages/infrastructure
         env:
           DATABASE_URL: postgres://campus:campus_ci@127.0.0.1:${{ job.services.postgres.ports[5432] }}/campus?sslmode=disable&max_connection_count=10
-        # #211 birleşene kadar dosyalar aynı test kimliklerini kullanıyor.
-        run: dart test -t db -j 1
+        run: dart test -t db
       - name: Sunucuyu derle ve başlat
         env:
           PGPORT: ${{ job.services.postgres.ports[5432] }}
