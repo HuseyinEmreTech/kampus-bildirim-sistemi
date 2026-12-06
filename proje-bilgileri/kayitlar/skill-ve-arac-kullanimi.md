@@ -14,7 +14,7 @@ Her hafta hangi Skill'in **nerede, neden** kullanıldığı ve **sonucu** burada
 
 | Araç | Model | Ne için |
 | --- | --- | --- |
-| Claude Code (terminal) | Claude (raporlarda Haiku 4.5, Sonnet 5.x, Opus 5.5) | Kod, test, doküman taslakları, inceleme |
+| Claude Code (terminal) | Claude Sonnet 5.5, Opus 5.5 | Kod, test, doküman taslakları, inceleme |
 | OpenCode (terminal) | DeepSeek V4 Pro / V4.1 Flash; GLM-5.3 Flash; Kimi K2.7 Code (#72/#73) | PR inceleme/birleştirme, doküman, Sonar teşhisi, token sayımı |
 | Gemini | - | İlk sunucu iskeleti ve SonarCloud kurulumu (#19 öncesi) |
 | GitHub Copilot / Copilot SDK | gpt-6-luna; mai-code-2-flash (#207) | Responsive liste ve Python CSV servisi |
@@ -125,7 +125,10 @@ Not: Bu haftanın günlük raporlarında **skill adı** yazılmamış; tablo ara
 | Tarih | Skill / araç | Nerede | Neden | Sonuç | Sorun |
 | --- | --- | --- | --- | --- | --- |
 | 26 Kasım | Claude Code Opus 5.5; OpenCode GO DeepSeek V4.1 Flash; gorev-kontrol | Hüseyin Emre, [PR #251](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/251) | Teslim denetimini belgeleme | Bulgular issue'lara dağıtıldı, doküman düzeltmeleri hazırlandı | Canlıya seed yüklenip yüklenmediği doğrulanmadı |
-| 29 Kasım | Codex GPT-6; gorev-kontrol | Kerem, #210 ve #211 hazırlığı | Giriş sınırı ve paralel DB fixture çakışması | Sunucu 149 test geçti; fixture çakışması testle yakalandı | Kullanıcı Git Bash’te kancalarla gönderdi; #257 ve #258’in güncel CI, Sonar ve Görev adımları başarılı; onay ve birleşme bekleniyor |
+| 29 Kasım | Codex GPT-6; gorev-kontrol | Kerem, #210 ve #211 hazırlığı | Giriş sınırı ve paralel DB fixture çakışması | Sunucu 149 test geçti; fixture çakışması testle yakalandı | Kullanıcı Git Bash’te kancalarla gönderdi; 29 Kasım gönderimi başarılıydı; 6 Aralık güncellemesinde #258 onaylanıp main’e birleşti, #257 inceleme düzeltmesi bekliyor |
+| 25-26 Kasım | OpenCode GO, DeepSeek V4.1 Flash (T3 Code görev devri) | 5 PR incelemesi (#242, #244-247), 6 denetim (#249) | Olgu toplamayı paralel yürütmek; lider yalnızca doğrulasın ve karar versin | 11 ajan raporu geldi; önemli iddialar `gh` ve `git` ile doğrulandı | Ajanlar 3 yanlış bulgu getirdi (#200, #241, #207); doğrulama olmadan gönderilmedi |
+| 25 Kasım | agent-bridge `ask_opencode` | PR incelemesi | OpenCode'u Claude Code'dan çağırmak | Vazgeçildi | 5 dakikalık zaman aşımı, model 2 eşzamanlı istekle sınırlı |
+| 26 Kasım | `gorev-kontrol`, `superpowers:test-driven-development` | #248 | Kontrol betiğindeki iki hatayı önce testle göstermek | Kırmızı 16/2 → yeşil 18/0 | — |
 
 Kimi K2.7 Code: Hüseyin Emre’nin [#72](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/72) ve [#73](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/73) PR beyanlarında doğrulandı; skill adı belirtilmemiştir. Bu kullanım daha eski olduğu için H8-H11’e taşınmadı. Cursor için doğrulanmış araç kullanımı beyanı bulunamadı; Gemini model sürümü eski kayıtta yoktur.
 

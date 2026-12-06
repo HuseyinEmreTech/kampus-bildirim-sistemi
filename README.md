@@ -236,13 +236,28 @@ Sahte örnek veri (5 bina, 2 öğrenci, 2 görevli, 3 bildirim; parola `Demo.123
 podman compose exec -T db psql -U campus -d campus < db/seed/001_ornek.sql
 ```
 
+Sunum için demo verisi (001'in üstüne: 5 bina, 3 öğrenci, 1 görevli, 10 bildirim). Tarihler yükleme anına göredir; sunum günü yüklenirse bildirimler "bugün", "dün" görünür. İki kez çalıştırmak güvenlidir. Bildirimlerin örnek fotoğrafları `db/seed/demo-fotolar/` klasöründedir (gerçek fotoğraf değil, düz renkli "Demo fotoğrafı" resimleri):
+
+```bash
+podman compose exec -T db psql -v ON_ERROR_STOP=1 -U campus -d campus < db/seed/002_demo.sql
+```
+
 Docker kullanan, bu komutlarda `podman` yerine `docker` yazar.
 
 Windows PowerShell `<` işaretini desteklemez (`RedirectionNotSupported` hatası verir). Komutu `cmd /c` içinde çalıştır:
 
 ```powershell
 cmd /c "docker compose exec -T db psql -U campus -d campus < db\seed\001_ornek.sql"
+cmd /c "docker compose exec -T db psql -v ON_ERROR_STOP=1 -U campus -d campus < db\seed\002_demo.sql"
 ```
+
+**Demo verisi yalnızca kendi bilgisayarında ya da yerel ağdaki demoda kullanılır; canlı sunucuya (VPS) yüklenmez.** Demo hesaplarının parolası (`Demo.1234`) bu repoda açık yazıyor; herkese açık bir sunucuda bu parolayla görevli olarak girilebilirdi. Canlıda hesaplar `db/hesap/hesap-ekle.sql` ile ayrı parolalarla açılır (bkz. "Canlıda hesap açmak"). Yerel ağ demosunda (`compose.prod.yaml`) fotoğrafların uygulamada görünmesi için dosyaları sunucunun klasörüne kopyala:
+
+```bash
+docker compose -f compose.prod.yaml cp db/seed/demo-fotolar/. server:/data/files/
+```
+
+Canlıya yanlışlıkla yüklendiyse demo hesapları hemen silinir ya da parolaları değiştirilir.
 
 **Veritabanı yedeği** (ör. demodan önce)
 
@@ -306,7 +321,7 @@ aktarma isteği görevli access token'ı gerektirir.
 
 **Canlı ortam (sunucu + veritabanı konteynerde)**
 
-VPS'te ya da demo bilgisayarında sunucu da konteynerde çalışır. `Dockerfile` sunucuyu tek dosyalık programa derler (imaj yaklaşık 17 MB, içinde kabuk ve kaynak kod yok, root olmayan kullanıcıyla çalışır). `compose.prod.yaml` veritabanını dışarıya açmaz; ona yalnızca sunucu ulaşır.
+VPS'te ya da demo bilgisayarında sunucu da konteynerde çalışır. `Dockerfile` sunucuyu tek dosyalık programa derler (imaj yaklaşık 17 MB, içinde kabuk ve kaynak kod yok, root olmayan kullanıcıyla çalışır). `compose.prod.yaml` veritabanını dışarıya açmaz; ona yalnızca sunucu ulaşır. Sunucu `docker stop` (SIGTERM) ya da Ctrl+C gelince yeni istek almayı bırakır, süren istekleri en çok 5 saniye bekler, veritabanı bağlantılarını kapatıp çıkar.
 
 ```bash
 cp .env.example .env     # iki ayrı güçlü şifre yaz; şifrelerde @ : / ? # kullanma
@@ -320,7 +335,36 @@ docker compose -f compose.prod.yaml up -d --build
 - Sonradan eklenen bir migration yönetici hesabıyla elle uygulanır; yeni tablolara sunucu hesabının izni kendiliğinden verilir:
   `docker compose -f compose.prod.yaml exec -T db psql -U campus -d campus < db/migrations/V5__ornek.sql` (PowerShell'de `cmd /c "..."` içinde).
 
-Fotoğraflar `files` adlı kalıcı diskte (`/data/files`) durur. HTTPS (Caddy) dağıtım kararından sonra eklenecek.
+Fotoğraflar `files` adlı kalıcı diskte (`/data/files`) durur.
+
+**HTTPS (isteğe bağlı, `https` profili)**
+
+Sunucunun önüne Caddy konur: dışarıdan gelen istekleri şifreli (HTTPS) karşılar, içeride sunucuya iletir. Ayarlar `Caddyfile`'dadır.
+
+```bash
+# .env: ALAN_ADI=kampus.example.com (alan adı bu bilgisayarın IP'sini göstermeli)
+# SUNUCU_ADRESI varsayılanı 127.0.0.1: sunucunun 8080'i dışarıya kapalıdır, istekler yalnızca HTTPS'ten gelir
+docker compose -f compose.prod.yaml --profile https up -d --build
+# https://kampus.example.com/health
+```
+
+- Gerçek bir alan adında Caddy, Let's Encrypt sertifikasını kendisi alır ve yeniler; 80 ve 443 portlarının dışarıya açık olması gerekir. `ALAN_ADI=localhost` ise Caddy kendi yerel sertifikasını kullanır; tarayıcı uyarı verir, yalnızca deneme içindir.
+- HTTP'ye gelen istek HTTPS'e yönlendirilir. 6 MB'tan büyük istek (Rule 07: fotoğraf en fazla 5 MB) sunucuya ulaşmadan reddedilir (413).
+- Caddy ağda sabit bir adres alır (`172.29.77.2`) ve sunucuya `TRUSTED_PROXIES` olarak o adres verilir; sunucu `X-Forwarded-For` başlığına yalnızca oradan gelen istekte güvenir. Böylece istek sınırı her kullanıcı için ayrı sayılır (yoksa herkes tek IP görünür ve biri hatalı girişle herkesi kilitleyebilir). Bilgisayarda `172.29.77.0/24` başka bir ağla çakışıyorsa `compose.prod.yaml`'daki subnet, Caddy adresi ve `TRUSTED_PROXIES` birlikte değiştirilir.
+- Sunucunun `8080` portu varsayılan olarak yalnızca `127.0.0.1`'e açılır; HTTPS'i atlayıp doğrudan erişilemez. Profil verilmezse Caddy açılmaz ve sunucuya yalnızca o bilgisayardan `http://localhost:8080` ile ulaşılır. HTTPS olmadan yerel ağdan erişmek (demo) için `.env`'de `SUNUCU_ADRESI=0.0.0.0` yazılır; bu durumda trafik şifresiz gider. Hangi yolun kullanılacağı dağıtım kararına bağlı (hafta 11).
+
+**Canlıda hesap açmak**
+
+Kayıt ekranı yok ve demo seed'i (`Demo.1234`) canlıya yüklenmez; hesaplar `db/hesap/hesap-ekle.sql` ile tek tek açılır. Parola komut satırına yazılmaz, `PAROLA` ortam değişkeninden okunur (en az 10 karakter). Rol `Student` ya da `Staff`. Betik ad (3-100 karakter), e-posta biçimi ve e-postanın daha önce kayıtlı olup olmadığını hesabı açmadan önce denetler; hata olursa parola ve parola özeti ne ekrana ne de veritabanı günlüğüne yazılır (`db/hesap/hesap-ekle-test.sh` bunu sınar).
+
+```bash
+read -rs PAROLA && export PAROLA
+docker compose -f compose.prod.yaml exec -T -e PAROLA db psql -U campus -d campus \
+  -v ad="Zeynep Demir" -v eposta=zeynep@kampus.edu.tr -v rol=Staff < db/hesap/hesap-ekle.sql
+unset PAROLA
+```
+
+PowerShell'de (5.1 dahil): `$p = Read-Host -AsSecureString "Parola"; $env:PAROLA = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($p))`, sonra `Get-Content db\hesap\hesap-ekle.sql | docker compose -f compose.prod.yaml exec -T -e PAROLA db psql -U campus -d campus -v ad="Zeynep Demir" -v eposta=zeynep@kampus.edu.tr -v rol=Staff`, en sonda `Remove-Item Env:PAROLA`.
 
 **Mobil / Web istemci**
 
@@ -388,7 +432,7 @@ Yapay zeka geliştirme, test ve inceleme sırasında araç olarak kullanıldı. 
 | OpenCode, DeepSeek V4 Pro / V4.1 Flash ve GLM-5.3 Flash | Hüseyin Emre, Sonar kapsamı, PR inceleme ve süreç | Araç günlüğünde systematic-debugging ve github-code-review. [PR #104](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/104), [PR #158](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/158), [PR #251](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/251) |
 | OpenCode, Kimi K2.7 Code (`kimi-k2.7-code`) | Hüseyin Emre, application use case ve kabul testleri | Skill adı belirtilmemiş. [PR #72](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/72), [PR #73](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/73) |
 | GitHub Copilot / Copilot SDK, gpt-6-luna ve mai-code-2-flash | Müberra, web listesi ve Python CSV servisi | #129 ve #207'de skill yok. [PR #74](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/74), [PR #129](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/129), [PR #207](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/207) |
-| OpenAI Codex, GPT-6 | Kerem, E2E testleri, CI ve demo belgesi | İlk teslimde skill yok; 29–30 Kasım düzeltmelerinde gorev-kontrol. [PR #257](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/257), [PR #258](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/258), [PR #204](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/204), [PR #206](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/206) |
+| Claude, Sonnet 5.5 (25 Ekim raporu); OpenAI Codex, GPT-6 | Kerem, E2E testleri, CI ve demo belgesi | Claude kullanımı [PR #132](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/132) ve [25 Ekim raporunda](proje-bilgileri/ekip/raporlar/KeremC23/2026-10-25.md) kayıtlı; model adı Sonnet 5.5 rapordan alınmıştır, Claude arayüzü kaydedilmemiştir. İlk teslimde skill yok; 29–30 Kasım düzeltmelerinde gorev-kontrol. [PR #257](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/257), [PR #258](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/258), [PR #204](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/204), [PR #206](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/206) |
 | Gemini, model adı doğrulanmadı | Çağdaş, sunucu iskeleti ve Sonar kurulumu | [15 Ekim raporu](proje-bilgileri/ekip/raporlar/cagdas3307/2026-10-15.md); skill adı kaydedilmemiş |
 | Claude Code, Opus 5.5; OpenCode GO, DeepSeek V4.1 Flash | Hüseyin Emre, teslim denetimi | gorev-kontrol. [PR #251](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/251) |
 
