@@ -1,7 +1,7 @@
 ---
 title: Campus Report - Proje Dokümantasyonu
 durum: Taslak
-son-guncelleme: 2026-12-02
+son-guncelleme: 2026-12-06
 ---
 
 # Campus Report: Proje Dokümantasyonu
@@ -52,6 +52,7 @@ Projede olan biten her şey bu kayıtlarda tutulur.
 | Kayıt | Ne tutulur |
 | --- | --- |
 | [Haftalık kayıtlar](haftalik/00-haftalik-index.md) | Haftanın proje kararları, teknoloji yığını değişiklikleri, gün gün yapılanlar |
+| [Katkı raporu](ekip/katki-raporu.md) | Her üyenin modülleri, PR ve test sayıları, yapay zeka araçları; 3-24 Kasım boşluğunun açıklaması |
 | Günlük raporlar ([Hüseyin](ekip/huseyinemretech.md#raporlar), [Ertuğrul](ekip/ertrlpkdmr.md#raporlar), [Çağdaş](ekip/cagdas3307.md#raporlar), [Yusuf](ekip/yusufekenel.md#raporlar), [Fatma](ekip/muberrayener.md#raporlar), [Emir](ekip/emirkerem.md#raporlar)) | Her üyenin çalıştığı her gün: ne yaptı, ne yapamadı, ne değişti, neyi neden seçti; katkı raporunun kaynağı |
 | [Teknoloji değişiklikleri](kayitlar/teknoloji-degisiklikleri.md) | Yığına giren, değişen ve elenen her şey |
 | [Hata kayıtları](kayitlar/hata-kayitlari.md) | Yapay zekanın ve bizim yaptığımız hatalar, düzeltmeler, dersler |
