@@ -64,7 +64,7 @@ jobs:
       - name: Flutter testleri
         working-directory: packages/app
         run: flutter test
-  # #250: C# servisinin testleri her PR'da çalışır; kırmızıysa PR kırılır.
+  # #250: C# servisinin testleri her PR'da çalışır; kırmızıysa lider birleştirmez.
   rapor-istatistik:
     name: C# rapor-istatistik
     runs-on: ubuntu-latest

@@ -1,7 +1,7 @@
 ---
 title: SonarQube Puanları ve Bulgu Çözüm Günlüğü
 durum: Güncel
-son-guncelleme: 2026-11-26
+son-guncelleme: 2026-12-06
 ---
 
 # SonarQube Puanları ve Bulgu Çözüm Günlüğü
@@ -36,10 +36,12 @@ kapısı sonucu **ilk CI taramasına kadar doğrulanmadı**.
 
 | İş | Ne yapar | Kırmızı olunca |
 | --- | --- | --- |
-| `C# rapor-istatistik` | `services/rapor-istatistik` içinde `dotnet test RaporIstatistik.slnx` (.NET 10) | PR kırılır |
-| `Web testleri` | `web/` küçük bir HTTP sunucusundan verilir, `web/tests/index.html` başsız Chrome'da açılır; sonuç `data-result` alanından (`pass` / `fail`) okunur | PR kırılır |
+| `C# rapor-istatistik` | `services/rapor-istatistik` içinde `dotnet test RaporIstatistik.slnx` (.NET 10) | Lider birleştirmez |
+| `Web testleri` | `web/` küçük bir HTTP sunucusundan verilir, `web/tests/index.html` başsız Chrome'da açılır; sonuç `data-result` alanından (`pass` / `fail`) okunur | Lider birleştirmez |
 
-Web işi yerelde iki yönde denendi: testler geçince 16/16 ve çıkış 0, bir test bilerek bozulunca 15/16 ve çıkış 1. CI'daki ilk çalıştırmanın sonucu PR'da.
+İki iş de şimdilik zorunlu kontrol değil (zorunlu olan yalnızca SonarCloud); kırmızıyken birleşme teknik olarak engellenmiyor, lider birleştirmiyor. Lider bu iki işi zorunlu kontrollere ekleyecek (6 Aralık, #253 incelemesi).
+
+Web test sayfasında 16 test var (#250'de 17 yazıyordu; doğru sayı 16, CI'da da 16/16). Web işi yerelde iki yönde denendi: testler geçince 16/16 ve çıkış 0, bir test bilerek bozulunca 15/16 ve çıkış 1. CI'daki ilk çalıştırmanın sonucu PR'da.
 
 **C# Sonar dışında, çünkü** SonarQube Cloud C# kodunu yalnızca SonarScanner for .NET ile (`begin` → `dotnet build` → `end`) analiz ediyor. Bizim taramamız ise `sonarqube-scan-action` ile Dart, Python ve web kodunu tek proje anahtarında analiz ediyor. Bakılan iki yol:
 
