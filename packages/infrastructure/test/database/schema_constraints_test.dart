@@ -10,10 +10,10 @@ import 'package:postgres/postgres.dart' show ServerException;
 import 'package:test/test.dart';
 
 // Seed ve diğer test dosyalarıyla çakışmayan sabit kimlikler.
-const _student = 'a0000000-0000-4000-8000-0000000000f1';
-const _staff = 'a0000000-0000-4000-8000-0000000000f2';
-const _report = 'c0000000-0000-4000-8000-0000000000f2';
-const _emailCheckUser = 'a0000000-0000-4000-8000-0000000000f3';
+const _student = 'a2110000-0000-4000-8000-0000000000f1';
+const _staff = 'a2110000-0000-4000-8000-0000000000f2';
+const _report = 'c2110000-0000-4000-8000-0000000000f2';
+const _emailCheckUser = 'a2110000-0000-4000-8000-0000000000f3';
 
 // Rule 07: 5 MB.
 const _maxPhotoBytes = 5 * 1024 * 1024;
