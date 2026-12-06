@@ -47,6 +47,7 @@ services:
       # bu adresten gelen istekte güvenir; yoksa HTTPS açıkken bütün kullanıcılar Caddy'nin
       # IP'sinden gelmiş görünür ve istek sınırı hepsi için ortak dolar.
       TRUSTED_PROXIES: ${TRUSTED_PROXIES:-172.29.77.2}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
     volumes:
       # Yüklenen fotoğraflar; konteyner silinse de kalır.
       - files:/data/files

@@ -1,7 +1,7 @@
 ---
 title: API Tasarımı
 durum: Taslak
-son-guncelleme: 2026-11-25
+son-guncelleme: 2026-12-06
 ---
 
 # API Tasarımı
@@ -18,6 +18,7 @@ Makinenin okuyabileceği tanım: `packages/server/openapi.yaml` (OpenAPI 3). Gö
 | --- | --- | --- | --- |
 | `/api/auth/login` | POST | Herkes | Giriş yapar; erişim ve yenileme belirteci döner |
 | `/api/auth/refresh` | POST | Herkes | Yenileme belirteciyle yeni belirteç çifti alır; eski belirteç iptal olur |
+| `/api/auth/logout` | POST | Yenileme belirtecine sahip istemci | Gönderilen yenileme oturumunu iptal eder; gövdesiz `204` |
 | `/api/reports` | POST | Öğrenci | Yeni bildirim (fotoğraf, konum, kategori, açıklama) |
 | `/api/reports` | GET | Görevli | Sayfalı liste; `status`, `category`, `assignee`, `page`, `pageSize` |
 | `/api/me/reports` | GET | Öğrenci | Kendi bildirimleri, sayfalı |
@@ -88,6 +89,12 @@ curl -X POST "http://localhost:8080/api/auth/refresh" \
 ```
 
 Yanıt girişle aynı biçimdedir. Kullanılan yenileme belirteci iptal edilir; aynı belirteç ikinci kez gönderilirse `401 UNAUTHORIZED`.
+
+### Çıkış
+
+`POST /api/auth/logout`, JSON gövdesi: `{"refreshToken":"<yenileme-belirteci>"}`. Erişim Authorization başlığı gerekmez; yalnızca gövdede gönderilen belirtecin özeti iptal edilir. Başarılı, tekrarlanan ve bilinmeyen belirteç istekleri `204` döner; eksik veya metin olmayan belirteç `400 VALIDATION_ERROR` döner. Sonraki yenileme `401 UNAUTHORIZED` olur. Erişim JWT'si kalan ömrü boyunca geçerlidir. Ayrıntılar: [Güvenlik sınırları](06-security-and-privacy.md).
+
+Python rapor servisinin geçersiz filtreleri de ortak `error.code/message/details` zarfında `400 VALIDATION_ERROR` döner; ham doğrulama girdileri yanıta eklenmez.
 
 ### Bildirim oluştur
 

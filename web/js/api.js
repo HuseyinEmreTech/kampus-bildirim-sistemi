@@ -74,6 +74,14 @@ export function createApiClient({ baseUrl, store, fetchFn = window.fetch.bind(wi
       if (result.ok) store.save(result.data);
       return result;
     },
+    async logout() {
+      const refreshToken = store.refreshToken();
+      store.clear();
+      if (!refreshToken) return { ok: true, data: null };
+      return toResult(await send('/api/auth/logout', {
+        method: 'POST', body: { refreshToken }, auth: false,
+      }));
+    },
     listReports(filters) {
       return authorized(`/api/reports?${reportQuery(filters)}`);
     },

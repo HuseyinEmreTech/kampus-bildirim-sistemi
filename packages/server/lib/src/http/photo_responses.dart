@@ -18,5 +18,9 @@ Response photoRejected(PhotoError reason, String field) => switch (reason) {
     'Fotoğraf 5 MB\'ı geçemez.',
     field,
   ),
+  PhotoError.pixelLimitExceeded => validationError(
+    'Fotoğraf piksel sınırını aşıyor.',
+    field,
+  ),
   PhotoError.invalidReportId => validationError('Kimlik geçersiz.', 'id'),
 };

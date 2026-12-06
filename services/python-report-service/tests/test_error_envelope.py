@@ -1,7 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app.main import app
+from app.main import app, get_core_client
 from app.settings import Settings, get_settings
 
 
@@ -42,3 +42,23 @@ def test_missing_route_returns_project_error():
         response = client.get('/missing')
     assert response.status_code == 404
     assert response.json()['error']['code'] == 'NOT_FOUND'
+
+
+def test_openapi_documents_400_instead_of_default_422():
+    with TestClient(app) as client:
+        schema = client.get('/openapi.json').json()
+    responses = schema['paths']['/api/reports/export']['get']['responses']
+    assert '400' in responses
+    assert '422' not in responses
+
+
+def test_internal_error_does_not_leak_exception():
+    def broken_client():
+        raise RuntimeError('private-test-diagnostic')
+    app.dependency_overrides[get_core_client] = broken_client
+    with TestClient(app, raise_server_exceptions=False) as client:
+        response = client.get('/api/reports/export',
+                              headers={'Authorization': 'Bearer fake-token'})
+    assert response.status_code == 500
+    assert response.json()['error']['code'] == 'INTERNAL_ERROR'
+    assert 'private-test-diagnostic' not in response.text

@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../shared/api/api_client.dart';
+
 import '../data/session.dart';
 import '../data/session_store.dart';
 
@@ -8,9 +10,10 @@ import '../data/session_store.dart';
 /// Token'ın geçerliliğine sunucu karar verir: kayıtlı oturum varsa girişli
 /// sayılır, ilk istekte 401 gelirse [signOut] çağrılır.
 class AuthController extends ChangeNotifier {
-  AuthController(this._store);
+  AuthController(this._store, {required ApiClient api}) : _api = api;
 
   final SessionStore _store;
+  final ApiClient _api;
   Session? _session;
 
   Session? get session => _session;
@@ -29,8 +32,12 @@ class AuthController extends ChangeNotifier {
   }
 
   Future<void> signOut() async {
+    final refreshToken = _session?.refreshToken;
     await _store.clear();
     _session = null;
     notifyListeners();
+    if (refreshToken != null) {
+      await _api.postJson('/api/auth/logout', {'refreshToken': refreshToken});
+    }
   }
 }

@@ -30,6 +30,15 @@ void main() {
     expect(TokenService(testJwtConfig).verifyAccessToken(token), isNull);
   });
 
+  test('verifyRefresh_missingExp_returnsUnauthorized', () {
+    final token = JWT(
+      <String, Object?>{},
+      subject: studentId,
+      issuer: 'campus-report',
+    ).sign(SecretKey(testRefreshSecret), algorithm: JWTAlgorithm.HS256);
+    expect(TokenService(testJwtConfig).verifyRefreshToken(token), isNull);
+  });
+
   test('securityHeaders_doNotExposeServer', () async {
     final app = const Pipeline()
         .addMiddleware(securityHeaders())
@@ -114,5 +123,45 @@ void main() {
       );
       expect(response.headers, isNot(contains('access-control-allow-origin')));
     }
+  });
+
+  test('logout_invalidBody_returnsValidationError', () async {
+    final app = AuthEndpoints(
+      AuthService(
+        users: FakeUsers(),
+        sessions: FakeSessions(),
+        tokens: TokenService(testJwtConfig),
+        hasher: PasswordHasher(cost: 4),
+      ),
+    ).router.call;
+    for (final body in [
+      null,
+      <String, Object?>{},
+      {'refreshToken': 123},
+      {'refreshToken': ''},
+    ]) {
+      final response = await app(
+        Request(
+          'POST',
+          Uri.parse('http://local.test/api/auth/logout'),
+          headers: {'content-type': 'application/json'},
+          body: jsonEncode(body),
+        ),
+      );
+      expect(response.statusCode, 400);
+      final json = jsonDecode(await response.readAsString()) as Map;
+      expect((json['error'] as Map)['code'], 'VALIDATION_ERROR');
+    }
+  });
+
+  test('logout_unknownToken_idempotent', () async {
+    final auth = AuthService(
+      users: FakeUsers(),
+      sessions: FakeSessions(),
+      tokens: TokenService(testJwtConfig),
+      hasher: PasswordHasher(cost: 4),
+    );
+    await auth.logout('unknown-test-token');
+    await auth.logout('unknown-test-token');
   });
 }
