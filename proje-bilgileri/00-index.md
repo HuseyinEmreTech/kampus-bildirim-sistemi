@@ -1,7 +1,7 @@
 ---
 title: Campus Report - Proje Dokümantasyonu
 durum: Taslak
-son-guncelleme: 2026-11-30
+son-guncelleme: 2026-12-06
 ---
 
 # Campus Report: Proje Dokümantasyonu
@@ -42,6 +42,7 @@ Kampüs sorun bildirim sistemi. Öğrenci kampüste gördüğü sorunu fotoğraf
 | - | [ADR-02: Kod kalitesi aracı](adr/02-kalite-araci-sonarqube-cloud.md) | SonarQube Cloud ve yerel analiz kararı, karşılaştırma matrisi | Önerildi |
 | - | [ADR-03: Katmanlı mimari ve tek dilli ürün](adr/03-katmanli-mimari-ve-tek-dil.md) | Ürün tek dil; esneklik dağıtıma girmeyen araçlarda; çok dilli ürün reddi | Yerini ADR-04 aldı (kısmen) |
 | - | [ADR-04: Çok dilli yüzeyler](adr/04-cok-dilli-web-ve-servisler.md) | Çekirdek Dart; web HTML/JS, Python ve C# servisleri; neden ve riskler | Önerildi |
+| - | [ADR-06: Demo ve canlı ortam](adr/06-demo-ve-canli-ortam.md) | VPS varsa Caddy ile HTTPS, yoksa yerel ağ demosu; demo verisi canlıya yüklenmez, hesaplar betikle açılır | Önerildi (taslak) |
 | - | [ADR şablonu](adr/00-adr-template.md) | ADR yazma kuralı | Şablon |
 | - | [Demo senaryosu ve elle kabul turu](ekip/demo-senaryosu.md) | 10 dakikalık akış ve USR 01–07 doğrulaması | Taslak |
 
@@ -105,7 +106,8 @@ Bu dokümanların güncel kalması projenin bir parçasıdır.
 | Hesap oluşturma | İlk sürümde seed veri, kayıt ekranı yok | Öneri |
 | Dart için kalite aracı | SonarQube Cloud Free ve yerel `dart analyze` ([ADR-02](adr/02-kalite-araci-sonarqube-cloud.md)) | Hoca görüşü bekleniyor |
 | Web yüzeyi | HTML/JS istemcisi (`web/`); `lib/web/` Flutter Web dondurulur | Öneri ([plan](planlar/2026-11-01-kalan-isler.md)) |
-| Demo verisi canlı ortamda | Yüklenmez. Demo yerel ağda ve seed verisiyle yapılır; canlıda hesaplar `db/hesap/hesap-ekle.sql` ile açılır. Neden: seed parolası açık repoda yazılı, herkese açık sunucuda bu parolayla görevli hesabı olması herkesin görevli olarak girebilmesi demek | Kabul (24 Kasım, #202/#203 yorumları) |
+| Demo verisi canlı ortamda | Yüklenmez. Demo yerel ağda ve seed verisiyle yapılır; canlıda hesaplar `db/hesap/hesap-ekle.sql` ile açılır. Neden: seed parolası açık repoda yazılı, herkese açık sunucuda bu parolayla görevli hesabı olması herkesin görevli olarak girebilmesi demek | Kabul (24 Kasım, #202/#203 yorumları); gerekçe: [ADR-06](adr/06-demo-ve-canli-ortam.md) |
+| Canlı ortamda HTTPS | VPS ve alan adı varsa Caddy ile HTTPS; yoksa yerel ağda HTTPS'siz demo | Öneri ([ADR-06](adr/06-demo-ve-canli-ortam.md)); VPS var mı doğrulanmadı |
 | Web JS için Sonar kapsamı | `web/js/**` kapsam ölçümünden çıkarıldı; kod kokusu ve güvenlik taraması sürüyor. Neden: web testleri tarayıcıda koşuyor, LCOV üretmiyor; kapsam hep %0 görünüyor ve 20 satırı aşan her web PR'ı zorunlu kontrolü kırıyordu | Kabul ([#208](kayitlar/teknoloji-degisiklikleri.md)) |
 | E2E işinin zorunlu kontrol olması | #204 birleşip birkaç kez yeşil koştuktan sonra `E2E (PostgreSQL 16)` zorunlu kontrollere eklenir. Neden: zorunlu değilse kırmızı E2E birleşmeyi durdurmaz | Öneri |
 | Bilgi grafiği aracı (Graphify) | Kod oluşunca ayrı branch'te denenecek | Değerlendiriliyor |

@@ -1,7 +1,7 @@
 ---
 title: E2E Test ve Demo Rehberi
 durum: Güncel
-son-guncelleme: 2026-11-30
+son-guncelleme: 2026-12-06
 ---
 
 # E2E Test ve Demo Rehberi
@@ -38,16 +38,18 @@ Git Bash'te, temiz demo kurulumu için:
 cp .env.example .env
 # .env içinde POSTGRES_DB=campus ve POSTGRES_USER=campus kullan.
 # POSTGRES_PASSWORD, APP_DB_PASSWORD ve iki farklı JWT sırrını doldur.
-SERVER_PORT=127.0.0.1:8080 docker compose -p campus-demo -f compose.prod.yaml up -d --build
+SUNUCU_ADRESI=127.0.0.1 docker compose -p campus-demo -f compose.prod.yaml up -d --build
 docker compose -p campus-demo -f compose.prod.yaml exec -T db \
   psql -U campus -d campus -v ON_ERROR_STOP=1 < db/seed/001_ornek.sql
 ```
 
 `compose.prod.yaml` burada yalnızca sunucuyla veritabanını birlikte kurmak için, **ayrı yerel proje adıyla** kullanılır. Açık demo parolaları canlıya yüklenmez. Seed komutu temiz demo veritabanına bir kez uygulanır; hata oluşursa devam edilmez. `.env` commit'e girmez.
 
-`http://127.0.0.1:8080/health` yanıtı `OK` olmalı. Android telefondan yerel ağ provasında sunucunun LAN adresi kullanılır ve compose başlatırken `SERVER_PORT=8080` seçilir; bu kurulum internetten erişilebilir yapılmaz.
+`http://127.0.0.1:8080/health` yanıtı `OK` olmalı. Android telefondan yerel ağ provasında sunucunun LAN adresi kullanılır ve compose başlatırken `SUNUCU_ADRESI=0.0.0.0` seçilir; bu kurulum internetten erişilebilir yapılmaz.
 
 Sahte hesaplar: `ayse@ornek.edu`, `mehmet@ornek.edu` (Student), `zeynep@ornek.edu`, `ali@ornek.edu` (Staff). Ortak parola yalnızca demo içindir: `Demo.1234`.
+
+> **Yalnızca kendi bilgisayarında.** Bu adımlar yerel deneme içindir. Canlı sunucuya (VPS) seed **yüklenmez**: demo parolası bu repoda açık yazıyor, yani canlıda herkes `zeynep@ornek.edu` ile görevli olarak girebilir. Canlıda hesaplar hesap açma betiğiyle, her biri ayrı parolayla açılır (#203). Canlıya yanlışlıkla yüklendiyse demo hesapları hemen silinir ya da parolaları değiştirilir.
 
 ## 4. Testleri çalıştırma
 
@@ -55,7 +57,7 @@ Sahte hesaplar: `ayse@ornek.edu`, `mehmet@ornek.edu` (Student), `zeynep@ornek.ed
 E2E_BASE_URL=http://127.0.0.1:8080 python -m pytest test/e2e -v
 ```
 
-Testler yeni bildirimler ekler. Sunucu dakikada varsayılan beş giriş kabul eder. Oturumlar test süresince hesap başına saklanır; yerelde art arda koşular arasında bir dakika bekle veya yalnızca test sunucusunu yeniden başlat. [#210](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/210) ayarı bulunan sunucuda test/demo sürecine `LOGIN_RATE_LIMIT_PER_MINUTE=100` verilebilir; canlı varsayılanı değiştirilmez.
+Testler yeni bildirimler ekler. Sunucu dakikada varsayılan beş giriş kabul eder. Oturumlar test süresince hesap başına saklanır; yerelde art arda koşular arasında bir dakika bekle veya yalnızca test sunucusunu yeniden başlat. [#210](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/210) ayarı bulunan sunucuda yalnızca `dart run` ile doğrudan açılan test sunucusuna `LOGIN_RATE_LIMIT_PER_MINUTE=100` verilebilir; compose bu değişkeni aktarmıyor; canlı varsayılanı değiştirilmez.
 
 ## 5. Beklenen sonuç
 

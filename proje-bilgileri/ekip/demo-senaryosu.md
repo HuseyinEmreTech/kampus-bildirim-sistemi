@@ -15,9 +15,10 @@ Android turu için ayrıca gerçek giriş/kabuk [#170](https://github.com/Huseyi
 ## Hazırlık
 
 - Demo yerel ağda yapılır, seed verisi canlıya yüklenmez. Kerem demo ortamını açar, `/health` yanıtını kontrol eder ve [test rehberine](test-rehberi.md#3-sunucu-ve-demo-verisi) göre `001_ornek.sql` verisini yükler. APK ve web aynı test sunucusuna bağlanır.
-- Yerel ağda `http://` kullanılacaksa Android **debug APK** hazırlanır: `packages/app` klasöründe `flutter build apk --debug --dart-define=API_URL=http://<bilgisayarin-ip>:8080`. Yayın (release) APK'sı açık metin HTTP'ye bağlanmaz; release denemesinde [#203](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/203) kapsamındaki HTTPS adresi kullanılır. Seed verisi HTTPS/canlı ortama yüklenmez.
+- Yerel ağda `http://` kullanılacaksa Android **debug APK** hazırlanır: `packages/app` klasöründe `flutter build apk --debug --dart-define=API_URL=http://<bilgisayarin-ip>:8080`. **Bu komut, mobil giriş noktası #170 ile gerçek sunucuya bağlanıp API_URL ayarını okumaya başladığında kullanılabilir; mevcut main sürümü yer tutucu ekranı derler.** Yayın (release) APK'sı açık metin HTTP'ye bağlanmaz; release denemesinde [#203](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/203) kapsamındaki HTTPS adresi kullanılır. Seed verisi HTTPS/canlı ortama yüklenmez.
 - Kerem APK'yı Android telefonda öğrenci olarak, Murat web'i görevli olarak açar. İkinci öğrenci ve ikinci görevli için ayrı tarayıcı sekmesi kullanılır. Web oturumu sekmeye özel sessionStorage içinde tutulur.
 - Öğrenciler `mehmet@ornek.edu` ve `ayse@ornek.edu`. Görevliler `zeynep@ornek.edu` ve `ali@ornek.edu`. Yalnızca test rehberindeki ortak demo parolası kullanılır.
+- Varsayılan giriş sınırı IP başına dakikada beştir. Dört hesapla girişten sonra bir yanlış parola da sınırı doldurur; giriş hatası veya 429 olursa yeniden denemeden önce bir dakika bekle.
 - Bildirim ve çözüm için önceden hazırlanmış iki sahte PNG kullanılır. Uygulama kamera açarsa yalnızca yapay örneği çerçevele. Ekran kaydına kişisel bildirim, dosya, erişim anahtarı veya gerçek kullanıcı verisi girmez.
 
 ## 10 dakikalık akış
