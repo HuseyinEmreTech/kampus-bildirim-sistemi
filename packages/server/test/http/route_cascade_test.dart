@@ -20,7 +20,9 @@ import '../support/fake_repositories.dart';
 import '../support/test_values.dart';
 
 // Uçlar bin/server.dart'taki sırayla zincirlenir; bir ucun kendi 404'ü
-// sıradaki router'a geçip düz metne dönüşmemeli (#230).
+// sıradaki router'a geçip düz metne dönüşmemeli (#230). Her test ucun kendi
+// mesajını bekler: düzeltme kaldırılırsa 404 zincirin sonuna düşer ve
+// "Adres bulunamadı." döner, test kırılır.
 const otherStudentId = 'a0000000-0000-4000-8000-000000000002';
 const missingId = 'c0000000-0000-4000-8000-000000000999';
 const othersNotificationId = 'd0000000-0000-4000-8000-000000000002';
@@ -77,7 +79,7 @@ void main() {
   test('unknownBuilding_returnsJson404', () async {
     final res = await app(_request('GET', 'api/buildings/$missingId'));
 
-    await _expectJson404(res);
+    await _expectJson404(res, 'Bina bulunamadı.');
   });
 
   test('assignMissingReport_returnsJson404', () async {
@@ -85,7 +87,7 @@ void main() {
       _request('PUT', 'api/reports/$missingId/assignment', token: staffToken),
     );
 
-    await _expectJson404(res);
+    await _expectJson404(res, 'Kayıt bulunamadı.');
   });
 
   test('markReadOthersNotification_returnsJson404', () async {
@@ -93,13 +95,22 @@ void main() {
       _request('PUT', 'api/me/notifications/$othersNotificationId/read'),
     );
 
-    await _expectJson404(res);
+    await _expectJson404(res, 'Bildirim bulunamadı.');
   });
 
   test('unknownRoute_returnsJson404', () async {
     final res = await app(_request('GET', 'api/olmayan-adres'));
 
-    await _expectJson404(res);
+    await _expectJson404(res, 'Adres bulunamadı.');
+  });
+
+  test('otherStudentsReport_returnsJson404', () async {
+    final report = newReport(otherStudentId);
+    reports.stored = report;
+
+    final res = await app(_request('GET', 'api/reports/${report.id.value}'));
+
+    await _expectJson404(res, 'Kayıt bulunamadı.');
   });
 }
 
@@ -109,8 +120,9 @@ Request _request(String method, String path, {String? token}) => Request(
   headers: {'authorization': 'Bearer ${token ?? studentToken}'},
 );
 
-Future<void> _expectJson404(Response res) async {
+Future<void> _expectJson404(Response res, String message) async {
   expect(res.statusCode, 404);
   final body = jsonDecode(await res.readAsString()) as Map<String, Object?>;
   expect(body['error'], containsPair('code', 'NOT_FOUND'));
+  expect(body['error'], containsPair('message', message));
 }
