@@ -332,6 +332,17 @@ void main() {
       expect(results, unorderedEquals([true, false]));
     });
 
+    test('delete_manySameFileAtOnce_onlyOneDeletes', () async {
+      for (var round = 0; round < 30; round++) {
+        final saved = await savePng();
+        final results = await Future.wait(
+          List.generate(50, (_) => storage.delete(saved.photo.url)),
+        );
+        expect(results.where((deleted) => deleted), hasLength(1));
+        expect(await storage.openRead(saved.photo.url), isNull);
+      }
+    });
+
     test('delete_unknownFile_returnsFalse', () async {
       expect(
         await storage.delete('/files/$_reportId/${'0' * 32}.jpg'),
