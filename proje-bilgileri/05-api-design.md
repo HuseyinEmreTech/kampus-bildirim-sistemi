@@ -203,6 +203,8 @@ Hiç bildirim yoksa `items` boş dizi, `unreadCount` 0 döner. Yalnızca öğren
 }
 ```
 
+`place` alanı boş olabileceği için liste yanıtlarında `null` dönebilir.
+
 `GET /api/reports/{id}` yanıtında aynı temel bildirim alanlarına `history` eklenir. Her geçmiş öğesinde `status`, `changedAt` ve nullable `note` bulunur. Bildirim çözüldüyse `resolutionPhotoUrl` ve `resolutionNote` da bulunur.
 
 ```json
@@ -237,6 +239,8 @@ Hiç bildirim yoksa `items` boş dizi, `unreadCount` 0 döner. Yalnızca öğren
 ### Bildirim detayı
 
 `GET /api/reports/{id}` (öğrenci yalnızca kendi bildirimini, görevli hepsini görür; Rule 01): `reportId`, `category`, `description`, `status`, `place`, `buildingName`, `photoUrl`, `createdAt` ve eskiden yeniye `history: [{ "status", "changedAt", "note" }]`. Bildirim çözüldüyse ayrıca `resolutionPhotoUrl` ve `resolutionNote`. Kimlik UUID değilse, bildirim yoksa ya da öğrencinin değilse `404 NOT_FOUND` (öğrenci başkasının bildiriminin var olup olmadığını öğrenemez).
+
+`place` alanı boş olabilir ve bu nedenle bu uçta da `null` dönebilir.
 
 ```json
 {

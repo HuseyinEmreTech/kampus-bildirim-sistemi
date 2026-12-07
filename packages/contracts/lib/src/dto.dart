@@ -79,7 +79,7 @@ class ReportListItemDto {
   final String category;
   final String description;
   final String status;
-  final String place;
+  final String? place;
   final String? buildingName;
   final String? photoUrl;
   final String? assigneeId;
@@ -91,7 +91,7 @@ class ReportListItemDto {
       'category': final String category,
       'description': final String description,
       'status': final String status,
-      'place': final String place,
+      'place': final String? place,
       'buildingName': final String? buildingName,
       'photoUrl': final String? photoUrl,
       'assigneeId': final String? assigneeId,
@@ -177,7 +177,7 @@ class ReportDetailDto {
   final String category;
   final String description;
   final String status;
-  final String place;
+  final String? place;
   final String? buildingName;
   final String? photoUrl;
   final DateTime createdAt;
@@ -191,7 +191,7 @@ class ReportDetailDto {
       'category': final String category,
       'description': final String description,
       'status': final String status,
-      'place': final String place,
+      'place': final String? place,
       'buildingName': final String? buildingName,
       'photoUrl': final String? photoUrl,
       'createdAt': final String createdAtValue,

@@ -52,6 +52,14 @@ void main() {
       expect(dto!.toJson(), example);
     });
 
+    test('fromJson_acceptsNullPlace', () {
+      final dto = ReportListItemDto.fromJson({...example, 'place': null});
+
+      expect(dto, isNotNull);
+      expect(dto!.place, isNull);
+      expect(dto.toJson()['place'], isNull);
+    });
+
     test('fromJson_returnsNull_onMissingField', () {
       final missingField = Map<String, Object?>.of(example)
         ..remove('description');
@@ -95,6 +103,14 @@ void main() {
 
       expect(dto, isNotNull);
       expect(dto!.toJson(), example);
+    });
+
+    test('fromJson_acceptsNullPlace', () {
+      final dto = ReportDetailDto.fromJson({...example, 'place': null});
+
+      expect(dto, isNotNull);
+      expect(dto!.place, isNull);
+      expect(dto.toJson()['place'], isNull);
     });
 
     test('fromJson_returnsNull_onMissingField', () {
