@@ -75,12 +75,18 @@ void main() {
     expect(request.url.path, '/api/reports');
     expect(request.headers['Content-Type'], startsWith('multipart/form-data'));
     expect(fieldOf(request, 'category'), 'Temizlik');
+    // Gövde latin1 okunuyor; beklenen metin de aynı baytlardan kurulur.
+    expect(
+      fieldOf(request, 'description'),
+      latin1.decode(utf8.encode('Kantin masaları kirli')),
+    );
     expect(fieldOf(request, 'locationSource'), 'Gps');
     expect(fieldOf(request, 'latitude'), '36.5871');
     expect(fieldOf(request, 'place'), 'Kantin');
     final text = latin1.decode(request.bodyBytes);
     expect(text, contains('name="photo"; filename="foto.jpg"'));
     expect(text, contains('Content-Type: image/jpeg'));
+    expect(text, contains(latin1.decode(photo.bytes)));
     expect(request.headers['Authorization'], 'Bearer belirtec');
   });
 
