@@ -1,14 +1,16 @@
 ---
 title: "Cihazda deneme, tur 1"
 durum: Taslak
-son-guncelleme: 2026-12-04
+son-guncelleme: 2026-12-08
 ---
 
 # Cihazda deneme, tur 1 (#238)
 
 ← [İndeks](../00-index.md)
 
-Birleşen mobil işlerin gerçek Android telefonda denenmesi. Sonuç sütununa "geçti", "kaldı" ya da "denenemedi" yazılır; kalan her satır için ayrı bir `fix` issue'su açılıp bağlantısı eklenir. Ekran görüntüleri yalnızca seed verisiyle alınır.
+> **Bu sonuçlar `main` sürümüne ait değildir.** Deneme, henüz yayımlanmamış yerel bir birleşik sürümle ve uygulama içi demo verisiyle yapıldı; o sürümün commit'i depoda yoktur. Uygulama kabuğu (#170) birleşince tur 1, `main` derlemesi ve gerçek sunucuyla tekrarlanacak (#174).
+
+Mobil işlerin gerçek Android telefonda denenmesi. Sonuç sütununa "geçti", "kaldı" ya da "denenemedi" yazılır; kalan her satır için ayrı bir `fix` issue'su açılıp bağlantısı eklenir. Ekran görüntüleri yalnızca seed verisiyle alınır.
 
 ## Ortam
 
@@ -17,12 +19,12 @@ Birleşen mobil işlerin gerçek Android telefonda denenmesi. Sonuç sütununa "
 | Cihaz modeli | Samsung Galaxy A56 (SM-A566B) |
 | Android sürümü | 16 (API 36) |
 | `flutter --version` | Flutter 3.47.7, stable |
-| Denenen commit | `c23ba74` (yerel birleşik dal; henüz `main`'de değil), `flutter build apk --release --build-number=3` |
+| Denenen commit | Yerel birleşik dal (`c23ba74`; depoda yok), `flutter build apk --release --build-number=3` |
 | Sunucu nerede çalışıyor (yerel ağ adresi) | Sunucu yok: uygulama içi sahte veriyle denendi (bilgisayarda Docker ve PostgreSQL kurulu değil) |
 
 ## Denemeler
 
-Aşağıdaki sonuçlar görevdeki sürümle (`c23ba74`) alındı. Daha önce kişisel yerel sürümle yapılan ilk tur (`996704b`) sayılmadı. 7. satır `adb` ile, "Etkinlikleri tutma" açıkken denendi. 12. satır için aynı commit sunucu adresiyle ayrıca derlendi.
+Aşağıdaki sonuçlar görev kapsamındaki işleri içeren yerel sürümle alındı. Daha önce kişisel tasarımlı sürümle yapılan ilk tur sayılmadı. 7. satır `adb` ile, "Etkinlikleri tutma" açıkken denendi. 12. satır için aynı commit sunucu adresiyle ayrıca derlendi.
 
 | # | Ne denenir | Nasıl | Beklenen | Sonuç | Not |
 | --- | --- | --- | --- | --- | --- |
@@ -47,17 +49,3 @@ Aşağıdaki sonuçlar görevdeki sürümle (`c23ba74`) alındı. Daha önce ki�
 4. Ekran okuyucu etiketlerinde "Back", "Tab 1 of 3", "500 characters remaining" İngilizce; oluşturma formundaki seçilen fotoğrafın etiketi yok. `fix` issue'su: [#271](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/271).
 
 Not: 10-12. satırlar ve 7. satır `adb` ile denendi. Denemeler sırasında Samsung Otomatik Engelleyici süresiz kapatıldı; telefonun sahibi geri açacak.
-
-
-## Düzeltmelerin yerel doğrulaması (tur sonrası)
-
-Düzeltmeler yalnızca yerel `fix/238-cihaz-bulgulari` dalındadır (`c5013d6`); `main`'de değildir ve yukarıdaki tablo sonuçlarını değiştirmez. Aynı telefonda, demo derlemesiyle `adb` üzerinden denendi.
-
-| Bulgu | Durum | Telefonda denenen |
-| --- | --- | --- |
-| 1 Gezinme tuşları | Düzeltildi | En büyük yazıda yeni bildirim formunda "Gönder" tuşların üstünde. Çöz ve görevli detay ekranları da denendi: ekran yoğunluğu geçici olarak 600 yapılıp (sonra sıfırlandı) en alta kaydırıldığında son öğe tuşların üstünde. Yalnızca bu uç ayarda Çöz başlığı "Çözüldü işare…" diye kısalıyor ve düğme yazısı iki satıra inip kenara yaklaşıyor; normal yoğunlukta en büyük yazıda sorun yok |
-| 2 Kaybolan fotoğraf | Düzeltildi | Görevli Çöz ekranında "Etkinlikleri saklama" açıkken çekildi; çıkış ve öğrenci girişinden sonra yeni formda fotoğraf çıkmadı. Ayar sonra kapatıldı |
-| 3 Büyük yazı | Düzeltildi | Kategori adları dikey dizilişte bütün; liste kartında yer adı ve tarih bütün. Kart ortak dosyada |
-| 4 Ekran okuyucu | Düzeltildi | Seçilen fotoğraf "Seçilen fotoğraf" etiketiyle görünüyor; `flutter_localizations` ile (ayrı yerel dal `fix/238-turkce-etiketler`, `b5ad09d`, Hüseyin onayı bekliyor) "Geri", "Sekme 1 / 3", "500 karakter kaldı" okunuyor. Erişilebilirlik ağacından bakıldı, TalkBack sesli dinlenmedi |
-
-Otomatik testler: 216 test (Türkçe dil dalında 217) ve 13 mimari testi geçti, `flutter analyze --fatal-infos` temiz.
