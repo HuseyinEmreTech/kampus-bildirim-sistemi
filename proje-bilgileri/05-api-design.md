@@ -237,6 +237,10 @@ Hiç bildirim yoksa `items` boş dizi, `unreadCount` 0 döner. Yalnızca öğren
 
 Öğrenci `GET /api/reports`'a, görevli `GET /api/me/reports`'a istek atarsa `403 FORBIDDEN`; `page`/`pageSize` sayı değilse ya da aralık dışındaysa `400 VALIDATION_ERROR`.
 
+### Fotoğraf sunumu
+
+`GET /files/{reportId}/{ad}` (giriş gerekir): bildirimin `photoUrl` ya da `resolutionPhotoUrl` adresindeki fotoğrafı bayt olarak döner. `Content-Type` uzantıdan (`image/jpeg` ya da `image/png`), `Cache-Control: private`; dosya belleğe alınmadan akıtılır. Yetki Rule 01'dir ve bildirim detayındakiyle aynı kullanım senaryosundadır: öğrenci yalnızca kendi bildiriminin, görevli her bildirimin fotoğrafını görür. Adres o bildirimin fotoğraf adreslerinden biri değilse, dosya yoksa ya da kullanıcı yetkili değilse hepsi aynı `404 NOT_FOUND` döner; böylece başkasının dosyasının var olup olmadığı öğrenilemez. `..` gibi yol aşma denemeleri de `404` alır. Giriş yapmamış istek `401`.
+
 ### Bildirim detayı
 
 `GET /api/reports/{id}` (öğrenci yalnızca kendi bildirimini, görevli hepsini görür; Rule 01): `reportId`, `category`, `description`, `status`, `place`, `buildingName`, `photoUrl`, `createdAt` ve eskiden yeniye `history: [{ "status", "changedAt", "note" }]`. Bildirim çözüldüyse ayrıca `resolutionPhotoUrl` ve `resolutionNote`. Kimlik UUID değilse, bildirim yoksa ya da öğrencinin değilse `404 NOT_FOUND` (öğrenci başkasının bildiriminin var olup olmadığını öğrenemez).
