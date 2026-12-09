@@ -156,4 +156,4 @@ Bu, [ADR-02](../adr/02-kalite-araci-sonarqube-cloud.md) kararının (Dart tarama
 - [2026-11-24](raporlar/huseyin-emre/2026-11-24.md): 15 PR incelemesi ve ilk birleşmeler (#196, #197, #214, #215), canlı test, teslim planı ve görev dağılımı (#184), görev adımları ve kontrol betiği (#234)
 - [2026-11-26](raporlar/huseyin-emre/2026-11-26.md): Alt ajanlarla PR incelemesi, kontrol betiği düzeltmesi (#248), teslim öncesi denetim ve görev dağılımı (#249)
 - [2026-12-06](raporlar/huseyin-emre/2026-12-06.md): 34 açık PR incelemesi, 12 birleşme, dondurma istisnası ve sunum kararı, haftalık kayıtlar (#228)
-- [2026-12-10](raporlar/huseyin-emre/2026-12-10.md): ikinci tur inceleme, 21 birleşme, birleşme sonrası dört sorun ve çözümleri, C#/web zorunlu kontrol
+- [2026-12-10](raporlar/huseyin-emre/2026-12-10.md): ikinci tur inceleme, 25 birleşme, birleşme sonrası dört sorun ve çözümleri, C#/web zorunlu kontrol
