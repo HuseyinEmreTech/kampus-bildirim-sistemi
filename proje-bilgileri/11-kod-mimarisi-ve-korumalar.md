@@ -1,7 +1,7 @@
 ---
 title: Kod Mimarisi ve Korumalar
 durum: Onaylandı
-son-guncelleme: 2026-12-02
+son-guncelleme: 2026-12-09
 ---
 
 # Kod Mimarisi ve Korumalar

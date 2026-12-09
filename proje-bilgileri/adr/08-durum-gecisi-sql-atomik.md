@@ -1,7 +1,7 @@
 ---
 title: "ADR-08: Durum Geçişi Yarışa Karşı SQL'de Atomik"
 durum: Önerildi
-son-guncelleme: 2026-12-02
+son-guncelleme: 2026-12-09
 ---
 
 # ADR-08: Durum Geçişi Yarışa Karşı SQL'de Atomik
@@ -22,7 +22,7 @@ Dokümanlar (`02`, `11`) kuralın `Report.assign(Actor)` gibi domain metotların
 - Depo tek bir koşullu `UPDATE` çalıştırır (`report_repository_impl.dart`):
   - üstlenme: `... WHERE report_id = $1 AND assignee_id IS NULL AND status = 'Yeni'`
   - çözme: `... WHERE report_id = $1 AND assignee_id = $2 AND status = 'Ustlenildi'`
-- Domain metotları yalnızca `packages/domain/test/report/report_test.dart` testlerinde çağrılır.
+- Domain metotları üretimde çağrılmaz. Yalnızca testlerde çağrılır: domain testlerinde (`packages/domain/test/report/report_test.dart`) ve application ile server testlerinin sahte depolarında (`packages/application/test/support/fake_report_repository.dart`, `packages/server/test/support/fake_report_repository.dart`).
 
 Yani kuralın **gerçekten uygulanan** hâli SQL'dedir; domain metotları ise aynı kuralın okunabilir ifadesidir.
 
@@ -37,6 +37,7 @@ Yani kuralın **gerçekten uygulanan** hâli SQL'dedir; domain metotları ise ay
 Rule 02 ve Rule 03'ün **yarışa karşı korunan** uygulaması koşullu `UPDATE` ile veritabanındadır (seçenek 2). Domain metotları (`Report.assign`, `Report.resolve`) kuralın belgesi ve testidir: kural ne diyor, hangi hatayı döner sorusunun örnek ve çalıştırılabilir cevabı. Üretim akışında yerlerine geçmezler.
 
 Bu bilinçli bir sadeleştirmedir; tek kampüs ve birkaç yüz kullanıcı için ek kilit ya da sürüm sütunu gereksizdir ([proje kapsamı](../01-project-scope.md)).
+AGENTS.md'deki "Durum yalnızca metotla değişir" kuralı **domain nesnesi** içindir: bellekteki `Report` değişmez, durum `assign`/`resolve` ile yeni nesne olarak üretilir. Kalıcı satır ise veritabanında koşullu `UPDATE` ile güncellenir; iki kural çelişmez, farklı şeyleri (nesne, satır) yönetir.
 
 ## Sonuçlar
 
@@ -50,13 +51,15 @@ Bu bilinçli bir sadeleştirmedir; tek kampüs ve birkaç yüz kullanıcı için
 
 - **Kural iki yerde yazılı:** domain metodu ve SQL koşulu. Biri değişirse diğeri unutulabilir. Bunu yakalayan, aynı senaryoları kapsayan testlerdir (domain testi ve `@Tags(['db'])` depo testleri).
 - Domain metotları üretimde çalışmadığı için "domain kuralı koruyor" demek **yanlış**; doğrusu "kuralı belgeliyor ve test ediyor".
+- **Sahte depolar üretimden farklı yoldan gider.** Application ve server testlerinin sahte depoları geçişi domain metoduyla yapar; üretimde ise aynı geçişi SQL yapar. Bu testler kuralın doğru yazıldığını gösterir, SQL koşulunun doğru olduğunu göstermez; onu yalnızca gerçek PostgreSQL ile çalışan depo testleri sınar.
 - Hata nedeninin ayrımı (zaten üstlenilmiş mi, yok mu, yetkisiz mi) için başarısız `UPDATE`'ten sonra durum okunur; bu ikinci sorgu yarıştan etkilenmez çünkü karar zaten verilmiştir.
 
 ## Açık sorular
 
 - Domain metotlarını ileride üretimde kullanmak (örn. yalnızca iyi niyetli ön denetim) gerekir mi? Doğrulanmadı; şimdilik gerek görülmedi.
-- Eşzamanlı üstlenme ve eşzamanlı çift çözme için depo testleri var (`report_repository_impl_test.dart`: `Future.wait` ile iki çağrı). Bu testler yalnızca gerçek PostgreSQL ile çalışır (`@Tags(['db'])`); CI `-x db` ile atladığı için yerelde çalıştırılmalıdır.
+- Eşzamanlı üstlenme ve eşzamanlı çift çözme için depo testleri var (`report_repository_impl_test.dart`: `Future.wait` ile iki çağrı). Bu testler `@Tags(['db'])` etiketlidir: ana CI akışı `-x db` ile atlar, ama `sonar.yml` ve `infrastructure-db.yml` bunları PostgreSQL 16 ile koşar. Yerelde çalıştırmak için gerçek PostgreSQL gerekir.
 
 ## Değişiklik geçmişi
 
 - 2026-12-02: İlk taslak (#229; Hüseyin Emre'nin 26 Kasım yorumu üzerine).
+- 2026-12-09: Hüseyin Emre'nin 6 Aralık incelemesi: sahte depoların domain metodunu çağırdığı, CI'ın DB testlerini koştuğu ve AGENTS.md ilişkisi eklendi.

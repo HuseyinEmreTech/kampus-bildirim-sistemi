@@ -1,7 +1,7 @@
 ---
 title: Mimari Genel Bakış
 durum: Taslak
-son-guncelleme: 2026-12-02
+son-guncelleme: 2026-12-09
 ---
 
 # Mimari Genel Bakış
