@@ -212,6 +212,8 @@ Veritabanı kurulumu (compose + migration) hazır. Sunucu iskeleti (`/health`) �
 
 Herkes kendi ortamını kullanır; konteyner için **Podman veya Docker** serbesttir. Ayrıntı ve yeni geliştirici şablonu: [geliştirme ortamı](proje-bilgileri/07-development-environment.md).
 
+**Podman kullanıyorsan.** `podman compose` bir compose sağlayıcısı ister; kurulu değilse `looking up compose provider failed` hatası verir. `podman-compose` paketini kur: Fedora'da `sudo dnf install podman-compose`, diğer sistemlerde `pip install podman-compose`. SELinux açık sistemlerde (Fedora, RHEL) veritabanı klasörü bağlamaları `:ro,z` etiketiyle yazılıdır (`compose.yaml`, `compose.prod.yaml`); etiket olmazsa veritabanı `Permission denied` ile açılmaz. Hata ve SELinux sorunu 24 Kasım canlı testinde (Podman 5, podman-compose 1.6.0; #167) görüldü; kurulum komutları ve `:z` düzeltmesi Windows ve Docker'da denenmedi, SELinux'lu bir sistemde doğrulanmadı.
+
 **Veritabanı (PostgreSQL 16)**
 
 ```bash
