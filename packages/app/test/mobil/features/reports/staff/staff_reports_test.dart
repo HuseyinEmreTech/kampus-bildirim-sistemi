@@ -213,7 +213,7 @@ void main() {
     expect(find.text('Bekleyen bildirim yok'), findsOneWidget);
   });
 
-  testWidgets('assign_showsTakenMessage_whenAlreadyTaken', (tester) async {
+  testWidgets('staffList_refreshes_after409', (tester) async {
     final assigner = FakeReportAssigner(const ReportAlreadyTaken());
     await pumpScreen(tester, incomingThenEmpty(), assigner: assigner);
 
@@ -299,7 +299,7 @@ void main() {
     expect(find.text('Üstlen'), findsNothing);
   });
 
-  testWidgets('loadsMore_onScroll', (tester) async {
+  testWidgets('staffList_loadsNextPage', (tester) async {
     final source = FakeStaffReportsSource({
       StaffReportsView.incoming: [
         ReportsPageLoaded([
@@ -340,6 +340,30 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(ResolveScreen), findsOneWidget);
+  });
+
+  testWidgets('callsOnReportTap_whenCardTapped', (tester) async {
+    ReportListItem? tapped;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: StaffReportsScreen(
+          source: FakeStaffReportsSource({
+            StaffReportsView.incoming: [
+              ReportsPageLoaded([report('A Blok', id: 'r7')]),
+            ],
+          }),
+          assigner: FakeReportAssigner(),
+          resolver: UnusedResolver(),
+          photoPicker: UnusedPicker(),
+          onReportTap: (item) => tapped = item,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.textContaining('A Blok'));
+
+    expect(tapped?.id, 'r7');
   });
 
   testWidgets('resolve_reloadsMine_whenResolved', (tester) async {

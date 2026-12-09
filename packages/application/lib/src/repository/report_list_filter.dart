@@ -6,10 +6,12 @@ final class ReportListFilter {
     this.category,
     this.assigneeId,
     this.reporterId,
+    this.buildingId,
   });
 
   final ReportStatus? status;
   final Category? category;
   final UserId? assigneeId;
   final UserId? reporterId;
+  final String? buildingId;
 }
