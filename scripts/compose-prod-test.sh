@@ -61,11 +61,27 @@ bind_mountlar_selinux_etiketli() {
   [ "$eksik" -eq 0 ]
 }
 
+# Servis bloğu (image: ya da build: taşıyan) yanlış üst anahtarın altına düşerse compose
+# dosyayı reddeder; #207'de "main'i birleştir" commit'i bloğu sessizce networks: altına taşıdı.
+servisler_services_altinda() {
+  local dosya hata=0
+  for dosya in compose.yaml compose.prod.yaml; do
+    awk -v d="$dosya" '
+      /^[a-z]/ { ust = $1 }
+      /^  [a-z][a-z0-9_-]*:$/ { blok = $1 }
+      /^    (image|build):/ && ust != "services:" { printf "    %s: %s %s altında\n", d, blok, ust; h = 1 }
+      END { exit h }
+    ' "$dosya" || hata=1
+  done
+  [ "$hata" -eq 0 ]
+}
+
 kontrol "Caddy ağda sabit bir IP alıyor (ipv4_address)" caddy_sabit_ip_var
 kontrol "Sunucunun TRUSTED_PROXIES değeri Caddy'nin IP'si (herkes tek IP görünmez)" sunucu_caddyye_guveniyor
 kontrol "8080 varsayılan olarak yalnızca 127.0.0.1'e açık (SUNUCU_ADRESI verilmese de)" sunucu_portu_yerel
 kontrol "Veritabanı portu dışarıya açık değil" veritabani_portu_kapali
 kontrol "Bind mount'lar SELinux için etiketli (:ro,z)" bind_mountlar_selinux_etiketli
+kontrol "Her servis bloğu services: altında" servisler_services_altinda
 
 echo
 if [ "$basarisiz" -gt 0 ]; then
