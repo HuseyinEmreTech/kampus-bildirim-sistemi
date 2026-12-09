@@ -138,6 +138,16 @@ WHERE r.report_id = $1
   // kalır, metin birleştirme gerekmez. Sayfalama `page`/`pageSize` (05-api-design):
   // aynı zamanda açılanlar için kimlik ikinci sıralama ölçütü, böylece sayfalar
   // arasında satır kaymaz.
+  //
+  // DİKKAT: bu sorgu adlı hazır ifadeye (`prepare`) çevrilmemeli. `Pool.execute` adsız
+  // ifade kullanır, bu yüzden PostgreSQL her çalıştırmada gerçek değerlere göre özel
+  // plan kurar ve seçici süzgeçte uygun indeksi (ör. `idx_reports_reporter`) seçer.
+  // Adlı hazır ifade birkaç çalıştırmadan sonra genel plana geçebilir; genel planda
+  // `$n IS NULL OR ...` kalıbı indeks koşulu olamaz, sorgu zaman indeksini yürüyüp
+  // satırları süzer. Ölçüm (2 Aralık, PostgreSQL 18, 50.000 bildirim, 3 bildirimi olan
+  // öğrencinin listesi): özel plan 0,03 ms, genel plan 7,7 ms. Süzgeçsiz listede fark
+  // yok (ikisi de `idx_reports_created` ile 0,1 ms'nin altında). Ayrıntı ve ilk bulgu:
+  // proje-bilgileri/kayitlar/2026-10-23-sql-inceleme.md (Bulgu 1).
   static const _listSql = r'''
 SELECT r.report_id::text, r.category, r.description, r.status, r.place, b.name,
   r.photo_url, r.assignee_id::text, r.created_at

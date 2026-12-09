@@ -215,6 +215,28 @@ void main() {
       expect(await idsOf(badReporter), isEmpty);
     });
 
+    // Süzgeç kalıbı (`$n IS NULL OR ...`) yalnızca özel planda indeks kullanabilir; özel
+    // plan, ifade adsız olduğu için kurulur. Adlı hazır ifadeye geçilirse bu test
+    // kırılır: `_listSql` üstündeki uyarıya (SQL incelemesi, Bulgu 1) bak.
+    test('list_usesUnnamedStatement_soCustomPlanIsChosen', () async {
+      final oneConnection = Uri.parse(url!).replace(
+        queryParameters: {
+          ...Uri.parse(url).queryParameters,
+          'max_connection_count': '1',
+        },
+      );
+      final single = Database.fromUrl(oneConnection.toString());
+      addTearDown(single.close);
+
+      await ReportRepositoryImpl(single).list(_mine, limit: 20, offset: 0);
+      // Tek bağlantı: aynı oturumda adlı hazır ifade kalmış mı?
+      final named = await single.execute(
+        'SELECT count(*) FROM pg_prepared_statements',
+      );
+
+      expect(named.single.single, 0);
+    });
+
     test('list_withInvalidPage_returnsEmpty', () async {
       expect(await idsOf(_mine, limit: 0), isEmpty);
       expect(await idsOf(_mine, limit: maxPageSize + 1), isEmpty);
