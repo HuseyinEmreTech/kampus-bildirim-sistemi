@@ -1,7 +1,7 @@
 ---
 title: Campus Report - Proje Dokümantasyonu
 durum: Taslak
-son-guncelleme: 2026-12-02
+son-guncelleme: 2026-12-09
 ---
 
 # Campus Report: Proje Dokümantasyonu
@@ -33,6 +33,7 @@ Kampüs sorun bildirim sistemi. Öğrenci kampüste gördüğü sorunu fotoğraf
 | 09 | [Yapay zeka kullanımı](09-ai-usage.md) | Çalışma ilkeleri, review süresi, prompt'lar | Güncel |
 | 10 | [Ekip ve yol haritası](10-ekip-ve-yol-haritasi.md) | Ekip, roller, GitHub kullanımı, 15 haftalık plan | Onaylandı (12.10.2026: 6 kişiye güncellendi) |
 | 11 | [Kod mimarisi ve korumalar](11-kod-mimarisi-ve-korumalar.md) | Paketler, izinli bağımlılıklar, hatayı önleyen korumalar | Onaylandı |
+| 12 | [Veritabanı şeması](12-veritabani-semasi.md) | ER diyagramı 03'te; 6 tablo, ilişkiler, veritabanının denetlediği kurallar, indeksler, migration'lar | Taslak |
 | - | [Görev adımları](ekip/gorev-adimlari.md) | Issue'dan birleşmeye her adım; kurulum, kanıt, kontrol betiği ve kancalar (harfiyen uygulanır) | Güncel |
 | - | [Başlangıç kuralları](ekip/BASLANGIC_KURALLARI.md) | Her üye için roller, kurallar, onay tablosu | Onaylandı |
 | - | [Uygulama planı: kalan işler](planlar/2026-11-01-kalan-isler.md) | Durum tespiti, kim ne yapıyor, bağımlılık sırası; son tarih yok; 24 Kasım güncellemesi | Güncel |
@@ -42,8 +43,10 @@ Kampüs sorun bildirim sistemi. Öğrenci kampüste gördüğü sorunu fotoğraf
 | - | [ADR-02: Kod kalitesi aracı](adr/02-kalite-araci-sonarqube-cloud.md) | SonarQube Cloud ve yerel analiz kararı, karşılaştırma matrisi | Önerildi |
 | - | [ADR-03: Katmanlı mimari ve tek dilli ürün](adr/03-katmanli-mimari-ve-tek-dil.md) | Ürün tek dil; esneklik dağıtıma girmeyen araçlarda; çok dilli ürün reddi | Yerini ADR-04 aldı (kısmen) |
 | - | [ADR-04: Çok dilli yüzeyler](adr/04-cok-dilli-web-ve-servisler.md) | Çekirdek Dart; web HTML/JS, Python ve C# servisleri; neden ve riskler | Önerildi |
+| - | [ADR-08: Durum geçişi SQL'de atomik](adr/08-durum-gecisi-sql-atomik.md) | Rule 02/03 yarış koruması koşullu UPDATE'te; domain metotları belge ve test | Önerildi |
 | - | [ADR-06: Demo ve canlı ortam](adr/06-demo-ve-canli-ortam.md) | VPS varsa Caddy ile HTTPS, yoksa yerel ağ demosu; demo verisi canlıya yüklenmez, hesaplar betikle açılır | Önerildi (taslak) |
 | - | [ADR şablonu](adr/00-adr-template.md) | ADR yazma kuralı | Şablon |
+| - | [Demo senaryosu ve elle kabul turu](ekip/demo-senaryosu.md) | 10 dakikalık akış ve USR 01–07 doğrulaması | Taslak |
 
 ## İzleme kayıtları
 
@@ -52,6 +55,7 @@ Projede olan biten her şey bu kayıtlarda tutulur.
 | Kayıt | Ne tutulur |
 | --- | --- |
 | [Haftalık kayıtlar](haftalik/00-haftalik-index.md) | Haftanın proje kararları, teknoloji yığını değişiklikleri, gün gün yapılanlar |
+| [Katkı raporu](ekip/katki-raporu.md) | Her üyenin modülleri, PR ve test sayıları, yapay zeka araçları; 3-24 Kasım boşluğunun açıklaması |
 | Günlük raporlar ([Hüseyin](ekip/huseyinemretech.md#raporlar), [Ertuğrul](ekip/ertrlpkdmr.md#raporlar), [Çağdaş](ekip/cagdas3307.md#raporlar), [Yusuf](ekip/yusufekenel.md#raporlar), [Fatma](ekip/muberrayener.md#raporlar), [Emir](ekip/emirkerem.md#raporlar)) | Her üyenin çalıştığı her gün: ne yaptı, ne yapamadı, ne değişti, neyi neden seçti; katkı raporunun kaynağı |
 | [Teknoloji değişiklikleri](kayitlar/teknoloji-degisiklikleri.md) | Yığına giren, değişen ve elenen her şey |
 | [Hata kayıtları](kayitlar/hata-kayitlari.md) | Yapay zekanın ve bizim yaptığımız hatalar, düzeltmeler, dersler |
@@ -64,6 +68,7 @@ Projede olan biten her şey bu kayıtlarda tutulur.
 | [25-26 Ekim 2026 - PR inceleme notları](kayitlar/2026-10-26-pr-inceleme-notlari.md) | 21 açık PR'ın inceleme sonucu, kime ne yazıldığı ve gerekçeleri |
 | [1 Kasım 2026 - PR inceleme ve birleştirme turu](kayitlar/2026-11-01-pr-inceleme-ve-birlesme.md) | 40+ PR'ın tek tek incelenmesi, zincir rebase'leri, kurtarma PR'ları ve süreç önlemleri |
 | [1 Kasım 2026 - Görev dağılımı ve dokümantasyon denetimi](kayitlar/2026-11-01-gorev-dagilimi-ve-dokumantasyon-denetimi.md) | Durum tespiti, kararlar, ekip genelinde dokümantasyon denetimi ve herkesten istenenler |
+| [Cihazda deneme, tur 1](kayitlar/2026-12-04-cihaz-deneme-tur-1.md) | Mobil uygulamanın gerçek Android telefonda deneme tablosu (#238): 12 satırın sonuçları ve dört bulgu |
 
 ## Dokümantasyon kuralları
 

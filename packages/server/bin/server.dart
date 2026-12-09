@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:campus_infrastructure/campus_infrastructure.dart';
 import 'package:campus_application/campus_application.dart';
 import 'package:campus_domain/campus_domain.dart' show Clock;
+import 'package:campus_server/src/endpoint/file_endpoints.dart';
 import 'package:campus_server/src/endpoint/report_creation_endpoint.dart';
 import 'package:campus_server/src/endpoint/report_endpoints.dart';
 import 'package:campus_server/src/endpoint/report_resolution_endpoint.dart';
@@ -14,6 +15,7 @@ import 'package:campus_server/src/endpoint/auth_endpoints.dart';
 import 'package:campus_server/src/endpoint/building_endpoints.dart';
 import 'package:campus_server/src/endpoint/notification_endpoints.dart';
 import 'package:campus_server/src/endpoint/user_endpoints.dart';
+import 'package:campus_server/src/http/route_cascade.dart';
 import 'package:campus_server/src/lifecycle/graceful_shutdown.dart';
 import 'package:campus_server/src/logging/logger.dart';
 import 'package:campus_server/src/middleware/audit_log_middleware.dart';
@@ -75,6 +77,15 @@ void main() async {
     return;
   }
 
+  final loginRule = RateLimitRule.loginFromEnvironment(env);
+  if (loginRule == null) {
+    serverLog(
+      'Sunucu açılamadı: ${RateLimitRule.loginLimitKey} pozitif tam sayı olmalı.',
+    );
+    exitCode = 1;
+    return;
+  }
+
   final db = Database.fromUrl(databaseUrl);
   final tokens = TokenService(jwtConfig);
   final auth = AuthEndpoints(
@@ -95,6 +106,10 @@ void main() async {
     assignReport: ReportAssignUseCase(reports),
     getReport: GetReportUseCase(reports),
   );
+  final fileEndpoints = FileEndpoints(
+    getReport: GetReportUseCase(reports),
+    photos: photos,
+  );
   final reportCreation = ReportCreationEndpoint(
     createReport: ReportCreateUseCase(reports, const SystemClock()),
     photos: photos,
@@ -108,14 +123,15 @@ void main() async {
       .addMiddleware(authMiddleware(tokens))
       .addMiddleware(auditLog())
       .addHandler(
-        Cascade()
-            .add(users.router.call)
-            .add(buildings.router.call)
-            .add(notifications.router.call)
-            .add(reportEndpoints.router.call)
-            .add(reportCreation.router.call)
-            .add(reportResolution.router.call)
-            .handler,
+        routeAll([
+          users.router.call,
+          buildings.router.call,
+          notifications.router.call,
+          reportEndpoints.router.call,
+          fileEndpoints.router.call,
+          reportCreation.router.call,
+          reportResolution.router.call,
+        ]),
       );
 
   final health = Router()
@@ -129,7 +145,7 @@ void main() async {
       .addMiddleware(bodyLimit())
       .addMiddleware(rateLimit(RateLimitRule.general, keyOf: clientKey))
       .addMiddleware(
-        rateLimit(RateLimitRule.login, appliesTo: _isLogin, keyOf: clientKey),
+        rateLimit(loginRule, appliesTo: _isLogin, keyOf: clientKey),
       )
       .addHandler(
         Cascade().add(health.call).add(auth.router.call).add(protected).handler,

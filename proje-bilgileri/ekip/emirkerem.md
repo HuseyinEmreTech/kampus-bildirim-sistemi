@@ -1,20 +1,20 @@
 ---
 title: Emir Kerem Çakıcı - Kişisel Plan
 durum: Taslak
-son-guncelleme: 2026-11-30
+son-guncelleme: 2026-12-06
 ---
 
 # Emir Kerem Çakıcı - Kişisel Plan
 
 ← [İndeks](../00-index.md)
 
-> **Güncel görevler (1 Kasım 2026):** [Kalan işler planı](../planlar/2026-11-01-kalan-isler.md) ve `gh issue list --assignee KeremC23`. Son tarih yok; sıra bağımlılığa göre. Bu dosyadaki haftalık hedefler geçmiş kayıttır.
+> **Güncel durum (6 Aralık 2026):** #211, PR #258 ile main'e birleşti. #273, #257, #205, #204 ve #206 inceleme düzeltmeleri sürüyor. #233'ün #202 bağımlılığı birleşti; mevcut düzeltmeler bitince başlanacak. #232 hazırlanıyor (hedef 10 Aralık). #222 Murat'a devredildi. Haftalık hedefler geçmiş kayıttır; güncel atama ve kararlar GitHub issue yorumlarından izlenir.
 
 
 **Rol:** Esnek Destek / Test & Kalite / Yardımcı Geliştirici
 **Ana Sorumluluk:** Takıma göre esnek - Test yazımı, hata düzeltme, dokümantasyon, küçük feature'lar
 
-> **Not:** GitHub kullanıcı adı (`KeremC23`) ve beceri seti netleşince bu plan güncellenecek. İlk 2 hafta öğrenme ve takıma entegrasyon.
+> **Not:** GitHub kullanıcı adı `KeremC23`. Aşağıdaki haftalık plan geçmiş kayıttır; güncel atama ve öncelikler issue yorumlarıyla izlenir.
 > **Önemli:** Bu rol/dağıtım öneridir. **Beğenmezsen değiştiririz** - Hüseyin Emre ile konuşup eline uygun, öğrenmek istediğin alana çeviririz (mobil, backend, web, infra, tamamen test, vs.).
 
 ## Haftalık Hedefler
@@ -126,3 +126,5 @@ son-guncelleme: 2026-11-30
 - [2026-11-15](raporlar/KeremC23/2026-11-15.md) — E2E, CI ve demo taslakları (#204, #205, #206).
 - [2026-11-29](raporlar/KeremC23/2026-11-29.md) — Giriş ayarı ve paralel PostgreSQL testleri (#257, #258).
 - [2026-11-30](raporlar/KeremC23/2026-11-30.md) — Eski incelemelerin düzeltmeleri, çakışma çözümü ve gerçek HTTP doğrulaması.
+
+- [2026-12-06](raporlar/KeremC23/2026-12-06.md) — Belge ve güvenlik çalışması, 6 Aralık incelemeleri, main güncellemesi ve doğrulama.

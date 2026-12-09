@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:campus_application/campus_application.dart';
 import 'package:campus_domain/campus_domain.dart' show Failure, Success;
 import 'package:campus_infrastructure/campus_infrastructure.dart';
+import 'package:mime/mime.dart' show MimeMultipartException;
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 
@@ -19,10 +22,14 @@ class ReportResolutionEndpoint {
   ReportResolutionEndpoint({
     required this._resolveReport,
     required this._photos,
+    this.bodyTimeout = bodyReadTimeout,
   });
 
   final ReportResolveUseCase _resolveReport;
   final LocalFileStorage _photos;
+
+  /// Gövdenin iki parçası arasında beklenen en uzun süre.
+  final Duration bodyTimeout;
 
   /// Çözüm notunun en büyük boyutu (bayt).
   static const maxNoteBytes = 2000;
@@ -48,30 +55,42 @@ class ReportResolutionEndpoint {
     StoredPhoto? photo;
     String? note;
     Response? rejected;
-    await for (final part in formParts(request, boundary)) {
-      if (part.name == noteField && rejected == null) {
-        note = await readTextField(part.body, maxNoteBytes);
-        if (note == null) {
-          rejected = validationError(
-            'Not en fazla $maxNoteBytes bayt olabilir.',
-            'note',
+    try {
+      await for (final part in formParts(
+        request,
+        boundary,
+        idleTimeout: bodyTimeout,
+      )) {
+        if (part.name == noteField && rejected == null) {
+          note = await readTextField(part.body, maxNoteBytes);
+          if (note == null) {
+            rejected = validationError(
+              'Not en fazla $maxNoteBytes bayt olabilir.',
+              'note',
+            );
+          }
+        } else if (part.name == photoField &&
+            photo == null &&
+            rejected == null) {
+          final saved = await _photos.save(
+            reportId,
+            part.body,
+            part.contentType ?? '',
           );
+          switch (saved) {
+            case PhotoSaved(photo: final stored):
+              photo = stored;
+            case PhotoRejected(:final reason):
+              rejected = photoRejected(reason, photoField);
+          }
+        } else {
+          await part.body.drain<void>();
         }
-      } else if (part.name == photoField && photo == null && rejected == null) {
-        final saved = await _photos.save(
-          reportId,
-          part.body,
-          part.contentType ?? '',
-        );
-        switch (saved) {
-          case PhotoSaved(photo: final stored):
-            photo = stored;
-          case PhotoRejected(:final reason):
-            rejected = photoRejected(reason, photoField);
-        }
-      } else {
-        await part.body.drain<void>();
       }
+    } on MimeMultipartException {
+      rejected = malformedBody();
+    } on TimeoutException {
+      rejected = bodyTimedOut();
     }
 
     if (rejected != null) {
