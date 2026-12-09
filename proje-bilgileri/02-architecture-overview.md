@@ -1,7 +1,7 @@
 ---
 title: Mimari Genel Bakış
 durum: Güncel
-son-guncelleme: 2026-11-26
+son-guncelleme: 2026-12-09
 ---
 
 # Mimari Genel Bakış
@@ -88,6 +88,8 @@ flowchart LR
 - **Bağlama:** bağımlılıklar `packages/server/bin/server.dart` içinde verilir; somut sınıfı yalnızca orası bilir.
 
 Zengin domain nesnesi: `private` alanlar, doğrulama `Create` fabrika metodunda; geçersiz nesne oluşamaz.
+
+**Durum geçişi nerede uygulanır:** `Report.assign` / `Report.resolve` kuralı belgeler ve testlerde çalışır; üstlenme ve çözme yarışına karşı koruma veritabanındaki koşullu `UPDATE`'tedir ve use case'ler depoyu çağırır. Gerekçe: [ADR-08](adr/08-durum-gecisi-sql-atomik.md).
 
 ## Dil, kapsam ve bilinçli sadeleştirmeler
 

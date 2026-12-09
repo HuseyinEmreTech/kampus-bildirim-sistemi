@@ -1,7 +1,7 @@
 ---
 title: Güvenlik ve Gizlilik
 durum: Taslak
-son-guncelleme: 2026-09-30
+son-guncelleme: 2026-12-06
 ---
 
 # Güvenlik ve Gizlilik
@@ -20,6 +20,7 @@ Uygulama kampüs sorunlarını (arıza, temizlik, güvenlik) bildirmek içindir;
 | Fotoğraf dosyasında konum (EXIF) olabilir | Yüklemede EXIF temizlenir; konum yalnızca formdan alınır |
 | Konum kişisel veridir | Yalnızca bildirim anında ve kampüs içindeyse alınır; sürekli takip yok |
 | Yetkisiz erişim | Rol tabanlı yetki; öğrenci yalnızca kendi bildirimlerini, görevli tüm bildirimleri görür; her endpoint'te sunucu tarafında kontrol |
+| Fotoğraf adresini bilen herkes görebilir | Fotoğraf `GET /files/{reportId}/{ad}` ile giriş yapmış ve yetkili kullanıcıya sunulur: öğrenci yalnızca kendi bildiriminin, görevli her bildirimin fotoğrafını görür (Rule 01). Yetkisiz, olmayan ve bildirime ait olmayan adres aynı `404`'ü alır; dosyanın varlığı sızmaz. Adres sunucunun saklanan adresiyle birebir eşleşmeli, yol aşma (`..`) eşleşemez |
 | Sahte veya spam bildirim | İstek hız sınırı (rate limit); açıklama ve fotoğraf zorunlu |
 | Zararlı dosya yükleme | Yalnızca jpeg ve png, en fazla 5 MB; dosya adını sunucu üretir; çalıştırılabilir dosya kabul edilmez |
 | Gizli bilgi sızması | `.env` ve `.env.*` ignore, `.env.example` takip edilir; şifre ve anahtar koda girmez |
@@ -42,3 +43,7 @@ Sunumda ve testte yalnızca sahte kullanıcı ve sahte fotoğraf kullanılır; g
 - Yanlış rol, başkasının bildirimi, geçersiz dosya türü ve boyutu
 - Rate limit
 - EXIF temizleme
+
+## Giriş denemesi sınırı
+
+Sunucu `LOGIN_RATE_LIMIT_PER_MINUTE` değerini başlangıçta okur. Tanımsızsa IP başına dakikada 5 giriş isteği kabul edilir. Başarılı ve başarısız girişler sayılır. Sıfır, negatif, boş veya tam sayı olmayan değerde sunucu açılmaz. Daha yüksek değer yalnızca `dart run` ile doğrudan çalıştırılan test sunucusunda verilebilir; demo için kullanılan `compose.prod.yaml` bu değişkeni sunucuya aktarmıyor. Canlı compose varsayılanı 5 olarak kalır.

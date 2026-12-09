@@ -1,7 +1,7 @@
 ---
 title: Hata Kayıtları
 durum: Güncel
-son-guncelleme: 2026-11-01
+son-guncelleme: 2026-12-06
 ---
 
 # Hata Kayıtları
@@ -50,3 +50,24 @@ Bizim yaptığımız hatalar.
 - **Çakışmada iki bağımsız özelliği de koru:** aynı dosyaya dokunan iki ayrı iş birleşirken birini diğerine feda etme.
 - **İnceleme notları:** `required_conversation_resolution` açıkken inline yorum merge'i bloklar; notları inceleme gövdesine yaz.
 - **Tek sahipli yollarda yedek yok:** `/packages/domain/`, `/packages/application/`, `/packages/contracts/`, `/test/` yollarının tek sahibi lead. Lead buralarda PR açarsa hiç kimse CODEOWNER onayı veremez; bu dört yola ikinci sahip eklenmeli.
+
+## PR beyanlarından derlenen doğrulama kayıtları (6 Aralık taraması)
+
+| Kaynak | Gözlenen sorun | Müdahale ve doğrulama |
+| --- | --- | --- |
+| [PR #14](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/14) | AI taslağı dönem süresi ve backend tercihini kapsamla farklı ele aldı | İnsan 16 hafta yerine 15 haftayı ve Dart backend kararını korudu. |
+| [PR #207](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/207) | Python servisi location.place beklerken çekirdek place döndürüyor | Gerçek çekirdek yanıtıyla eşleme ve test verisi düzeltildi. Sorunun AI kaynaklı olduğu ayrıca doğrulanmadı. |
+| [PR #206 incelemesi](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/206#issuecomment-7126315080) | E2E yardımcısı pytest conftest modülünü içe aktarıyordu, fotoğraf testi Türkçe mesaja bağlıydı | İnceleme modül bağımlılığını ters çevirme ve code/details kontrolünü koruma düzeltmesi istedi. Düzeltmenin birleşmesi bekleniyor. |
+
+Bu satırlar özgün PR beyanlarından derlendi. AI'ya atfedilemeyen bir kod sorunu AI hatası olarak kesinleştirilmedi.
+
+### Diğer üyelerin beyan ettiği AI düzeltmeleri
+
+| Kişi / kaynak | AI çıktısındaki sorun | Kontrol ve düzeltme | Tekrarını önleme |
+| --- | --- | --- | --- |
+| Hüseyin Emre, [#248](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/248) | Alt ajan #207’deki kırmızı denetimi Müberra’nın hatasına bağladı. | Ana inceleme betiği izleyince girintili maddelerin okunmadığını buldu; eski betikte önce kırmızı test, sonra düzeltme yapıldı. | Bir bulguyu kişiye bağlamadan denetim aracını ve gerçek girdiyi kontrol et. |
+| Ertuğrul, [#53](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/53) | Gereksiz bakeOrientation çağrısı üretildi. | JPEG çözücüsünün yönü zaten uyguladığı doğrulandı; çağrı kaldırılınca yön testi geçti. | Dönüştürme önermeden paket davranışını gerçek testle kontrol et. |
+| Yusuf, [#272](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/272) | Yapay zekâ ilk cihaz turunu görevdeki sürüm yerine kişisel tasarım sürümünde yaptırdı. | İlk tur sayılmadı; görev sürümüyle yeniden denendi. Sunucusuz demo turunun sınırları açıkça yazıldı. | Test başlangıcında commit, derleme türü ve backend’i kaydet. |
+| Kerem, [#204](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/204#issuecomment-7263009641) | #206 yığını birleştirilirken import os kaldırıldı; zorunlu kip NameError verdi. | 10454fa importu geri ekledi. Güncel yığında kapalı sunucu kontrolü ve Actions DB/Docker adımları geçti. Kalan HTTP hatası ayrı bağımlılıktır. | Birleştirme sonrasında davranış kontrolünü tekrar çalıştır; önceki ağacın sonucunu yeni ağaca taşıma. |
+
+Her satır ilgili yazarın PR beyanına dayanır. AI kaynaklı olduğu doğrulanmayan #207 alan eşleme sorunu, yukarıdaki tabloda teknik gözlem olarak kalır; kişiye veya modele kesin hata atfı yapılmaz.

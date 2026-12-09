@@ -1,12 +1,8 @@
-"""E2E testlerinin ortak kurulumu.
+"""E2E sunucusunun erişilebilirliğini kontrol eder.
 
-Sunucu çalışmıyorsa testler bağlantı hatasıyla düşmesin: sunucunun açık olup
-olmadığı bir kez kontrol edilir, kapalıysa testler nedeniyle birlikte atlanır.
-Bu, `python -m pytest test/e2e` komutunun sunucu yokken de yeşil (skip) ve
-anlaşılır çıkmasını sağlar.
-
-Sunucu adresi `E2E_BASE_URL` ile değiştirilebilir (varsayılan
-`http://localhost:8080`).
+Yerelde sunucu kapalıysa testler neden belirtilerek atlanır.
+E2E_ZORUNLU=1 ile CI ve kabul koşusunda sunucu yokluğu hatadır.
+Sunucu adresi E2E_BASE_URL ile değiştirilebilir.
 """
 
 import os
@@ -15,7 +11,7 @@ from urllib.parse import urlparse
 
 import pytest
 
-BASE_URL = os.environ.get("E2E_BASE_URL", "http://localhost:8080")
+from yardimci import BASE_URL
 
 _TIMEOUT_SECONDS = 0.5
 
@@ -23,7 +19,7 @@ _TIMEOUT_SECONDS = 0.5
 def _server_is_up() -> bool:
     parsed = urlparse(BASE_URL)
     host = parsed.hostname or "localhost"
-    port = parsed.port or 80
+    port = parsed.port or (443 if parsed.scheme == "https" else 80)
     try:
         with socket.create_connection((host, port), timeout=_TIMEOUT_SECONDS):
             return True
@@ -34,6 +30,9 @@ def _server_is_up() -> bool:
 def pytest_collection_modifyitems(config, items):
     if _server_is_up():
         return
-    skip = pytest.mark.skip(reason=f"E2E sunucusu çalışmıyor: {BASE_URL}")
+    neden = f"E2E sunucusu çalışmıyor: {BASE_URL}"
+    if os.environ.get("E2E_ZORUNLU") == "1":
+        pytest.exit(neden, returncode=1)
+    skip = pytest.mark.skip(reason=neden)
     for item in items:
         item.add_marker(skip)

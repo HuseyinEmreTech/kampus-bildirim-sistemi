@@ -1,7 +1,7 @@
 ---
 title: Ertuğrul Pekdemir - Kişisel Plan
 durum: Taslak
-son-guncelleme: 2026-11-01
+son-guncelleme: 2026-12-01
 ---
 
 # Ertuğrul Pekdemir (@ertrlpkdmr) - Kişisel Plan
@@ -123,3 +123,5 @@ son-guncelleme: 2026-11-01
 - [2026-10-31](raporlar/ertrlpkdmr/2026-10-31.md): Bildirim listesine okunmamış süzgeci (Çağdaş'ın isteği)
 - [2026-11-01](raporlar/ertrlpkdmr/2026-11-01.md): ReportRepository arayüzü 2. parça (çöz, liste, detay)
 - [2026-11-02](raporlar/ertrlpkdmr/2026-11-02.md): V5 kural kısıtları (5 MB, zaman sırası, durum geçişleri, e-posta)
+- [2026-11-09](raporlar/ertrlpkdmr/2026-11-09.md): demo verisi, canlı ortam (HTTPS, hesap açma betiği, imaj düzeltmesi)
+- [2026-12-01](raporlar/ertrlpkdmr/2026-12-01.md): #203 inceleme düzeltmeleri (parola günlüğü, TRUSTED_PROXIES, 8080)

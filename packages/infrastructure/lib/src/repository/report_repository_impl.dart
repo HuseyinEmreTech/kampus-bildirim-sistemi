@@ -58,6 +58,7 @@ typedef ReportFilter = ({
   String? category,
   String? assigneeId,
   String? reporterId,
+  String? buildingId,
 });
 
 /// Liste ekranındaki bir bildirim kartı. Application'daki `ReportSummary` ile
@@ -137,6 +138,16 @@ WHERE r.report_id = $1
   // kalır, metin birleştirme gerekmez. Sayfalama `page`/`pageSize` (05-api-design):
   // aynı zamanda açılanlar için kimlik ikinci sıralama ölçütü, böylece sayfalar
   // arasında satır kaymaz.
+  //
+  // DİKKAT: bu sorgu adlı hazır ifadeye (`prepare`) çevrilmemeli. `Pool.execute` adsız
+  // ifade kullanır, bu yüzden PostgreSQL her çalıştırmada gerçek değerlere göre özel
+  // plan kurar ve seçici süzgeçte uygun indeksi (ör. `idx_reports_reporter`) seçer.
+  // Adlı hazır ifade birkaç çalıştırmadan sonra genel plana geçebilir; genel planda
+  // `$n IS NULL OR ...` kalıbı indeks koşulu olamaz, sorgu zaman indeksini yürüyüp
+  // satırları süzer. Ölçüm (2 Aralık, PostgreSQL 18, 50.000 bildirim, 3 bildirimi olan
+  // öğrencinin listesi): özel plan 0,03 ms, genel plan 7,7 ms. Süzgeçsiz listede fark
+  // yok (ikisi de `idx_reports_created` ile 0,1 ms'nin altında). Ayrıntı ve ilk bulgu:
+  // proje-bilgileri/kayitlar/2026-10-23-sql-inceleme.md (Bulgu 1).
   static const _listSql = r'''
 SELECT r.report_id::text, r.category, r.description, r.status, r.place, b.name,
   r.photo_url, r.assignee_id::text, r.created_at
@@ -146,8 +157,9 @@ WHERE ($1::text IS NULL OR r.status = $1::text)
   AND ($2::text IS NULL OR r.category = $2::text)
   AND ($3::uuid IS NULL OR r.assignee_id = $3::uuid)
   AND ($4::uuid IS NULL OR r.reporter_id = $4::uuid)
+  AND ($5::uuid IS NULL OR r.building_id = $5::uuid)
 ORDER BY r.created_at DESC, r.report_id DESC
-LIMIT $5 OFFSET $6
+LIMIT $6 OFFSET $7
 ''';
 
   // [_listSql] ile aynı süzgeç; sayfadan bağımsız toplam (API'deki `total`).
@@ -157,16 +169,19 @@ WHERE ($1::text IS NULL OR r.status = $1::text)
   AND ($2::text IS NULL OR r.category = $2::text)
   AND ($3::uuid IS NULL OR r.assignee_id = $3::uuid)
   AND ($4::uuid IS NULL OR r.reporter_id = $4::uuid)
+  AND ($5::uuid IS NULL OR r.building_id = $5::uuid)
 ''';
 
   // Eskiden yeniye; her işlem kendi NOW() değerini yazdığı için sıra doğru çıkar.
+  // Zamanlar eşitse sıra kararlı kalsın diye ikinci ölçüt kimliktir (rastgele UUID:
+  // sıra sabit olur ama eşit zamanlı satırların gerçek sırasını vermez).
   static const _historySql = r'''
 SELECT h.from_status, h.to_status, h.changed_by::text, u.full_name,
   h.changed_at, h.note
 FROM status_history h
 JOIN users u ON u.user_id = h.changed_by
 WHERE h.report_id = $1
-ORDER BY h.changed_at
+ORDER BY h.changed_at, h.status_history_id
 ''';
 
   static const _insertHistorySql = r'''
@@ -234,7 +249,8 @@ VALUES ($1, $2, 'ReportResolved', $3)
   }) async {
     if (!isValidPage(limit, offset)) return const [];
     if (!_isUuidOrNull(filter.assigneeId) ||
-        !_isUuidOrNull(filter.reporterId)) {
+        !_isUuidOrNull(filter.reporterId) ||
+        !_isUuidOrNull(filter.buildingId)) {
       return const [];
     }
     final rows = await _db.execute(_listSql, [
@@ -242,6 +258,7 @@ VALUES ($1, $2, 'ReportResolved', $3)
       filter.category,
       filter.assigneeId,
       filter.reporterId,
+      filter.buildingId,
       limit,
       offset,
     ]);
@@ -276,7 +293,8 @@ VALUES ($1, $2, 'ReportResolved', $3)
   /// Süzgeçteki bir kimlik UUID değilse hiçbir bildirim eşleşmez: 0.
   Future<int> count(ReportFilter filter) async {
     if (!_isUuidOrNull(filter.assigneeId) ||
-        !_isUuidOrNull(filter.reporterId)) {
+        !_isUuidOrNull(filter.reporterId) ||
+        !_isUuidOrNull(filter.buildingId)) {
       return 0;
     }
     final rows = await _db.execute(_countSql, [
@@ -284,6 +302,7 @@ VALUES ($1, $2, 'ReportResolved', $3)
       filter.category,
       filter.assigneeId,
       filter.reporterId,
+      filter.buildingId,
     ]);
     return rows.single.single! as int;
   }
