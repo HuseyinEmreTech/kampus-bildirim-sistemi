@@ -3,28 +3,103 @@ name: CI
 on:
   pull_request:
   push:
-    # Düzeltme dalları PR açılmadan önce de doğrulanabilsin.
-    branches: [main, 'fix/**']
+    branches: [main]
 
 jobs:
-  web:
-    name: Web tarayıcı testleri
+  e2e:
+    name: E2E (PostgreSQL 16)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      LOGIN_RATE_LIMIT_PER_MINUTE: "100"
+      E2E_ZORUNLU: "1"
+      E2E_BASE_URL: http://127.0.0.1:8080
+      PGPASSWORD: campus_ci
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: campus
+          POSTGRES_USER: campus
+          POSTGRES_PASSWORD: campus_ci
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U campus -d campus"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
-      - name: Özgün ES modülleriyle tarayıcı kabulü
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: test/e2e/requirements.txt
+      - name: E2E bağımlılıkları
+        run: python -m pip install -r test/e2e/requirements.txt
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.0
+          cache: true
+      - name: Dart test bağımlılıkları
+        run: flutter pub get
+      - name: Zorunlu modda kapalı sunucuyu doğrula
         run: |
-          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/security-web.log 2>&1 &
-          web_pid=$!
-          trap 'kill "$web_pid" 2>/dev/null || true' EXIT
-          for attempt in $(seq 1 30); do
-            if curl --fail --silent http://127.0.0.1:8765/web/tests/index.html >/dev/null; then break; fi
+          set +e
+          E2E_BASE_URL=http://127.0.0.1:1 python -m pytest test/e2e -q > e2e-kapali.log 2>&1
+          sonuc=$?
+          set -e
+          cat e2e-kapali.log
+          test "$sonuc" -eq 1
+          grep -F "E2E sunucusu çalışmıyor: http://127.0.0.1:1" e2e-kapali.log
+      - name: PostgreSQL migration ve seed
+        env:
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+        run: |
+          psql_komutu=(psql -h 127.0.0.1 -U campus -d campus -v ON_ERROR_STOP=1)
+          for migration in $(find db/migrations -maxdepth 1 -name 'V*__*.sql' | sort -V); do
+            "${psql_komutu[@]}" -f "$migration"
+          done
+          "${psql_komutu[@]}" -f db/seed/001_ornek.sql
+      - name: Gerçek PostgreSQL entegrasyon testleri
+        working-directory: packages/infrastructure
+        env:
+          DATABASE_URL: postgres://campus:campus_ci@127.0.0.1:${{ job.services.postgres.ports[5432] }}/campus?sslmode=disable&max_connection_count=10
+        run: dart test -t db
+      - name: Sunucuyu derle ve başlat
+        env:
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+        run: |
+          docker build --tag campus-e2e .
+          export DATABASE_URL="postgres://campus:$PGPASSWORD@127.0.0.1:$PGPORT/campus?sslmode=disable"
+          export FILES_DIR=/data/files
+          export JWT_ACCESS_SECRET="$(openssl rand -hex 32)"
+          export JWT_REFRESH_SECRET="$(openssl rand -hex 32)"
+          docker run --detach --name campus-e2e --network host \
+            -e DATABASE_URL -e FILES_DIR -e JWT_ACCESS_SECRET -e JWT_REFRESH_SECRET -e LOGIN_RATE_LIMIT_PER_MINUTE campus-e2e
+          for deneme in {1..30}; do
+            if test "$(curl --silent --fail --max-time 2 "$E2E_BASE_URL/health")" = OK; then
+              exit 0
+            fi
             sleep 1
           done
-          google-chrome --headless --dump-dom --virtual-time-budget=10000 \
-            http://127.0.0.1:8765/web/tests/index.html > /tmp/security-web-result.html
-          cat /tmp/security-web-result.html
-          grep -q 'data-result="pass"' /tmp/security-web-result.html
+          exit 1
+      - name: HTTP kabul testleri
+        run: python -m pytest test/e2e -v
+      - name: Sunucu günlüğü
+        if: failure()
+        run: |
+          if docker container inspect campus-e2e >/dev/null 2>&1; then
+            docker logs campus-e2e
+          fi
+      - name: Test konteynerini temizle
+        if: always()
+        run: |
+          if docker container inspect campus-e2e >/dev/null 2>&1; then
+            docker rm -f campus-e2e
+          fi
 
   security-http:
     name: PostgreSQL ve HTTP güvenlik
@@ -129,3 +204,38 @@ jobs:
       - name: Flutter testleri
         working-directory: packages/app
         run: flutter test
+  # #250: C# servisinin testleri her PR'da çalışır; kırmızıysa lider birleştirmez.
+  rapor-istatistik:
+    name: C# rapor-istatistik
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: C# servis testleri
+        working-directory: services/rapor-istatistik
+        run: dotnet test RaporIstatistik.slnx
+
+  # #250: web/tests/index.html başsız Chrome'da açılır. Testler ES modülü olduğu
+  # için sayfa file:// yerine küçük bir HTTP sunucusundan verilir. Sonuç sayfadaki
+  # data-result alanından okunur (harness.js: pass / fail).
+  web:
+    name: Web testleri
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Web istemcisi testleri (başsız tarayıcı)
+        working-directory: web
+        run: |
+          python3 -m http.server 8000 >/dev/null 2>&1 &
+          for _ in $(seq 1 20); do
+            curl -sf http://localhost:8000/tests/index.html >/dev/null && break
+            sleep 0.5
+          done
+          google-chrome --headless=new --no-sandbox --disable-gpu \
+            --virtual-time-budget=10000 --dump-dom \
+            http://localhost:8000/tests/index.html > "$RUNNER_TEMP/web-test.html"
+          grep -o '<li class="[a-z]*">[^<]*</li>' "$RUNNER_TEMP/web-test.html" | sed 's/<[^>]*>//g'
+          grep -o '<p>[^<]*</p>' "$RUNNER_TEMP/web-test.html" | sed 's/<[^>]*>//g'
+          grep -q 'data-result="pass"' "$RUNNER_TEMP/web-test.html"

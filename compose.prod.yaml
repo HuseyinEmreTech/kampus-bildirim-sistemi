@@ -20,8 +20,8 @@ services:
       - pgdata:/var/lib/postgresql/data
       # İlk açılışta (veri klasörü boşken) db/prod/ilk-kurulum.sh migration'ları
       # uygular ve sunucunun kısıtlı kullanıcısını açar.
-      - ./db/migrations:/migrations:ro
-      - ./db/prod:/docker-entrypoint-initdb.d:ro
+      - ./db/migrations:/migrations:ro,z
+      - ./db/prod:/docker-entrypoint-initdb.d:ro,z
     healthcheck:
       # -h: ilk kurulumda geçici sunucu yalnızca soket dinler; TCP açılınca hazırdır.
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
@@ -76,7 +76,7 @@ services:
       - "443:443"
       - "443:443/udp"
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro,z
       # Sertifikalar burada kalır; her açılışta yeniden alınmaz (Let's Encrypt sınırı).
       - caddy_data:/data
       - caddy_config:/config

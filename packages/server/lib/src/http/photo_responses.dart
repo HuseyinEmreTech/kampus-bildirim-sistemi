@@ -7,6 +7,14 @@ import 'json_http.dart';
 Response validationError(String message, String field) =>
     errorResponse(400, 'VALIDATION_ERROR', message, details: field);
 
+/// Gövde `multipart/form-data` olarak çözülemedi: `400 VALIDATION_ERROR` (#231).
+Response malformedBody() =>
+    validationError('İstek gövdesi bozuk (multipart).', 'body');
+
+/// Gövde zamanında gelmedi (yükleme yarıda kaldı ya da takıldı): `408`.
+Response bodyTimedOut() =>
+    errorResponse(408, 'REQUEST_TIMEOUT', 'İstek zamanında tamamlanmadı.');
+
 /// Fotoğraf deposunun reddini istemciye anlatır. `default` dalı yok:
 /// [PhotoError]'a yeni neden eklenince derleyici burayı gösterir.
 Response photoRejected(PhotoError reason, String field) => switch (reason) {

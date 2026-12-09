@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -246,6 +247,30 @@ void main() {
       }
 
       await expectLater(save(broken()), throwsA(isA<SocketException>()));
+      expect(await filesOnDisk(), isEmpty);
+    });
+
+    test('save_cancelled_deletesPartFile', () async {
+      // Yükleme, geçici dosya açıldıktan sonra takılıp zaman aşımına uğrar
+      // (sunucudaki boşta kalma sınırı akışa böyle bir hata verir).
+      var partExistedBeforeFailure = false;
+      Stream<List<int>> cancelled() async* {
+        yield _file(_jpegHeader, 64);
+        // Dosya sistemine yazılması için kısa bir an.
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        partExistedBeforeFailure = (await filesOnDisk()).any(
+          (path) => path.endsWith('.part'),
+        );
+        throw TimeoutException('yükleme takıldı');
+      }
+
+      await expectLater(save(cancelled()), throwsA(isA<TimeoutException>()));
+
+      expect(
+        partExistedBeforeFailure,
+        isTrue,
+        reason: 'Test anlamlı olsun: hata anında yarım dosya diskte olmalı.',
+      );
       expect(await filesOnDisk(), isEmpty);
     });
 
