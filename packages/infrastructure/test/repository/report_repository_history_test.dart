@@ -106,6 +106,42 @@ void main() {
       expect(history.first.changedAt.isBefore(history.last.changedAt), isTrue);
     });
 
+    test('findHistory_sameTimestamp_ordersByHistoryId', () async {
+      final reportId = await repository.create(_report);
+      await db.execute(r'DELETE FROM status_history WHERE report_id = $1', [
+        reportId,
+      ]);
+
+      // On iki satırın zamanı aynı. Kimlikler ve `note` aynı sırayı taşır
+      // (01 en küçük kimlik), ama satırlar ters sırayla eklenir. Tek satır
+      // çiftinde sıra veritabanının fiziksel düzenine göre tesadüfen doğru
+      // çıkabilir; on iki satırın tesadüfen doğru çıkması pratikte olmaz, bu yüzden
+      // yalnızca zamana göre sıralayan sorgu her veritabanında kırılır.
+      final sameTime = DateTime.utc(2026, 12, 2, 10);
+      const rowCount = 12;
+      for (var n = rowCount; n >= 1; n--) {
+        final label = n.toString().padLeft(2, '0');
+        await db.execute(
+          r'INSERT INTO status_history (status_history_id, report_id, '
+          r'from_status, to_status, changed_by, changed_at, note) '
+          r"VALUES ($1, $2, 'Yeni', 'Ustlenildi', $3, $4, $5)",
+          [
+            'd0000000-0000-4000-8000-0000000000$label',
+            reportId,
+            _staff,
+            sameTime,
+            label,
+          ],
+        );
+      }
+
+      final history = await repository.findHistory(reportId);
+
+      expect(history.map((c) => c.note), [
+        for (var n = 1; n <= rowCount; n++) n.toString().padLeft(2, '0'),
+      ]);
+    });
+
     test('findHistory_whenMissing_returnsEmpty', () async {
       expect(await repository.findHistory(_missing), isEmpty);
     });

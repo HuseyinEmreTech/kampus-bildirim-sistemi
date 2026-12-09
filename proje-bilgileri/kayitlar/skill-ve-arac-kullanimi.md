@@ -1,7 +1,7 @@
 ---
 title: Skill, Plugin ve Araç Kullanım Günlüğü
 durum: Güncel
-son-guncelleme: 2026-11-26
+son-guncelleme: 2026-12-06
 ---
 
 # Skill, Plugin ve Araç Kullanım Günlüğü
@@ -14,10 +14,11 @@ Her hafta hangi Skill'in **nerede, neden** kullanıldığı ve **sonucu** burada
 
 | Araç | Model | Ne için |
 | --- | --- | --- |
-| Claude Code (terminal) | Claude (raporlarda Haiku 4.5, Sonnet 5.x, Opus 5.5) | Kod, test, doküman taslakları, inceleme |
-| OpenCode (terminal) | DeepSeek V4.1 Flash; 31 Ekim PR incelemesinde GLM-5.3 Flash | PR inceleme/birleştirme, doküman, Sonar teşhisi, token sayımı |
+| Claude Code (terminal) | Claude Sonnet 5.5, Opus 5.5 | Kod, test, doküman taslakları, inceleme |
+| OpenCode (terminal) | DeepSeek V4 Pro / V4.1 Flash; GLM-5.3 Flash; Kimi K2.7 Code (#72/#73) | PR inceleme/birleştirme, doküman, Sonar teşhisi, token sayımı |
 | Gemini | - | İlk sunucu iskeleti ve SonarCloud kurulumu (#19 öncesi) |
-| GitHub Copilot (VS Code) | gpt-6-luna | Responsive bildirim listesi (#22) |
+| GitHub Copilot / Copilot SDK | gpt-6-luna; mai-code-2-flash (#207) | Responsive liste ve Python CSV servisi |
+| OpenAI Codex | GPT-6 | Kerem: E2E, CI, giriş ayarı, PostgreSQL fixture ayrımı; #204–#206, #257/#258 |
 | Obsidian | - | Doküman vault'u |
 | GitHub CLI (`gh`) | - | Repo görünürlüğü ve durumunu kontrol etme |
 | Web araması (Claude Code aracı) | - | Bir aracın gerçek olup olmadığını doğrulama (Graphify) |
@@ -97,16 +98,47 @@ Not: Bu haftanın günlük raporlarında **skill adı** yazılmamış; tablo ara
 | --- | --- | --- | --- | --- | --- |
 | 2026-10-31 | OpenCode (GLM-5.3 Flash), 4 paralel inceleme temsilcisi (aynı model); `gh` + `python3`, diff/gövde `/tmp` önbelleği | 32 açık PR'ın tek tek incelemesi (110-129, 132, 134-144); ölçüt: AGENTS.md + 11-kod-mimarisi + 05-api-design | PR bekçesi birikmişti; her PR için diff tam okunup Türkçe review yorumu hazırlanırken GitHub'a temsilcinin kendisi yazmadı (gönderi sahibi yaptı) | 23 approve, 8 yorum, 1 değişiklik iste; yorumlar PR'larda | Yorum metninde 2 kelimelik bozuk yazım sonradan görüldü; düzeltme yorumu yazılmadı |
 | 2026-10-31 | OpenCode (GLM-5.3 Flash); `gh api` karşılaştırma (`ffd6d61...d2abbf7`) | #140,#135-144 birleşme sonrası durum taraması; #142 çakışma çözümü | Yeni commit'in onayı düşürmüştü; merge'in PR'ın kendi koduna dokunmadığı dosya düzeyinde doğrulandı | #142 yeniden onaylandı; 135, 141, 143, 144 birleşti | Yok |
-| 2026-10-31 | OpenCode (GLM-5.3 Flash); Obsidian CLI/kasası | PR inceleme turu kaydı (`02 - Proje/PR İnceleme Turu`) | İncelemenin özeti ve durum takibi vault'ta kalsın | Not yazıldı, `Home.md` bağlandı | Obsidian CLI kapalıyken direct dosya yazımı kullanıldı |
+| 2026-10-31 | OpenCode (GLM-5.3 Flash) | PR inceleme turu kaydı | İnceleme kararlarının proje içinde izlenmesi | İnceleme kararları PR yorumlarına işlendi | Kişisel kayıt alanına yönlendirme kaldırıldı; kaynak ilgili PR yorumudur |
 | 2026-11-01 | Claude Code (Claude Opus 5.5); `superpowers:writing-plans`, `obsidian-cli`, `ponytail` | Proje taraması, kalan işler planı, #163-#183, dokümantasyon denetimi | Görev dağılımı ve süreç denetimi | [Kayıt](2026-11-01-gorev-dagilimi-ve-dokumantasyon-denetimi.md) | İki plan kararı kurallarla çelişti ve düzeltildi; #21 kapatma komutu izin denetimine takıldı |
 
-### Hafta 11 (24-26 Kasım 2026)
+### Hafta 8 (2–8 Kasım 2026)
+
+| Tarih | Skill / araç | Nerede | Neden | Sonuç | Sorun / sınır |
+| --- | --- | --- | --- | --- | --- |
+| 2 Kasım | Claude Code (Claude); model sürümü ve skill belirtilmemiş | [Ertuğrul raporu](../ekip/raporlar/ertrlpkdmr/2026-11-02.md), veritabanı kısıtları | Eksik kuralları önce testle bulmak | CHECK kısıtları ve geçmiş geçişi testleri | Gereksiz e-posta doğrulaması reddedildi; NULL sonucu için COALESCE gerekti. |
+| 2 Kasım | Claude (Claude Code); model sürümü ve skill belirtilmemiş | [Çağdaş raporu](../ekip/raporlar/cagdas3307/2026-11-02.md), sunucu bağlantıları | Uçlar, dosya dizini ve unreadOnly testleri | Sunucu bağlantıları ve dokümanlar | AI'nın UPLOAD_DIR önerisi #163'e göre FILES_DIR olarak düzeltildi. |
+
+### Hafta 9 (9–15 Kasım 2026)
 
 | Tarih | Skill / araç | Nerede | Neden | Sonuç | Sorun |
 | --- | --- | --- | --- | --- | --- |
+| 15 Kasım | Codex, GPT-6; skill yok | Kerem'in #204, #205 ve #206 PR'ları | E2E, CI ve demo hazırlığı | Test ve taslak belgeler | Gerçek E2E koşusu 7/8; detay ucu bekleniyor |
+
+### Hafta 10 (16–22 Kasım 2026)
+
+| Tarih | Skill / araç | Nerede | Neden | Sonuç | Sorun |
+| --- | --- | --- | --- | --- | --- |
+| 19 Kasım PR açılışı | Copilot SDK, mai-code-2-flash ve gpt-6-luna; skill yok | Müberra, [PR #207](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/207) | Python servisini gerçek çekirdekle doğrulama | PR beyanında 31 Python testi ve CSV denemesi | buildingId filtresi çekirdekte #160'ı bekliyor |
+
+### Hafta 11 (23–29 Kasım 2026)
+
+| Tarih | Skill / araç | Nerede | Neden | Sonuç | Sorun |
+| --- | --- | --- | --- | --- | --- |
+| 26 Kasım | Claude Code Opus 5.5; OpenCode GO DeepSeek V4.1 Flash; gorev-kontrol | Hüseyin Emre, [PR #251](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/251) | Teslim denetimini belgeleme | Bulgular issue'lara dağıtıldı, doküman düzeltmeleri hazırlandı | Canlıya seed yüklenip yüklenmediği doğrulanmadı |
+| 29 Kasım | Codex GPT-6; gorev-kontrol | Kerem, #210 ve #211 hazırlığı | Giriş sınırı ve paralel DB fixture çakışması | Sunucu 149 test geçti; fixture çakışması testle yakalandı | Kullanıcı Git Bash’te kancalarla gönderdi; 29 Kasım gönderimi başarılıydı; 6 Aralık güncellemesinde #258 onaylanıp main’e birleşti, #257 inceleme düzeltmesi bekliyor |
 | 25-26 Kasım | OpenCode GO, DeepSeek V4.1 Flash (T3 Code görev devri) | 5 PR incelemesi (#242, #244-247), 6 denetim (#249) | Olgu toplamayı paralel yürütmek; lider yalnızca doğrulasın ve karar versin | 11 ajan raporu geldi; önemli iddialar `gh` ve `git` ile doğrulandı | Ajanlar 3 yanlış bulgu getirdi (#200, #241, #207); doğrulama olmadan gönderilmedi |
 | 25 Kasım | agent-bridge `ask_opencode` | PR incelemesi | OpenCode'u Claude Code'dan çağırmak | Vazgeçildi | 5 dakikalık zaman aşımı, model 2 eşzamanlı istekle sınırlı |
 | 26 Kasım | `gorev-kontrol`, `superpowers:test-driven-development` | #248 | Kontrol betiğindeki iki hatayı önce testle göstermek | Kırmızı 16/2 → yeşil 18/0 | — |
+
+Kimi K2.7 Code: Hüseyin Emre’nin [#72](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/72) ve [#73](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/73) PR beyanlarında doğrulandı; skill adı belirtilmemiştir. Bu kullanım daha eski olduğu için H8-H11’e taşınmadı. Cursor için doğrulanmış araç kullanımı beyanı bulunamadı; Gemini model sürümü eski kayıtta yoktur.
+
+### Hafta 12 (30 Kasım–6 Aralık 2026)
+
+| Tarih | Skill / araç | Nerede | Neden | Sonuç | Sorun / sınır |
+| --- | --- | --- | --- | --- | --- |
+| 30 Kasım | Codex GPT-6; gorev-kontrol | Kerem, #204–#206, #257/#258 | Eski inceleme düzeltmeleri ve gerçek HTTP doğrulaması | Ayrı #216+#252+#257 ağacında 8/8; #204 Actions’ta 7/8 | Main kabulü tamamlanmadı; import os yığın hatası 10454fa ile düzeltildi. |
+| 4 Aralık | Claude Code, Opus 5.5 ve Sonnet 5.5; skill yok | Yusuf, [#272](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/272) | Cihaz turu 1 | Beyana göre 10 geçti, 2 kaldı; #268–#271 açıldı | İlk yanlış sürüm turu reddedildi. Sunucu olmadan demo veriyle denendi; gerçek E2E kabulü değildir. |
+| 6 Aralık | Codex GPT-6; gorev-kontrol | Kerem, #226 ve #205 düzeltmesi | README/AI kayıtlarını gerçek PR kanıtlarına bağlamak; mobil demo notlarını uygulamak | Belge revizyonu hazırlandı; gönderim ve uzak CI ilgili PR’da izlenecek | Aktif inceleme süreleri kaydedilmemiş; sayı uydurulmadı. Ajanın Bash süreci erişim hatası verdi; kancalar kullanıcı betiğinde çalıştırılacak. |
 
 ## Planlanan
 

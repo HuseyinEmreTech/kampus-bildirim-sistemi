@@ -60,6 +60,7 @@ class ReportEndpoints {
         status: params['status'],
         category: params['category'],
         assigneeId: assignee == null ? null : user.userId,
+        buildingId: params['buildingId'],
         page: page,
         pageSize: pageSize,
       ),
