@@ -1,7 +1,7 @@
 ---
 title: Veritabanı Şeması
 durum: Taslak
-son-guncelleme: 2026-12-02
+son-guncelleme: 2026-12-09
 ---
 
 # Veritabanı Şeması
@@ -71,3 +71,4 @@ Bu kısıtlar bir kod hatası kuralı atlasa bile bozuk satırın kaydedilmesini
 - Diyagramdaki tablo ve alan adları, `V1`-`V5` temiz bir PostgreSQL'e uygulandıktan sonra `information_schema` ile karşılaştırıldı (1 Aralık 2026, PostgreSQL 18; CI'ın kullandığı sürüm 16, orada ayrıca denenmedi).
 - Mermaid diyagramı GitHub'da çiziliyor (2 Aralık 2026, `docs/229-er-diyagrami` dalında dosya açılarak görüldü: altı tablo kutusu ve ilişki çizgileri). Küçük bir pencerede alan adları okunamadı; ayrıntı için diyagramı büyütmek gerekir.
 - `reports.photo_url` ve `resolution_photo_url` için biçim kısıtı veritabanında yoktur; adresin sunucunun ürettiği biçimde olması uygulama ve seed testleriyle sağlanır.
+- Diyagramdaki 21 `varchar` kolonunun uzunluğu `information_schema.columns.character_maximum_length` ile karşılaştırıldı, hepsi uyumlu (9 Aralık 2026, PostgreSQL 18). Diğer tipler (`uuid`, `timestamptz`, `double` vb.) uzunluksuzdur.
