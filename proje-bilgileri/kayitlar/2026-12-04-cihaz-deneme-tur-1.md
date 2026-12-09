@@ -8,7 +8,7 @@ son-guncelleme: 2026-12-08
 
 ← [İndeks](../00-index.md)
 
-> **Bu sonuçlar `main` sürümüne ait değildir.** Deneme, henüz yayımlanmamış yerel bir birleşik sürümle ve uygulama içi demo verisiyle yapıldı; o sürümün commit'i depoda yoktur. Uygulama kabuğu (#170) birleşince tur 1, `main` derlemesi ve gerçek sunucuyla tekrarlanacak (#174).
+> **Bu sonuçlar `main` sürümüne ait değildir.** Deneme, henüz yayımlanmamış yerel bir birleşik sürümle ve uygulama içi demo verisiyle yapıldı; o sürümün commit'i depoda yoktur. Uygulama kabuğu zinciri (#170) bitip kök `lib/main.dart` kabuğa bağlanınca tur 1, `main` derlemesi ve gerçek sunucuyla tekrarlanacak (#174).
 
 Mobil işlerin gerçek Android telefonda denenmesi. Sonuç sütununa "geçti", "kaldı" ya da "denenemedi" yazılır; kalan her satır için ayrı bir `fix` issue'su açılıp bağlantısı eklenir. Ekran görüntüleri yalnızca seed verisiyle alınır.
 
