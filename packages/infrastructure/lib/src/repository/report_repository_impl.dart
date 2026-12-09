@@ -170,13 +170,15 @@ WHERE ($1::text IS NULL OR r.status = $1::text)
 ''';
 
   // Eskiden yeniye; her işlem kendi NOW() değerini yazdığı için sıra doğru çıkar.
+  // Zamanlar eşitse sıra kararlı kalsın diye ikinci ölçüt kimliktir (rastgele UUID:
+  // sıra sabit olur ama eşit zamanlı satırların gerçek sırasını vermez).
   static const _historySql = r'''
 SELECT h.from_status, h.to_status, h.changed_by::text, u.full_name,
   h.changed_at, h.note
 FROM status_history h
 JOIN users u ON u.user_id = h.changed_by
 WHERE h.report_id = $1
-ORDER BY h.changed_at
+ORDER BY h.changed_at, h.status_history_id
 ''';
 
   static const _insertHistorySql = r'''
