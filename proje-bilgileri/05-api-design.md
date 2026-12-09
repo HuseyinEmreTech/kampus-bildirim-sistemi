@@ -1,7 +1,7 @@
 ---
 title: API Tasarımı
 durum: Taslak
-son-guncelleme: 2026-12-02
+son-guncelleme: 2026-12-09
 ---
 
 # API Tasarımı
@@ -105,7 +105,7 @@ curl -X POST "http://localhost:8080/api/reports" \
 
 Konum izni yoksa `locationSource=Building` ve `buildingId=<bina-id>` gönderilir; `latitude` ve `longitude` gönderilmez.
 
-Yalnızca öğrenci oluşturabilir (görevli `403`). Yanıt `201`: `{ "reportId", "status": "Yeni" }`. Zorunlu alan eksikse, `latitude`/`longitude` sayı değilse, fotoğraf JPEG/PNG değilse ya da 5 MB'ı geçiyorsa `400 VALIDATION_ERROR` (`details` alan adı); açıklama 5-500 karakter değilse de `400`. `Building` kaynağında koordinatlar seçilen binadan alınır; bina yoksa `422 BUILDING_NOT_FOUND` ([Rule 06](03-domain-design.md#kurallar-rules)). İstek reddedilirse kaydedilen fotoğraf silinir. Gövde `multipart/form-data` olarak çözülemezse (bozuk ya da eksik biçim) `400 VALIDATION_ERROR` (`details: "body"`); yükleme yarıda kesilir ya da takılırsa `408 REQUEST_TIMEOUT` ve yarım dosya diskte kalmaz.
+Yalnızca öğrenci oluşturabilir (görevli `403`). Yanıt `201`: `{ "reportId", "status": "Yeni" }`. Zorunlu alan eksikse, `latitude`/`longitude` sayı değilse, fotoğraf JPEG/PNG değilse ya da 5 MB'ı geçiyorsa `400 VALIDATION_ERROR` (`details` alan adı); açıklama 5-500 karakter değilse (`details: "description"`), kategori geçersizse (`details: "category"`), yer tarifi (`place`) 100 karakteri aşarsa (`details: "place"`) ya da koordinat sonlu bir sayı değilse (NaN, sonsuz; `details: "location"`) de `400`. `Building` kaynağında koordinatlar seçilen binadan alınır; bina yoksa `422 BUILDING_NOT_FOUND` ([Rule 06](03-domain-design.md#kurallar-rules)). İstek reddedilirse kaydedilen fotoğraf silinir. Gövde `multipart/form-data` olarak çözülemezse (bozuk ya da eksik biçim) `400 VALIDATION_ERROR` (`details: "body"`); yükleme yarıda kesilir ya da takılırsa `408 REQUEST_TIMEOUT` ve yarım dosya diskte kalmaz.
 
 ### Bildirimi üstlen
 
@@ -129,7 +129,7 @@ curl -X PUT "http://localhost:8080/api/reports/d4816d0a-cd8e-4442-98c0-65d3ba11b
   -F "resolutionPhoto=@sonuc.jpg;type=image/jpeg"
 ```
 
-Sonuç fotoğrafı zorunludur (`multipart/form-data`; alanlar `resolutionPhoto` ve isteğe bağlı `note`, en fazla 2000 bayt); yoksa, JPEG/PNG değilse ya da 5 MB'ı geçiyorsa `400 VALIDATION_ERROR` (`details: "resolutionPhoto"`). Yalnızca bildirimi üstlenen görevli çözebilir, başka görevli `403` ([Rule 03](03-domain-design.md#kurallar-rules)); bildirim `Ustlenildi` değilse `409 INVALID_TRANSITION`. Fotoğrafın türü dosyanın ilk baytlarından anlaşılır ve EXIF bilgisi silinerek kaydedilir; istek reddedilirse kaydedilen fotoğraf silinir. Gövde bozuksa `400 VALIDATION_ERROR` (`details: "body"`), yükleme yarıda kesilir ya da takılırsa `408 REQUEST_TIMEOUT` (oluşturma ucuyla aynı). Başarılıysa `200`, `{ "reportId", "status": "Cozuldu" }`; öğrenci için `ReportResolved` bildirimi aynı işlemde oluşur ([Rule 04](03-domain-design.md#kurallar-rules)).
+Sonuç fotoğrafı zorunludur (`multipart/form-data`; alanlar `resolutionPhoto` ve isteğe bağlı `note`, en fazla 500 karakter, aşarsa `400 VALIDATION_ERROR` ve `details: "note"`); fotoğraf yoksa, JPEG/PNG değilse ya da 5 MB'ı geçiyorsa `400 VALIDATION_ERROR` (`details: "resolutionPhoto"`). Yalnızca bildirimi üstlenen görevli çözebilir, başka görevli `403` ([Rule 03](03-domain-design.md#kurallar-rules)); bildirim `Ustlenildi` değilse `409 INVALID_TRANSITION`. Fotoğrafın türü dosyanın ilk baytlarından anlaşılır ve EXIF bilgisi silinerek kaydedilir; istek reddedilirse kaydedilen fotoğraf silinir. Gövde bozuksa `400 VALIDATION_ERROR` (`details: "body"`), yükleme yarıda kesilir ya da takılırsa `408 REQUEST_TIMEOUT` (oluşturma ucuyla aynı). Başarılıysa `200`, `{ "reportId", "status": "Cozuldu" }`; öğrenci için `ReportResolved` bildirimi aynı işlemde oluşur ([Rule 04](03-domain-design.md#kurallar-rules)).
 
 ### Bildirimlerim
 
@@ -169,6 +169,30 @@ Hiç bildirim yoksa `items` boş dizi, `unreadCount` 0 döner. Yalnızca öğren
 ### Bildirim listesi
 
 `GET /api/reports` (görevli; `assignee=me` ile yalnızca kendi üstlendikleri) ve `GET /api/me/reports` (öğrenci; yalnızca kendi bildirimleri) aynı biçimde döner: `{ "items": [...], "page", "pageSize", "total" }`. Her öğede `reportId`, `category`, `description`, `status`, `place`, `buildingName`, `photoUrl`, `assigneeId`, `createdAt` vardır. Öğrenci `GET /api/reports`'a, görevli `GET /api/me/reports`'a istek atarsa `403 FORBIDDEN`; `page`/`pageSize` sayı değilse ya da aralık dışındaysa `400 VALIDATION_ERROR`.
+
+### Bildirim detayı
+
+`GET /api/reports/{id}` (öğrenci yalnızca kendi bildirimini, görevli hepsini görür; Rule 01): `reportId`, `category`, `description`, `status`, `place`, `buildingName`, `photoUrl`, `createdAt` ve eskiden yeniye `history: [{ "status", "changedAt", "note" }]`. Bildirim çözüldüyse ayrıca `resolutionPhotoUrl` ve `resolutionNote`. Kimlik UUID değilse, bildirim yoksa ya da öğrencinin değilse `404 NOT_FOUND` (öğrenci başkasının bildiriminin var olup olmadığını öğrenemez).
+
+```json
+{
+  "reportId": "d4816d0a-cd8e-4442-98c0-65d3ba11be70",
+  "category": "Ariza",
+  "description": "B blok 2. kat koridor lambası yanmıyor",
+  "status": "Cozuldu",
+  "place": "B blok 2. kat",
+  "buildingName": null,
+  "photoUrl": "/files/d4816d0a.jpg",
+  "createdAt": "2026-10-02T09:15:00.000Z",
+  "history": [
+    { "status": "Yeni", "changedAt": "2026-10-02T09:15:00.000Z", "note": null },
+    { "status": "Ustlenildi", "changedAt": "2026-10-02T10:00:00.000Z", "note": null },
+    { "status": "Cozuldu", "changedAt": "2026-10-02T11:00:00.000Z", "note": "Ampul değişti" }
+  ],
+  "resolutionPhotoUrl": "/files/sonuc.jpg",
+  "resolutionNote": "Ampul değişti"
+}
+```
 
 Her yanıtta güvenlik başlıkları bulunur: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`, `Referrer-Policy: no-referrer`, `Strict-Transport-Security` (yalnızca HTTPS'te etkili; yerelde HTTP ile yok sayılır), `Cache-Control: no-store`.
 
