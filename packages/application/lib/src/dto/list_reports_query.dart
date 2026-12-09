@@ -6,6 +6,7 @@ final class ListReportsQuery {
     this.category,
     this.assigneeId,
     this.reporterId,
+    this.buildingId,
     this.page = 1,
     this.pageSize = 20,
   });
@@ -16,6 +17,7 @@ final class ListReportsQuery {
   final String? category;
   final String? assigneeId;
   final String? reporterId;
+  final String? buildingId;
   final int page;
   final int pageSize;
 }

@@ -17,6 +17,17 @@ class RateLimitRule {
   /// Giriş sınırı: IP başına dakikada 5 deneme (Issue #19 güvenlik notu).
   static const login = RateLimitRule(limit: 5, window: Duration(minutes: 1));
 
+  /// Test ve demo ortamında giriş sınırını ayarlar. Geçersizse sunucu açılmaz.
+  static const loginLimitKey = 'LOGIN_RATE_LIMIT_PER_MINUTE';
+
+  static RateLimitRule? loginFromEnvironment(Map<String, String> env) {
+    final value = env[loginLimitKey];
+    if (value == null) return login;
+    final limit = int.tryParse(value);
+    if (limit == null || limit <= 0) return null;
+    return RateLimitRule(limit: limit, window: login.window);
+  }
+
   final int limit;
   final Duration window;
 }

@@ -1,7 +1,7 @@
 ---
 title: Yapay Zeka Kullanımı
 durum: Güncel
-son-guncelleme: 2026-10-31
+son-guncelleme: 2026-12-06
 ---
 
 # Yapay Zeka Kullanımı
@@ -45,9 +45,20 @@ Her günlük raporda o gün yapay zeka araçlarında harcanan **yaklaşık token
 
 Yapay zekanın ürettiği işin okunup doğrulanması süre alır. Her Pull Request için ölçülür.
 
-| PR | Üretim süresi | Review süresi | Not |
+| PR / kişi | Üretim süresi | Aktif inceleme süresi | PR’dan doğrulanan inceleme / insan müdahalesi |
 | --- | --- | --- | --- |
-| | | | Henüz PR yok |
+| [#14](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/14), Hüseyin Emre | Kaydedilmemiş | Kaydedilmemiş | 16 yerine 15 hafta ve C# yerine Dart kararı korundu. |
+| [#53](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/53), Ertuğrul | Kaydedilmemiş | Kaydedilmemiş | Gereksiz bakeOrientation kaldırıldı; yön testi korundu, piksel ve yeniden kodlama boyut sınırları eklendi. |
+| [#104](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/104), Hüseyin Emre | Kaydedilmemiş | Kaydedilmemiş | Hafta 4’ün eksik kayıtları uydurulmadı; kayıtlı olmayan skill adları eklenmedi. |
+| [#204](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/204), Kerem | Kaydedilmemiş | Kaydedilmemiş | Son import düzeltmesi sonrası Docker/DB adımları geçti; Önceki HTTP koşusu 7/8; #216 6 Aralık’ta birleşti, #252 bekleniyor. Son incelemede geçici seri test sınırının kaldırılması ve çakışma çözümü istendi. |
+| [#205](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/205), Kerem | Kaydedilmemiş | Kaydedilmemiş | 24 Kasım incelemesi ve Yusuf’un 2 Aralık mobil notları; gerçek kabul turu yapılmış sayılmadı. |
+| [#206](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/206), Kerem | Kaydedilmemiş | Kaydedilmemiş | conftest bağı kaldırıldı; fotoğraf hatası code/details ile sınanıyor; sahip 200 kontrolü korunuyor. |
+| [#248](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/248), Hüseyin Emre | Kaydedilmemiş | Kaydedilmemiş | Alt ajanın #207’yi yazara bağlayan yorumu reddedildi; hata denetim betiğinde bulundu. |
+| [#272](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/272), Yusuf | Kaydedilmemiş | Kaydedilmemiş | Yanlış uygulama sürümündeki ilk cihaz turu sayılmadı; görev sürümü yeniden denendi. Sunuculu uçtan uca kabul değildir. |
+
+6 Aralık taramasında bu PR’ların açıklamalarında sayısal üretim veya aktif inceleme süresi yoktu. “Kaydedilmemiş” sıfır dakika demek değildir. PR oluşturulması ile yorum arasındaki takvim farkı aktif çalışma süresi diye sunulmadı. Görev sırasında ölçülmeyen süreler sonradan uydurulmadı; yeni raporlarda üretim ve aktif insan incelemesi ayrı sürelerle tutulmalıdır.
+
+Araç, kişi, model ve skill eşleştirmesi [README §14](../README.md#14-yapay-zeka-kullanımı) ve [araç günlüğünde](kayitlar/skill-ve-arac-kullanimi.md) kaynaklarıyla yer alır.
 
 ## Önemli prompt'lar
 
