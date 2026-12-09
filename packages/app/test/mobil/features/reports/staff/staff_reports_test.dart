@@ -213,7 +213,7 @@ void main() {
     expect(find.text('Bekleyen bildirim yok'), findsOneWidget);
   });
 
-  testWidgets('assign_showsTakenMessage_whenAlreadyTaken', (tester) async {
+  testWidgets('staffList_refreshes_after409', (tester) async {
     final assigner = FakeReportAssigner(const ReportAlreadyTaken());
     await pumpScreen(tester, incomingThenEmpty(), assigner: assigner);
 
@@ -299,7 +299,7 @@ void main() {
     expect(find.text('Üstlen'), findsNothing);
   });
 
-  testWidgets('loadsMore_onScroll', (tester) async {
+  testWidgets('staffList_loadsNextPage', (tester) async {
     final source = FakeStaffReportsSource({
       StaffReportsView.incoming: [
         ReportsPageLoaded([
