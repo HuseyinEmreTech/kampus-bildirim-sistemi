@@ -6,8 +6,10 @@ info:
   title: Campus Report API
   version: 0.1.0
   description: >
-    Kampüs sorun bildirim sistemi sunucusu. Şu an giriş, belirteç yenileme,
-    profil ve sağlık kontrolü uçları var; bildirim uçları #15 ve #20 ile gelecek.
+    Kampüs sorun bildirim sistemi sunucusu: giriş ve belirteç yenileme,
+    profil, bildirim oluşturma, listeleme, detay, üstlenme ve çözme, öğrenci
+    bildirimleri, bina listesi ve sağlık kontrolü. Router'daki her yolun bu
+    dosyada olduğunu `test/openapi_test.dart` denetler (#220).
 
     Bütün yanıtlarda güvenlik başlıkları ve `X-Request-Id` bulunur.
     IP başına dakikada 100 istek, girişte dakikada 5 deneme sınırı vardır (429).
@@ -19,6 +21,8 @@ tags:
   - name: Sistem
   - name: Kimlik doğrulama
   - name: Kullanıcı
+  - name: Bildirim
+  - name: Bina
 
 paths:
   /health:
@@ -121,6 +125,387 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
 
+  /api/reports/{id}:
+    get:
+      tags: [Bildirim]
+      summary: Bildirim detayı ve durum geçmişi
+      description: >
+        Öğrenci yalnızca kendi bildirimini, görevli hepsini görür (Rule 01).
+        Kimlik UUID değilse, bildirim yoksa ya da öğrencinin değilse 404.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Bildirim, bina adı ve durum geçmişi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Bildirim bulunamadı (`NOT_FOUND`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /api/reports:
+    post:
+      tags: [Bildirim]
+      summary: Yeni bildirim (fotoğraf, konum, kategori, açıklama)
+      description: >
+        Yalnızca öğrenci. `multipart/form-data`. Konum izni varsa
+        `locationSource=Gps` ile `latitude` ve `longitude`, yoksa
+        `locationSource=Building` ile `buildingId` gönderilir; Building
+        kaynağında koordinatlar seçilen binadan alınır (Rule 06).
+        Fotoğrafın türü ilk baytlarından anlaşılır, EXIF silinerek kaydedilir;
+        istek reddedilirse kaydedilen fotoğraf silinir.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReportCreateForm'
+      responses:
+        '201':
+          description: Bildirim oluşturuldu.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportCreated'
+        '400':
+          description: >
+            Zorunlu alan eksik, `latitude`/`longitude` sayı değil, fotoğraf
+            JPEG/PNG değil ya da 5 MB'ı geçiyor (`VALIDATION_ERROR`, `details`
+            alan adı); açıklama 5-500 karakter değil (`details: description`),
+            kategori geçersiz (`details: category`), `place` 100 karakteri
+            aşıyor (`details: place`) ya da koordinat sonlu bir sayı değil
+            (NaN, sonsuz; `details: location`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: Seçilen bina yok (`BUILDING_NOT_FOUND`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    get:
+      tags: [Bildirim]
+      summary: Bildirim listesi (görevli)
+      description: >
+        Yalnızca görevli (öğrenci 403). `assignee=me` ile yalnızca isteği yapan
+        görevlinin üstlendikleri. En yeni bildirim önce.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/ReportStatus'
+        - name: category
+          in: query
+          schema:
+            $ref: '#/components/schemas/Category'
+        - name: assignee
+          in: query
+          schema:
+            type: string
+            enum: [me]
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Sayfalı liste.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportPage'
+        '400':
+          $ref: '#/components/responses/InvalidQuery'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /api/me/reports:
+    get:
+      tags: [Bildirim]
+      summary: Öğrencinin kendi bildirimleri
+      description: >
+        Yalnızca öğrenci (görevli 403) ve yalnızca kendi bildirimleri (Rule 01).
+        Yanıt `GET /api/reports` ile aynı biçimde.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/ReportStatus'
+        - name: category
+          in: query
+          schema:
+            $ref: '#/components/schemas/Category'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Sayfalı liste.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportPage'
+        '400':
+          $ref: '#/components/responses/InvalidQuery'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /api/reports/{id}/assignment:
+    put:
+      tags: [Bildirim]
+      summary: Bildirimi üstlen ("İlgileniyorum")
+      description: >
+        Yalnızca görevli. Bildirim `Yeni` değilse ya da iki görevli aynı anda
+        basıp başkası önce üstlendiyse 409 (Rule 02).
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ReportId'
+      responses:
+        '200':
+          description: Üstlenildi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignResult'
+        '400':
+          description: Kimlik UUID değil (`VALIDATION_ERROR`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Bildirim zaten üstlenilmiş ya da çözülmüş (`CONFLICT`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  code: CONFLICT
+                  message: Bildirim zaten üstlenilmiş.
+                  details: Bildirim zaten üstlenilmiş veya çözülmüş
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /api/reports/{id}/resolution:
+    put:
+      tags: [Bildirim]
+      summary: Çözüldü işaretle
+      description: >
+        Yalnızca bildirimi üstlenen görevli (başka görevli 403, Rule 03).
+        `multipart/form-data`; sonuç fotoğrafı zorunlu (Rule 04). Öğrenci için
+        `ReportResolved` bildirimi aynı işlemde oluşur. Fotoğrafın türü ilk
+        baytlarından anlaşılır, EXIF silinerek kaydedilir; istek reddedilirse
+        kaydedilen fotoğraf silinir.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ReportId'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ResolutionForm'
+      responses:
+        '200':
+          description: Çözüldü.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResolveResult'
+        '400':
+          description: >
+            Sonuç fotoğrafı yok, JPEG/PNG değil ya da 5 MB'ı geçiyor
+            (`VALIDATION_ERROR`, `details: resolutionPhoto`); not 500
+            karakteri aşıyor (`details: note`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Bildirim `Ustlenildi` durumunda değil (`INVALID_TRANSITION`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /api/me/notifications:
+    get:
+      tags: [Bildirim]
+      summary: Öğrencinin "çözüldü" bildirimleri
+      description: >
+        Yalnızca öğrenci (görevli 403) ve yalnızca kendi bildirimleri (Rule 01).
+        Hiç bildirim yoksa `items` boş dizi, `unreadCount` 0.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: unreadOnly
+          in: query
+          description: '`true` ise yalnızca okunmamışlar. `true`/`false` dışı değer 400.'
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: Sayfalı liste ve okunmamış sayısı.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationPage'
+        '400':
+          $ref: '#/components/responses/InvalidQuery'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /api/me/notifications/{id}/read:
+    put:
+      tags: [Bildirim]
+      summary: Bildirimi okundu işaretle
+      description: >
+        Bildirim yoksa ya da başkasınınsa 404 (var olduğu belli edilmez).
+        İkinci kez okundu yapmak ilk okunma zamanını değiştirmez.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Okundu.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarkReadResult'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /api/buildings:
+    get:
+      tags: [Bina]
+      summary: Bina listesi
+      description: Konum izni yokken seçim için. Ada göre sıralı; bina yoksa `items` boş dizi.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Bina listesi.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Building'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /api/buildings/{id}:
+    get:
+      tags: [Bina]
+      summary: Tek binanın adı ve koordinatı
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Bina.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Building'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Bina yok ya da kimlik UUID değil (`NOT_FOUND`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
 components:
   securitySchemes:
     bearerAuth:
@@ -130,6 +515,31 @@ components:
       description: >
         `/api/auth/login` yanıtındaki `accessToken` (HS256, 15 dakika).
         Başlık: `Authorization: Bearer <accessToken>`.
+
+  parameters:
+    ReportId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Page:
+      name: page
+      in: query
+      description: 1'den başlar.
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSize:
+      name: pageSize
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
 
   schemas:
     LoginRequest:
@@ -197,6 +607,266 @@ components:
           type: string
           enum: [Student, Staff]
 
+    ReportDetail:
+      type: object
+      required: [reportId, category, description, status, photoUrl, createdAt, history]
+      properties:
+        reportId:
+          type: string
+          format: uuid
+        category:
+          type: string
+          enum: [Ariza, Temizlik, Guvenlik, Diger]
+        description:
+          type: string
+          example: B blok 2. kat koridor lambası yanmıyor
+        status:
+          type: string
+          enum: [Yeni, Ustlenildi, Cozuldu]
+        place:
+          type: string
+          nullable: true
+          example: B blok 2. kat
+        buildingName:
+          type: string
+          nullable: true
+        photoUrl:
+          type: string
+          example: /files/d4816d0a.jpg
+        createdAt:
+          type: string
+          format: date-time
+        history:
+          type: array
+          description: Durum değişiklikleri, eskiden yeniye.
+          items:
+            type: object
+            properties:
+              status:
+                type: string
+                enum: [Yeni, Ustlenildi, Cozuldu]
+              changedAt:
+                type: string
+                format: date-time
+              note:
+                type: string
+                nullable: true
+        resolutionPhotoUrl:
+          type: string
+          description: Yalnızca çözülen bildirimde.
+          example: /files/sonuc.jpg
+        resolutionNote:
+          type: string
+          nullable: true
+          description: Yalnızca çözülen bildirimde.
+
+    ReportStatus:
+      type: string
+      enum: [Yeni, Ustlenildi, Cozuldu]
+
+    Category:
+      type: string
+      enum: [Ariza, Temizlik, Guvenlik, Diger]
+
+    ReportCreateForm:
+      type: object
+      required: [category, description, locationSource, photo]
+      properties:
+        category:
+          $ref: '#/components/schemas/Category'
+        description:
+          type: string
+          minLength: 5
+          maxLength: 500
+          example: B blok 2. kat koridor lambası yanmıyor
+        locationSource:
+          type: string
+          enum: [Gps, Building]
+        latitude:
+          type: number
+          description: '`Gps` kaynağında zorunlu.'
+          example: 36.5871
+        longitude:
+          type: number
+          description: '`Gps` kaynağında zorunlu.'
+          example: 36.1742
+        buildingId:
+          type: string
+          format: uuid
+          description: '`Building` kaynağında zorunlu.'
+        place:
+          type: string
+          maxLength: 100
+          example: B blok 2. kat
+        photo:
+          type: string
+          format: binary
+          description: JPEG ya da PNG, en fazla 5 MB.
+
+    ReportCreated:
+      type: object
+      required: [reportId, status]
+      properties:
+        reportId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [Yeni]
+
+    ReportSummary:
+      type: object
+      required: [reportId, category, description, status, photoUrl, createdAt]
+      properties:
+        reportId:
+          type: string
+          format: uuid
+        category:
+          $ref: '#/components/schemas/Category'
+        description:
+          type: string
+        status:
+          $ref: '#/components/schemas/ReportStatus'
+        place:
+          type: string
+          nullable: true
+        buildingName:
+          type: string
+          nullable: true
+        photoUrl:
+          type: string
+          example: /files/d4816d0a.jpg
+        assigneeId:
+          type: string
+          format: uuid
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    ReportPage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportSummary'
+        page:
+          type: integer
+          example: 1
+        pageSize:
+          type: integer
+          example: 20
+        total:
+          type: integer
+          example: 42
+
+    AssignResult:
+      type: object
+      required: [reportId, status, assigneeId]
+      properties:
+        reportId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [Ustlenildi]
+        assigneeId:
+          type: string
+          format: uuid
+
+    ResolutionForm:
+      type: object
+      required: [resolutionPhoto]
+      properties:
+        resolutionPhoto:
+          type: string
+          format: binary
+          description: JPEG ya da PNG, en fazla 5 MB.
+        note:
+          type: string
+          maxLength: 500
+          description: İsteğe bağlı, en fazla 500 karakter.
+          example: Lamba değiştirildi.
+
+    ResolveResult:
+      type: object
+      required: [reportId, status]
+      properties:
+        reportId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [Cozuldu]
+
+    Notification:
+      type: object
+      required: [notificationId, reportId, type, message, createdAt]
+      properties:
+        notificationId:
+          type: string
+          format: uuid
+        reportId:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum: [ReportResolved]
+        message:
+          type: string
+          example: 'Bildiriminiz çözüldü: B blok 2. kat koridor lambası'
+        createdAt:
+          type: string
+          format: date-time
+        readAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    NotificationPage:
+      type: object
+      required: [unreadCount, items, page, pageSize]
+      properties:
+        unreadCount:
+          type: integer
+          example: 1
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+        page:
+          type: integer
+        pageSize:
+          type: integer
+
+    MarkReadResult:
+      type: object
+      required: [notificationId, read]
+      properties:
+        notificationId:
+          type: string
+          format: uuid
+        read:
+          type: boolean
+          enum: [true]
+
+    Building:
+      type: object
+      required: [buildingId, name, latitude, longitude]
+      properties:
+        buildingId:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: B Blok
+        latitude:
+          type: number
+        longitude:
+          type: number
+
     Error:
       type: object
       properties:
@@ -231,6 +901,35 @@ components:
           description: Kaç saniye sonra tekrar denenebileceği.
           schema:
             type: integer
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: Rolün bu işe yetkisi yok (`FORBIDDEN`).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Kayıt bulunamadı (`NOT_FOUND`).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    InvalidQuery:
+      description: >
+        Sorgu parametresi geçersiz: `page` 1'den küçük ya da sayı değil,
+        `pageSize` 1-100 dışında, bilinmeyen değer (`VALIDATION_ERROR`,
+        `details` parametre adı).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    PayloadTooLarge:
+      description: >
+        İstek gövdesi 6 MB'ı geçiyor (5 MB fotoğraf + form alanları); gövde
+        okunmadan reddedilir (`PAYLOAD_TOO_LARGE`).
       content:
         application/json:
           schema:

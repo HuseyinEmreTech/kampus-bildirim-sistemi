@@ -90,6 +90,39 @@ void main() {
     expect(reports.lastOffset, 20);
   });
 
+  test('staffList_buildingId_passedToRepository', () async {
+    const buildingId = 'b0000000-0000-4000-8000-000000000001';
+
+    final res = await app(
+      _get('api/reports?buildingId=$buildingId', staffToken),
+    );
+
+    expect(res.statusCode, 200);
+    expect(reports.lastFilter!.buildingId, buildingId);
+  });
+
+  test('invalidBuildingId_returns400', () async {
+    final res = await app(
+      _get('api/reports?buildingId=bina-degil', staffToken),
+    );
+
+    expect(res.statusCode, 400);
+    final error = (jsonDecode(await res.readAsString()) as Map)['error'] as Map;
+    expect(error['code'], 'VALIDATION_ERROR');
+    expect(error['details'], 'buildingId');
+  });
+
+  test('student_cannotUseStaffList_withBuildingId', () async {
+    final res = await app(
+      _get(
+        'api/reports?buildingId=b0000000-0000-4000-8000-000000000001',
+        studentToken,
+      ),
+    );
+
+    expect(res.statusCode, 403);
+  });
+
   test('staffList_assigneeMe_filtersByCurrentUser', () async {
     await app(_get('api/reports?assignee=me', staffToken));
 

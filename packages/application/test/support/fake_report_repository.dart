@@ -155,6 +155,10 @@ final class FakeReportRepository implements ReportRepository {
           report.reporterId.value != filter.reporterId!.value) {
         return false;
       }
+      if (filter.buildingId != null &&
+          report.location.buildingId != filter.buildingId) {
+        return false;
+      }
       return true;
     }).toList();
 
