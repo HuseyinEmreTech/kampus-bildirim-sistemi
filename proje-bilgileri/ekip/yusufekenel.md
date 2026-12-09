@@ -122,3 +122,4 @@ son-guncelleme: 2026-11-01
 - [2026-10-22](raporlar/yusufekenel/2026-10-22.md): Haftalık görev durumu tablosu, plandaki kutular işaretlendi
 - [2026-11-25](raporlar/yusufekenel/2026-11-25.md): #195/#199/#200 güncellendi, görev adımları, #170 kabuk zinciri hazırlandı
 - [2026-12-08](raporlar/yusufekenel/2026-12-08.md): #244/#245 birleşti; #246, #256, #272 inceleme maddeleri ve kabuk zinciri
+- [2026-11-29](raporlar/yusufekenel/2026-11-29.md): #244/#245/#246 inceleme düzeltmeleri, 400/413 testleri

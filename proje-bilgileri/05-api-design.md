@@ -1,7 +1,7 @@
 ---
 title: API Tasarımı
 durum: Taslak
-son-guncelleme: 2026-11-25
+son-guncelleme: 2026-12-09
 ---
 
 # API Tasarımı
@@ -38,7 +38,7 @@ Makinenin okuyabileceği tanım: `packages/server/openapi.yaml` (OpenAPI 3). Gö
 | `status` | `GET /api/reports` | Hayır | `Yeni`, `Ustlenildi`, `Cozuldu` |
 | `category` | `GET /api/reports` | Hayır | `Ariza`, `Temizlik`, `Guvenlik`, `Diger` |
 | `assignee` | `GET /api/reports` | Hayır | `me` ise yalnızca isteği yapan görevlinin üstlendikleri |
-| `buildingId` | `GET /api/reports` | Hayır | Öneri (web istemcisi, #90): yalnızca bu binadaki bildirimler. Sunucuda henüz yok |
+| `buildingId` | `GET /api/reports` (ve `GET /api/me/reports`) | Hayır | Yalnızca bu binadaki bildirimler (bina kaynaklı konum). Kimlik UUID değilse `400 VALIDATION_ERROR` (`details: "buildingId"`). `total` aynı süzgeçle hesaplanır |
 | `page` | Listeler | Hayır | 1'den başlar, varsayılan 1 |
 | `pageSize` | Listeler | Hayır | Varsayılan 20, en fazla 100 |
 
@@ -60,6 +60,7 @@ Makinenin okuyabileceği tanım: `packages/server/openapi.yaml` (OpenAPI 3). Gö
 | 413 | `PAYLOAD_TOO_LARGE` | İstek gövdesi 6 MB'ı geçiyor (5 MB fotoğraf + form alanları); büyük istek okunmadan reddedilir |
 | 422 | `OUTSIDE_CAMPUS` | Konum kampüs dışında (öneri) |
 | 422 | `BUILDING_NOT_FOUND` | Seçilen bina yok |
+| 408 | `REQUEST_TIMEOUT` | İstek gövdesi zamanında gelmedi: iki bayt grubu arasında 30 saniyeden uzun sessizlik (toplam süre değil, boşta kalma süresi). Fotoğraf yüklemesi yarıda kesilir ya da takılırsa görülür; kaydedilen yarım dosya silinir |
 | 429 | `RATE_LIMITED` | İstek sınırı aşıldı: IP başına dakikada 100 istek, girişte dakikada 5 deneme. `Retry-After` başlığı kaç saniye bekleneceğini söyler. Sunucu proxy arkasındaysa IP, yalnızca `TRUSTED_PROXIES`'teki adreslerden gelen isteklerde `X-Forwarded-For`'dan okunur |
 | 500 | `INTERNAL_ERROR` | Beklenmeyen sunucu hatası; ayrıntı yalnızca sunucu günlüğüne yazılır |
 
@@ -104,7 +105,7 @@ curl -X POST "http://localhost:8080/api/reports" \
 
 Konum izni yoksa `locationSource=Building` ve `buildingId=<bina-id>` gönderilir; `latitude` ve `longitude` gönderilmez.
 
-Yalnızca öğrenci oluşturabilir (görevli `403`). Yanıt `201`: `{ "reportId", "status": "Yeni" }`. Zorunlu alan eksikse, `latitude`/`longitude` sayı değilse, fotoğraf JPEG/PNG değilse ya da 5 MB'ı geçiyorsa `400 VALIDATION_ERROR` (`details` alan adı); açıklama 5-500 karakter değilse (`details: "description"`), kategori geçersizse (`details: "category"`), yer tarifi (`place`) 100 karakteri aşarsa (`details: "place"`) ya da koordinat sonlu bir sayı değilse (NaN, sonsuz; `details: "location"`) de `400`. `Building` kaynağında koordinatlar seçilen binadan alınır; bina yoksa `422 BUILDING_NOT_FOUND` ([Rule 06](03-domain-design.md#kurallar-rules)). İstek reddedilirse kaydedilen fotoğraf silinir.
+Yalnızca öğrenci oluşturabilir (görevli `403`). Yanıt `201`: `{ "reportId", "status": "Yeni" }`. Zorunlu alan eksikse, `latitude`/`longitude` sayı değilse, fotoğraf JPEG/PNG değilse ya da 5 MB'ı geçiyorsa `400 VALIDATION_ERROR` (`details` alan adı); açıklama 5-500 karakter değilse (`details: "description"`), kategori geçersizse (`details: "category"`), yer tarifi (`place`) 100 karakteri aşarsa (`details: "place"`) ya da koordinat sonlu bir sayı değilse (NaN, sonsuz; `details: "location"`) de `400`. `Building` kaynağında koordinatlar seçilen binadan alınır; bina yoksa `422 BUILDING_NOT_FOUND` ([Rule 06](03-domain-design.md#kurallar-rules)). İstek reddedilirse kaydedilen fotoğraf silinir. Gövde `multipart/form-data` olarak çözülemezse (bozuk ya da eksik biçim) `400 VALIDATION_ERROR` (`details: "body"`); yükleme yarıda kesilir ya da takılırsa `408 REQUEST_TIMEOUT` ve yarım dosya diskte kalmaz.
 
 ### Bildirimi üstlen
 
@@ -128,7 +129,7 @@ curl -X PUT "http://localhost:8080/api/reports/d4816d0a-cd8e-4442-98c0-65d3ba11b
   -F "resolutionPhoto=@sonuc.jpg;type=image/jpeg"
 ```
 
-Sonuç fotoğrafı zorunludur (`multipart/form-data`; alanlar `resolutionPhoto` ve isteğe bağlı `note`, en fazla 500 karakter, aşarsa `400 VALIDATION_ERROR` ve `details: "note"`); fotoğraf yoksa, JPEG/PNG değilse ya da 5 MB'ı geçiyorsa `400 VALIDATION_ERROR` (`details: "resolutionPhoto"`). Yalnızca bildirimi üstlenen görevli çözebilir, başka görevli `403` ([Rule 03](03-domain-design.md#kurallar-rules)); bildirim `Ustlenildi` değilse `409 INVALID_TRANSITION`. Fotoğrafın türü dosyanın ilk baytlarından anlaşılır ve EXIF bilgisi silinerek kaydedilir; istek reddedilirse kaydedilen fotoğraf silinir. Başarılıysa `200`, `{ "reportId", "status": "Cozuldu" }`; öğrenci için `ReportResolved` bildirimi aynı işlemde oluşur ([Rule 04](03-domain-design.md#kurallar-rules)).
+Sonuç fotoğrafı zorunludur (`multipart/form-data`; alanlar `resolutionPhoto` ve isteğe bağlı `note`, en fazla 500 karakter, aşarsa `400 VALIDATION_ERROR` ve `details: "note"`); fotoğraf yoksa, JPEG/PNG değilse ya da 5 MB'ı geçiyorsa `400 VALIDATION_ERROR` (`details: "resolutionPhoto"`). Yalnızca bildirimi üstlenen görevli çözebilir, başka görevli `403` ([Rule 03](03-domain-design.md#kurallar-rules)); bildirim `Ustlenildi` değilse `409 INVALID_TRANSITION`. Fotoğrafın türü dosyanın ilk baytlarından anlaşılır ve EXIF bilgisi silinerek kaydedilir; istek reddedilirse kaydedilen fotoğraf silinir. Gövde bozuksa `400 VALIDATION_ERROR` (`details: "body"`), yükleme yarıda kesilir ya da takılırsa `408 REQUEST_TIMEOUT` (oluşturma ucuyla aynı). Başarılıysa `200`, `{ "reportId", "status": "Cozuldu" }`; öğrenci için `ReportResolved` bildirimi aynı işlemde oluşur ([Rule 04](03-domain-design.md#kurallar-rules)).
 
 ### Bildirimlerim
 

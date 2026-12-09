@@ -59,6 +59,11 @@ final class ListReportsUseCase {
     }
     final reporterId = reporterIdRaw as UserId?;
 
+    final buildingId = query.buildingId?.trim();
+    if (buildingId != null && !_uuidPattern.hasMatch(buildingId)) {
+      return _validation('buildingId', 'buildingId geçersiz');
+    }
+
     final effectiveReporterId = role == Role.student
         ? currentUserId
         : reporterId;
@@ -69,6 +74,7 @@ final class ListReportsUseCase {
       category: category,
       assigneeId: effectiveAssigneeId,
       reporterId: effectiveReporterId,
+      buildingId: buildingId,
     );
 
     final offset = (query.page - 1) * query.pageSize;
@@ -81,6 +87,12 @@ final class ListReportsUseCase {
   }
 
   static const Object _invalid = Object();
+
+  /// Bina kimliği UUID biçiminde olmalı (`building_id` sütunu `uuid`). Domain'de bina
+  /// kimliği için ayrı bir tür yok; biçim `UserId`/`ReportId` ile aynıdır.
+  static final RegExp _uuidPattern = RegExp(
+    r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+  );
 
   Role? _parseRole(String value) {
     return switch (parseRole(value)) {
