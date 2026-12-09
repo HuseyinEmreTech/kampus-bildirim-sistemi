@@ -92,6 +92,10 @@ void main() {
       latin1.decode(request.bodyBytes),
       contains('name="resolutionPhoto"'),
     );
+    expect(
+      latin1.decode(request.bodyBytes),
+      contains(latin1.decode(photo.bytes)),
+    );
     expect(fieldOf(notMine.requests.single, 'note'), isNull);
     expect(resolved, isA<ReportResolved>());
     expect(
