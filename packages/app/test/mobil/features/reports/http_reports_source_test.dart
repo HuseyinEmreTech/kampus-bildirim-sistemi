@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:campus_app/mobil/features/reports/data/http_reports_source.dart';
+import 'package:campus_app/mobil/features/reports/data/report_json.dart';
 import 'package:campus_app/mobil/features/reports/data/report_list_item.dart';
 import 'package:campus_app/mobil/features/reports/data/reports_source.dart';
 import 'package:campus_app/mobil/shared/api/api_client.dart';
@@ -90,6 +91,18 @@ void main() {
     final item = (result as ReportsPageLoaded).items.single;
     expect(item.place, 'Kütüphane');
     expect(item.imageUrl, isNull);
+  });
+
+  test('fromJson_nonStringDescription_returnsNull', () {
+    // Arrange: açıklama metin değil (sunucu hatası ya da bozuk yanıt).
+    final json = {...summary(), 'description': 42};
+
+    // Act
+    final item = reportListItemFromJson(json, photoUrlOf: (path) => path);
+
+    // Assert: bildirim yine okunur, yalnızca açıklama boş kalır.
+    expect(item, isNotNull);
+    expect(item!.description, isNull);
   });
 
   test('fetchPage_fails_onErrorOrUnexpectedBody', () async {
