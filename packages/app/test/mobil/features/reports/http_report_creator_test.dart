@@ -150,6 +150,20 @@ void main() {
     );
   });
 
+  test('create_maps408ToRejected', () async {
+    // Arrange: yükleme zamanında bitmezse sunucu 408 döner.
+    final timedOut = apiWith(
+      () => error(408, 'REQUEST_TIMEOUT', 'İstek zamanında tamamlanmadı.'),
+    );
+
+    // Act
+    final result = await HttpReportCreator(timedOut.api)
+        .create(report(const GpsChoice(latitude: 0, longitude: 0)));
+
+    // Assert
+    expect((result as ReportRejected).message, 'İstek zamanında tamamlanmadı.');
+  });
+
   test('create_omitsPlace_whenEmpty', () async {
     // Arrange: yer tarifi isteğe bağlı (#198).
     final (:api, :requests) = apiWith(
