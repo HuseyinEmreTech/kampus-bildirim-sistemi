@@ -159,7 +159,7 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
 
-  /files/{reportId}/{name}:
+  /files/{id}/{name}:
     get:
       tags: [Bildirim]
       summary: Bildirim fotoğrafı
@@ -173,7 +173,7 @@ paths:
       security:
         - bearerAuth: []
       parameters:
-        - name: reportId
+        - name: id
           in: path
           required: true
           schema:
