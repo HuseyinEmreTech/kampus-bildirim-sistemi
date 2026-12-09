@@ -43,13 +43,14 @@ ReportListItem? reportListItemFromJson(
     final createdAt = DateTime.tryParse(createdAtValue);
     if (category == null || status == null || createdAt == null) return null;
     final photoUrl = json['photoUrl'];
+    final description = json['description'];
     return ReportListItem(
       id: id,
       category: category,
       status: status,
       place: _placeOf(json),
       createdAt: createdAt,
-      description: json['description'] as String?,
+      description: description is String ? description : null,
       imageUrl: photoUrl is String ? photoUrlOf(photoUrl) : null,
     );
   }

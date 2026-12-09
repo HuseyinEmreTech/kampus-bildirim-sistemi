@@ -46,6 +46,37 @@ void main() {
     expect(page.items, hasLength(2));
   });
 
+  test('execute_buildingFilter_returnsOnlyThatBuilding', () async {
+    repository.seed(newReport(inBuilding: buildingId));
+    repository.seed(newReport());
+
+    final result = await useCase.execute(
+      ListReportsQuery(
+        currentUserId: staffId,
+        role: 'Staff',
+        buildingId: buildingId,
+      ),
+    );
+
+    final page = (result as Success<Paginated<ReportSummary>, AppError>).value;
+    expect(page.items, hasLength(1));
+    expect(page.total, 1);
+  });
+
+  test('execute_invalidBuildingId_returnsValidationError', () async {
+    final result = await useCase.execute(
+      ListReportsQuery(
+        currentUserId: staffId,
+        role: 'Staff',
+        buildingId: 'bina-degil',
+      ),
+    );
+
+    final error = (result as Failure<Paginated<ReportSummary>, AppError>).error;
+    expect(error, isA<ValidationError>());
+    expect((error as ValidationError).field, 'buildingId');
+  });
+
   test('execute_invalidPage_returnsValidationError', () async {
     final result = await useCase.execute(
       ListReportsQuery(currentUserId: studentId, role: 'Student', page: 0),
