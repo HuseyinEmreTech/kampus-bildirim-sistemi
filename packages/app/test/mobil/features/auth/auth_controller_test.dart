@@ -119,4 +119,14 @@ void main() {
     expect(store.stored, isNull);
     expect(controller.session, isNull);
   });
+
+  test('signOut_withoutApi_clearsLocalSessionOnly', () async {
+    // Demo modunda (#170 kabuğu) API istemcisi yok: çıkış yalnız yerel oturumu siler.
+    final store = FakeSessionStore(session);
+    final controller = AuthController(store);
+    await controller.restore();
+    await controller.signOut();
+    expect(store.stored, isNull);
+    expect(controller.isLoggedIn, isFalse);
+  });
 }
