@@ -1,7 +1,7 @@
 ---
 title: Çağdaş Kemal Ağca - Kişisel Plan
 durum: Taslak
-son-guncelleme: 2026-11-26
+son-guncelleme: 2026-12-06
 ---
 
 # Çağdaş Kemal Ağca (@Cagdas3307) - Kişisel Plan
@@ -130,3 +130,6 @@ son-guncelleme: 2026-11-26
 - [2026-11-02](raporlar/cagdas3307/2026-11-02.md): Uçların gerçek veritabanına bağlanması, `FILES_DIR`, `unreadOnly` (#190, #191)
 - [2026-11-24](raporlar/cagdas3307/2026-11-24.md): `findDetail`, detay ucu, düzgün kapanma (#215, #216, #217)
 - [2026-11-26](raporlar/cagdas3307/2026-11-26.md): #216 çakışması, #217 düzeltmesi, 404'lerin JSON olması (#216, #217, #252)
+- [2026-11-27](raporlar/cagdas3307/2026-11-27.md): CI'da C# ve web testleri, #216 açıklaması ve inceleme cevapları (#253, #216)
+- [2026-12-03](raporlar/cagdas3307/2026-12-03.md): `openapi.yaml`'a çalışan bütün uçlar ve `openapi_listsEveryRoute` testi (#267)
+- [2026-12-06](raporlar/cagdas3307/2026-12-06.md): 6 Aralık inceleme düzeltmeleri: 404 testleri, `openapi.yaml` sayıları, CI cümlesi ve web test sayısı (#252, #253, #255, #267)
