@@ -43,12 +43,53 @@ services:
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET .env dosyasinda tanimli olmali}
       # Fotoğraf klasörü; aşağıdaki files diskine bağlı.
       FILES_DIR: /data/files
+      # Caddy'nin ağdaki sabit adresi (aşağıda). Sunucu X-Forwarded-For başlığına yalnızca
+      # bu adresten gelen istekte güvenir; yoksa HTTPS açıkken bütün kullanıcılar Caddy'nin
+      # IP'sinden gelmiş görünür ve istek sınırı hepsi için ortak dolar.
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-172.29.77.2}
     volumes:
       # Yüklenen fotoğraflar; konteyner silinse de kalır.
       - files:/data/files
     ports:
-      - "${SERVER_PORT:-8080}:8080"
+      # Varsayılan 127.0.0.1: sunucu yalnızca bu bilgisayardan erişilir, HTTPS profilinde
+      # dışarıdan gelen her istek Caddy'den geçer (8080 TLS'i ve 6 MB sınırını atlamasın).
+      # HTTPS kullanmadan yerel ağdan erişmek için .env'de SUNUCU_ADRESI=0.0.0.0 yaz.
+      - "${SUNUCU_ADRESI:-127.0.0.1}:${SERVER_PORT:-8080}:8080"
+
+  # HTTPS (isteğe bağlı): docker compose -f compose.prod.yaml --profile https up -d
+  # 80 ve 443 portları açılır; ayarlar Caddyfile'da. ALAN_ADI .env'de verilir.
+  caddy:
+    image: docker.io/library/caddy:2-alpine
+    profiles: ["https"]
+    restart: unless-stopped
+    depends_on:
+      - server
+    environment:
+      ALAN_ADI: ${ALAN_ADI:-localhost}
+    networks:
+      default:
+        # Sabit adres: sunucunun TRUSTED_PROXIES değeriyle aynı olmalı.
+        ipv4_address: 172.29.77.2
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Sertifikalar burada kalır; her açılışta yeniden alınmaz (Let's Encrypt sınırı).
+      - caddy_data:/data
+      - caddy_config:/config
+
+# Ağ aralığı sabit: Caddy'ye sabit adres verebilmek için. Bilgisayarda bu aralık başka bir
+# ağla çakışıyorsa hem subnet'i, hem Caddy'nin adresini, hem TRUSTED_PROXIES'i birlikte değiştir.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.29.77.0/24
 
 volumes:
   pgdata:
   files:
+  caddy_data:
+  caddy_config:
