@@ -1,7 +1,7 @@
 ---
 title: API Tasarımı
 durum: Taslak
-son-guncelleme: 2026-11-25
+son-guncelleme: 2026-12-09
 ---
 
 # API Tasarımı
@@ -38,7 +38,7 @@ Makinenin okuyabileceği tanım: `packages/server/openapi.yaml` (OpenAPI 3). Gö
 | `status` | `GET /api/reports` | Hayır | `Yeni`, `Ustlenildi`, `Cozuldu` |
 | `category` | `GET /api/reports` | Hayır | `Ariza`, `Temizlik`, `Guvenlik`, `Diger` |
 | `assignee` | `GET /api/reports` | Hayır | `me` ise yalnızca isteği yapan görevlinin üstlendikleri |
-| `buildingId` | `GET /api/reports` | Hayır | Öneri (web istemcisi, #90): yalnızca bu binadaki bildirimler. Sunucuda henüz yok |
+| `buildingId` | `GET /api/reports` (ve `GET /api/me/reports`) | Hayır | Yalnızca bu binadaki bildirimler (bina kaynaklı konum). Kimlik UUID değilse `400 VALIDATION_ERROR` (`details: "buildingId"`). `total` aynı süzgeçle hesaplanır |
 | `page` | Listeler | Hayır | 1'den başlar, varsayılan 1 |
 | `pageSize` | Listeler | Hayır | Varsayılan 20, en fazla 100 |
 
