@@ -9,13 +9,12 @@ Sunucu adresi `E2E_BASE_URL` ile değiştirilebilir (varsayılan
 `http://localhost:8080`).
 """
 
-import os
 import socket
 from urllib.parse import urlparse
 
 import pytest
 
-BASE_URL = os.environ.get("E2E_BASE_URL", "http://localhost:8080")
+from yardimci import BASE_URL
 
 _TIMEOUT_SECONDS = 0.5
 
