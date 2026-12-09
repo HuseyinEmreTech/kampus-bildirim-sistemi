@@ -1,7 +1,7 @@
 ---
 title: SonarQube Puanları ve Bulgu Çözüm Günlüğü
 durum: Güncel
-son-guncelleme: 2026-11-24
+son-guncelleme: 2026-12-06
 ---
 
 # SonarQube Puanları ve Bulgu Çözüm Günlüğü
@@ -18,7 +18,7 @@ Her kod commit'inden sonra tarama yapılır; sonuçlar ve çözülen bulgular bu
 | SonarQube (`http://localhost:9005`) | **Doğrulandı (2026-09-30):** `sonarqube:community` 26.9.0.129388 konteyneri yaklaşık 30 saniyede `UP` oldu, arayüz `200` döndü; deneme sonrası konteyner silindi |
 | SonarQube'un Dart desteği | **Community'de yok** (yerelde doğrulandı). **Developer Edition ve SonarQube Cloud'da var**; ücretsiz Cloud planı önerildi (aşağıdaki araştırma) |
 | `dart analyze`, `flutter analyze` | Yedek: kod oluşunca her commit'te çalıştırılır |
-| Test kapsamı (coverage) | **Ölçülüyor (2026-10-24):** LCOV (`coverage/lcov.info`); Dart kapsamı %80,1. Web JS için tarayıcı testleri LCOV üretmediğinden kapsam ölçülmüyor; **2026-11-24'ten beri `web/js/**` `sonar.coverage.exclusions` ile kapsam dışı** (gerekçe: [teknoloji değişiklikleri](teknoloji-degisiklikleri.md)), kod kokusu ve güvenlik taraması sürüyor. Python kapsam XML'i Sonar'a gönderilecek şekilde yapılandırıldı; Cloud sonucu ilk CI çalışmasında doğrulanacak |
+| Test kapsamı (coverage) | **Ölçülüyor (2026-10-24):** LCOV (`coverage/lcov.info`); Dart kapsamı %80,1 (24 Ekim), proje kapsamı %94,3 (6 Aralık). Web JS için tarayıcı testleri LCOV üretmediğinden kapsam ölçülmüyor; **2026-11-24'ten beri `web/js/**` `sonar.coverage.exclusions` ile kapsam dışı** (gerekçe: [teknoloji değişiklikleri](teknoloji-degisiklikleri.md)), kod kokusu ve güvenlik taraması sürüyor. Python kapsam XML'i Sonar'a gönderilecek şekilde yapılandırıldı; Cloud sonucu ilk CI çalışmasında doğrulanacak |
 
 ## Python servis analizi (2026-10-25)
 
@@ -148,6 +148,8 @@ Karşılaştırma matrisi ve gerekçeler: [ADR-02](../adr/02-kalite-araci-sonarq
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2026-10-24 | `2e99f72` (main) | SonarQube Cloud | 0 | 0 | 0 | 4 | %80,1 | %0,0 | 1 sa 5 dk | 96 dosya; eksik kapsam düzeltmesinden (#100, #102) sonraki ilk tam tarama. Önceki taramaların değerleri kaydedilmemişti |
 | 2026-10-24 | `56cfed0` (main) | SonarQube Cloud | 0 | 0 | 0 | 4 | %80,9 | %0,0 | 1 sa 5 dk | 98 dosya; #105 ve #106 birleştikten sonra |
+| 2026-11-24 | `4f3ece5` (main) | SonarQube Cloud | 0 | 0 | 0 | 5 | %87,3 | %0,0 | 1 sa 12 dk | 6.865 satır (ncloc). Değerler 6 Aralık'ta `api/measures/search_history` ile geriye dönük okundu; o günkü bulguların dağılımı API'den alınamıyor |
+| 2026-12-06 | `8ea8218` (main) | SonarQube Cloud | 0 | 0 | 0 | 5 | %94,3 | %0,0 | 1 sa 12 dk | 7.624 satır; 6 Aralık'ta birleşen 12 PR'dan sonra. 24 Kasım-6 Aralık arasında `main` analizi yok, çünkü `main`'e PR girmedi. Kalite kapısı: geçti; güvenilirlik, güvenlik ve bakım puanları A |
 
 ## Bulgu çözüm günlüğü
 
@@ -160,9 +162,25 @@ Bulgular toplu değil tek tek çözülür. Her bulgu için hangi yolun seçildi�
 
 **Açık bulgular (2026-10-24):** 3 × `dart:S107` (çok parametreli kurucular, `packages/domain/lib/src/report/report.dart`) ve 1 × `javascript:S7721` (`web/js/api.js`, `toResult` dış kapsama taşınmalı). Kalite kapısını düşürmüyorlar (bakım notu); tek tek ele alınacak. `javascript:S7721` için düzeltme `docs/90-yapay-zeka-kaydi` dalında; birleşince kalan 3 × `dart:S107` olur (Sonar ile doğrulanmadı).
 
+**Açık bulgular (2026-12-06):** 5 kod kokusu (`api/issues/search?types=CODE_SMELL&resolved=false`):
+
+| Kural | Dosya | Karar |
+| --- | --- | --- |
+| `dart:S107` × 3 (12-13 parametre) | `packages/domain/lib/src/report/report.dart:40,106,203` | **Kabul edildi.** Bunlar `Report`'un özel kurucusu ve fabrika metotları; alanlar `final` ve adlandırılmış parametreyle geçiyor (AGENTS.md domain kuralı). Parametre nesnesine çevirmek, aynı alanları ikinci bir sınıfta tekrar eder ve yalnızca puan için karmaşıklık ekler |
+| `dart:S3776` × 2 (bilişsel karmaşıklık 16 > 15) | `packages/server/lib/src/endpoint/report_creation_endpoint.dart:54`, `report_resolution_endpoint.dart:38` | **Açık.** Sınır bir puan aşılıyor; çok parçalı gövde ayrıştırması uçtan ayrı bir yardımcıya alınarak düşürülebilir. Ayrı PR'da ele alınacak |
+
+`javascript:S7721` (`web/js/api.js`) artık açık listede yok.
+
+**Kapsam dışlamaları (2026-12-06, `sonar-project.properties`):**
+- `sonar.coverage.exclusions`: `packages/server/bin/bin.dart`, `packages/server/bin/server.dart`, `web/js/**`. `web/js/**`, tarayıcı testleri LCOV üretmediği için #208 ile eklendi. Web testleri CI'a girince (#250, PR #253) kaldırılması planlanıyor.
+- `sonar.exclusions`: üretilen kod, platform klasörleri ve `web/tests/**`. Not: `sonar.tests` `web/tests`'i test klasörü sayıyor, ama `sonar.exclusions` aynı klasörü dışlıyor; bu iki satır birbiriyle çelişiyor (doğrulanmadı: Sonar'ın hangisini önceliklendirdiği).
+- Kapsamın %87,3'ten %94,3'e çıkmasının nedeni bu dışlamalar değil; dışlamalar 24 Kasım taramasında da vardı. Artış, 6 Aralık'ta birleşen testli PR'lardan geliyor.
+
 ## Özet (her hafta güncellenir)
 
 | Hafta | Yeni bulgu | Çözülen | Kalan | Coverage |
 | --- | --- | --- | --- | --- |
 | 3 | 0 | 0 | 0 | - |
 | 6 | 4 | 3 | 4 | %80,1 |
+| 11 | doğrulanmadı | doğrulanmadı | 5 | %87,3 |
+| 12 | doğrulanmadı | doğrulanmadı | 5 | %94,3 |

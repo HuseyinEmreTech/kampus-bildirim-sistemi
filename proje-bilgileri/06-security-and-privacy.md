@@ -1,7 +1,7 @@
 ---
 title: Güvenlik ve Gizlilik
 durum: Taslak
-son-guncelleme: 2026-09-30
+son-guncelleme: 2026-12-06
 ---
 
 # Güvenlik ve Gizlilik
@@ -42,3 +42,7 @@ Sunumda ve testte yalnızca sahte kullanıcı ve sahte fotoğraf kullanılır; g
 - Yanlış rol, başkasının bildirimi, geçersiz dosya türü ve boyutu
 - Rate limit
 - EXIF temizleme
+
+## Giriş denemesi sınırı
+
+Sunucu `LOGIN_RATE_LIMIT_PER_MINUTE` değerini başlangıçta okur. Tanımsızsa IP başına dakikada 5 giriş isteği kabul edilir. Başarılı ve başarısız girişler sayılır. Sıfır, negatif, boş veya tam sayı olmayan değerde sunucu açılmaz. Daha yüksek değer yalnızca `dart run` ile doğrudan çalıştırılan test sunucusunda verilebilir; demo için kullanılan `compose.prod.yaml` bu değişkeni sunucuya aktarmıyor. Canlı compose varsayılanı 5 olarak kalır.
