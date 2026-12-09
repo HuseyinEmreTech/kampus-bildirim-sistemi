@@ -10,10 +10,11 @@ import '../data/session_store.dart';
 /// Token'ın geçerliliğine sunucu karar verir: kayıtlı oturum varsa girişli
 /// sayılır, ilk istekte 401 gelirse [signOut] çağrılır.
 class AuthController extends ChangeNotifier {
-  AuthController(this._store, {required this._api});
+  /// [api] yoksa (demo modu) çıkışta sunucu çağrılmaz; yalnız yerel oturum silinir.
+  AuthController(this._store, {this._api});
 
   final SessionStore _store;
-  final ApiClient _api;
+  final ApiClient? _api;
   Session? _session;
 
   Session? get session => _session;
@@ -36,8 +37,9 @@ class AuthController extends ChangeNotifier {
     await _store.clear();
     _session = null;
     notifyListeners();
-    if (refreshToken != null) {
-      await _api.postJson('/api/auth/logout', {'refreshToken': refreshToken});
+    final api = _api;
+    if (refreshToken != null && api != null) {
+      await api.postJson('/api/auth/logout', {'refreshToken': refreshToken});
     }
   }
 }
