@@ -63,6 +63,25 @@ def test_python_report_service_port_is_not_published_externally(
     )
 
 
+def test_server_and_caddy_have_distinct_static_addresses(
+    production_compose_config,
+):
+    server_network = (
+        production_compose_config["services"]["server"]["networks"].get("default")
+        or {}
+    )
+    caddy_network = (
+        production_compose_config["services"]["caddy"]["networks"].get("default")
+        or {}
+    )
+    server_address = server_network.get("ipv4_address")
+    caddy_address = caddy_network.get("ipv4_address")
+
+    assert server_address is not None
+    assert caddy_address is not None
+    assert server_address != caddy_address
+
+
 def test_database_uses_a_private_network_unshared_with_python(
     production_compose_config,
 ):

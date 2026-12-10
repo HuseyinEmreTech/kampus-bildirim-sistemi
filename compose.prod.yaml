@@ -35,8 +35,10 @@ services:
     build: .
     restart: unless-stopped
     networks:
-      - default
-      - database
+      default:
+        # Caddy 172.29.77.2 adresini kullandığından sunucu farklı bir adres alır.
+        ipv4_address: 172.29.77.4
+      database: {}
     depends_on:
       db:
         condition: service_healthy
