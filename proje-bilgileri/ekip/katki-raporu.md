@@ -70,9 +70,13 @@ Depo squash-merge kullandığı için `main`'deki her commit bir PR'a karşılı
 
 1. **Sorumlu olduğu modüller:** `packages/server` (uçlar, kimlik doğrulama, hata eşleme), `services/rapor-istatistik` (C#), API dokümanı.
 2. **PR, commit ve aktif haftalar:** 31 birleşen PR; aktif haftalar 5, 6, 7, 8, 11, 12.
-3. **Yapay zeka araçları ve modeller:** Claude Code (3 PR'da Claude Opus 5.5 ve claude.ai uygulaması), VS Code Copilot otomatik tamamlama (#113).
-4. **Yapay zeka çıktısına müdahale:** *(kendisi dolduracak)*
-5. **Zorluklar ve çözümleri:** *(kendisi dolduracak)*
+3. **Yapay zeka araçları ve modeller:** Claude Code, 31 PR'ın hepsinde; model adı #216, #217 ve #218'den itibaren yazılı (Claude Opus 5.5, claude.ai uygulaması). VS Code Copilot otomatik tamamlama (#113).
+4. **Yapay zeka çıktısına müdahale:**
+   - README'deki komut PowerShell 7'ye göre yazıldığı için benim bilgisayarımdaki PowerShell 5.1'de çalışmayacaktı, iki sürümde de çalışan try/catch'li haliyle güncelleyip denemeyi öyle yaptık (#284).
+   - Hüseyin testlerin sadece durum koduna baktığını, düzeltme kaldırılsa da yeşil kaldığını fark etti; ben hata mesajını da kontrol eden assertion'ları ekletip düzeltmeyi geçici olarak geri alarak kırmızıyı gördüm (#252).
+5. **Zorluklar ve çözümleri:**
+   - İki test bilgisayarımda sunucu 15 saniyede açılamadığı için zaman aşımıyla patlıyordu, git stash ile değişikliklerimi kenara alıp testleri eski kodla çalıştırarak orada da düştüğünü gösterdim (#285).
+   - 404'ler beklediğimiz JSON yapısı yerine düz metin dönüyordu çünkü Shelf'teki Cascade, bir uç 404 dönünce isteği sonraki router'a geçiriyordu; shouldCascade ile yalnızca 'yol bulunamadı' durumunda geçmesini sağlayarak düzelttim (#252).
 6. **Yazdığı testler:** `main`'e 24 test dosyası.
 
 ### Murat Yaman (`yamanmurat761`), web istemcisi
