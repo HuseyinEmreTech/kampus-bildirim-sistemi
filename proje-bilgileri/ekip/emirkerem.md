@@ -8,7 +8,7 @@ son-guncelleme: 2026-12-10
 
 ← [İndeks](../00-index.md)
 
-> **Güncel durum (10 Aralık 2026):** #258, #206, #204, #257, #273 ve #205 main'e birleşti. #233 ve #257 için dinamik port takip düzeltmesi, güncel main üzerinde kırmızı/yeşil testlerle hazırlandı (hedef 11 Aralık). #277'de liderin isteğe bağlı API düzeltmesi var; Yusuf ve Çağdaş onayladı, kalan kod sahibi kararı bekleniyor. #204 teknik yanıtları güncellendi; kişisel anlatım/prova ayrı. #181 gerçek cihaz kabulü ve #226 ölçülmemiş geçmiş kayıtları tamamlanmış sayılmıyor. #222'nin devri korunuyor.
+> **Güncel durum (10 Aralık 2026):** #258, #206, #204, #257, #273 ve #205 main'e birleşti. #233 PR #288 ve #257 dinamik port takibi PR #289, kırmızı/yeşil testlerle hazırlandı; ilk uzak CI/Sonar/Görev/PostgreSQL kontrolleri geçti (hedef 11 Aralık). #277'de liderin isteğe bağlı API düzeltmesi var; Yusuf ve Çağdaş onayladı, kalan kod sahibi kararı bekleniyor. #204 teknik yanıtları güncellendi; kişisel anlatım/prova ayrı. #181 gerçek cihaz kabulü ve #226 ölçülmemiş geçmiş kayıtları tamamlanmış sayılmıyor. #222'nin devri korunuyor.
 
 
 **Rol:** Esnek Destek / Test & Kalite / Yardımcı Geliştirici
