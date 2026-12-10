@@ -67,6 +67,20 @@ Future<void> _expectLoginLimit(Map<String, String> config, int limit) async {
 }
 
 void main() {
+  test('loginLimit_worksWithDefaultPortOccupied', () async {
+    try {
+      final occupied = await ServerSocket.bind(
+        InternetAddress.loopbackIPv4,
+        8080,
+      );
+      addTearDown(occupied.close);
+    } on SocketException catch (error) {
+      // Başka bir süreç zaten dinliyorsa onu kapatmadan aynı koşulu sınarız.
+      expect(error.osError?.errorCode, isIn([48, 98, 10048]));
+    }
+    await _expectLoginLimit({'LOGIN_RATE_LIMIT_PER_MINUTE': '2'}, 2);
+  });
+
   test('loginLimit_readsFromEnv', () async {
     await _expectLoginLimit({'LOGIN_RATE_LIMIT_PER_MINUTE': '2'}, 2);
   });
