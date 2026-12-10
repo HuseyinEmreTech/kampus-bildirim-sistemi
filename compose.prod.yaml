@@ -9,6 +9,8 @@ services:
   db:
     image: docker.io/library/postgres:16-alpine
     restart: unless-stopped
+    networks:
+      - database
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-campus}
       POSTGRES_USER: ${POSTGRES_USER:-campus}
@@ -32,6 +34,9 @@ services:
   server:
     build: .
     restart: unless-stopped
+    networks:
+      - default
+      - database
     depends_on:
       db:
         condition: service_healthy
@@ -85,6 +90,8 @@ services:
     build:
       context: ./services/python-report-service
     restart: unless-stopped
+    networks:
+      - default
     depends_on:
       server:
         condition: service_started
@@ -97,8 +104,6 @@ services:
       SERVICE_HEALTHCHECK_HOST: 127.0.0.1
       SERVICE_HEALTHCHECK_TIMEOUT_SECONDS: ${SERVICE_HEALTHCHECK_TIMEOUT_SECONDS:-2}
       REPORT_EXPORT_FILENAME: ${REPORT_EXPORT_FILENAME:-reports.csv}
-    ports:
-      - "127.0.0.1:${PYTHON_REPORT_SERVICE_PORT:-8001}:8001"
 
 # Ağ aralığı sabit: Caddy'ye sabit adres verebilmek için. Bilgisayarda bu aralık başka bir
 # ağla çakışıyorsa hem subnet'i, hem Caddy'nin adresini, hem TRUSTED_PROXIES'i birlikte değiştir.
@@ -107,6 +112,8 @@ networks:
     ipam:
       config:
         - subnet: 172.29.77.0/24
+  database:
+    internal: true
 
 volumes:
   pgdata:
