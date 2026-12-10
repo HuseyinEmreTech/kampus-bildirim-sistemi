@@ -1,7 +1,7 @@
 ---
 title: Güvenlik ve Gizlilik
 durum: Taslak
-son-guncelleme: 2026-12-06
+son-guncelleme: 2026-12-10
 ---
 
 # Güvenlik ve Gizlilik
@@ -45,5 +45,7 @@ Sunumda ve testte yalnızca sahte kullanıcı ve sahte fotoğraf kullanılır; g
 - EXIF temizleme
 
 ## Giriş denemesi sınırı
+
+Giriş sınırının süreç testleri `PORT=0` ile kendi sunucusunu açar; işletim sisteminin seçtiği port başlangıç günlüğünden okunur. Böylece 8080 başka bir süreçte açıkken de istekler testin kendi sunucusuna gider. `PORT` tanımsızsa 8080 kullanılır; 0-65535 dışındaki veya tam sayı olmayan değer sunucuyu çıkış kodu 1 ile durdurur. Bu ayar doğrudan `dart run` içindir; canlı compose'un port eşlemesi değişmez.
 
 Sunucu `LOGIN_RATE_LIMIT_PER_MINUTE` değerini başlangıçta okur. Tanımsızsa IP başına dakikada 5 giriş isteği kabul edilir. Başarılı ve başarısız girişler sayılır. Sıfır, negatif, boş veya tam sayı olmayan değerde sunucu açılmaz. Daha yüksek değer yalnızca `dart run` ile doğrudan çalıştırılan test sunucusunda verilebilir; demo için kullanılan `compose.prod.yaml` bu değişkeni sunucuya aktarmıyor. Canlı compose varsayılanı 5 olarak kalır.
