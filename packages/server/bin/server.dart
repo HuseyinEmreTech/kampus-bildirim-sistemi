@@ -28,6 +28,9 @@ import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as io;
 import 'package:shelf_router/shelf_router.dart';
 
+const _defaultPort = 8080;
+const _maxPort = 65535;
+
 // CORS ayarlarını sağlayan middleware
 Middleware corsHeaders() {
   return (Handler innerHandler) {
@@ -60,6 +63,12 @@ Middleware corsHeaders() {
 
 void main() async {
   final env = Platform.environment;
+  final port = int.tryParse(env['PORT'] ?? '$_defaultPort');
+  if (port == null || port < 0 || port > _maxPort) {
+    serverLog('Sunucu açılamadı: PORT 0-$_maxPort arasında tam sayı olmalı.');
+    exitCode = 1;
+    return;
+  }
   final jwtConfig = JwtConfig.fromEnvironment(env);
   final databaseUrl = env['DATABASE_URL'];
   final filesDir = env['FILES_DIR'];
@@ -151,7 +160,7 @@ void main() async {
         Cascade().add(health.call).add(auth.router.call).add(protected).handler,
       );
 
-  final server = await io.serve(handler, InternetAddress.anyIPv4, 8080);
+  final server = await io.serve(handler, InternetAddress.anyIPv4, port);
   serverLog('Server listening on port ${server.port}');
 
   var stopping = false;

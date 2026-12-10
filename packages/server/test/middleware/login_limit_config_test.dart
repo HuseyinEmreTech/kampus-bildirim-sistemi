@@ -6,7 +6,6 @@ import 'package:campus_server/src/middleware/rate_limit_middleware.dart';
 import 'package:test/test.dart';
 
 const _startupTimeout = Duration(seconds: 15);
-const _loginUrl = 'http://127.0.0.1:8080/api/auth/login';
 
 Future<Process> _startServer(Map<String, String> config) async {
   final files = await Directory.systemTemp.createTemp('campus-login-limit-');
@@ -16,6 +15,7 @@ Future<Process> _startServer(Map<String, String> config) async {
     ..addAll({
       'DATABASE_URL': 'postgres://test:test@127.0.0.1:1/test?sslmode=disable',
       'FILES_DIR': files.path,
+      'PORT': '0',
       'JWT_ACCESS_SECRET': 'test-access-secret-with-at-least-32-characters',
       'JWT_REFRESH_SECRET': 'test-refresh-secret-with-at-least-32-characters',
       ...config,
@@ -39,21 +39,42 @@ Future<Process> _startServer(Map<String, String> config) async {
 
 Future<void> _expectLoginLimit(Map<String, String> config, int limit) async {
   final server = await _startServer(config);
-  final ready = Completer<void>();
-  final output = server.stdout.transform(utf8.decoder).listen((line) {
-    if (line.contains('Server listening on port') && !ready.isCompleted) {
-      ready.complete();
-    }
-  });
+  final ready = Completer<int>();
+  final output = server.stdout
+      .transform(utf8.decoder)
+      .transform(const LineSplitter())
+      .listen((line) {
+        final message = (jsonDecode(line) as Map<String, dynamic>)['message'];
+        if (message is! String) return;
+        final match = RegExp(r'^Server listening on port (\d+)$')
+            .firstMatch(message);
+        if (match != null && !ready.isCompleted) {
+          ready.complete(int.parse(match.group(1)!));
+        }
+      });
   final errors = server.stderr.listen((_) {});
   addTearDown(output.cancel);
   addTearDown(errors.cancel);
-  await ready.future.timeout(_startupTimeout);
+  unawaited(
+    server.exitCode.then((code) {
+      if (!ready.isCompleted) {
+        ready.completeError(StateError('Sunucu hazır olmadan kapandı: $code'));
+      }
+    }),
+  );
+  final port = await ready.future.timeout(_startupTimeout);
+  expect(port, inInclusiveRange(1, 65535));
+  final loginUrl = Uri(
+    scheme: 'http',
+    host: '127.0.0.1',
+    port: port,
+    path: '/api/auth/login',
+  );
 
   final client = HttpClient();
   addTearDown(() => client.close(force: true));
   for (var attempt = 0; attempt <= limit; attempt++) {
-    final request = await client.postUrl(Uri.parse(_loginUrl));
+    final request = await client.postUrl(loginUrl);
     request.headers.contentType = ContentType.json;
     request.write('{}');
     final response = await request.close();
@@ -98,6 +119,20 @@ void main() {
         isNull,
         reason: 'Geçersiz değer: $value',
       );
+    }
+  });
+
+  test('serverPort_rejectsInvalidValue', () async {
+    for (final value in ['', '-1', '65536', '1.5', 'abc']) {
+      final server = await _startServer({'PORT': value});
+      final output = server.stdout.drain<void>();
+      final errors = server.stderr.drain<void>();
+      expect(
+        await server.exitCode.timeout(_startupTimeout),
+        1,
+        reason: 'Geçersiz PORT: $value',
+      );
+      await Future.wait([output, errors]);
     }
   });
 }
