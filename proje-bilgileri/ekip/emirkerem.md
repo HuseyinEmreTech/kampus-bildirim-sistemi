@@ -1,14 +1,14 @@
 ---
 title: Emir Kerem Çakıcı - Kişisel Plan
 durum: Taslak
-son-guncelleme: 2026-12-06
+son-guncelleme: 2026-12-10
 ---
 
 # Emir Kerem Çakıcı - Kişisel Plan
 
 ← [İndeks](../00-index.md)
 
-> **Güncel durum (6 Aralık 2026):** #211, PR #258 ile main'e birleşti. #273, #257, #205, #204 ve #206 inceleme düzeltmeleri sürüyor. #233'ün #202 bağımlılığı birleşti; mevcut düzeltmeler bitince başlanacak. #232 hazırlanıyor (hedef 10 Aralık). #222 Murat'a devredildi. Haftalık hedefler geçmiş kayıttır; güncel atama ve kararlar GitHub issue yorumlarından izlenir.
+> **Güncel durum (10 Aralık 2026):** #258, #206, #204, #257, #273 ve #205 main'e birleşti. #233 ve #257 için dinamik port takip düzeltmesi, güncel main üzerinde kırmızı/yeşil testlerle hazırlandı (hedef 11 Aralık). #277'de liderin isteğe bağlı API düzeltmesi var; Yusuf ve Çağdaş onayladı, kalan kod sahibi kararı bekleniyor. #204 teknik yanıtları güncellendi; kişisel anlatım/prova ayrı. #181 gerçek cihaz kabulü ve #226 ölçülmemiş geçmiş kayıtları tamamlanmış sayılmıyor. #222'nin devri korunuyor.
 
 
 **Rol:** Esnek Destek / Test & Kalite / Yardımcı Geliştirici
@@ -128,3 +128,4 @@ son-guncelleme: 2026-12-06
 - [2026-11-30](raporlar/KeremC23/2026-11-30.md) — Eski incelemelerin düzeltmeleri, çakışma çözümü ve gerçek HTTP doğrulaması.
 
 - [2026-12-06](raporlar/KeremC23/2026-12-06.md) — Belge ve güvenlik çalışması, 6 Aralık incelemeleri, main güncellemesi ve doğrulama.
+- [2026-12-10](raporlar/KeremC23/2026-12-10.md) — Seed açılış geçmişi, dinamik port takibi ve güncel PR inceleme kayıtları.
