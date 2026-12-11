@@ -736,7 +736,7 @@ components:
           nullable: true
         photoUrl:
           type: string
-          example: /files/d4816d0a.jpg
+          example: /files/d4816d0a-cd8e-4442-98c0-65d3ba11be70/3f9a0c1e5b7d42a8916e0b2c4d6f8a10.jpg
         createdAt:
           type: string
           format: date-time
@@ -758,7 +758,7 @@ components:
         resolutionPhotoUrl:
           type: string
           description: Yalnızca çözülen bildirimde.
-          example: /files/sonuc.jpg
+          example: /files/d4816d0a-cd8e-4442-98c0-65d3ba11be70/7c2e4a6b8d0f41359a7b9c1d3e5f7a92.jpg
         resolutionNote:
           type: string
           nullable: true
@@ -839,7 +839,7 @@ components:
           nullable: true
         photoUrl:
           type: string
-          example: /files/d4816d0a.jpg
+          example: /files/d4816d0a-cd8e-4442-98c0-65d3ba11be70/3f9a0c1e5b7d42a8916e0b2c4d6f8a10.jpg
         assigneeId:
           type: string
           format: uuid
