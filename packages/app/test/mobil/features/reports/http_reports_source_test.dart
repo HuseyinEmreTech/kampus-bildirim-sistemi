@@ -94,6 +94,21 @@ void main() {
     expect(item.imageUrl, isNull);
   });
 
+  test('fromJson_utcCreatedAt_returnsLocalTime', () {
+    // Arrange: sunucu UTC ("Z") gönderir; kart tarihi yerel saate göre yazar.
+    final json = summary();
+
+    // Act
+    final item = reportListItemFromJson(json, photoUrlOf: (path) => path);
+
+    // Assert
+    expect(item!.createdAt.isUtc, isFalse);
+    expect(
+      item.createdAt,
+      DateTime.parse('2026-10-15T09:15:00.000Z').toLocal(),
+    );
+  });
+
   test('fromJson_nonStringDescription_returnsNull', () {
     // Arrange: açıklama metin değil (sunucu hatası ya da bozuk yanıt).
     final json = {...summary(), 'description': 42};
