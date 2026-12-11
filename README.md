@@ -234,6 +234,8 @@ podman compose exec -T db psql -U campus -d campus < db/migrations/V5__kural_kis
 
 Sahte örnek veri (5 bina, 2 öğrenci, 2 görevli, 3 bildirim; parola `Demo.1234`):
 
+Her örnek bildirimin geçmişi, bildiren kişi tarafından `created_at` anında yapılan boş durumdan `Yeni`'ye geçişle başlar. `001_ornek.sql` ve `002_demo.sql` yeniden çalıştırılabilir; mevcut satırlar korunur, eksik geçmiş geçişleri tamamlanır ve aynı geçiş tekrar eklenmez.
+
 ```bash
 podman compose exec -T db psql -U campus -d campus < db/seed/001_ornek.sql
 ```
