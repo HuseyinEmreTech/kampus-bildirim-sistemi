@@ -122,7 +122,13 @@ CROSS JOIN LATERAL (VALUES
 ) AS s (from_status, to_status, changed_by, changed_at, note)
 WHERE r.report_id::text LIKE 'c0000000-0000-4000-8000-0000000002%'
   AND s.changed_at IS NOT NULL
-  AND NOT EXISTS (SELECT 1 FROM status_history h WHERE h.report_id = r.report_id);
+  AND NOT EXISTS (
+    SELECT 1 FROM status_history h
+    WHERE h.report_id = r.report_id
+      AND h.from_status IS NOT DISTINCT FROM s.from_status
+      AND h.to_status = s.to_status
+      AND h.changed_by = s.changed_by AND h.changed_at = s.changed_at
+  );
 
 -- Çözülen her bildirim için bildirene bir "çözüldü" haberi (Rule 04); mesaj
 -- uygulamanınkiyle aynı. Selin'in haberi okunmuş, Ayşe'nin ve Mehmet'in değil.

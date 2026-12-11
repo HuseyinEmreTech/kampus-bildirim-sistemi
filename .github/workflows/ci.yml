@@ -101,6 +101,51 @@ jobs:
             docker rm -f campus-e2e
           fi
 
+  security-http:
+    name: PostgreSQL ve HTTP güvenlik
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: campus
+          POSTGRES_PASSWORD: ci-test
+          POSTGRES_DB: campus
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U campus"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://campus:ci-test@localhost:5432/campus?sslmode=disable&max_connection_count=10
+      PGPASSWORD: ci-test
+      JWT_ACCESS_SECRET: ci-security-access-secret-at-least-32-characters
+      JWT_REFRESH_SECRET: ci-security-refresh-secret-at-least-32-characters
+      FILES_DIR: /tmp/campus-security-photos
+      CORS_ORIGINS: http://localhost:8000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.0
+          cache: true
+      - run: flutter pub get
+      - name: Şema ve gerçek veritabanı testleri
+        run: |
+          for f in $(ls db/migrations/V*.sql | sort -V); do
+            psql -h localhost -U campus -d campus -v ON_ERROR_STOP=1 -f "$f"
+          done
+          (cd packages/infrastructure && dart test)
+      - name: Gerçek HTTP kabulü
+        run: |
+          psql -h localhost -U campus -d campus -v ON_ERROR_STOP=1 -f db/seed/001_ornek.sql
+          (cd packages/server && exec dart run bin/server.dart) > /tmp/security-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          python3 test/security/check_http.py
+
   python-report-service:
     name: Python report service
     runs-on: ubuntu-latest

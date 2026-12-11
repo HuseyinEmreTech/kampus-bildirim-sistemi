@@ -1,7 +1,7 @@
 ---
 title: SonarQube Puanları ve Bulgu Çözüm Günlüğü
 durum: Güncel
-son-guncelleme: 2026-12-06
+son-guncelleme: 2026-12-10
 ---
 
 # SonarQube Puanları ve Bulgu Çözüm Günlüğü
@@ -188,7 +188,7 @@ Bulgular toplu değil tek tek çözülür. Her bulgu için hangi yolun seçildi�
 | Kural | Dosya | Karar |
 | --- | --- | --- |
 | `dart:S107` × 3 (12-13 parametre) | `packages/domain/lib/src/report/report.dart:40,106,203` | **Kabul edildi.** Bunlar `Report`'un özel kurucusu ve fabrika metotları; alanlar `final` ve adlandırılmış parametreyle geçiyor (AGENTS.md domain kuralı). Parametre nesnesine çevirmek, aynı alanları ikinci bir sınıfta tekrar eder ve yalnızca puan için karmaşıklık ekler |
-| `dart:S3776` × 2 (bilişsel karmaşıklık 16 > 15) | `packages/server/lib/src/endpoint/report_creation_endpoint.dart:54`, `report_resolution_endpoint.dart:38` | **Açık.** Sınır bir puan aşılıyor; çok parçalı gövde ayrıştırması uçtan ayrı bir yardımcıya alınarak düşürülebilir. Ayrı PR'da ele alınacak |
+| `dart:S3776` × 2 (bilişsel karmaşıklık 16 > 15) | `packages/server/lib/src/endpoint/report_creation_endpoint.dart:54`, `report_resolution_endpoint.dart:38` | **Düzeltildi (#182, 10 Aralık).** Döngüdeki metin okuma (`_readText`, `_readNote`) ve fotoğraf kaydetme (`_savePhoto`) yardımcı metotlara taşındı; davranış değişmedi, dört yeni test (`create_fieldOverMaxBytes_returns400AndDeletesPhoto`, `create_secondPhotoPart_isIgnored`, `resolve_noteTooLongAfterPhoto_returns400AndDeletesPhoto`, `resolve_secondPhotoPart_isIgnored`) bunu sabitliyor. Bulgunun Sonar'da kapandığı birleşmeden sonra doğrulanacak |
 
 `javascript:S7721` (`web/js/api.js`) artık açık listede yok.
 
