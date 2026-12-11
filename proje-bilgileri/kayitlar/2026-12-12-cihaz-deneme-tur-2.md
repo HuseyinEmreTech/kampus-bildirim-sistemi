@@ -30,7 +30,7 @@ son-guncelleme: 2026-12-12
 | 5 | Büyük yazı, 2.0 (#270) | Kelime bölünmez, seçici alt alta | geçti | Kartta durum etiketi altta; ayar 1.0'a döndürüldü |
 | 6 | Ekran okuyucu etiketleri (#271) | Türkçe etiketler | geçti | Erişilebilirlik ağacı okundu: "Geri", "500 karakter kaldı". TalkBack sesli dinlenmedi; "Seçilen fotoğraf" etiketi telefonda görülmedi (testte doğrulandı) |
 | 7 | Galeriden PNG gönder | Sunucu kabul eder | kaldı | "Fotoğraf yalnızca JPEG veya PNG olabilir." JPEG kabul edildi; PNG iki ayrı denemede reddedildi. Neden bilinmiyor (sunucu mu, uygulama mı) |
-| 8 | Görevli akışı: Üstlen, Çöz | Kart Benimkiler'e geçer, çözülünce öğrenciye bildirim | geçti | Çöz fotoğrafsız not boş denendi; öğrenci "Bildiriminiz çözüldü." gördü, okundu işaretlendi |
+| 8 | Görevli akışı: Üstlen, Çöz | Kart Benimkiler'e geçer, çözülünce öğrenciye bildirim | geçti | Çöz gri JPEG ile, not boş denendi; öğrenci "Bildiriminiz çözüldü." gördü, okundu işaretlendi |
 
 ## Bulgular
 
