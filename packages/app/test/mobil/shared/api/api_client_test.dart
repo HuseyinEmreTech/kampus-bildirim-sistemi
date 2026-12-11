@@ -150,6 +150,35 @@ void main() {
     }
   });
 
+  testWidgets('send_uploadWaitsLongerThanServerBodyTimeout', (tester) async {
+    // Sunucu gövdeyi 30 sn'de okumazsa 408 döner; istemci bundan önce
+    // vazgeçerse telefon sunucunun mesajını hiç görmez.
+    const serverBodyReadTimeout = Duration(seconds: 30);
+    final server = FakeServer((_) async {
+      await Future<void>.delayed(
+        serverBodyReadTimeout + const Duration(seconds: 2),
+      );
+      return jsonResponse({
+        'error': {'code': 'REQUEST_TIMEOUT'},
+      }, 408);
+    });
+    ApiResponse? response;
+
+    unawaited(
+      apiClient(server)
+          .send(http.MultipartRequest('POST', baseUrl.resolve('/api/reports')))
+          .then((value) => response = value),
+    );
+    await tester.pump(serverBodyReadTimeout + const Duration(seconds: 3));
+
+    expect(response, isA<ApiError>());
+    expect((response! as ApiError).status, 408);
+  });
+
+  test('uploadTimeout_isLongerThanRequestTimeout', () {
+    expect(uploadTimeout, greaterThan(requestTimeout));
+  });
+
   test('unreachable_whenSuccessBodyIsNotJson', () async {
     final server = FakeServer((_) async => http.Response('{bozuk', 200));
 

@@ -5,7 +5,11 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 
 /// Sunucu bu sürede cevap vermezse "ulaşılamadı" sayılır.
-const _requestTimeout = Duration(seconds: 20);
+const requestTimeout = Duration(seconds: 20);
+
+/// Fotoğraf yükleyen istekler için süre; sunucunun gövde okuma süresinden
+/// (30 sn, 408) uzun olmalı ki sunucunun mesajı telefona ulaşsın.
+const uploadTimeout = Duration(seconds: 45);
 
 /// 401 durum kodu: giriş yok ya da oturumun süresi doldu.
 const _unauthorized = 401;
@@ -109,7 +113,7 @@ class ApiClient {
     final token = _token();
     if (token != null) request.headers['Authorization'] = 'Bearer $token';
     try {
-      final streamed = await _client.send(request).timeout(_requestTimeout);
+      final streamed = await _client.send(request).timeout(requestTimeout);
       final response = await http.Response.fromStream(streamed);
       return _read(response, request.url.path);
     } on http.ClientException {
