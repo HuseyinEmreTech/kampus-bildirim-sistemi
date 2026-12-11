@@ -121,4 +121,55 @@ void main() {
       'Bildirim üstlenilmemiş.',
     );
   });
+
+  test('resolve_maps408ToRejected', () async {
+    // Arrange: yükleme zamanında bitmezse sunucu 408 döner.
+    final rejected = apiWith(
+      () => error(408, 'REQUEST_TIMEOUT', 'İstek zamanında tamamlanmadı.'),
+    );
+
+    // Act
+    final result = await HttpReportResolver(rejected.api)
+        .resolve(reportId: 'r1', photo: photo);
+
+    // Assert
+    expect(
+      (result as ReportResolveRejected).message,
+      'İstek zamanında tamamlanmadı.',
+    );
+  });
+
+  test('resolve_maps400ToRejected', () async {
+    // Arrange: fotoğraf eksikse sunucu 400 döner (Rule 04).
+    final rejected = apiWith(
+      () => error(400, 'VALIDATION_ERROR', 'Sonuç fotoğrafı zorunlu.'),
+    );
+
+    // Act
+    final result = await HttpReportResolver(rejected.api)
+        .resolve(reportId: 'r1', photo: photo);
+
+    // Assert
+    expect(
+      (result as ReportResolveRejected).message,
+      'Sonuç fotoğrafı zorunlu.',
+    );
+  });
+
+  test('resolve_maps413ToRejected', () async {
+    // Arrange: fotoğraf büyükse sunucu 413 döner (Rule 07).
+    final rejected = apiWith(
+      () => error(413, 'PAYLOAD_TOO_LARGE', 'Fotoğraf en fazla 5 MB olabilir.'),
+    );
+
+    // Act
+    final result = await HttpReportResolver(rejected.api)
+        .resolve(reportId: 'r1', photo: photo);
+
+    // Assert
+    expect(
+      (result as ReportResolveRejected).message,
+      'Fotoğraf en fazla 5 MB olabilir.',
+    );
+  });
 }

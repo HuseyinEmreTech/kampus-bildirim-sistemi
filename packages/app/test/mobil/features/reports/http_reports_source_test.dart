@@ -94,6 +94,17 @@ void main() {
     expect(item.imageUrl, isNull);
   });
 
+  test('fromJson_nullPlace_usesBuildingName', () {
+    // Arrange: yer tarifi isteğe bağlı; sunucu alanı null gönderebilir (#254).
+    final json = {...summary(buildingName: 'Kütüphane'), 'place': null};
+
+    // Act
+    final item = reportListItemFromJson(json, photoUrlOf: (path) => path);
+
+    // Assert
+    expect(item?.place, 'Kütüphane');
+  });
+
   test('fromJson_nonStringDescription_returnsNull', () {
     // Arrange: açıklama metin değil (sunucu hatası ya da bozuk yanıt).
     final json = {...summary(), 'description': 42};

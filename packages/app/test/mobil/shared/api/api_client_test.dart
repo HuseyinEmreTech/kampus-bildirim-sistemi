@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:campus_app/mobil/shared/api/api_client.dart';
+import 'package:campus_app/mobil/shared/api/multipart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -150,6 +151,45 @@ void main() {
 
       expect(response, isA<ApiUnreachable>(), reason: '$failure');
     }
+  });
+
+  testWidgets('send_uploadWaitsLongerThanServerBodyTimeout', (tester) async {
+    // Sunucu gövdeyi 30 sn'de okumazsa 408 döner; istemci bundan önce
+    // vazgeçerse telefon sunucunun mesajını hiç görmez.
+    const serverBodyReadTimeout = Duration(seconds: 30);
+    final server = FakeServer((_) async {
+      await Future<void>.delayed(
+        serverBodyReadTimeout + const Duration(seconds: 2),
+      );
+      return jsonResponse({
+        'error': {'code': 'REQUEST_TIMEOUT'},
+      }, 408);
+    });
+    ApiResponse? response;
+
+    unawaited(
+      apiClient(server)
+          .send(
+            multipartRequest(
+              'POST',
+              baseUrl.resolve('/api/reports'),
+              fields: {'category': 'Ariza'},
+              fileField: 'photo',
+              fileBytes: [1, 2, 3],
+              fileContentType: 'image/jpeg',
+              fileName: 'foto.jpg',
+            ),
+          )
+          .then((value) => response = value),
+    );
+    await tester.pump(serverBodyReadTimeout + const Duration(seconds: 3));
+
+    expect(response, isA<ApiError>());
+    expect((response! as ApiError).status, 408);
+  });
+
+  test('uploadTimeout_isLongerThanRequestTimeout', () {
+    expect(uploadTimeout, greaterThan(requestTimeout));
   });
 
   test('unreachable_whenSuccessBodyIsNotJson', () async {

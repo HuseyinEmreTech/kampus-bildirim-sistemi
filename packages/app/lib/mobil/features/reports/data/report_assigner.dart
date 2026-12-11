@@ -20,8 +20,7 @@ final class ReportAssignFailed extends ReportAssignResult {
 /// Bildirimi görevli adına üstlenen kaynak
 /// (`PUT /api/reports/{id}/assignment`).
 ///
-/// Gerçek hali sunucu ve `campus_contracts` hazır olunca yazılacak;
-/// testlerde sahte bir kaynak kullanılır.
+/// Gerçek hali `HttpReportAssigner`; testlerde sahte bir kaynak kullanılır.
 abstract interface class ReportAssigner {
   Future<ReportAssignResult> assign(String reportId);
 }
