@@ -30,6 +30,7 @@ Makinenin okuyabileceği tanım: `packages/server/openapi.yaml` (OpenAPI 3). Gö
 | `/api/users/me` | GET | Giriş yapmış herkes | Kendi profil bilgisi (`userId`, `fullName`, `email`, `role`); parola özeti yok |
 | `/api/buildings` | GET | Giriş yapmış herkes | Bina listesi (konum izni yokken seçim için) |
 | `/api/buildings/{id}` | GET | Giriş yapmış herkes | Tek binanın adı ve koordinatı |
+| `/files/{id}/{name}` | GET | İlgili öğrenci veya görevli | Bildirimin fotoğrafı (`photoUrl`, `resolutionPhotoUrl`); yetkisizse `404` (aşağıda "Fotoğraf sunumu") |
 | `/health` | GET | Herkes | Sağlık kontrolü |
 
 ## Parametreler
