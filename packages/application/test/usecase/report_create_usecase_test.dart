@@ -61,6 +61,18 @@ void main() {
     expect((error as ValidationError).field, 'place');
   });
 
+  // #304: sunucu fotoğrafı bildirimin kimliğiyle klasörler; kayıt aynı
+  // kimlikle yapılmazsa /files/<kimlik>/<ad> bildirimi bulamaz.
+  test('execute_withReportId_savesReportUnderThatId', () async {
+    final id = ReportId.generate();
+
+    final result = await useCase.execute(_command(reportId: id));
+
+    expect((result as Success<ReportId, AppError>).value.value, id.value);
+    final found = await repository.findById(id);
+    expect((found as Success<Report?, AppError>).value, isNotNull);
+  });
+
   test('execute_descriptionTooShort_returnsValidationError', () async {
     final command = CreateReportCommand(
       reporterId: '5c98741b-64c8-49de-9e68-3d7a2f44802b',
@@ -104,16 +116,20 @@ void main() {
   });
 }
 
-CreateReportCommand _command({String category = 'Ariza', String? place}) =>
-    CreateReportCommand(
-      reporterId: '5c98741b-64c8-49de-9e68-3d7a2f44802b',
-      category: category,
-      description: 'B blok lambası yanmıyor',
-      photoUrl: '/files/lamba.jpg',
-      photoContentType: 'image/jpeg',
-      photoSizeBytes: 812345,
-      latitude: 36.5871,
-      longitude: 36.1742,
-      locationSource: 'Gps',
-      place: place,
-    );
+CreateReportCommand _command({
+  String category = 'Ariza',
+  String? place,
+  ReportId? reportId,
+}) => CreateReportCommand(
+  reporterId: '5c98741b-64c8-49de-9e68-3d7a2f44802b',
+  category: category,
+  description: 'B blok lambası yanmıyor',
+  photoUrl: '/files/lamba.jpg',
+  photoContentType: 'image/jpeg',
+  photoSizeBytes: 812345,
+  latitude: 36.5871,
+  longitude: 36.1742,
+  locationSource: 'Gps',
+  place: place,
+  reportId: reportId,
+);
