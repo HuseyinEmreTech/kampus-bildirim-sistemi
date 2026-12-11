@@ -34,8 +34,9 @@ class StaffReportsScreen extends StatefulWidget {
   final ReportResolver resolver;
   final PhotoPicker photoPicker;
 
-  /// Karta dokununca (ör. detayı açmak için).
-  final ValueChanged<ReportListItem>? onReportTap;
+  /// Karta dokununca (ör. detayı açmak için); ekran kapanınca liste yenilenir
+  /// (detayda Üstlen / Çöz yapılmış olabilir).
+  final Future<void> Function(ReportListItem report)? onReportTap;
 
   @override
   State<StaffReportsScreen> createState() => _StaffReportsScreenState();
@@ -92,6 +93,15 @@ class _StaffReportsScreenState extends State<StaffReportsScreen> {
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(assignResultMessage(result))));
     if (result is ReportAssignFailed) return;
+    await _pager.reload();
+  }
+
+  /// Detay açıksa bekler, dönünce listeyi yeniler.
+  Future<void> _openDetail(ReportListItem report) async {
+    final onTap = widget.onReportTap;
+    if (onTap == null) return;
+    await onTap(report);
+    if (!mounted) return;
     await _pager.reload();
   }
 
@@ -197,7 +207,7 @@ class _StaffReportsScreenState extends State<StaffReportsScreen> {
                   StaffReportsView.incoming => _buildAssignButton,
                   StaffReportsView.mine => _buildResolveButton,
                 },
-                onTap: widget.onReportTap,
+                onTap: _openDetail,
                 controller: _scroll,
                 isLoadingMore: _pager.isLoadingMore,
                 loadMoreFailed: _pager.loadMoreFailed,

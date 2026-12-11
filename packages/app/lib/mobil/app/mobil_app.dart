@@ -182,15 +182,13 @@ class MobilApp extends StatelessWidget {
   Widget _buildHome(BuildContext context) {
     void signOut() => unawaited(auth.signOut());
     // Görevli detayda Üstlen / Çöz de görür; öğrenci yalnızca bilgileri.
-    void openDetail(String reportId, {ReportActionBuilder? actions}) =>
-        unawaited(
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => ReportDetailScreen(
-                reportId: reportId,
-                source: sources.reportDetail,
-                actionBuilder: actions,
-              ),
+    Future<void> openDetail(String reportId, {ReportActionBuilder? actions}) =>
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => ReportDetailScreen(
+              reportId: reportId,
+              source: sources.reportDetail,
+              actionBuilder: actions,
             ),
           ),
         );
@@ -203,9 +201,12 @@ class MobilApp extends StatelessWidget {
           onChanged: reload,
         );
     // Kimliği olmayan kartta dokunma bir şey yapmaz.
-    void openReport(ReportListItem report, {ReportActionBuilder? actions}) {
+    Future<void> openReport(
+      ReportListItem report, {
+      ReportActionBuilder? actions,
+    }) async {
       final reportId = report.id;
-      if (reportId != null) openDetail(reportId, actions: actions);
+      if (reportId != null) await openDetail(reportId, actions: actions);
     }
 
     return switch (auth.session?.role) {
@@ -238,7 +239,7 @@ class MobilApp extends StatelessWidget {
             Icons.notifications,
             NotificationsScreen(
               source: sources.notifications,
-              onNotificationTap: (item) => openDetail(item.reportId),
+              onNotificationTap: (item) => unawaited(openDetail(item.reportId)),
             ),
           ),
         ],
