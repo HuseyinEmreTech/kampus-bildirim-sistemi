@@ -372,6 +372,27 @@ unset PAROLA
 
 PowerShell'de (5.1 dahil): `$p = Read-Host -AsSecureString "Parola"; $env:PAROLA = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($p))`, sonra `Get-Content db\hesap\hesap-ekle.sql | docker compose -f compose.prod.yaml exec -T -e PAROLA db psql -U campus -d campus -v ad="Zeynep Demir" -v eposta=zeynep@kampus.edu.tr -v rol=Staff`, en sonda `Remove-Item Env:PAROLA`.
 
+**VPS'e ilk kurulum (kontrol listesi)**
+
+Yukarıdaki iki bölümün sırayla uygulanışı. Bu liste henüz bir VPS'te baştan sona denenmedi (doğrulanmadı); denerken eksik çıkan adım buraya yazılır.
+
+1. **Alan adı.** DNS'te bir `A` kaydı VPS'in IP adresini göstersin. Alan adı yoksa Caddy gerçek sertifika alamaz; `ALAN_ADI=localhost` sertifikasına telefon güvenmez.
+2. **Güvenlik duvarı.** Yalnızca SSH (22), 80 ve 443 açık olsun. 8080 ve veritabanı portu açılmaz.
+3. **Docker ve compose eklentisi** kurulu olsun: `docker compose version`.
+4. **Kod:** `git clone https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi.git`, klasöre gir.
+5. **`.env`:** `cp .env.example .env`, sonra doldur:
+   - `POSTGRES_PASSWORD` ve `APP_DB_PASSWORD`: iki farklı güçlü şifre (`@ : / ? #` yok).
+   - `JWT_ACCESS_SECRET` ve `JWT_REFRESH_SECRET`: ayrı ayrı `openssl rand -base64 48`.
+   - `ALAN_ADI`: 1. adımdaki alan adı. `SUNUCU_ADRESI` varsayılanda (`127.0.0.1`) kalsın.
+   - `CAMPUS_SW_LAT`, `CAMPUS_SW_LNG`, `CAMPUS_NE_LAT`, `CAMPUS_NE_LNG`: kampüs dikdörtgeni. `.env.example`'daki değerler örnektir; sunumun yapılacağı yer dışarıda kalırsa GPS'li bildirimler reddedilir (Rule 06).
+6. **Başlat:** `docker compose -f compose.prod.yaml --profile https up -d --build`. CSV dışa aktarma da çalışacaksa `--profile servisler` ekle (#290 birleşince `/api/reports/export` Caddy üzerinden Python servisine gider; servis açık değilse yanıt alınamaz).
+7. **Denetle:** `docker compose -f compose.prod.yaml --profile https ps` (servisler ayakta) ve `curl https://ALAN_ADI/health` (yanıt `OK`). Açılmıyorsa: `docker compose -f compose.prod.yaml logs server caddy`.
+8. **Hesaplar:** yukarıdaki "Canlıda hesap açmak" ile en az bir görevli ve bir öğrenci. Demo seed'i yüklenmez.
+9. **Fotoğraf kalıcılığı:** bir bildirim oluştur, `docker compose -f compose.prod.yaml restart server`, fotoğraf hâlâ açılıyor mu bak.
+10. **Adresi paylaş:** demo adresini #174'e yorum olarak yaz; mobil uygulamanın cihaz turu bu adresle yapılacak.
+
+**Güncelleme:** `git pull`, ardından 6. adım. Yeni bir migration geldiyse yukarıdaki gibi yönetici hesabıyla elle uygulanır.
+
 **Mobil / Web istemci**
 
 ```bash
