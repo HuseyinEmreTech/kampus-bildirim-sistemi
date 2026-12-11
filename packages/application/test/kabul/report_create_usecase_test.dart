@@ -2,6 +2,7 @@ import 'package:campus_application/campus_application.dart';
 import 'package:campus_domain/campus_domain.dart';
 import 'package:test/test.dart';
 
+import '../support/campus.dart';
 import '../support/fake_clock.dart';
 import '../support/fake_report_repository.dart';
 
@@ -13,7 +14,7 @@ void main() {
   setUp(() {
     repository = FakeReportRepository();
     clock = FakeClock(DateTime.utc(2026, 10, 12, 10, 0, 0));
-    useCase = ReportCreateUseCase(repository, clock);
+    useCase = ReportCreateUseCase(repository, clock, exampleCampus);
   });
 
   test('execute_validCommand_createsReportWithYeniStatus', () async {

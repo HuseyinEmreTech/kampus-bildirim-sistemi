@@ -6,10 +6,11 @@ import '../dto/create_report_command.dart';
 import '../repository/report_repository.dart';
 
 final class ReportCreateUseCase {
-  ReportCreateUseCase(this._repository, this._clock);
+  ReportCreateUseCase(this._repository, this._clock, this._campus);
 
   final ReportRepository _repository;
   final Clock _clock;
+  final CampusArea _campus;
 
   Future<Result<ReportId, AppError>> execute(
     CreateReportCommand command,
