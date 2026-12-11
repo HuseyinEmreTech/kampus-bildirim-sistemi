@@ -72,5 +72,16 @@ echo "// yeni uç" >> "$d/packages/server/lib/src/endpoint/a.dart"
 echo "ek" >> "$d/proje-bilgileri/05-api-design.md"; git -C "$d" commit -qam "feat: uç ve doküman"
 bekle "uç ile birlikte 05 değişirse --degisen geçer" 0 "$d" --degisen origin/main
 
+d=$(depo); bekle "--degisen bulunamayan referansla sessizce geçmez" 1 "$d" --degisen yokboyle-ref
+
+d=$(depo); printf '# Kapsam\n' > "$d/proje-bilgileri/01-kapsam.md"
+bekle "numaralı dokümanda title yoksa reddedilir" 1 "$d"
+
+d=$(depo); sed -i 's/$/\r/' "$d/proje-bilgileri/01-kapsam.md"
+bekle "CRLF satır sonlu tutarlı doküman geçer" 0 "$d"
+
+d=$(depo); sed -i 's/^# Kapsam/# Proje Kapsamı/; s/$/\r/' "$d/proje-bilgileri/01-kapsam.md"
+bekle "CRLF satır sonlu dokümanda title ile başlık farkı yakalanır" 1 "$d"
+
 printf '\n%s geçti, %s kaldı\n' "$gecen" "$kalan"
 [ "$kalan" -eq 0 ]
