@@ -42,4 +42,29 @@ void main() {
 
     expect(find.byKey(const Key('report-thumbnail')), findsOneWidget);
   });
+
+  testWidgets('thumbnail_sendsImageHeaders', (tester) async {
+    // Arrange: sunucu fotoğrafı yalnızca yetki başlığıyla veriyor.
+    final report = ReportListItem(
+      category: ReportCategory.ariza,
+      status: ReportStatus.yeni,
+      place: 'B Blok',
+      createdAt: DateTime(2026, 12, 1),
+      imageUrl: 'https://example.invalid/report.jpg',
+      imageHeaders: const {'Authorization': 'Bearer belirtec'},
+    );
+
+    // Act
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: ReportCard(report: report)),
+      ),
+    );
+
+    // Assert: küçük resim isteği başlıkla gider.
+    final image = tester.widget<Image>(find.byType(Image));
+    expect((image.image as NetworkImage).headers, {
+      'Authorization': 'Bearer belirtec',
+    });
+  });
 }
