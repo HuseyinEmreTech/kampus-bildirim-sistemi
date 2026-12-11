@@ -1,14 +1,22 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 
 import '../demo/demo_backend.dart';
 import '../features/auth/data/auth_source.dart';
+import '../features/auth/data/http_auth_source.dart';
 import '../features/auth/data/session.dart';
+import '../features/auth/data/session_store.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/state/auth_controller.dart';
+import '../features/notifications/data/http_notifications_source.dart';
 import '../features/notifications/data/notifications_source.dart';
 import '../features/notifications/presentation/notifications_screen.dart';
+import '../features/reports/data/http_report_actions.dart';
+import '../features/reports/data/http_report_creator.dart';
+import '../features/reports/data/http_report_detail_source.dart';
+import '../features/reports/data/http_reports_source.dart';
 import '../features/reports/data/report_assigner.dart';
 import '../features/reports/data/report_creator.dart';
 import '../features/reports/data/report_detail_source.dart';
@@ -18,11 +26,13 @@ import '../features/reports/data/staff_reports_source.dart';
 import '../features/reports/presentation/staff/staff_reports_screen.dart';
 import '../features/reports/presentation/student/report_create_screen.dart';
 import '../features/reports/presentation/student/reports_list_screen.dart';
+import '../shared/api/api_client.dart';
 import '../shared/app_theme.dart';
+import '../shared/location/http_buildings_source.dart';
 import '../shared/location/location_source.dart';
 import '../shared/photo/photo_picker.dart';
 
-/// Ekranların kullandığı kaynaklar; şimdilik demo, sunucu hazır olunca gerçeği.
+/// Ekranların kullandığı kaynaklar: demo ya da sunucu ([MobilSources.http]).
 class MobilSources {
   const MobilSources({
     required this.auth,
@@ -58,6 +68,26 @@ class MobilSources {
          buildings: demo.buildings,
        );
 
+  /// Sunucudaki uçlar; hepsi aynı [api] istemcisini (belirteç, yenileme)
+  /// kullanır. Fotoğraf ve konum telefondan gelir.
+  MobilSources.http(
+    ApiClient api, {
+    required PhotoPicker photoPicker,
+    required LocationProvider gps,
+  }) : this(
+         auth: HttpAuthSource(api),
+         myReports: HttpReportsSource(api),
+         creator: HttpReportCreator(api),
+         staffReports: HttpStaffReportsSource(api),
+         assigner: HttpReportAssigner(api),
+         notifications: HttpNotificationsSource(api),
+         resolver: HttpReportResolver(api),
+         photoPicker: photoPicker,
+         reportDetail: HttpReportDetailSource(api),
+         gps: gps,
+         buildings: HttpBuildingsSource(api),
+       );
+
   final AuthSource auth;
   final ReportsSource myReports;
   final ReportCreator creator;
@@ -69,6 +99,43 @@ class MobilSources {
   final ReportDetailSource reportDetail;
   final LocationProvider gps;
   final BuildingsSource buildings;
+}
+
+/// Uygulamanın oturumu ve kaynakları.
+typedef MobilSetup = ({AuthController auth, MobilSources sources});
+
+/// [apiUrl] boşsa demo; doluysa o adresteki sunucu. Sunucu modunda istemci
+/// belirteci oturumdan okur, 401'de bir kez yeniler, olmazsa çıkış yapar.
+MobilSetup mobilSetup({
+  required String apiUrl,
+  required SessionStore store,
+  required PhotoPicker photoPicker,
+  required LocationProvider gps,
+  http.Client? client,
+}) {
+  if (apiUrl.isEmpty) {
+    return (
+      auth: AuthController(store),
+      sources: MobilSources.demo(
+        DemoBackend(),
+        photoPicker: photoPicker,
+        gps: gps,
+      ),
+    );
+  }
+  late final AuthController auth;
+  final api = ApiClient(
+    baseUrl: Uri.parse(apiUrl),
+    client: client,
+    token: () => auth.session?.accessToken,
+    refresh: () => auth.refresh(),
+    onUnauthorized: () => unawaited(auth.signOut()),
+  );
+  auth = AuthController(store, api: api);
+  return (
+    auth: auth,
+    sources: MobilSources.http(api, photoPicker: photoPicker, gps: gps),
+  );
 }
 
 /// Mobil uygulamanın kökü: tema; giriş yapılmadıysa giriş ekranı, yapıldıysa

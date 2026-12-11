@@ -8,7 +8,7 @@ import '../data/session_store.dart';
 /// Uygulamanın oturum durumu; ekranlar `ListenableBuilder` ile dinler.
 ///
 /// Token'ın geçerliliğine sunucu karar verir: kayıtlı oturum varsa girişli
-/// sayılır, ilk istekte 401 gelirse [signOut] çağrılır.
+/// sayılır; istekte 401 gelirse önce [refresh], o da olmazsa [signOut].
 class AuthController extends ChangeNotifier {
   /// [api] yoksa (demo modu) çıkışta sunucu çağrılmaz; yalnız yerel oturum silinir.
   AuthController(this._store, {this._api});
@@ -16,6 +16,10 @@ class AuthController extends ChangeNotifier {
   final SessionStore _store;
   final ApiClient? _api;
   Session? _session;
+
+  /// Süren yenileme; aynı anda gelen 401'ler tek istek gönderir, çünkü
+  /// yenileme belirteci tek kullanımlık (05-api-design).
+  Future<bool>? _refreshing;
 
   Session? get session => _session;
   bool get isLoggedIn => _session != null;
@@ -30,6 +34,29 @@ class AuthController extends ChangeNotifier {
     await _store.write(session);
     _session = session;
     notifyListeners();
+  }
+
+  /// Yenileme belirteciyle yeni belirteç çifti alıp saklar (`POST
+  /// /api/auth/refresh`); alamazsa `false`. Ekran değişmediği için dinleyenlere
+  /// haber verilmez.
+  Future<bool> refresh() =>
+      _refreshing ??= _refresh().whenComplete(() => _refreshing = null);
+
+  Future<bool> _refresh() async {
+    final refreshToken = _session?.refreshToken;
+    final api = _api;
+    if (refreshToken == null || api == null) return false;
+    final response = await api.postJson('/api/auth/refresh', {
+      'refreshToken': refreshToken,
+    });
+    if (response case ApiSuccess(body: final Map<String, Object?> body)) {
+      final session = Session.fromJson(body);
+      if (session == null) return false;
+      await _store.write(session);
+      _session = session;
+      return true;
+    }
+    return false;
   }
 
   Future<void> signOut() async {

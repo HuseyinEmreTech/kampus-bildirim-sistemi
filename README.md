@@ -251,7 +251,7 @@ Tümü: [güvenlik ve gizlilik](proje-bilgileri/06-security-and-privacy.md). Dem
 
 ## 10. Kurulum ve çalıştırma
 
-Sırasıyla: veritabanı, Dart sunucusu, ardından istemciler ve yan servisler. Veritabanı, sunucu, web istemcisi ve iki yan servis yerelde çalıştırılabilir. Mobil uygulamanın gerçek giriş noktası #170 ile geliyor; şu an `packages/app/lib/main.dart` yer tutucu.
+Sırasıyla: veritabanı, Dart sunucusu, ardından istemciler ve yan servisler. Veritabanı, sunucu, web istemcisi ve iki yan servis yerelde çalıştırılabilir; sunucu canlıda da çalışıyor (`https://194-62-52-90.sslip.io`). Mobil uygulama `API_URL` verilince bu sunucuya, verilmezse demo verisine bağlanır.
 
 **Gereksinimler**
 
@@ -479,10 +479,11 @@ Yukarıdaki iki bölümün sırayla uygulanışı. Bu liste henüz bir VPS'te ba
 
 ```bash
 cd packages/app
-flutter run --target lib/main.dart   # şu an yer tutucu ekran açılır
+flutter run --dart-define=API_URL=https://194-62-52-90.sslip.io   # canlı sunucu
+flutter run                                                     # demo verisi, sunucusuz
 ```
 
-Mobil ekranlar `lib/mobil/` altında. Sunucuya bağlanan HTTP kaynaklarının öğrenci (#171) ve görevli (#172'nin görevli parçası) kısımları birleşti; uygulama kabuğu ve gerçek giriş #170, bildirim parçası #172 ile geliyor. #170 birleşene kadar kök `lib/main.dart` yer tutucu ekranı açar. `lib/web/` altındaki Flutter Web kodu donduruldu (web yüzeyi `web/`), silinmesi #222'de.
+`lib/main.dart` mobil kabuğu (`lib/mobil/main.dart`) açar. `API_URL` verilmezse uygulama demo verisiyle çalışır: e-posta "gorevli" ile başlıyorsa görevli, değilse öğrenci olarak girilir (şifre en az 6 karakter). `API_URL` verilince giriş, bildirimler, fotoğraflar ve bina listesi o sunucudan gelir; hesaplar sunucuda açılmış olmalıdır (bkz. "Canlıda hesap açmak"). Erişim belirteci 15 dakikada dolar; uygulama 401 alınca yenileme belirteciyle bir kez yeniler ve isteği tekrarlar, yenileme de reddedilirse giriş ekranına döner. `lib/web/` altındaki Flutter Web kodu donduruldu (web yüzeyi `web/`); silinmesi teslim sonrasına bırakıldı (#222).
 
 **Yapılandırma**
 
