@@ -221,13 +221,13 @@ void main() {
       expect(await filesOnDisk(), isEmpty);
     });
 
-    test('save_tooManyPixels_returnsSizeExceeded', () async {
+    test('save_tooManyPixels_returnsPixelLimitExceeded', () async {
       // Fotoğraf 4x2 = 8 piksel; sınır 7 piksel.
       storage = LocalFileStorage(root, maxSizeBytes: _limit, maxPixels: 7);
 
       final result = await save(_oneChunk(_png()), 'image/png');
 
-      expect(result, _rejected(PhotoError.sizeExceeded));
+      expect(result, _rejected(PhotoError.pixelLimitExceeded));
       expect(await filesOnDisk(), isEmpty);
     });
 
@@ -362,6 +362,17 @@ void main() {
         await storage.delete('/files/$_reportId/${'0' * 32}.jpg'),
         isFalse,
       );
+    });
+
+    test('delete_manySameFileAtOnce_onlyOneDeletes', () async {
+      for (var round = 0; round < 30; round++) {
+        final saved = await savePng();
+        final results = await Future.wait(
+          List.generate(50, (_) => storage.delete(saved.photo.url)),
+        );
+        expect(results.where((deleted) => deleted), hasLength(1));
+        expect(await storage.openRead(saved.photo.url), isNull);
+      }
     });
 
     test('delete_pathTraversalUrl_returnsFalseAndKeepsFile', () async {
