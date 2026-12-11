@@ -23,5 +23,11 @@
 		-X-Powered-By
 	}
 
-	reverse_proxy server:8080
+	handle /api/reports/export* {
+		reverse_proxy python-report-service:8001
+	}
+
+	handle {
+		reverse_proxy server:8080
+	}
 }

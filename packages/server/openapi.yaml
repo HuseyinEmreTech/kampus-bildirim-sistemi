@@ -101,6 +101,28 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
 
+  /api/auth/logout:
+    post:
+      tags: [Kimlik doğrulama]
+      summary: Yenileme oturumunu iptal et
+      description: >
+        Verilen yenileme belirtecinin özetiyle ilgili oturum iptal edilir.
+        Tekrar çağrı ve bilinmeyen belirteç de 204 döner. Erişim JWT'si
+        kalan ömrü boyunca geçerlidir. Authorization başlığı gerekmez.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+      responses:
+        '204':
+          description: Çıkış tamamlandı; gövde yok.
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
   /api/users/me:
     get:
       tags: [Kullanıcı]
@@ -241,7 +263,8 @@ paths:
             alan adı); açıklama 5-500 karakter değil (`details: description`),
             kategori geçersiz (`details: category`), `place` 100 karakteri
             aşıyor (`details: place`) ya da koordinat sonlu bir sayı değil
-            (NaN, sonsuz; `details: location`).
+            (NaN, sonsuz; `details: location`). Gövde `multipart/form-data` olarak
+            çözülemiyorsa `details: body`.
           content:
             application/json:
               schema:
@@ -250,6 +273,14 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '408':
+          description: >
+            Yükleme yarıda kesildi ya da takıldı (`REQUEST_TIMEOUT`); yarım
+            dosya diskte kalmaz.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
         '422':
@@ -277,6 +308,14 @@ paths:
           in: query
           schema:
             $ref: '#/components/schemas/Category'
+        - name: buildingId
+          in: query
+          description: >
+            Yalnızca bu binadaki bildirimler (bina kaynaklı konum). UUID
+            değilse `400 VALIDATION_ERROR` (`details: buildingId`).
+          schema:
+            type: string
+            format: uuid
         - name: assignee
           in: query
           schema:
@@ -318,6 +357,14 @@ paths:
           in: query
           schema:
             $ref: '#/components/schemas/Category'
+        - name: buildingId
+          in: query
+          description: >
+            Yalnızca bu binadaki bildirimler (bina kaynaklı konum). UUID
+            değilse `400 VALIDATION_ERROR` (`details: buildingId`).
+          schema:
+            type: string
+            format: uuid
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PageSize'
       responses:
@@ -411,7 +458,7 @@ paths:
           description: >
             Sonuç fotoğrafı yok, JPEG/PNG değil ya da 5 MB'ı geçiyor
             (`VALIDATION_ERROR`, `details: resolutionPhoto`); not 500
-            karakteri aşıyor (`details: note`).
+            karakteri aşıyor (`details: note`); gövde çözülemiyorsa `details: body`.
           content:
             application/json:
               schema:
@@ -422,6 +469,14 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '408':
+          description: >
+            Yükleme yarıda kesildi ya da takıldı (`REQUEST_TIMEOUT`); yarım
+            dosya diskte kalmaz.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '409':
           description: Bildirim `Ustlenildi` durumunda değil (`INVALID_TRANSITION`).
           content:

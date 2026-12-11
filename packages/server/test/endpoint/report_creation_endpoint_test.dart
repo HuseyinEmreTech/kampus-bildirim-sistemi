@@ -152,6 +152,36 @@ void main() {
     expect((await _errorOf(res))['details'], 'latitude');
   });
 
+  // #182: Sonar sadeleştirmesinde parça döngüsü değişirken bu iki kenar
+  // durum aynı kalmalı: uzun alan kaydedilen fotoğrafı sildirir, ikinci
+  // fotoğraf parçası yok sayılır.
+  test('create_fieldOverMaxBytes_returns400AndDeletesPhoto', () async {
+    final res = await app(
+      _create([
+        filePart('photo', 'image/jpeg', jpeg),
+        textPart(
+          'description',
+          'a' * (ReportCreationEndpoint.maxFieldBytes + 1),
+        ),
+      ]),
+    );
+
+    expect(res.statusCode, 400);
+    expect((await _errorOf(res))['details'], 'description');
+    expect(photos.deleted, photos.saved);
+    expect(reports.lastCreated, isNull);
+  });
+
+  test('create_secondPhotoPart_isIgnored', () async {
+    final res = await app(
+      _create([..._gpsFields(), filePart('photo', 'image/jpeg', jpeg)]),
+    );
+
+    expect(res.statusCode, 201);
+    expect(photos.saved, hasLength(1));
+    expect(reports.lastCreated!.photo.url, photos.saved.single);
+  });
+
   test('create_byStaff_returns403', () async {
     final staff = tokens.createAccessToken(staffId, 'Staff');
     final res = await app(_create(_gpsFields(), token: staff));

@@ -61,8 +61,8 @@ function start() {
     return;
   }
   document.getElementById('kullanici').textContent = store.user()?.fullName ?? '';
-  document.getElementById('cikis').addEventListener('click', () => {
-    store.clear();
+  document.getElementById('cikis').addEventListener('click', async () => {
+    await api.logout();
     redirectToLogin();
   });
 

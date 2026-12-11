@@ -9,6 +9,30 @@ const SESSION = {
   user: { userId: 'u1', fullName: 'Ayşe Yılmaz', role: 'Staff' },
 };
 
+test('çıkış yenileme belirtecini iptal ucuna gönderip yerel kaydı siler', async () => {
+  const { api, store, fetchFn } = setup([{ status: 204 }]);
+  const result = await api.logout();
+  assertTrue(result.ok);
+  assertEqual(fetchFn.calls[0].url, `${BASE}/api/auth/logout`);
+  assertEqual(fetchFn.calls[0].options.method, 'POST');
+  assertEqual(JSON.parse(fetchFn.calls[0].options.body), { refreshToken: SESSION.refreshToken });
+  assertEqual(store.hasSession(), false);
+});
+
+test('çıkışta ağ hatası olsa da yerel oturum kapanır', async () => {
+  const { api, store } = setup([new Error('offline')]);
+  const result = await api.logout();
+  assertEqual(result.ok, false);
+  assertEqual(store.hasSession(), false);
+});
+
+test('oturumsuz çıkış ağ isteği yapmaz', async () => {
+  const { api, fetchFn } = setup([], { loggedIn: false });
+  const result = await api.logout();
+  assertTrue(result.ok);
+  assertEqual(fetchFn.calls.length, 0);
+});
+
 function setup(responses, { loggedIn = true } = {}) {
   const store = createTokenStore(memoryStorage());
   if (loggedIn) store.save(SESSION);

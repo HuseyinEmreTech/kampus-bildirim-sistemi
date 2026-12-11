@@ -24,6 +24,13 @@ const _storedName = r"'/[0-9a-f]{32}\.(jpg|png)$'";
 
 // Her sorgu kurala uymayan demo bildirimlerini sayar; sonuç 0 olmalı.
 const _brokenRows = {
+  'seedReports_haveOpeningAtCreatedAt':
+      '''
+SELECT count(*)::int FROM reports r
+WHERE r.report_id::text $_seedId AND NOT EXISTS (
+  SELECT 1 FROM status_history h WHERE h.report_id = r.report_id
+    AND h.from_status IS NULL AND h.to_status = 'Yeni'
+    AND h.changed_by = r.reporter_id AND h.changed_at = r.created_at)''',
   // İlk geçmiş satırı boş -> Yeni ve bildiren kişi; son satır şu anki durum.
   'history_startsAtYeni_andEndsAtCurrentStatus':
       '''
@@ -153,6 +160,38 @@ void main() {
         expect(await counts(), before);
       });
     });
+
+    test('sampleLoadedTwice_preservesRowsAndOpeningHistory', () async {
+      await withDemo((tx) async {
+        final before = [for (final sql in _tableCounts) await _count(tx, sql)];
+        await _runFile(tx, _sampleSeed);
+        await _runFile(tx, _sampleSeed);
+        expect([for (final sql in _tableCounts) await _count(tx, sql)], before);
+        expect(
+          await _count(tx, _brokenRows['seedReports_haveOpeningAtCreatedAt']!),
+          0,
+        );
+      });
+    });
+
+    test(
+      'loadAgain_restoresMissingOpeningWithoutDuplicatingTransitions',
+      () async {
+        await withDemo((tx) async {
+          final historyCount = await _count(tx, _tableCounts[3]);
+          await tx.execute('''
+DELETE FROM status_history
+WHERE report_id = 'c0000000-0000-4000-8000-000000000206'
+  AND from_status IS NULL AND to_status = 'Yeni'
+''');
+          expect(await _count(tx, _tableCounts[3]), historyCount - 1);
+          await _runFile(tx, _demoSeed);
+          expect(await _count(tx, _tableCounts[3]), historyCount);
+          await _runFile(tx, _demoSeed);
+          expect(await _count(tx, _tableCounts[3]), historyCount);
+        });
+      },
+    );
 
     for (final MapEntry(key: name, value: sql) in _brokenRows.entries) {
       test(name, () async {
