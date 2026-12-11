@@ -113,7 +113,10 @@ class ApiClient {
     final token = _token();
     if (token != null) request.headers['Authorization'] = 'Bearer $token';
     try {
-      final streamed = await _client.send(request).timeout(requestTimeout);
+      final timeout = request is http.MultipartRequest
+          ? uploadTimeout
+          : requestTimeout;
+      final streamed = await _client.send(request).timeout(timeout);
       final response = await http.Response.fromStream(streamed);
       return _read(response, request.url.path);
     } on http.ClientException {
