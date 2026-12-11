@@ -199,7 +199,7 @@ Tümü: [güvenlik ve gizlilik](proje-bilgileri/06-security-and-privacy.md). Dem
 
 ## 10. Kurulum ve çalıştırma
 
-Veritabanı kurulumu (compose + migration) hazır. Sunucu iskeleti (`/health`) çalışıyor; istemci tarafında geçici bir kök uygulama var, mobil ve web ekranları `lib/mobil/` ve `lib/web/` altında geliştiriliyor.
+Veritabanı kurulumu (compose + migration) hazır. Sunucu çalışıyor (canlı: `https://194-62-52-90.sslip.io`); mobil uygulama `API_URL` verilince bu sunucuya, verilmezse demo verisine bağlanır. Mobil ve web ekranları `lib/mobil/` ve `lib/web/` altında geliştiriliyor.
 
 **Gereksinimler**
 
@@ -399,10 +399,11 @@ Yukarıdaki iki bölümün sırayla uygulanışı. Bu liste henüz bir VPS'te ba
 
 ```bash
 cd packages/app
-flutter run --target lib/main.dart   # geçici kök uygulama
+flutter run --dart-define=API_URL=https://194-62-52-90.sslip.io   # canlı sunucu
+flutter run                                                     # demo verisi, sunucusuz
 ```
 
-Mobil ekranlar `lib/mobil/`, web ekranlar `lib/web/` altında geliştiriliyor. Platforma özgü gerçek giriş noktası Hafta 6'da eklenecek.
+`lib/main.dart` mobil kabuğu (`lib/mobil/main.dart`) açar. `API_URL` verilmezse uygulama demo verisiyle çalışır: e-posta "gorevli" ile başlıyorsa görevli, değilse öğrenci olarak girilir (şifre en az 6 karakter). `API_URL` verilince giriş, bildirimler, fotoğraflar ve bina listesi o sunucudan gelir; hesaplar sunucuda açılmış olmalıdır (bkz. "Canlıda hesap açmak"). Erişim belirteci 15 dakikada dolar; uygulama 401 alınca yenileme belirteciyle bir kez yeniler ve isteği tekrarlar, yenileme de reddedilirse giriş ekranına döner. Web ekranları `lib/web/` altında.
 
 **Yapılandırma (planlanan)**
 
