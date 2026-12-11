@@ -11,6 +11,9 @@ const requestTimeout = Duration(seconds: 20);
 /// (30 sn, 408) uzun olmalı ki sunucunun mesajı telefona ulaşsın.
 const uploadTimeout = Duration(seconds: 45);
 
+/// Fotoğraflı isteklerin içerik türü.
+const _multipartType = 'multipart/form-data';
+
 /// 401 durum kodu: giriş yok ya da oturumun süresi doldu.
 const _unauthorized = 401;
 
@@ -113,9 +116,7 @@ class ApiClient {
     final token = _token();
     if (token != null) request.headers['Authorization'] = 'Bearer $token';
     try {
-      final timeout = request is http.MultipartRequest
-          ? uploadTimeout
-          : requestTimeout;
+      final timeout = _isUpload(request) ? uploadTimeout : requestTimeout;
       final streamed = await _client.send(request).timeout(timeout);
       final response = await http.Response.fromStream(streamed);
       return _read(response, request.url.path);
@@ -131,6 +132,11 @@ class ApiClient {
       return const ApiUnreachable();
     }
   }
+
+  /// Fotoğraflı (`multipart/form-data`) istek mi; [multipartRequest] sıradan
+  /// bir `http.Request` kurduğundan türüne değil başlığına bakılır.
+  bool _isUpload(http.BaseRequest request) =>
+      request.headers['Content-Type']?.startsWith(_multipartType) ?? false;
 
   ApiResponse _read(http.Response response, String path) {
     final status = response.statusCode;
