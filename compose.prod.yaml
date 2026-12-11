@@ -115,6 +115,9 @@ networks:
     ipam:
       config:
         - subnet: 172.29.77.0/24
+          # Otomatik adresler yalnız .128-.255'ten verilir; .2-.127 sabit adreslere (Caddy) kalır.
+          # Yoksa Caddy'den önce açılan bir konteyner onun adresini alır ve Caddy açılmaz (#295).
+          ip_range: 172.29.77.128/25
   database:
     internal: true
 

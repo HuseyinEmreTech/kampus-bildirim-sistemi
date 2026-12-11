@@ -1,5 +1,8 @@
-import 'mobil/main.dart' as mobil;
+/// Uygulamanın kök giriş noktası: mobil kabuğu açar (#170).
+///
+/// `flutter run` ve `flutter build apk` bu dosyayla mobil uygulamayı
+/// başlatır; `-t lib/mobil/main.dart` ile de aynısı olur. Web istemcisi ayrı
+/// (ADR-04).
+library;
 
-/// Uygulamanın giriş noktası: mobil kabuk (`lib/mobil/main.dart`).
-/// Sunucuya bağlanmak için `--dart-define=API_URL=<adres>`; yoksa demo.
-Future<void> main() => mobil.main();
+export 'mobil/main.dart' show main;

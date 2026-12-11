@@ -8,7 +8,7 @@
 
 ## Ekip ve çalışma düzeni
 
-Proje ekiple, GitHub üzerinde branch ve Pull Request ile yürütülür. Ders cuma günleri; dönem 15 ders haftası, şu an 5. haftadayız. Ekibe yeni katılan: [Başlangıç rehberi](proje-bilgileri/ekip/00-baslangic-rehberi.md).
+Proje ekiple, GitHub üzerinde branch ve Pull Request ile yürütülür. Ders cuma günleri; dönem 15 ders haftası, son teslim 23 Aralık 2026 ([teslim planı](proje-bilgileri/planlar/2026-11-24-teslim-plani.md)). Ekibe yeni katılan: [Başlangıç rehberi](proje-bilgileri/ekip/00-baslangic-rehberi.md).
 
 | Kişi | GitHub | Rol | Ana sorumluluk |
 | --- | --- | --- | --- |
@@ -93,7 +93,7 @@ Roller: **Student** (bildirim açar, kendi bildirimlerini görür) ve **Staff** 
 
 ## 4. Özellikler ve kapsam
 
-**İlk sürümde olacaklar (planlanan):**
+**İlk sürümde olacaklar:**
 
 - E-posta ve parola ile giriş, iki rol
 - Fotoğraflı ve konumlu sorun bildirimi
@@ -103,28 +103,80 @@ Roller: **Student** (bildirim açar, kendi bildirimlerini görür) ve **Staff** 
 
 **İlk sürümde olmayacaklar:** push bildirimi, puan ve yorum, yeniden açma, kayıt ol ekranı (hesaplar seed veriden), yönetici paneli, otomatik atama, harita ısı görünümü, yapay zeka ile kategori önerisi, çoklu kampüs. Gerekçeler: [kapsam](proje-bilgileri/01-project-scope.md#6-kapsam).
 
-**Bilinçli sadeleştirmeler (kapsam ve ölçek):** tek PostgreSQL veritabanı; dağıtık mikroservis ağı, mesaj kuyruğu ve önbellek yok. Python rapor servisi çekirdek API'ye tek yönlü bağlıdır; transaction gerektiren işler Dart çekirdeğinde kalır.
+**Bilinçli sadeleştirmeler (kapsam ve ölçek):** tek PostgreSQL veritabanı; dağıtık mikroservis ağı, mesaj kuyruğu ve önbellek yok. Python rapor servisi çekirdek API'ye tek yönlü bağlıdır, C# istatistik servisi veritabanını yalnızca okur; transaction gerektiren işler Dart çekirdeğinde kalır.
 
 ## 5. Mimari
 
-Katmanlı mimari; bağımlılıklar içe doğru akar.
+### Bileşenler ve çağrı yönü
+
+Oklar isteği başlatandan karşılayana doğrudur. Bütün yazma işleri ve kimlik doğrulama Dart çekirdeğinde kalır; iki yan servis yalnızca okur ([ADR-04](proje-bilgileri/adr/04-cok-dilli-web-ve-servisler.md)).
 
 ```mermaid
 flowchart LR
-    Api --> Application
-    Infrastructure --> Application
-    Application --> Domain
-    Infrastructure --> Domain
+    subgraph istemci["İstemciler"]
+        mobil["Mobil<br/>Flutter · packages/app"]
+        web["Web<br/>HTML/CSS/JS · web/"]
+    end
+    subgraph cekirdek["Dart çekirdeği (Shelf, :8080)"]
+        server["server<br/>HTTP uçları, kimlik, hata eşleme"]
+        application["application<br/>kullanım senaryoları"]
+        domain["domain<br/>varlıklar ve kurallar"]
+        infrastructure["infrastructure<br/>PostgreSQL ve dosya"]
+        contracts["contracts<br/>istemcinin okuduğu yanıtlar"]
+    end
+    python["Python rapor servisi<br/>FastAPI · :8001"]
+    csharp["C# istatistik servisi<br/>.NET"]
+    db[("PostgreSQL 16")]
+    files[("Fotoğraf klasörü<br/>FILES_DIR")]
+
+    mobil -- "REST/JSON + JWT" --> server
+    web -- "REST/JSON + JWT" --> server
+    python -- "REST/JSON, görevli belirteci" --> server
+    mobil -.-> contracts
+    server --> application
+    server --> infrastructure
+    application --> domain
+    infrastructure --> application
+    infrastructure --> domain
+    infrastructure -- "parametreli SQL" --> db
+    infrastructure --> files
+    csharp -- "salt okunur SQL" --> db
+```
+
+| Bileşen | Klasör | Ne yapar |
+| --- | --- | --- |
+| Mobil istemci | `packages/app` (`lib/mobil/`) | Öğrencinin bildirim açtığı, görevlinin üstlenip çözdüğü Flutter uygulaması |
+| Web istemcisi | `web/` | Görevli için bildirim listesi, filtre ve sayfalama; bağımlılıksız HTML/CSS/JS |
+| Sunucu | `packages/server` | HTTP uçları, JWT doğrulama, rol kontrolü, hata eşleme; iş kuralı yazmaz |
+| Application | `packages/application` | Kullanım senaryoları ve depo arayüzleri |
+| Domain | `packages/domain` | Varlıklar, değer nesneleri, Rule 00-07; hiçbir pakete bağlı değil |
+| Infrastructure | `packages/infrastructure` | PostgreSQL depoları ve fotoğraf dosyası gerçeklemeleri |
+| Contracts | `packages/contracts` | İstemcinin okuduğu yanıt sınıfları (`dto.dart`); uygulamanın bunlara bağlanması teslimden sonra ([ADR-09](proje-bilgileri/adr/09-campus-contracts-teslim-sonrasi.md)) |
+| Python rapor servisi | `services/python-report-service` | Çekirdek API'den görevli listesini okuyup CSV dışa aktarır; veri yazmaz |
+| C# istatistik servisi | `services/rapor-istatistik` | Veritabanını salt okunur bağlantıyla okuyup sayıları ve CSV'yi verir; çekirdeğin JWT'sini aynı sırla doğrular |
+| PostgreSQL 16 | `db/` | Tek veritabanı; şema `db/migrations/` içindeki SQL dosyalarıyla kurulur |
+
+### Dart çekirdeğinin katmanları
+
+Katmanlı mimari; bağımlılıklar içe doğru akar. Paket kuralları `test/architecture_test.dart` ile CI'da denetlenir.
+
+```mermaid
+flowchart LR
+    server --> application
+    server --> infrastructure
+    infrastructure --> application
+    application --> domain
+    infrastructure --> domain
 ```
 
 | Katman | Sorumluluk |
 | --- | --- |
 | Domain | Varlıklar, değer nesneleri, iş kuralları; hiçbir katmana bağlı değil |
-| Application | Kullanım senaryoları (servisler) ve arayüzler (repository, dosya depolama) |
-| Infrastructure | PostgreSQL ve dosya sistemi gerçeklemeleri |
-| Api | HTTP endpoint'leri, kimlik doğrulama, hata eşleme |
+| Application | Kullanım senaryoları (servisler) ve depo arayüzleri (ör. `ReportRepository`) |
+| Infrastructure | PostgreSQL depoları ve fotoğraf saklama (`LocalFileStorage`) |
+| Server | HTTP endpoint'leri, kimlik doğrulama, hata eşleme |
 
-Bağımlılıklar arayüzle verilir; bağlama `main.dart` içinde yapılır. Zengin domain nesnesi: doğrulama `Create` metodunda, geçersiz nesne oluşamaz. İlkeler: SOLID, Clean Code. Ayrıntı: [mimari genel bakış](proje-bilgileri/02-architecture-overview.md).
+Bağımlılıklar arayüzle verilir; bağlama `packages/server/bin/server.dart` içinde yapılır. Zengin domain nesnesi: doğrulama `Create` metodunda, geçersiz nesne oluşamaz. İlkeler: SOLID, Clean Code. Ayrıntı: [mimari genel bakış](proje-bilgileri/02-architecture-overview.md).
 
 ## 6. Teknoloji yığını
 
@@ -199,7 +251,7 @@ Tümü: [güvenlik ve gizlilik](proje-bilgileri/06-security-and-privacy.md). Dem
 
 ## 10. Kurulum ve çalıştırma
 
-Veritabanı kurulumu (compose + migration) hazır. Sunucu çalışıyor (canlı: `https://194-62-52-90.sslip.io`); mobil uygulama `API_URL` verilince bu sunucuya, verilmezse demo verisine bağlanır. Mobil ve web ekranları `lib/mobil/` ve `lib/web/` altında geliştiriliyor.
+Sırasıyla: veritabanı, Dart sunucusu, ardından istemciler ve yan servisler. Veritabanı, sunucu, web istemcisi ve iki yan servis yerelde çalıştırılabilir; sunucu canlıda da çalışıyor (`https://194-62-52-90.sslip.io`). Mobil uygulama `API_URL` verilince bu sunucuya, verilmezse demo verisine bağlanır.
 
 **Gereksinimler**
 
@@ -327,6 +379,34 @@ python -m app
 Servis `http://localhost:8001/health` adresinde health check sunar. CSV dışa
 aktarma isteği görevli access token'ı gerektirir.
 
+**C# istatistik servisi**
+
+Servis çekirdeğin veritabanını salt okunur bağlantıyla okur ve görevliye sayıları (`GET /api/stats/summary`) ve CSV'yi (`GET /api/stats/export.csv`) verir. Giriş adresi yoktur; çekirdeğin erişim belirtecini aynı sırla doğrular. Gerekenler: .NET SDK 10 ve çalışan veritabanı. Uçlar, sınırlar ve Docker adımları: [servis README'si](services/rapor-istatistik/README.md).
+
+```powershell
+cd services\rapor-istatistik
+$env:DATABASE_URL = "postgres://<kullanici>:<parola>@localhost:5440/campus?sslmode=disable"
+$env:JWT_ACCESS_SECRET = "<.env'deki JWT_ACCESS_SECRET>"
+dotnet run --project src/RaporIstatistik
+dotnet test   # veritabanı gerekmez
+```
+
+Yerel compose'daki PostgreSQL `5440` portunda açılır; servis README'sindeki örnek `5432` başka bir kurulum içindir. Servis `GET /health` ile `200 { "status": "ok" }` döner. Testleri CI'da çalışıyor; compose'a eklenmesi #168'de.
+
+**Web istemcisi (HTML/CSS/JS)**
+
+Web istemcisi derleme adımı gerektirmez; yalnızca statik bir sunucu yeter. ES modülleri `file://` üzerinden yüklenmez.
+
+```bash
+cd web
+python -m http.server 8000
+# tarayıcıda: http://localhost:8000   (testler: http://localhost:8000/tests/index.html)
+```
+
+- Sunucu adresi `web/js/config.js` içindeki `API_BASE_URL` (varsayılan `http://localhost:8080`). Web farklı porttan açıldığı için çekirdek yalnızca `.env`'deki `CORS_ORIGINS` listesindeki adreslere izin verir (`.env.example`'da `http://localhost:8000`); başka port kullanırsan o adresi `CORS_ORIGINS`'e ekleyip sunucuyu yeniden başlat.
+- Seed'deki görevli hesaplarıyla giriş yapılır (parola `Demo.1234`); liste yalnızca görevliye açıktır.
+- Ayrıntı ve sunucuyla sözleşme: [web README'si](web/README.md).
+
 **Canlı ortam (sunucu + veritabanı konteynerde)**
 
 VPS'te ya da demo bilgisayarında sunucu da konteynerde çalışır. `Dockerfile` sunucuyu tek dosyalık programa derler (imaj yaklaşık 17 MB, içinde kabuk ve kaynak kod yok, root olmayan kullanıcıyla çalışır). `compose.prod.yaml` veritabanını dışarıya açmaz; ona yalnızca sunucu ulaşır. Sunucu `docker stop` (SIGTERM) ya da Ctrl+C gelince yeni istek almayı bırakır, süren istekleri en çok 5 saniye bekler, veritabanı bağlantılarını kapatıp çıkar.
@@ -341,7 +421,7 @@ docker compose -f compose.prod.yaml up -d --build
 - `JWT_ACCESS_SECRET` ve `JWT_REFRESH_SECRET` `.env`'de tanımlı değilse compose başlamaz (en az 32 karakter, ikisi farklı; örnek üretim: `openssl rand -base64 48`).
 - Sunucu bu hesapla bağlanır: tablolardaki veriyi okur ve yazar, ama tablo silemez, değiştiremez, yeni tablo açamaz. Yönetici hesabı (`POSTGRES_USER`) yalnızca migration için kullanılır.
 - Sonradan eklenen bir migration yönetici hesabıyla elle uygulanır; yeni tablolara sunucu hesabının izni kendiliğinden verilir:
-  `docker compose -f compose.prod.yaml exec -T db psql -U campus -d campus < db/migrations/V5__ornek.sql` (PowerShell'de `cmd /c "..."` içinde).
+  `docker compose -f compose.prod.yaml exec -T db psql -U campus -d campus < db/migrations/V6__<ad>.sql` (yeni migration için örnek ad) (PowerShell'de `cmd /c "..."` içinde).
 
 Fotoğraflar `files` adlı kalıcı diskte (`/data/files`) durur.
 
@@ -358,7 +438,7 @@ docker compose -f compose.prod.yaml --profile https --profile servisler up -d --
 
 - Gerçek bir alan adında Caddy, Let's Encrypt sertifikasını kendisi alır ve yeniler; 80 ve 443 portlarının dışarıya açık olması gerekir. `ALAN_ADI=localhost` ise Caddy kendi yerel sertifikasını kullanır; tarayıcı uyarı verir, yalnızca deneme içindir.
 - HTTP'ye gelen istek HTTPS'e yönlendirilir. 6 MB'tan büyük istek (Rule 07: fotoğraf en fazla 5 MB) sunucuya ulaşmadan reddedilir (413).
-- Caddy ağda sabit bir adres alır (`172.29.77.2`) ve sunucuya `TRUSTED_PROXIES` olarak o adres verilir; sunucu `X-Forwarded-For` başlığına yalnızca oradan gelen istekte güvenir. Böylece istek sınırı her kullanıcı için ayrı sayılır (yoksa herkes tek IP görünür ve biri hatalı girişle herkesi kilitleyebilir). Bilgisayarda `172.29.77.0/24` başka bir ağla çakışıyorsa `compose.prod.yaml`'daki subnet, Caddy adresi ve `TRUSTED_PROXIES` birlikte değiştirilir.
+- Caddy ağda sabit bir adres alır (`172.29.77.2`) ve sunucuya `TRUSTED_PROXIES` olarak o adres verilir; sunucu `X-Forwarded-For` başlığına yalnızca oradan gelen istekte güvenir. Böylece istek sınırı her kullanıcı için ayrı sayılır (yoksa herkes tek IP görünür ve biri hatalı girişle herkesi kilitleyebilir). Bilgisayarda `172.29.77.0/24` başka bir ağla çakışıyorsa `compose.prod.yaml`'daki subnet, otomatik adres aralığı (`ip_range`), Caddy adresi ve `TRUSTED_PROXIES` birlikte değiştirilir; Caddy adresi `ip_range`'in dışında kalmalıdır (#295).
 - Sunucunun `8080` portu varsayılan olarak yalnızca `127.0.0.1`'e açılır; HTTPS'i atlayıp doğrudan erişilemez. Profil verilmezse Caddy açılmaz ve sunucuya yalnızca o bilgisayardan `http://localhost:8080` ile ulaşılır. HTTPS olmadan yerel ağdan erişmek (demo) için `.env`'de `SUNUCU_ADRESI=0.0.0.0` yazılır; bu durumda trafik şifresiz gider. Hangi yolun kullanılacağı dağıtım kararına bağlı (hafta 11).
 
 **Canlıda hesap açmak**
@@ -395,7 +475,7 @@ Yukarıdaki iki bölümün sırayla uygulanışı. Bu liste henüz bir VPS'te ba
 
 **Güncelleme:** `git pull`, ardından 6. adım. Yeni bir migration geldiyse yukarıdaki gibi yönetici hesabıyla elle uygulanır.
 
-**Mobil / Web istemci**
+**Mobil istemci**
 
 ```bash
 cd packages/app
@@ -403,16 +483,21 @@ flutter run --dart-define=API_URL=https://194-62-52-90.sslip.io   # canlı sunuc
 flutter run                                                     # demo verisi, sunucusuz
 ```
 
-`lib/main.dart` mobil kabuğu (`lib/mobil/main.dart`) açar. `API_URL` verilmezse uygulama demo verisiyle çalışır: e-posta "gorevli" ile başlıyorsa görevli, değilse öğrenci olarak girilir (şifre en az 6 karakter). `API_URL` verilince giriş, bildirimler, fotoğraflar ve bina listesi o sunucudan gelir; hesaplar sunucuda açılmış olmalıdır (bkz. "Canlıda hesap açmak"). Erişim belirteci 15 dakikada dolar; uygulama 401 alınca yenileme belirteciyle bir kez yeniler ve isteği tekrarlar, yenileme de reddedilirse giriş ekranına döner. Web ekranları `lib/web/` altında.
+`lib/main.dart` mobil kabuğu (`lib/mobil/main.dart`) açar. `API_URL` verilmezse uygulama demo verisiyle çalışır: e-posta "gorevli" ile başlıyorsa görevli, değilse öğrenci olarak girilir (şifre en az 6 karakter). `API_URL` verilince giriş, bildirimler, fotoğraflar ve bina listesi o sunucudan gelir; hesaplar sunucuda açılmış olmalıdır (bkz. "Canlıda hesap açmak"). Erişim belirteci 15 dakikada dolar; uygulama 401 alınca yenileme belirteciyle bir kez yeniler ve isteği tekrarlar, yenileme de reddedilirse giriş ekranına döner. `lib/web/` altındaki Flutter Web kodu donduruldu (web yüzeyi `web/`); silinmesi teslim sonrasına bırakıldı (#222).
 
-**Yapılandırma (planlanan)**
+**Yapılandırma**
+
+Sunucu ortam değişkenleri; örnek değerler `.env.example`'da.
 
 | Değişken | Varsayılan | Açıklama |
 | --- | --- | --- |
-| `DATABASE_URL` | (yok) | PostgreSQL bağlantı adresi; havuz boyutu ve zaman aşımları adresin sonundaki ayarlarla verilir (`.env.example`) |
-| `PORT` | `8080` | Sunucu portu |
-| `CAMPUS_BOUNDS` | (yok) | Kampüs sınırı (dikdörtgen koordinatları) |
+| `DATABASE_URL` | (yok) | PostgreSQL bağlantı adresi; havuz boyutu ve zaman aşımları adresin sonundaki ayarlarla verilir. Tanımlı değilse sunucu açılmaz |
+| `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` | (yok) | Belirteç sırları; en az 32 karakter ve birbirinden farklı. Tanımlı değilse sunucu açılmaz |
 | `FILES_DIR` | (yok) | Fotoğrafların saklanacağı klasör; tanımlı değilse sunucu açılmaz (canlıda `/data/files`) |
+| `CAMPUS_SW_LAT`, `CAMPUS_SW_LNG`, `CAMPUS_NE_LAT`, `CAMPUS_NE_LNG` | (yok) | Kampüs sınırı dikdörtgeninin güneybatı ve kuzeydoğu köşeleri (Rule 06). Okuyan kod `packages/infrastructure` içinde hazır, sunucuya bağlanması #164'te; şu an sunucu bu değişkenleri okumuyor. Gerçek kampüs sınırı doğrulanmadı |
+| `TRUSTED_PROXIES` | boş | Sunucu bir ters proxy arkasındaysa proxy IP'leri, virgülle; istek sınırı gerçek istemci IP'sini buradan okur |
+
+Sunucu portu kodda sabittir (`8080`); canlı ortamda dışarı açılan port `compose.prod.yaml`'daki `SERVER_PORT` ile değişir. Demo verisinin örnek fotoğrafları için yukarıdaki demo verisi adımına bak (`db/seed/demo-fotolar/`).
 
 Ortam ayrıntısı: [geliştirme ortamı](proje-bilgileri/07-development-environment.md).
 
@@ -425,6 +510,8 @@ Ortam ayrıntısı: [geliştirme ortamı](proje-bilgileri/07-development-environ
 - **Geliştirme döngüsü:** Red, Green, Refactor. Test adlandırma: `Metot_Senaryo_BeklenenSonuc`.
 
 Ayrıntı: [geliştirme süreci](proje-bilgileri/08-development-process.md#test).
+
+**Kapsam nasıl ölçülür.** `bash scripts/kapsam.sh` bütün Dart paketlerinin testlerini kapsamla koşar, tek bir `coverage/lcov.info` yazar ve paket paket satır kapsamını basar; Python servisinin kapsamı `services/python-report-service/coverage.xml`'e yazılır. SonarCloud işi (`.github/workflows/sonar.yml`) aynı betiği kullanır, yani Sonar'a giden LCOV dosyası yerelde de aynı yolla üretilir (Sonar yüzdeyi kendi satır sayımıyla hesaplar; küçük fark olabilir). Veritabanı testleri için önce `DATABASE_URL` tanımlanır ve migration'lar uygulanır (yukarıdaki "Veritabanı (PostgreSQL 16)"). Kapsam dışı bırakılan dosyalar `sonar-project.properties` içindeki `sonar.coverage.exclusions` satırındadır. Kodun çoğu Dart olduğu için SonarQube'un Dart desteği olmayan sürümüyle yapılan taramada kapsam düşük görünür ([ADR-02](proje-bilgileri/adr/02-kalite-araci-sonarqube-cloud.md)).
 
 ## 12. Kod kalitesi
 

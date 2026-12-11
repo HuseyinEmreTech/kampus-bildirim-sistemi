@@ -1,7 +1,7 @@
 ---
 title: API Tasarımı
 durum: Taslak
-son-guncelleme: 2026-12-09
+son-guncelleme: 2026-12-11
 ---
 
 # API Tasarımı
@@ -30,6 +30,7 @@ Makinenin okuyabileceği tanım: `packages/server/openapi.yaml` (OpenAPI 3). Gö
 | `/api/users/me` | GET | Giriş yapmış herkes | Kendi profil bilgisi (`userId`, `fullName`, `email`, `role`); parola özeti yok |
 | `/api/buildings` | GET | Giriş yapmış herkes | Bina listesi (konum izni yokken seçim için) |
 | `/api/buildings/{id}` | GET | Giriş yapmış herkes | Tek binanın adı ve koordinatı |
+| `/files/{id}/{name}` | GET | İlgili öğrenci veya görevli | Bildirimin fotoğrafı (`photoUrl`, `resolutionPhotoUrl`); yetkisizse `404` (aşağıda "Fotoğraf sunumu") |
 | `/health` | GET | Herkes | Sağlık kontrolü |
 
 ## Parametreler
@@ -246,7 +247,7 @@ Hiç bildirim yoksa `items` boş dizi, `unreadCount` 0 döner. Yalnızca öğren
 
 ### Fotoğraf sunumu
 
-`GET /files/{reportId}/{ad}` (giriş gerekir): bildirimin `photoUrl` ya da `resolutionPhotoUrl` adresindeki fotoğrafı bayt olarak döner. `Content-Type` uzantıdan (`image/jpeg` ya da `image/png`), `Cache-Control: private`; dosya belleğe alınmadan akıtılır. Yetki Rule 01'dir ve bildirim detayındakiyle aynı kullanım senaryosundadır: öğrenci yalnızca kendi bildiriminin, görevli her bildirimin fotoğrafını görür. Adres o bildirimin fotoğraf adreslerinden biri değilse, dosya yoksa ya da kullanıcı yetkili değilse hepsi aynı `404 NOT_FOUND` döner; böylece başkasının dosyasının var olup olmadığı öğrenilemez. `..` gibi yol aşma denemeleri de `404` alır. Giriş yapmamış istek `401`.
+`GET /files/{reportId}/{ad}` (giriş gerekir): bildirimin `photoUrl` ya da `resolutionPhotoUrl` adresindeki fotoğrafı bayt olarak döner. İki fotoğraf da bildirimin kimliğiyle klasörlenir; sunucu oluşturmada kimliği fotoğrafı kaydetmeden önce üretir, bu yüzden adres her zaman `/files/<reportId>/<ad>` biçimindedir (#304). `Content-Type` uzantıdan (`image/jpeg` ya da `image/png`), `Cache-Control: private`; dosya belleğe alınmadan akıtılır. Yetki Rule 01'dir ve bildirim detayındakiyle aynı kullanım senaryosundadır: öğrenci yalnızca kendi bildiriminin, görevli her bildirimin fotoğrafını görür. Adres o bildirimin fotoğraf adreslerinden biri değilse, dosya yoksa ya da kullanıcı yetkili değilse hepsi aynı `404 NOT_FOUND` döner; böylece başkasının dosyasının var olup olmadığı öğrenilemez. `..` gibi yol aşma denemeleri de `404` alır. Giriş yapmamış istek `401`.
 
 ### Bildirim detayı
 
@@ -262,14 +263,14 @@ Hiç bildirim yoksa `items` boş dizi, `unreadCount` 0 döner. Yalnızca öğren
   "status": "Cozuldu",
   "place": "B blok 2. kat",
   "buildingName": null,
-  "photoUrl": "/files/d4816d0a.jpg",
+  "photoUrl": "/files/d4816d0a-cd8e-4442-98c0-65d3ba11be70/3f9a0c1e5b7d42a8916e0b2c4d6f8a10.jpg",
   "createdAt": "2026-10-02T09:15:00.000Z",
   "history": [
     { "status": "Yeni", "changedAt": "2026-10-02T09:15:00.000Z", "note": null },
     { "status": "Ustlenildi", "changedAt": "2026-10-02T10:00:00.000Z", "note": null },
     { "status": "Cozuldu", "changedAt": "2026-10-02T11:00:00.000Z", "note": "Ampul değişti" }
   ],
-  "resolutionPhotoUrl": "/files/sonuc.jpg",
+  "resolutionPhotoUrl": "/files/d4816d0a-cd8e-4442-98c0-65d3ba11be70/7c2e4a6b8d0f41359a7b9c1d3e5f7a92.jpg",
   "resolutionNote": "Ampul değişti"
 }
 ```
