@@ -7,7 +7,7 @@ import '../dto/login_request.dart';
 import '../dto/refresh_request.dart';
 import '../http/json_http.dart';
 
-/// `/api/auth/login` ve `/api/auth/refresh`. İş mantığı [AuthService]'tedir;
+/// Giriş, yenileme ve çıkış uçları. İş mantığı [AuthService]'tedir;
 /// burası yalnızca HTTP isteğini okur ve sonucu HTTP yanıtına çevirir.
 class AuthEndpoints {
   AuthEndpoints(this._auth);
@@ -16,7 +16,18 @@ class AuthEndpoints {
 
   Router get router => Router()
     ..post('/api/auth/login', _login)
-    ..post('/api/auth/refresh', _refresh);
+    ..post('/api/auth/refresh', _refresh)
+    ..post('/api/auth/logout', _logout);
+
+  Future<Response> _logout(Request request) async {
+    final json = await readJsonObject(request);
+    final body = json == null ? null : RefreshRequest.fromJson(json);
+    if (body == null) {
+      return _validationError('refreshToken zorunlu.', 'refreshToken');
+    }
+    await _auth.logout(body.refreshToken);
+    return Response(204);
+  }
 
   Future<Response> _login(Request request) async {
     final json = await readJsonObject(request);

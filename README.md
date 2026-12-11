@@ -295,6 +295,10 @@ dart run bin/server.dart
 
 Sunucu `DATABASE_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` ve `FILES_DIR` tanımlı değilse günlüğe yazıp açılmaz (`.env.example`).
 
+Web istemcisinin adresini `CORS_ORIGINS` ile açıkça izin listesine ekleyin; örneğin `http://localhost:8000`. Birden fazla adres virgülle ayrılır; yol veya sonda `/` yazılmaz. Boş ayarda tarayıcıdan farklı kaynaktaki API yanıtı okunamaz; `*` kabul edilmez. Üretim compose dosyası bu değişkeni sunucuya aktarır.
+
+Çıkış, `POST /api/auth/logout` ile yenileme oturumunu iptal eder. Erişim JWT'si kalan ömrü boyunca geçerlidir. Fotoğrafın MIME/imza eşleşmesi, 5 MB ve piksel sınırları ile hata biçimi [güvenlik belgesinde](proje-bilgileri/06-security-and-privacy.md) açıklanır.
+
 **Python rapor dışa aktarma servisi**
 
 Servis çekirdek API'den görevli rapor listesini okur; authorization belirtecini

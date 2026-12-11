@@ -101,6 +101,28 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
 
+  /api/auth/logout:
+    post:
+      tags: [Kimlik doğrulama]
+      summary: Yenileme oturumunu iptal et
+      description: >
+        Verilen yenileme belirtecinin özetiyle ilgili oturum iptal edilir.
+        Tekrar çağrı ve bilinmeyen belirteç de 204 döner. Erişim JWT'si
+        kalan ömrü boyunca geçerlidir. Authorization başlığı gerekmez.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+      responses:
+        '204':
+          description: Çıkış tamamlandı; gövde yok.
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
   /api/users/me:
     get:
       tags: [Kullanıcı]
