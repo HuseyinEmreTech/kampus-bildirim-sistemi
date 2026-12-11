@@ -179,6 +179,11 @@ jobs:
             exit 1
           fi
           echo "Dal main ile ortak geçmişe sahip."
+      - name: ADR kontrolü betiğinin testleri
+        run: bash scripts/adr-kontrol-test.sh
+      # Şimdilik yalnızca uyarı: mevcut ADR hataları #229 ile düzelince zorunlu olur (#300).
+      - name: ADR kontrolü (uyarı)
+        run: bash scripts/adr-kontrol.sh || echo "::warning::ADR kontrolü hata buldu; ayrıntı bu adımın çıktısında (#300)."
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
