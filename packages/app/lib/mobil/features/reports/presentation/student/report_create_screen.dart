@@ -8,6 +8,12 @@ import '../../data/new_report.dart';
 import '../../data/report_creator.dart';
 import '../../data/report_list_item.dart';
 
+/// Kategori adlarının yan yana sığdığı en büyük yazı büyütmesi.
+const _horizontalCategoryMaxScale = 1.3;
+
+/// Dikey dizilişte kategori düğmelerinin köşe yarıçapı.
+const _stackedCategoryRadius = 12.0;
+
 /// Oluşturma ekranının kullandığı kaynaklar.
 class ReportCreateSources {
   const ReportCreateSources({
@@ -170,12 +176,26 @@ class _ReportCreateScreenState extends State<ReportCreateScreen> {
 
   /// Kategori seçici; seçilmezse form doğrulamasında hata gösterir.
   Widget _buildCategoryField() {
+    // Büyük yazıda yan yana sığmaz, adlar ortadan bölünür.
+    final stacked =
+        MediaQuery.textScalerOf(context).scale(1) > _horizontalCategoryMaxScale;
     return FormField<ReportCategory>(
       validator: (_) => _category == null ? 'Kategori seçin' : null,
       builder: (field) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SegmentedButton<ReportCategory>(
+            direction: stacked ? Axis.vertical : Axis.horizontal,
+            // Dikey dizilişte oval kenar ilk ve son adı sıkıştırır.
+            style: stacked
+                ? SegmentedButton.styleFrom(
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: BorderRadius.all(
+                        Radius.circular(_stackedCategoryRadius),
+                      ),
+                    ),
+                  )
+                : null,
             segments: [
               for (final value in ReportCategory.values)
                 ButtonSegment(value: value, label: Text(_categoryLabel(value))),

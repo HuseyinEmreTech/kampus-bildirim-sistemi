@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 import '../data/report_list_item.dart';
 import 'status_badge.dart';
 
+/// Bu yazı büyütmesinden sonra durum etiketi sağda sığmaz, alt satıra iner
+/// (telefonda erişilebilirlik ayarı "en büyük yazı").
+const _largeTextScale = 1.3;
+
 class ReportCard extends StatelessWidget {
   const ReportCard({
     super.key,
@@ -24,6 +28,9 @@ class ReportCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = _categoryColor(report.category);
     final action = this.action;
+    final largeText =
+        MediaQuery.textScalerOf(context).scale(1) > _largeTextScale;
+    final details = Text('${report.place}\n${_formatDate(report.createdAt)}');
     return Card(
       clipBehavior: Clip.antiAlias,
       color: isSelected
@@ -41,11 +48,18 @@ class ReportCard extends StatelessWidget {
             ListTile(
               leading: _thumbnail(color),
               title: Text(_categoryLabel(report.category)),
-              subtitle: Text(
-                '${report.place}\n${_formatDate(report.createdAt)}',
-              ),
+              subtitle: largeText
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        details,
+                        const SizedBox(height: 4),
+                        StatusBadge(status: report.status),
+                      ],
+                    )
+                  : details,
               isThreeLine: true,
-              trailing: StatusBadge(status: report.status),
+              trailing: largeText ? null : StatusBadge(status: report.status),
             ),
             if (action != null)
               Padding(
