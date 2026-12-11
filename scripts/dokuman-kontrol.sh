@@ -36,13 +36,19 @@ done < <(comm -23 <(printf '%s\n' "$dok_uclari") <(printf '%s\n' "$api_uclari"))
 
 for dosya in proje-bilgileri/[0-9][0-9]-*.md; do
   [ -e "$dosya" ] || continue
-  title=$(sed -n '/^---$/,/^---$/s/^title: *//p' "$dosya" | head -1 | sed 's/^"\(.*\)"$/\1/')
-  h1=$(sed -n 's/^# //p' "$dosya" | head -1)
-  [ -z "$title" ] || [ "$title" = "$h1" ] || hata "$dosya: title \"$title\" ile başlık \"$h1\" farklı"
+  # CRLF (Windows) satır sonu silinir; yoksa ön bilgi okunamaz ve denetim sessizce atlanır.
+  title=$(tr -d '\r' < "$dosya" | sed -n '/^---$/,/^---$/s/^title: *//p' | head -1 | sed 's/^"\(.*\)"$/\1/')
+  h1=$(tr -d '\r' < "$dosya" | sed -n 's/^# //p' | head -1)
+  if [ -z "$title" ]; then
+    hata "$dosya: ön bilgide title yok"
+  elif [ "$title" != "$h1" ]; then
+    hata "$dosya: title \"$title\" ile başlık \"$h1\" farklı"
+  fi
 done
 
 if [ -n "$degisen" ]; then
-  degisenler=$(git diff --name-only "$degisen"...HEAD)
+  # Referans yoksa (fetch-depth, fork) kural sessizce atlanmasın.
+  degisenler=$(git diff --name-only "$degisen"...HEAD 2>&1) || hata "--degisen: $degisen ile karşılaştırılamadı ($degisenler)"
   if printf '%s\n' "$degisenler" | grep -Eq "^($openapi|packages/server/lib/src/endpoint/)" &&
     ! printf '%s\n' "$degisenler" | grep -qx "$api_dok"; then
     hata "Sunucu uçları ya da openapi.yaml değişti ama $api_dok değişmedi; davranış değiştiyse aynı PR'da güncelle"

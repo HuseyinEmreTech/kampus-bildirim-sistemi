@@ -14,11 +14,13 @@ indeks="$vault/00-index.md"
 hata=0
 hata() { printf '  ✗ %s\n' "$1"; hata=$((hata + 1)); }
 
-on_bilgi() { sed -n "/^---$/,/^---$/s/^$2: *//p" "$1" | head -1 | sed 's/^"\(.*\)"$/\1/'; }
+# CRLF (Windows) satır sonları her okumada silinir.
+oku() { tr -d '\r' < "$1"; }
+on_bilgi() { oku "$1" | sed -n "/^---$/,/^---$/s/^$2: *//p" | head -1 | sed 's/^"\(.*\)"$/\1/'; }
 
 # İndeks tablosundaki ADR satırları: ikinci sütunu "[ADR-NN: ...](adr/NN-....md)" olanlar.
 # Düzyazıdaki ve başka tablolardaki ADR bağlantıları sayılmaz.
-indeks_satirlari() { grep -E '^\| [^|]* \| \[ADR-[0-9]{2}[^]]*\]\(adr/[0-9]{2}-' "$indeks" 2>/dev/null; }
+indeks_satirlari() { oku "$indeks" 2>/dev/null | grep -E '^\| [^|]* \| \[ADR-[0-9]{2}[^]]*\]\(adr/[0-9]{2}-'; }
 
 echo "ADR kontrolü ($vault/adr)"
 onceki=0
@@ -30,7 +32,7 @@ for dosya in "$vault"/adr/[0-9][0-9]-*.md; do
 
   durum=$(on_bilgi "$dosya" durum)
   title=$(on_bilgi "$dosya" title)
-  h1=$(sed -n 's/^# //p' "$dosya" | head -1)
+  h1=$(oku "$dosya" | sed -n 's/^# //p' | head -1)
 
   if ! printf '%s' "$durum" | grep -Eqx 'Önerildi|Kabul edildi|Yerini ADR-[0-9]{2} aldı'; then
     hata "$ad: durum \"$durum\" şablonda yok (Önerildi | Kabul edildi | Yerini ADR-NN aldı)"
@@ -38,7 +40,7 @@ for dosya in "$vault"/adr/[0-9][0-9]-*.md; do
   [ "$title" = "$h1" ] || hata "$ad: title \"$title\" ile başlık \"$h1\" farklı"
   case "$h1" in "ADR-$no: "*) ;; *) hata "$ad: başlık \"ADR-$no: \" ile başlamıyor" ;; esac
   for bolum in Durum Bağlam Seçenekler Karar Sonuçlar; do
-    grep -qx "## $bolum" "$dosya" || hata "$ad: şablondaki \"## $bolum\" bölümü yok"
+    oku "$dosya" | grep -qx "## $bolum" || hata "$ad: şablondaki \"## $bolum\" bölümü yok"
   done
 
   # Numara boşluğu: aradaki her numara için indekste "ADR-NN ayrıldı" gerekir.
@@ -57,6 +59,11 @@ for dosya in "$vault"/adr/[0-9][0-9]-*.md; do
   fi
   indeks_durum=$(printf '%s' "$satir" | awk -F'|' '{ gsub(/^ +| +$/, "", $(NF-1)); print $(NF-1) }')
   [ "$indeks_durum" = "$durum" ] || hata "$ad: indeksteki durum \"$indeks_durum\", dosyada \"$durum\""
+done
+
+# İndeksteki her ADR satırının dosyası var mı.
+for yol in $(indeks_satirlari | sed -n 's/.*](\(adr\/[0-9][0-9]-[^)]*\)).*/\1/p'); do
+  [ -e "$vault/$yol" ] || hata "00-index.md'deki $yol dosyası yok"
 done
 
 # İndeks sırası: ADR satırları numara sırasında mı.
