@@ -381,7 +381,7 @@ Yukarıdaki iki bölümün sırayla uygulanışı. Bu liste henüz bir VPS'te ba
    - `JWT_ACCESS_SECRET` ve `JWT_REFRESH_SECRET`: ayrı ayrı `openssl rand -base64 48`.
    - `ALAN_ADI`: 1. adımdaki alan adı. `SUNUCU_ADRESI` varsayılanda (`127.0.0.1`) kalsın.
    - `CAMPUS_SW_LAT`, `CAMPUS_SW_LNG`, `CAMPUS_NE_LAT`, `CAMPUS_NE_LNG`: kampüs dikdörtgeni. `.env.example`'daki değerler örnektir; sunumun yapılacağı yer dışarıda kalırsa GPS'li bildirimler reddedilir (Rule 06).
-6. **Başlat:** `docker compose -f compose.prod.yaml --profile https up -d --build`
+6. **Başlat:** `docker compose -f compose.prod.yaml --profile https up -d --build`. CSV dışa aktarma da çalışacaksa `--profile servisler` ekle (#290 birleşince `/api/reports/export` Caddy üzerinden Python servisine gider; servis açık değilse yanıt alınamaz).
 7. **Denetle:** `docker compose -f compose.prod.yaml --profile https ps` (servisler ayakta) ve `curl https://ALAN_ADI/health` (yanıt `OK`). Açılmıyorsa: `docker compose -f compose.prod.yaml logs server caddy`.
 8. **Hesaplar:** yukarıdaki "Canlıda hesap açmak" ile en az bir görevli ve bir öğrenci. Demo seed'i yüklenmez.
 9. **Fotoğraf kalıcılığı:** bir bildirim oluştur, `docker compose -f compose.prod.yaml restart server`, fotoğraf hâlâ açılıyor mu bak.
