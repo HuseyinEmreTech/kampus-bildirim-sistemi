@@ -28,10 +28,12 @@ ReportStatus? _statusFrom(String value) => ReportStatus.values
 /// Liste yanıtındaki bir bildirimi okur (sunucu `reportSummaryToJson`):
 /// `reportId, category, description, status, place, buildingName, photoUrl,
 /// createdAt`. Biçim beklenenden farklıysa `null`. [photoUrlOf] göreli
-/// fotoğraf yolunu tam adrese çevirir.
+/// fotoğraf yolunu tam adrese çevirir; [photoHeaders] küçük resim istenirken
+/// gönderilecek başlıklardır (sunucu `/files/...` için Bearer ister).
 ReportListItem? reportListItemFromJson(
   Map<String, Object?> json, {
   required String Function(String path) photoUrlOf,
+  Map<String, String> photoHeaders = const {},
 }) {
   if (json case {
     'reportId': final String id,
@@ -53,6 +55,7 @@ ReportListItem? reportListItemFromJson(
       createdAt: createdAt,
       description: description is String ? description : null,
       imageUrl: photoUrl is String ? photoUrlOf(photoUrl) : null,
+      imageHeaders: photoHeaders,
     );
   }
   return null;
@@ -71,12 +74,17 @@ String _placeOf(Map<String, Object?> json) {
 List<ReportListItem>? reportItemsFromJson(
   Object? body, {
   required String Function(String path) photoUrlOf,
+  Map<String, String> photoHeaders = const {},
 }) {
   if (body case {'items': final List<Object?> items}) {
     final reports = <ReportListItem>[];
     for (final item in items) {
       if (item is! Map<String, Object?>) return null;
-      final report = reportListItemFromJson(item, photoUrlOf: photoUrlOf);
+      final report = reportListItemFromJson(
+        item,
+        photoUrlOf: photoUrlOf,
+        photoHeaders: photoHeaders,
+      );
       if (report == null) return null;
       reports.add(report);
     }
