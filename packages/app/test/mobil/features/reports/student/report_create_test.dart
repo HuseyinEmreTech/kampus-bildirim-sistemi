@@ -221,6 +221,26 @@ void main() {
     expect(find.text(validDescription), findsOneWidget);
   });
 
+  testWidgets('create_clearsServerError_whenFormChanges', (tester) async {
+    // Arrange: sunucu fotoğrafı reddeder.
+    final creator = FakeReportCreator(
+      const ReportRejected('Fotoğraf yalnızca JPEG veya PNG olabilir.'),
+    );
+    await openScreen(tester, creator);
+    await fillForm(tester, validDescription);
+    await submit(tester);
+    expect(find.text('Fotoğraf yalnızca JPEG veya PNG olabilir.'), findsOne);
+
+    // Act: kullanıcı fotoğrafı kaldırır.
+    await tapVisible(tester, 'Kaldır');
+
+    // Assert: eski sunucu hatası ekranda kalmaz.
+    expect(
+      find.text('Fotoğraf yalnızca JPEG veya PNG olabilir.'),
+      findsNothing,
+    );
+  });
+
   testWidgets('showsValidationError_whenPhotoMissing', (tester) async {
     final creator = FakeReportCreator(const ReportCreated());
     await openScreen(tester, creator);
