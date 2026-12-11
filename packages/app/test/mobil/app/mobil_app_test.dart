@@ -234,6 +234,28 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('staffDetailAssign_removesReportFromIncomingOnReturn', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await login(tester, 'gorevli@ornek.edu');
+    await tester.tap(find.textContaining('B Blok 2. kat'));
+    await tester.pumpAndSettle();
+    final assign = find.descendant(
+      of: find.byType(ReportDetailScreen),
+      matching: find.widgetWithText(FilledButton, 'Üstlen'),
+    );
+    await tester.ensureVisible(assign);
+    await tester.tap(assign);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ReportDetailScreen), findsNothing);
+    expect(find.textContaining('B Blok 2. kat'), findsNothing);
+  });
 }
 
 /// Gerçek kameranın yerine geçen boş seçici (yalnızca kimliği karşılaştırılır).
