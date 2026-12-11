@@ -1,7 +1,7 @@
 ---
 title: Mimari Genel Bakış
 durum: Güncel
-son-guncelleme: 2026-12-09
+son-guncelleme: 2026-12-11
 ---
 
 # Mimari Genel Bakış
@@ -95,7 +95,7 @@ Zengin domain nesnesi: `private` alanlar, doğrulama `Create` fabrika metodunda;
 
 - **Ölçek:** ders projesi, tek kampüs, birkaç yüz kullanıcı, canlı demo. Bu ölçekte mikroservis, kuyruk ve önbellek **gereksiz karmaşıklık borcudur** (hocanın ders notları, Gün 06). Mimari sınır: **tek dağıtılabilir backend, katmanlı mimari, tek veritabanı** ([kapsam](01-project-scope.md)).
 - **Dil:** ders "dil ve framework bağlayıcı değil, hâkim olduğunla git" diyor. Başta ürün tek dilli (Dart/Flutter) planlanmıştı ([ADR-03](adr/03-katmanli-mimari-ve-tek-dil.md)); [ADR-04](adr/04-cok-dilli-web-ve-servisler.md) ile karar değişti: **çekirdek Dart'ta sabit, kenarlar çok dilli**. Web istemcisi HTML/CSS/JS, rapor dışa aktarma Python, istatistik C# ile yazıldı. Yan servisler yalnızca okur; transaction gerektiren işler ve kimlik doğrulama çekirdekte kalır. Böylece herkes güçlü olduğu dilde katkı verirken sistem dağıtık karmaşıklığa sürüklenmez.
-- Gerekçe ve karar: [ADR-03](adr/03-katmanli-mimari-ve-tek-dil.md).
+- Gerekçe ve karar: [ADR-03](adr/03-katmanli-mimari-ve-tek-dil.md) (yerini [ADR-04](adr/04-cok-dilli-web-ve-servisler.md) aldı).
 
 ## Uyulacak ilkeler
 
