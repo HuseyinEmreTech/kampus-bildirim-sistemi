@@ -1,7 +1,7 @@
 ---
 title: "ADR-04: Çok Dilli Yüzeyler (Web, Python ve C# Servisleri)"
 durum: Kabul edildi
-son-guncelleme: 2026-12-11
+son-guncelleme: 2026-12-12
 ---
 
 # ADR-04: Çok Dilli Yüzeyler (Web, Python ve C# Servisleri)
@@ -23,6 +23,15 @@ son-guncelleme: 2026-12-11
   - HTML/CSS: Murat
 - Herkesin yalnızca Dart öğrenmeye zorlanması motivasyonu ve katkıyı düşürüyor; hocanın görmek istediği "mimari deneyimi" de oluşmuyor.
 - Mevcut Dart çekirdeği çalışıyor: veri katmanı, auth, JWT, dosya/EXIF, migration'lar, CI ve testler.
+
+## Seçenekler
+
+| Seçenek | Değerlendirme |
+| --- | --- |
+| ADR-03'te kalmak (tek dil) | En düşük risk, ama hocanın istediği mimari deneyimi ve ekip dil tercihi karşılanmaz. |
+| Tüm ürünü Python'a taşımak | Çalışan Dart sunucusu, JWT, depolar, CI çöpe gider; 15 haftada yetişmez. Reddedildi. |
+| Tam mikroservis (7 servis) | Dağıtık transaction, servis keşfi, çoklu CI/deploy; ders projesi için aşırı. Reddedildi. |
+| **Çekirdek + sınırlı çok dilli yüzeyler (bu ADR)** | Öğrenme hedefini karşılar, risk sınırlı. Seçildi. |
 
 ## Karar
 
@@ -51,15 +60,6 @@ son-guncelleme: 2026-12-11
 - **Düşük risk:** Çalışan Dart çekirdeği ve veritabanı korunur; değişiklik kenarlarda ve yeni servislerde olur. Geri dönüş kolaydır (servisi kapat, çekirdek çalışmaya devam eder).
 - **Hocanın değerlendirme kriterleri:** README'de mimari, zorluklar ve çözümler isteniyor; bu ADR ve servis bazlı notlar tam olarak bunu belgeler.
 
-## Alternatifler
-
-| Seçenek | Değerlendirme |
-| --- | --- |
-| ADR-03'te kalmak (tek dil) | En düşük risk, ama hocanın istediği mimari deneyimi ve ekip dil tercihi karşılanmaz. |
-| Tüm ürünü Python'a taşımak | Çalışan Dart sunucusu, JWT, depolar, CI çöpe gider; 15 haftada yetişmez. Reddedildi. |
-| Tam mikroservis (7 servis) | Dağıtık transaction, servis keşfi, çoklu CI/deploy; ders projesi için aşırı. Reddedildi. |
-| **Çekirdek + sınırlı çok dilli yüzeyler (bu ADR)** | Öğrenme hedefini karşılar, risk sınırlı. Seçildi. |
-
 ## Sonuçlar
 
 ### Avantajlar
@@ -68,7 +68,7 @@ son-guncelleme: 2026-12-11
 - Herkes kendi dilinde çalışır; 7 kişilik ekipte iş bölümü kolaylaşır.
 - Çekirdek ve veri bütünlüğü korunur.
 
-### Riskler ve önlemler
+### Değiş tokuşlar
 
 | Risk | Önlem |
 | --- | --- |
@@ -91,3 +91,4 @@ son-guncelleme: 2026-12-11
 | 2026-10-21 | İlk taslak. ADR-03'ün yerini kısmen alır; çekirdek Dart, kenarlar çok dilli. |
 | 2026-11-01 | Web yüzeyi önerisi: HTML/JS istemcisi Flutter Web'in yerini alır; `lib/web/` dondurulur. |
 | 2026-12-11 | Durum: Kabul edildi; 8. madde C# servisinin veritabanını okuduğu gerçeğine göre düzeltildi; Flutter Web notu eklendi (#229) |
+| 2026-12-12 | Bölümler şablon sırasına getirildi: "Alternatifler" → "Seçenekler" (Karar'dan önce), "Riskler ve önlemler" → "Değiş tokuşlar" (#229, #300) |

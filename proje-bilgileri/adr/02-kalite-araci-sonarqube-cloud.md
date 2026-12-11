@@ -1,7 +1,7 @@
 ---
 title: "ADR-02: Kod Kalitesi Aracı, SonarQube Cloud ve Yerel Analiz"
 durum: Kabul edildi
-son-guncelleme: 2026-12-11
+son-guncelleme: 2026-12-12
 ---
 
 # ADR-02: Kod Kalitesi Aracı, SonarQube Cloud ve Yerel Analiz
@@ -83,7 +83,7 @@ Her ölçüt 0 ile 5 arasında puanlandı; ağırlıklar benim yargımdır. Kan�
 
 A ve J her senaryoda ilk ikidedir; hocanın beklentisini tamamen yok sayarsak J, A'nın çok az önüne geçer. Yani **iki seçeneğin birlikte kullanılması** her durumda mantıklıdır.
 
-## Karar (öneri)
+## Karar
 
 **A ve J birlikte:**
 
@@ -125,3 +125,4 @@ A ve J her senaryoda ilk ikidedir; hocanın beklentisini tamamen yok sayarsak J,
 | --- | --- |
 | 2026-09-30 | İlk taslak, durum: Önerildi |
 | 2026-12-11 | Durum: Kabul edildi; Cloud 12 Ekim'den beri çalışıyor (#229) |
+| 2026-12-12 | "Karar (öneri)" başlığı şablona uygun "Karar" yapıldı (#229, #300) |

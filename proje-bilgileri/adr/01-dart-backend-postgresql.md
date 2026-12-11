@@ -1,7 +1,7 @@
 ---
 title: "ADR-01: Dart Backend ve PostgreSQL"
 durum: Kabul edildi
-son-guncelleme: 2026-12-11
+son-guncelleme: 2026-12-12
 ---
 
 # ADR-01: Dart Backend ve PostgreSQL
@@ -30,7 +30,7 @@ Kritik iş kuralları:
 | Serverpod | Postgres ve Flutter kod üretimi hazır | Çok şeyi gizler; akışı anlamak ve gereksiz karmaşıklığı önlemek ilkelerine ters |
 | Başka dilde backend (örn. Python, Node.js) | Geniş ekosistem ve örnek | İki dil hâkimiyeti gerekir |
 
-## Karar (öneri)
+## Karar
 
 **Dart (Shelf) ve PostgreSQL.** Tek dilin avantajı, kritik kuralların veritabanı işlemleriyle doğal çözülmesi ve mimarinin kod içinde görünür kalması gerekçedir.
 
@@ -62,3 +62,4 @@ Kritik iş kuralları:
 | 2026-09-30 | İnternet araştırması: Dart desteği Developer Edition ve SonarQube Cloud'da var; ücretsiz Cloud planı öneriliyor |
 | 2026-10-02 | Durum: Kabul edildi (proje onaylandı, ekip kuruldu); C# (ASP.NET) alternatifi yeniden değerlendirildi (derleyiciyle katman koruması, yerel SonarQube); Dart'ta kalındı: istemci ve sunucuda tek dil; katman koruması paket bağımlılıkları ve mimari testle sağlanır ([korumalar](../11-kod-mimarisi-ve-korumalar.md)) |
 | 2026-12-11 | Ekip sayısı güncellendi (7 kişi); SonarQube sorusu ADR-02'ye bağlandı (#229) |
+| 2026-12-12 | "Karar (öneri)" başlığı şablona uygun "Karar" yapıldı (#229, #300) |
