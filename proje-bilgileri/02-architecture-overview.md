@@ -64,7 +64,7 @@ flowchart LR
     csharp -- "salt okunur SQL" --> db
 ```
 
-- **Mobil ve web** yalnızca çekirdeğin REST API'siyle konuşur. `contracts` paketi mobilin okuyacağı yanıt sınıfları için ayrıldı; şu an boş, #94 ile doluyor (diyagramdaki kesikli ok bu yüzden).
+- **Mobil ve web** yalnızca çekirdeğin REST API'siyle konuşur. `contracts` paketinde mobilin okuyacağı yanıt sınıfları (`dto.dart`) var, ama uygulama henüz bunlara bağlanmadı; bağlama teslimden sonra yapılacak ([ADR-09](adr/09-campus-contracts-teslim-sonrasi.md)). Diyagramdaki kesikli ok bu yüzden.
 - **Python rapor servisi** çekirdek API'yi görevlinin belirteciyle çağırır ve CSV üretir; veritabanına bağlanmaz.
 - **C# istatistik servisi** veritabanını salt okunur bağlantıyla okur, çekirdeğin erişim belirtecini aynı sırla doğrular.
 

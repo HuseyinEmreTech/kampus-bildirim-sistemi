@@ -151,7 +151,7 @@ flowchart LR
 | Application | `packages/application` | Kullanım senaryoları ve depo arayüzleri |
 | Domain | `packages/domain` | Varlıklar, değer nesneleri, Rule 00-07; hiçbir pakete bağlı değil |
 | Infrastructure | `packages/infrastructure` | PostgreSQL depoları ve fotoğraf dosyası gerçeklemeleri |
-| Contracts | `packages/contracts` | İstemcinin okuduğu yanıt sınıfları (#94 ile doluyor) |
+| Contracts | `packages/contracts` | İstemcinin okuduğu yanıt sınıfları (`dto.dart`); uygulamanın bunlara bağlanması teslimden sonra ([ADR-09](proje-bilgileri/adr/09-campus-contracts-teslim-sonrasi.md)) |
 | Python rapor servisi | `services/python-report-service` | Çekirdek API'den görevli listesini okuyup CSV dışa aktarır; veri yazmaz |
 | C# istatistik servisi | `services/rapor-istatistik` | Veritabanını salt okunur bağlantıyla okuyup sayıları ve CSV'yi verir; çekirdeğin JWT'sini aynı sırla doğrular |
 | PostgreSQL 16 | `db/` | Tek veritabanı; şema `db/migrations/` içindeki SQL dosyalarıyla kurulur |
@@ -286,6 +286,8 @@ podman compose exec -T db psql -U campus -d campus < db/migrations/V5__kural_kis
 
 Sahte örnek veri (5 bina, 2 öğrenci, 2 görevli, 3 bildirim; parola `Demo.1234`):
 
+Her örnek bildirimin geçmişi, bildiren kişi tarafından `created_at` anında yapılan boş durumdan `Yeni`'ye geçişle başlar. `001_ornek.sql` ve `002_demo.sql` yeniden çalıştırılabilir; mevcut satırlar korunur, eksik geçmiş geçişleri tamamlanır ve aynı geçiş tekrar eklenmez.
+
 ```bash
 podman compose exec -T db psql -U campus -d campus < db/seed/001_ornek.sql
 ```
@@ -347,6 +349,10 @@ dart run bin/server.dart
 
 Sunucu `DATABASE_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` ve `FILES_DIR` tanımlı değilse günlüğe yazıp açılmaz (`.env.example`).
 
+Web istemcisinin adresini `CORS_ORIGINS` ile açıkça izin listesine ekleyin; örneğin `http://localhost:8000`. Birden fazla adres virgülle ayrılır; yol veya sonda `/` yazılmaz. Boş ayarda tarayıcıdan farklı kaynaktaki API yanıtı okunamaz; `*` kabul edilmez. Üretim compose dosyası bu değişkeni sunucuya aktarır.
+
+Çıkış, `POST /api/auth/logout` ile yenileme oturumunu iptal eder. Erişim JWT'si kalan ömrü boyunca geçerlidir. Fotoğrafın MIME/imza eşleşmesi, 5 MB ve piksel sınırları ile hata biçimi [güvenlik belgesinde](proje-bilgileri/06-security-and-privacy.md) açıklanır.
+
 **Python rapor dışa aktarma servisi**
 
 Servis çekirdek API'den görevli rapor listesini okur; authorization belirtecini
@@ -385,7 +391,7 @@ dotnet run --project src/RaporIstatistik
 dotnet test   # veritabanı gerekmez
 ```
 
-Yerel compose'daki PostgreSQL `5440` portunda açılır; servis README'sindeki örnek `5432` başka bir kurulum içindir. Servis `GET /health` ile `200 { "status": "ok" }` döner. Compose'a ve CI'a eklenmesi #168'de.
+Yerel compose'daki PostgreSQL `5440` portunda açılır; servis README'sindeki örnek `5432` başka bir kurulum içindir. Servis `GET /health` ile `200 { "status": "ok" }` döner. Testleri CI'da çalışıyor; compose'a eklenmesi #168'de.
 
 **Web istemcisi (HTML/CSS/JS)**
 
@@ -393,11 +399,11 @@ Web istemcisi derleme adımı gerektirmez; yalnızca statik bir sunucu yeter. ES
 
 ```bash
 cd web
-python -m http.server 5500
-# tarayıcıda: http://localhost:5500   (testler: http://localhost:5500/tests/index.html)
+python -m http.server 8000
+# tarayıcıda: http://localhost:8000   (testler: http://localhost:8000/tests/index.html)
 ```
 
-- Sunucu adresi `web/js/config.js` içindeki `API_BASE_URL` (varsayılan `http://localhost:8080`). Çekirdek CORS başlığı gönderdiği için web farklı porttan açılabilir.
+- Sunucu adresi `web/js/config.js` içindeki `API_BASE_URL` (varsayılan `http://localhost:8080`). Web farklı porttan açıldığı için çekirdek yalnızca `.env`'deki `CORS_ORIGINS` listesindeki adreslere izin verir (`.env.example`'da `http://localhost:8000`); başka port kullanırsan o adresi `CORS_ORIGINS`'e ekleyip sunucuyu yeniden başlat.
 - Seed'deki görevli hesaplarıyla giriş yapılır (parola `Demo.1234`); liste yalnızca görevliye açıktır.
 - Ayrıntı ve sunucuyla sözleşme: [web README'si](web/README.md).
 
@@ -426,13 +432,13 @@ Sunucunun önüne Caddy konur: dışarıdan gelen istekleri şifreli (HTTPS) kar
 ```bash
 # .env: ALAN_ADI=kampus.example.com (alan adı bu bilgisayarın IP'sini göstermeli)
 # SUNUCU_ADRESI varsayılanı 127.0.0.1: sunucunun 8080'i dışarıya kapalıdır, istekler yalnızca HTTPS'ten gelir
-docker compose -f compose.prod.yaml --profile https up -d --build
+docker compose -f compose.prod.yaml --profile https --profile servisler up -d --build
 # https://kampus.example.com/health
 ```
 
 - Gerçek bir alan adında Caddy, Let's Encrypt sertifikasını kendisi alır ve yeniler; 80 ve 443 portlarının dışarıya açık olması gerekir. `ALAN_ADI=localhost` ise Caddy kendi yerel sertifikasını kullanır; tarayıcı uyarı verir, yalnızca deneme içindir.
 - HTTP'ye gelen istek HTTPS'e yönlendirilir. 6 MB'tan büyük istek (Rule 07: fotoğraf en fazla 5 MB) sunucuya ulaşmadan reddedilir (413).
-- Caddy ağda sabit bir adres alır (`172.29.77.2`) ve sunucuya `TRUSTED_PROXIES` olarak o adres verilir; sunucu `X-Forwarded-For` başlığına yalnızca oradan gelen istekte güvenir. Böylece istek sınırı her kullanıcı için ayrı sayılır (yoksa herkes tek IP görünür ve biri hatalı girişle herkesi kilitleyebilir). Bilgisayarda `172.29.77.0/24` başka bir ağla çakışıyorsa `compose.prod.yaml`'daki subnet, Caddy adresi ve `TRUSTED_PROXIES` birlikte değiştirilir.
+- Caddy ağda sabit bir adres alır (`172.29.77.2`) ve sunucuya `TRUSTED_PROXIES` olarak o adres verilir; sunucu `X-Forwarded-For` başlığına yalnızca oradan gelen istekte güvenir. Böylece istek sınırı her kullanıcı için ayrı sayılır (yoksa herkes tek IP görünür ve biri hatalı girişle herkesi kilitleyebilir). Bilgisayarda `172.29.77.0/24` başka bir ağla çakışıyorsa `compose.prod.yaml`'daki subnet, otomatik adres aralığı (`ip_range`), Caddy adresi ve `TRUSTED_PROXIES` birlikte değiştirilir; Caddy adresi `ip_range`'in dışında kalmalıdır (#295).
 - Sunucunun `8080` portu varsayılan olarak yalnızca `127.0.0.1`'e açılır; HTTPS'i atlayıp doğrudan erişilemez. Profil verilmezse Caddy açılmaz ve sunucuya yalnızca o bilgisayardan `http://localhost:8080` ile ulaşılır. HTTPS olmadan yerel ağdan erişmek (demo) için `.env`'de `SUNUCU_ADRESI=0.0.0.0` yazılır; bu durumda trafik şifresiz gider. Hangi yolun kullanılacağı dağıtım kararına bağlı (hafta 11).
 
 **Canlıda hesap açmak**
@@ -448,6 +454,27 @@ unset PAROLA
 
 PowerShell'de (5.1 dahil): `$p = Read-Host -AsSecureString "Parola"; $env:PAROLA = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($p))`, sonra `Get-Content db\hesap\hesap-ekle.sql | docker compose -f compose.prod.yaml exec -T -e PAROLA db psql -U campus -d campus -v ad="Zeynep Demir" -v eposta=zeynep@kampus.edu.tr -v rol=Staff`, en sonda `Remove-Item Env:PAROLA`.
 
+**VPS'e ilk kurulum (kontrol listesi)**
+
+Yukarıdaki iki bölümün sırayla uygulanışı. Bu liste henüz bir VPS'te baştan sona denenmedi (doğrulanmadı); denerken eksik çıkan adım buraya yazılır.
+
+1. **Alan adı.** DNS'te bir `A` kaydı VPS'in IP adresini göstersin. Alan adı yoksa Caddy gerçek sertifika alamaz; `ALAN_ADI=localhost` sertifikasına telefon güvenmez.
+2. **Güvenlik duvarı.** Yalnızca SSH (22), 80 ve 443 açık olsun. 8080 ve veritabanı portu açılmaz.
+3. **Docker ve compose eklentisi** kurulu olsun: `docker compose version`.
+4. **Kod:** `git clone https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi.git`, klasöre gir.
+5. **`.env`:** `cp .env.example .env`, sonra doldur:
+   - `POSTGRES_PASSWORD` ve `APP_DB_PASSWORD`: iki farklı güçlü şifre (`@ : / ? #` yok).
+   - `JWT_ACCESS_SECRET` ve `JWT_REFRESH_SECRET`: ayrı ayrı `openssl rand -base64 48`.
+   - `ALAN_ADI`: 1. adımdaki alan adı. `SUNUCU_ADRESI` varsayılanda (`127.0.0.1`) kalsın.
+   - `CAMPUS_SW_LAT`, `CAMPUS_SW_LNG`, `CAMPUS_NE_LAT`, `CAMPUS_NE_LNG`: kampüs dikdörtgeni. `.env.example`'daki değerler örnektir; sunumun yapılacağı yer dışarıda kalırsa GPS'li bildirimler reddedilir (Rule 06).
+6. **Başlat:** `docker compose -f compose.prod.yaml --profile https up -d --build`. CSV dışa aktarma da çalışacaksa `--profile servisler` ekle (#290 birleşince `/api/reports/export` Caddy üzerinden Python servisine gider; servis açık değilse yanıt alınamaz).
+7. **Denetle:** `docker compose -f compose.prod.yaml --profile https ps` (servisler ayakta) ve `curl https://ALAN_ADI/health` (yanıt `OK`). Açılmıyorsa: `docker compose -f compose.prod.yaml logs server caddy`.
+8. **Hesaplar:** yukarıdaki "Canlıda hesap açmak" ile en az bir görevli ve bir öğrenci. Demo seed'i yüklenmez.
+9. **Fotoğraf kalıcılığı:** bir bildirim oluştur, `docker compose -f compose.prod.yaml restart server`, fotoğraf hâlâ açılıyor mu bak.
+10. **Adresi paylaş:** demo adresini #174'e yorum olarak yaz; mobil uygulamanın cihaz turu bu adresle yapılacak.
+
+**Güncelleme:** `git pull`, ardından 6. adım. Yeni bir migration geldiyse yukarıdaki gibi yönetici hesabıyla elle uygulanır.
+
 **Mobil istemci**
 
 ```bash
@@ -455,7 +482,7 @@ cd packages/app
 flutter run --target lib/main.dart   # şu an yer tutucu ekran açılır
 ```
 
-Mobil ekranlar `lib/mobil/` altında. Uygulama kabuğu, gerçek giriş ve sunucuya bağlanan HTTP kaynakları #170, #171 ve #172 ile geliyor; o zamana kadar ekranlar yalnızca bellekteki demo verisiyle çalışır. `lib/web/` altındaki Flutter Web kodu donduruldu (web yüzeyi `web/`), silinmesi #222'de.
+Mobil ekranlar `lib/mobil/` altında. Sunucuya bağlanan HTTP kaynaklarının öğrenci (#171) ve görevli (#172'nin görevli parçası) kısımları birleşti; uygulama kabuğu ve gerçek giriş #170, bildirim parçası #172 ile geliyor. #170 birleşene kadar kök `lib/main.dart` yer tutucu ekranı açar. `lib/web/` altındaki Flutter Web kodu donduruldu (web yüzeyi `web/`), silinmesi #222'de.
 
 **Yapılandırma**
 
@@ -469,7 +496,7 @@ Sunucu ortam değişkenleri; örnek değerler `.env.example`'da.
 | `CAMPUS_SW_LAT`, `CAMPUS_SW_LNG`, `CAMPUS_NE_LAT`, `CAMPUS_NE_LNG` | (yok) | Kampüs sınırı dikdörtgeninin güneybatı ve kuzeydoğu köşeleri (Rule 06). Okuyan kod `packages/infrastructure` içinde hazır, sunucuya bağlanması #164'te; şu an sunucu bu değişkenleri okumuyor. Gerçek kampüs sınırı doğrulanmadı |
 | `TRUSTED_PROXIES` | boş | Sunucu bir ters proxy arkasındaysa proxy IP'leri, virgülle; istek sınırı gerçek istemci IP'sini buradan okur |
 
-Sunucu portu kodda sabittir (`8080`); canlı ortamda dışarı açılan port `compose.prod.yaml`'daki `SERVER_PORT` ile değişir. Seed'deki fotoğraf adresleri diskte yok; yerel demo için örnek fotoğraflar #202 ile geliyor.
+Sunucu portu kodda sabittir (`8080`); canlı ortamda dışarı açılan port `compose.prod.yaml`'daki `SERVER_PORT` ile değişir. Demo verisinin örnek fotoğrafları için yukarıdaki demo verisi adımına bak (`db/seed/demo-fotolar/`).
 
 Ortam ayrıntısı: [geliştirme ortamı](proje-bilgileri/07-development-environment.md).
 
@@ -482,6 +509,8 @@ Ortam ayrıntısı: [geliştirme ortamı](proje-bilgileri/07-development-environ
 - **Geliştirme döngüsü:** Red, Green, Refactor. Test adlandırma: `Metot_Senaryo_BeklenenSonuc`.
 
 Ayrıntı: [geliştirme süreci](proje-bilgileri/08-development-process.md#test).
+
+**Kapsam nasıl ölçülür.** `bash scripts/kapsam.sh` bütün Dart paketlerinin testlerini kapsamla koşar, tek bir `coverage/lcov.info` yazar ve paket paket satır kapsamını basar; Python servisinin kapsamı `services/python-report-service/coverage.xml`'e yazılır. SonarCloud işi (`.github/workflows/sonar.yml`) aynı betiği kullanır, yani Sonar'a giden LCOV dosyası yerelde de aynı yolla üretilir (Sonar yüzdeyi kendi satır sayımıyla hesaplar; küçük fark olabilir). Veritabanı testleri için önce `DATABASE_URL` tanımlanır ve migration'lar uygulanır (yukarıdaki "Veritabanı (PostgreSQL 16)"). Kapsam dışı bırakılan dosyalar `sonar-project.properties` içindeki `sonar.coverage.exclusions` satırındadır. Kodun çoğu Dart olduğu için SonarQube'un Dart desteği olmayan sürümüyle yapılan taramada kapsam düşük görünür ([ADR-02](proje-bilgileri/adr/02-kalite-araci-sonarqube-cloud.md)).
 
 ## 12. Kod kalitesi
 
