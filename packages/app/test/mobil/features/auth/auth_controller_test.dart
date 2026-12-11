@@ -34,6 +34,12 @@ class FakeSessionStore implements SessionStore {
   Future<void> clear() async => stored = null;
 }
 
+http.Response jsonResponse(Object body, int status) => http.Response(
+  jsonEncode(body),
+  status,
+  headers: {'content-type': 'application/json; charset=utf-8'},
+);
+
 const session = Session(
   accessToken: 'sahte-erisim',
   refreshToken: 'sahte-yenileme',
@@ -137,14 +143,11 @@ void main() {
       store,
       client: MockClient((request) async {
         requests.add(request);
-        return http.Response(
-          jsonEncode({
-            ...session.toJson(),
-            'accessToken': 'yeni-erisim',
-            'refreshToken': 'yeni-yenileme',
-          }),
-          200,
-        );
+        return jsonResponse({
+          ...session.toJson(),
+          'accessToken': 'yeni-erisim',
+          'refreshToken': 'yeni-yenileme',
+        }, 200);
       }),
     );
     await controller.restore();
@@ -186,7 +189,7 @@ void main() {
       FakeSessionStore(session),
       client: MockClient((_) async {
         calls++;
-        return http.Response(jsonEncode(session.toJson()), 200);
+        return jsonResponse(session.toJson(), 200);
       }),
     );
     await controller.restore();
