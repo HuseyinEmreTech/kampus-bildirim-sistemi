@@ -1,7 +1,7 @@
 ---
 title: Teknoloji Değişiklikleri
 durum: Güncel
-son-guncelleme: 2026-12-06
+son-guncelleme: 2026-12-12
 ---
 
 # Teknoloji Değişiklikleri
@@ -57,6 +57,7 @@ Projede teknoloji yığınına eklenen, değiştirilen veya elenen her şey bura
 | 2026-10-27 | Mobil fotoğraf (kamera/galeri) | Seçilmedi; ekranlar `PhotoPicker` arayüzüyle sahte seçiciyle çalışıyordu | `image_picker` 1.2.4 (`flutter pub add` ile); fotoğraf en fazla 1920 px genişlik ve %85 JPEG kalitesiyle istenir | USR 01 ve USR 06 fotoğraf zorunlu; 5 MB sınırı (Rule 07) aşılmasın. Hüseyin onayı: #21 yorumu (2026-10-18). Android'de ek ayar gerekmediği varsayıldı; bellek azken Android uygulamayı kapatırsa fotoğraf `retrieveLostData` ile, fotoğraf alanı yeniden açılınca geri alınır. Cihazda doğrulanmadı |
 | 2026-10-31 | Mobil HTTP istemcisi | Yok; ekranlar arayüzlerle sahte/demo kaynakla çalışıyordu | `http` 1.6.0 (`flutter pub add` ile; daha önce dolaylı bağımlılıktı); ortak `ApiClient`: `Authorization: Bearer`, JSON, 20 sn zaman aşımı, hata gövdesi `{error:{code,message}}` sonuç tipine, 401'de (giriş/yenileme uçları ve yanlış şifre hariç) oturum kapatma çağrısı; TLS ve soket hataları da "ulaşılamadı" | Kaynaklar sunucuya geçerken her biri aynı kuralı tekrar yazmasın. `dio` yerine `http`: daha küçük, ihtiyaç yalnızca bu. Hüseyin onayı: #21 yorumu (2026-10-18). Sunucu uçları `main`'de (#116-#123, #190); istemci henüz ekranlara bağlı değil, gerçek sunucuyla denenmedi |
 | 2026-11-09 | Canlı ortamda HTTPS | Yok (sunucu yalnızca HTTP, 8080) | Caddy 2 (`caddy:2-alpine`), `compose.prod.yaml`'da isteğe bağlı `https` profili; ayarlar `Caddyfile` (6 MB istek sınırı, HSTS, `nosniff`, sunucu başlıkları gizli). Caddy ağda sabit IP alır, sunucu `TRUSTED_PROXIES` ile yalnızca ona güvenir; `8080` varsayılan olarak yalnızca `127.0.0.1`'e açık | Sertifikayı kendisi alıp yeniler, yapılandırması birkaç satır (Nginx + certbot'a göre sade). Ürün koduna bağımlılık eklemez, yalnızca imaj. Gerçek alan adıyla sertifika alma doğrulanmadı. İnceleme düzeltmeleri: PR #203 (26 Kasım denetimi, #249) |
+| 2026-12-12 | Mobil Türkçe dil ayarı | Yok: Flutter'ın kendi metinleri İngilizce (geri düğmesi "Back", sayaç "characters remaining") | `flutter_localizations` (Flutter SDK'nın parçası; yanında dolaylı olarak `intl` gelir), `locale: tr` | Cihaz denemesi tur 1 (#238) bulgusu: ekran okuyucu İngilizce metin okuyordu. Onay: Hüseyin, [#271](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/271) |
 
 ## Elenenler
 
