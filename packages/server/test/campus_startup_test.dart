@@ -19,7 +19,14 @@ void main() {
         'JWT_ACCESS_SECRET': 'test-access-secret-with-at-least-32-characters',
         'JWT_REFRESH_SECRET': 'test-refresh-secret-with-at-least-32-characters',
       });
-    final server = await Process.start(Platform.resolvedExecutable, [
+    // sonar.yml testleri `flutter test` ile koşar; orada resolvedExecutable Dart
+    // CLI değil flutter_tester'dır (login_limit_config_test ile aynı çözüm).
+    final flutterRoot = Platform.environment['FLUTTER_ROOT'];
+    final dartExecutable = flutterRoot == null
+        ? Platform.resolvedExecutable
+        : '$flutterRoot/bin/cache/dart-sdk/bin/'
+              'dart${Platform.isWindows ? '.exe' : ''}';
+    final server = await Process.start(dartExecutable, [
       'run',
       'bin/server.dart',
     ], environment: environment);
