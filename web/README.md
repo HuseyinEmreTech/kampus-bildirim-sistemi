@@ -20,10 +20,10 @@ Bağımlılık, derleme adımı veya paket yöneticisi yok: düz HTML, CSS ve ES
 ## Çalıştırma
 
 1. Veritabanını ve çekirdek sunucuyu ana [README](../README.md) adımlarıyla çalıştır; sunucu `http://localhost:8080` adresinde açılır.
-2. `web/` klasörünü herhangi bir statik sunucuyla aç (ör. VS Code "Live Server" eklentisi veya `web/` içinde `python -m http.server 5500`). ES modülleri `file://` üzerinden yüklenmez.
+2. `web/` klasörünü herhangi bir statik sunucuyla aç (ör. VS Code "Live Server" eklentisi veya `web/` içinde `python -m http.server 8000`). ES modülleri `file://` üzerinden yüklenmez.
 3. Seed hesaplarıyla giriş yap (parolalar `db/seed/001_ornek.sql` başında). Liste yalnızca görevli rolüne açıktır.
 
-Sunucu adresi `js/config.js` içindeki `API_BASE_URL` değeridir. Çekirdek CORS başlığı gönderdiği için web istemcisi farklı bir porttan açılabilir.
+Sunucu adresi `js/config.js` içindeki `API_BASE_URL` değeridir. Web, sunucudan farklı bir porttan açıldığı için tarayıcı CORS kuralı uygular: çekirdek yalnızca `.env` içindeki `CORS_ORIGINS` listesindeki adreslere izin verir (`.env.example`'da `http://localhost:8000`). Web'i başka bir portta açarsan o adresi `CORS_ORIGINS`'e ekleyip sunucuyu yeniden başlat; yoksa istekler tarayıcıda engellenir.
 
 **Gerçek sunucuda denendi (3 Kasım 2026, yerel PostgreSQL 16.15 + seed):** görevli girişi, liste, durum ve kategori filtresi, boş sonuç, sayfalama, 401'de belirteç yenileme, iki belirteç de geçersizken girişe yönlendirme, yanlış parola ve öğrencinin `403` mesajı.
 
