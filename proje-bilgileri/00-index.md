@@ -33,6 +33,7 @@ Kampüs sorun bildirim sistemi. Öğrenci kampüste gördüğü sorunu fotoğraf
 | 09 | [Yapay zeka kullanımı](09-ai-usage.md) | Çalışma ilkeleri, review süresi, prompt'lar | Güncel |
 | 10 | [Ekip ve yol haritası](10-ekip-ve-yol-haritasi.md) | Ekip, roller, GitHub kullanımı, 15 haftalık plan | Onaylandı (12.10.2026: 6 kişiye güncellendi) |
 | 11 | [Kod mimarisi ve korumalar](11-kod-mimarisi-ve-korumalar.md) | Paketler, izinli bağımlılıklar, hatayı önleyen korumalar | Onaylandı |
+| 12 | [Veritabanı şeması](12-veritabani-semasi.md) | ER diyagramı 03'te; 6 tablo, ilişkiler, veritabanının denetlediği kurallar, indeksler, migration'lar | Taslak |
 | - | [Görev adımları](ekip/gorev-adimlari.md) | Issue'dan birleşmeye her adım; kurulum, kanıt, kontrol betiği ve kancalar (harfiyen uygulanır) | Güncel |
 | - | [Başlangıç kuralları](ekip/BASLANGIC_KURALLARI.md) | Her üye için roller, kurallar, onay tablosu | Onaylandı |
 | - | [Uygulama planı: kalan işler](planlar/2026-11-01-kalan-isler.md) | Durum tespiti, kim ne yapıyor, bağımlılık sırası; son tarih yok; 24 Kasım güncellemesi | Güncel |
@@ -44,6 +45,7 @@ Kampüs sorun bildirim sistemi. Öğrenci kampüste gördüğü sorunu fotoğraf
 | - | [ADR-04: Çok dilli yüzeyler](adr/04-cok-dilli-web-ve-servisler.md) | Çekirdek Dart; web HTML/JS, Python ve C# servisleri; neden ve riskler | Önerildi |
 | - | [ADR-08: Durum geçişi SQL'de atomik](adr/08-durum-gecisi-sql-atomik.md) | Rule 02/03 yarış koruması koşullu UPDATE'te; domain metotları belge ve test | Önerildi |
 | - | [ADR-06: Demo ve canlı ortam](adr/06-demo-ve-canli-ortam.md) | VPS varsa Caddy ile HTTPS, yoksa yerel ağ demosu; demo verisi canlıya yüklenmez, hesaplar betikle açılır | Önerildi (taslak) |
+| - | [ADR-09: campus_contracts teslim sonrasına bırakıldı](adr/09-campus-contracts-teslim-sonrasi.md) | DTO paketi var ama bağlı değil; sözleşme teslimde openapi.yaml ve testinde | Kabul edildi |
 | - | [ADR şablonu](adr/00-adr-template.md) | ADR yazma kuralı | Şablon |
 | - | [Demo senaryosu ve elle kabul turu](ekip/demo-senaryosu.md) | 10 dakikalık akış ve USR 01–07 doğrulaması | Taslak |
 
@@ -67,6 +69,7 @@ Projede olan biten her şey bu kayıtlarda tutulur.
 | [25-26 Ekim 2026 - PR inceleme notları](kayitlar/2026-10-26-pr-inceleme-notlari.md) | 21 açık PR'ın inceleme sonucu, kime ne yazıldığı ve gerekçeleri |
 | [1 Kasım 2026 - PR inceleme ve birleştirme turu](kayitlar/2026-11-01-pr-inceleme-ve-birlesme.md) | 40+ PR'ın tek tek incelenmesi, zincir rebase'leri, kurtarma PR'ları ve süreç önlemleri |
 | [1 Kasım 2026 - Görev dağılımı ve dokümantasyon denetimi](kayitlar/2026-11-01-gorev-dagilimi-ve-dokumantasyon-denetimi.md) | Durum tespiti, kararlar, ekip genelinde dokümantasyon denetimi ve herkesten istenenler |
+| [Cihazda deneme, tur 1](kayitlar/2026-12-04-cihaz-deneme-tur-1.md) | Mobil uygulamanın gerçek Android telefonda deneme tablosu (#238): 12 satırın sonuçları ve dört bulgu |
 
 ## Dokümantasyon kuralları
 

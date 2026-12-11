@@ -36,7 +36,16 @@ echo "compose.prod.yaml güvenlik ayarları"
 caddy_ip="$(printf '%s\n' "$yapilandirma_metni" | sed -n '/^  caddy:/,/^  [a-z]*:$/p' | sed -n 's/^ *ipv4_address: *//p' | head -1)"
 guvenilen="$(printf '%s\n' "$yapilandirma_metni" | sed -n 's/^ *TRUSTED_PROXIES: *//p' | head -1 | tr -d '"')"
 
+# default ağının otomatik adres aralığı (ip_range:). Verilmezse Docker tüm alt ağı dağıtır ve
+# Caddy'den önce açılan bir konteyner Caddy'nin sabit adresini alabilir (#295).
+otomatik_aralik="$(printf '%s\n' "$yapilandirma_metni" | sed -n 's/^ *ip_range: *//p' | head -1)"
+
 caddy_sabit_ip_var() { [ -n "$caddy_ip" ]; }
+caddy_ip_otomatik_araligin_disinda() {
+  [ -n "$caddy_ip" ] && [ -n "$otomatik_aralik" ] &&
+    python3 -c 'import ipaddress, sys; sys.exit(ipaddress.ip_address(sys.argv[1]) in ipaddress.ip_network(sys.argv[2]))' \
+      "$caddy_ip" "$otomatik_aralik"
+}
 sunucu_caddyye_guveniyor() { [ -n "$guvenilen" ] && [ "$guvenilen" = "$caddy_ip" ]; }
 sunucu_portu_yerel() {
   printf '%s\n' "$yapilandirma_metni" | sed -n '/^  server:/,/^  [a-z]*:$/p' | grep -Eq 'host_ip: *(127\.0\.0\.1|"127\.0\.0\.1")'
@@ -61,11 +70,28 @@ bind_mountlar_selinux_etiketli() {
   [ "$eksik" -eq 0 ]
 }
 
+# Servis bloğu (image: ya da build: taşıyan) yanlış üst anahtarın altına düşerse compose
+# dosyayı reddeder; #207'de "main'i birleştir" commit'i bloğu sessizce networks: altına taşıdı.
+servisler_services_altinda() {
+  local dosya hata=0
+  for dosya in compose.yaml compose.prod.yaml; do
+    awk -v d="$dosya" '
+      /^[a-z]/ { ust = $1 }
+      /^  [a-z][a-z0-9_-]*:$/ { blok = $1 }
+      /^    (image|build):/ && ust != "services:" { printf "    %s: %s %s altında\n", d, blok, ust; h = 1 }
+      END { exit h }
+    ' "$dosya" || hata=1
+  done
+  [ "$hata" -eq 0 ]
+}
+
 kontrol "Caddy ağda sabit bir IP alıyor (ipv4_address)" caddy_sabit_ip_var
+kontrol "Caddy'nin sabit IP'si otomatik dağıtılan aralığın (ip_range) dışında" caddy_ip_otomatik_araligin_disinda
 kontrol "Sunucunun TRUSTED_PROXIES değeri Caddy'nin IP'si (herkes tek IP görünmez)" sunucu_caddyye_guveniyor
 kontrol "8080 varsayılan olarak yalnızca 127.0.0.1'e açık (SUNUCU_ADRESI verilmese de)" sunucu_portu_yerel
 kontrol "Veritabanı portu dışarıya açık değil" veritabani_portu_kapali
 kontrol "Bind mount'lar SELinux için etiketli (:ro,z)" bind_mountlar_selinux_etiketli
+kontrol "Her servis bloğu services: altında" servisler_services_altinda
 
 echo
 if [ "$basarisiz" -gt 0 ]; then

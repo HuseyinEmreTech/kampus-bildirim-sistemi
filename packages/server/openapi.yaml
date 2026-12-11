@@ -101,6 +101,28 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
 
+  /api/auth/logout:
+    post:
+      tags: [Kimlik doğrulama]
+      summary: Yenileme oturumunu iptal et
+      description: >
+        Verilen yenileme belirtecinin özetiyle ilgili oturum iptal edilir.
+        Tekrar çağrı ve bilinmeyen belirteç de 204 döner. Erişim JWT'si
+        kalan ömrü boyunca geçerlidir. Authorization başlığı gerekmez.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+      responses:
+        '204':
+          description: Çıkış tamamlandı; gövde yok.
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
   /api/users/me:
     get:
       tags: [Kullanıcı]
@@ -159,6 +181,55 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
 
+  /files/{id}/{name}:
+    get:
+      tags: [Bildirim]
+      summary: Bildirim fotoğrafı
+      description: >
+        Bildirimin `photoUrl` ya da `resolutionPhotoUrl` adresindeki fotoğraf.
+        Öğrenci yalnızca kendi bildiriminin, görevli her bildirimin fotoğrafını
+        görür (Rule 01). Adres bildirimin fotoğraf adreslerinden biri değilse,
+        dosya yoksa ya da kullanıcı görmeye yetkili değilse hepsi 404: dosyanın
+        var olup olmadığı sızmaz. `Content-Type` uzantıdan (`image/jpeg`,
+        `image/png`), `Cache-Control: private`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: name
+          in: path
+          required: true
+          description: 32 onaltılık karakter ve `.jpg` ya da `.png` uzantısı.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Fotoğraf baytları.
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Fotoğraf bulunamadı ya da görmeye yetkili değilsiniz (`NOT_FOUND`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
   /api/reports:
     post:
       tags: [Bildirim]
@@ -192,7 +263,8 @@ paths:
             alan adı); açıklama 5-500 karakter değil (`details: description`),
             kategori geçersiz (`details: category`), `place` 100 karakteri
             aşıyor (`details: place`) ya da koordinat sonlu bir sayı değil
-            (NaN, sonsuz; `details: location`).
+            (NaN, sonsuz; `details: location`). Gövde `multipart/form-data` olarak
+            çözülemiyorsa `details: body`.
           content:
             application/json:
               schema:
@@ -201,6 +273,14 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '408':
+          description: >
+            Yükleme yarıda kesildi ya da takıldı (`REQUEST_TIMEOUT`); yarım
+            dosya diskte kalmaz.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
         '422':
@@ -228,6 +308,14 @@ paths:
           in: query
           schema:
             $ref: '#/components/schemas/Category'
+        - name: buildingId
+          in: query
+          description: >
+            Yalnızca bu binadaki bildirimler (bina kaynaklı konum). UUID
+            değilse `400 VALIDATION_ERROR` (`details: buildingId`).
+          schema:
+            type: string
+            format: uuid
         - name: assignee
           in: query
           schema:
@@ -269,6 +357,14 @@ paths:
           in: query
           schema:
             $ref: '#/components/schemas/Category'
+        - name: buildingId
+          in: query
+          description: >
+            Yalnızca bu binadaki bildirimler (bina kaynaklı konum). UUID
+            değilse `400 VALIDATION_ERROR` (`details: buildingId`).
+          schema:
+            type: string
+            format: uuid
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PageSize'
       responses:
@@ -362,7 +458,7 @@ paths:
           description: >
             Sonuç fotoğrafı yok, JPEG/PNG değil ya da 5 MB'ı geçiyor
             (`VALIDATION_ERROR`, `details: resolutionPhoto`); not 500
-            karakteri aşıyor (`details: note`).
+            karakteri aşıyor (`details: note`); gövde çözülemiyorsa `details: body`.
           content:
             application/json:
               schema:
@@ -373,6 +469,14 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '408':
+          description: >
+            Yükleme yarıda kesildi ya da takıldı (`REQUEST_TIMEOUT`); yarım
+            dosya diskte kalmaz.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '409':
           description: Bildirim `Ustlenildi` durumunda değil (`INVALID_TRANSITION`).
           content:

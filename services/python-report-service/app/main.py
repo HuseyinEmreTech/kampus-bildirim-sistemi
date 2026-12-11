@@ -4,8 +4,10 @@ from collections.abc import AsyncIterator
 from typing import Annotated, Any
 
 import httpx
-from fastapi import Depends, FastAPI, Header, HTTPException, Query
-from fastapi.responses import Response
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse, Response
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.contracts import ReportCategory, ReportStatus
 from app.settings import Settings, get_settings
@@ -16,6 +18,37 @@ INVALID_CORE_RESPONSE_DETAIL = "Core API returned an invalid response."
 INVALID_REPORT_DETAIL = "Core API returned an invalid report."
 
 app = FastAPI(title="Campus Report Python Service")
+
+ERROR_CODES = {
+    400: "VALIDATION_ERROR", 401: "UNAUTHORIZED", 403: "FORBIDDEN",
+    404: "NOT_FOUND", 405: "METHOD_NOT_ALLOWED", 429: "RATE_LIMITED",
+    500: "INTERNAL_ERROR", 502: "BAD_GATEWAY", 503: "SERVICE_UNAVAILABLE",
+}
+
+
+def _error_response(status: int, message: str, details: str = "", headers=None):
+    return JSONResponse(status_code=status, headers=headers, content={
+        "error": {"code": ERROR_CODES.get(status, "HTTP_ERROR"),
+                  "message": message, "details": details},
+    })
+
+
+@app.exception_handler(StarletteHTTPException)
+async def http_error(_request: Request, error: StarletteHTTPException):
+    return _error_response(error.status_code, str(error.detail), headers=error.headers)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(_request: Request, error: RequestValidationError):
+    # Yalnızca alan yolu; token, ham gövde veya hatalı değer yanıta taşınmaz.
+    fields = sorted({".".join(str(part) for part in item["loc"])
+                     for item in error.errors()})
+    return _error_response(400, "İstek alanları geçersiz.", ",".join(fields))
+
+
+@app.exception_handler(Exception)
+async def server_error(_request: Request, _error: Exception):
+    return _error_response(500, "Sunucu hatası.")
 
 
 async def get_core_client(
@@ -62,6 +95,7 @@ def _report_query_params(
     status: ReportStatus | None,
     category: ReportCategory | None,
     assignee: str | None,
+    building_id: str | None,
 ) -> dict[str, str | int]:
     params: dict[str, str | int] = {"page": page, "pageSize": page_size}
     if status is not None:
@@ -70,6 +104,8 @@ def _report_query_params(
         params["category"] = category.value
     if assignee is not None:
         params["assignee"] = assignee
+    if building_id is not None:
+        params["buildingId"] = building_id
     return params
 
 
@@ -91,8 +127,16 @@ async def _fetch_report_page(
     status: ReportStatus | None,
     category: ReportCategory | None,
     assignee: str | None,
+    building_id: str | None,
 ) -> tuple[list[dict[str, Any]], int]:
-    params = _report_query_params(page, page_size, status, category, assignee)
+    params = _report_query_params(
+        page,
+        page_size,
+        status,
+        category,
+        assignee,
+        building_id,
+    )
     try:
         upstream = await core_client.get(
             "/api/reports",
@@ -122,6 +166,7 @@ async def _fetch_reports(
     status: ReportStatus | None,
     category: ReportCategory | None,
     assignee: str | None,
+    building_id: str | None,
 ) -> list[dict[str, Any]]:
     reports: list[dict[str, Any]] = []
     page = 1
@@ -135,6 +180,7 @@ async def _fetch_reports(
             status,
             category,
             assignee,
+            building_id,
         )
         reports.extend(items)
         if len(reports) >= total:
@@ -167,10 +213,7 @@ def _report_csv(reports: list[dict[str, Any]]) -> str:
         ):
             raise HTTPException(status_code=502, detail=INVALID_REPORT_DETAIL)
 
-        location = report.get("location")
-        if not isinstance(location, dict):
-            raise HTTPException(status_code=502, detail=INVALID_REPORT_DETAIL)
-        place = location.get("place")
+        place = report.get("place")
         if place is not None and not isinstance(place, str):
             raise HTTPException(status_code=502, detail=INVALID_REPORT_DETAIL)
 
@@ -195,6 +238,8 @@ async def health() -> dict[str, str]:
 @app.get(
     "/api/reports/export",
     responses={
+        "4XX": {"description": "Project error envelope: error.code/message/details."},
+        400: {"description": "Invalid request filters."},
         401: {"description": "Bearer access token is missing or invalid."},
         502: {"description": "Core API is unavailable or returned an invalid response."},
     },
@@ -214,6 +259,13 @@ async def export_reports(
         str | None,
         Query(description="Atanan görevliye göre rapor filtresi."),
     ] = None,
+    building_id: Annotated[
+        str | None,
+        Query(
+            alias="buildingId",
+            description="Bina kimliğine göre rapor filtresi.",
+        ),
+    ] = None,
     authorization: Annotated[str | None, Header()] = None,
 ) -> Response:
     token = _require_bearer_token(authorization)
@@ -224,6 +276,7 @@ async def export_reports(
         status,
         category,
         assignee,
+        building_id,
     )
     return Response(
         content=_report_csv(reports),

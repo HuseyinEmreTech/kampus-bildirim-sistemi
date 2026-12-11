@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:campus_infrastructure/campus_infrastructure.dart';
 import 'package:campus_application/campus_application.dart';
 import 'package:campus_domain/campus_domain.dart' show Clock;
+import 'package:campus_server/src/endpoint/file_endpoints.dart';
 import 'package:campus_server/src/endpoint/report_creation_endpoint.dart';
 import 'package:campus_server/src/endpoint/report_endpoints.dart';
 import 'package:campus_server/src/endpoint/report_resolution_endpoint.dart';
@@ -23,45 +24,27 @@ import 'package:campus_server/src/middleware/auth_middleware.dart';
 import 'package:campus_server/src/middleware/rate_limit_middleware.dart';
 import 'package:campus_server/src/middleware/request_log_middleware.dart';
 import 'package:campus_server/src/middleware/security_headers_middleware.dart';
+import 'package:campus_server/src/middleware/cors_middleware.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as io;
 import 'package:shelf_router/shelf_router.dart';
 
-// CORS ayarlarını sağlayan middleware
-Middleware corsHeaders() {
-  return (Handler innerHandler) {
-    return (Request request) async {
-      if (request.method == 'OPTIONS') {
-        return Response.ok(
-          '',
-          headers: {
-            'Access-Control-Allow-Origin': '*',
-            'Access-Control-Allow-Methods':
-                'GET, POST, PUT, DELETE, PATCH, OPTIONS',
-            'Access-Control-Allow-Headers':
-                'Origin, Content-Type, Authorization',
-          },
-        );
-      }
-
-      final response = await innerHandler(request);
-      return response.change(
-        headers: {
-          'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Methods':
-              'GET, POST, PUT, DELETE, PATCH, OPTIONS',
-          'Access-Control-Allow-Headers': 'Origin, Content-Type, Authorization',
-        },
-      );
-    };
-  };
-}
+export 'package:campus_server/src/middleware/cors_middleware.dart'
+    show corsHeaders;
 
 void main() async {
   final env = Platform.environment;
   final jwtConfig = JwtConfig.fromEnvironment(env);
   final databaseUrl = env['DATABASE_URL'];
   final filesDir = env['FILES_DIR'];
+  final corsOrigins = corsOriginsFromEnvironment(env);
+  if (corsOrigins == null) {
+    serverLog(
+      'Sunucu açılamadı: CORS_ORIGINS tam http/https origin listesi olmalı.',
+    );
+    exitCode = 1;
+    return;
+  }
   if (jwtConfig == null ||
       databaseUrl == null ||
       databaseUrl.isEmpty ||
@@ -105,6 +88,10 @@ void main() async {
     assignReport: ReportAssignUseCase(reports),
     getReport: GetReportUseCase(reports),
   );
+  final fileEndpoints = FileEndpoints(
+    getReport: GetReportUseCase(reports),
+    photos: photos,
+  );
   final reportCreation = ReportCreationEndpoint(
     createReport: ReportCreateUseCase(reports, const SystemClock()),
     photos: photos,
@@ -123,6 +110,7 @@ void main() async {
           buildings.router.call,
           notifications.router.call,
           reportEndpoints.router.call,
+          fileEndpoints.router.call,
           reportCreation.router.call,
           reportResolution.router.call,
         ]),
@@ -134,8 +122,8 @@ void main() async {
   final clientKey = clientIpBehind(trustedProxiesFrom(env));
   final handler = const Pipeline()
       .addMiddleware(requestLog())
-      .addMiddleware(corsHeaders())
       .addMiddleware(securityHeaders())
+      .addMiddleware(corsHeaders(allowedOrigins: corsOrigins))
       .addMiddleware(bodyLimit())
       .addMiddleware(rateLimit(RateLimitRule.general, keyOf: clientKey))
       .addMiddleware(
@@ -145,7 +133,12 @@ void main() async {
         Cascade().add(health.call).add(auth.router.call).add(protected).handler,
       );
 
-  final server = await io.serve(handler, InternetAddress.anyIPv4, 8080);
+  final server = await io.serve(
+    handler,
+    InternetAddress.anyIPv4,
+    8080,
+    poweredByHeader: null,
+  );
   serverLog('Server listening on port ${server.port}');
 
   var stopping = false;

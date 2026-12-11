@@ -21,6 +21,51 @@ void main() {
       reason: "openapi.yaml'da olmayan yollar",
     );
   });
+
+  // Yol eşlemesi parametre ve yanıt eksikliğini görmez; bu ikisi #160 ve #231
+  // ile davranışa eklendi.
+  test('openapi_reportLists_documentBuildingIdFilter', () {
+    for (final path in ['/api/reports', '/api/me/reports']) {
+      expect(
+        _operationBlock(path, 'get'),
+        contains('name: buildingId'),
+        reason: 'GET $path',
+      );
+    }
+  });
+
+  test('openapi_photoUploads_document408', () {
+    for (final (path, method) in [
+      ('/api/reports', 'post'),
+      ('/api/reports/{id}/resolution', 'put'),
+    ]) {
+      expect(
+        _operationBlock(path, method),
+        allOf(contains("'408':"), contains('REQUEST_TIMEOUT')),
+        reason: '${method.toUpperCase()} $path',
+      );
+    }
+  });
+}
+
+/// `openapi.yaml`'da bir yolun tek bir metoduna ait satırlar.
+String _operationBlock(String path, String method) {
+  final block = <String>[];
+  String? currentPath;
+  String? currentMethod;
+  for (final line in File('openapi.yaml').readAsLinesSync()) {
+    final pathMatch = _specPath.firstMatch(line.trimRight());
+    if (pathMatch != null) {
+      currentPath = pathMatch.group(1);
+      currentMethod = null;
+      continue;
+    }
+    if (_topLevelKey.hasMatch(line)) currentPath = null;
+    currentMethod =
+        _specMethod.firstMatch(line.trimRight())?.group(1) ?? currentMethod;
+    if (currentPath == path && currentMethod == method) block.add(line);
+  }
+  return block.join('\n');
 }
 
 /// Router tanımı: `..get('/api/...'` ya da satır kırılmış `..post(\n '/api/...'`.

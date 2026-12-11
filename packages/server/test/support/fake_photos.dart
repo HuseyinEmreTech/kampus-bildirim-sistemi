@@ -2,10 +2,12 @@ import 'package:campus_infrastructure/campus_infrastructure.dart';
 
 /// Diske yazmayan sahte fotoğraf deposu. Gelen baytları sayar, [nextReject]
 /// doluysa o nedenle reddeder; silinen adresleri [deleted]'da tutar.
+/// [files] içindeki adresler [openRead] ile okunur (adres -> baytlar).
 class FakePhotos implements LocalFileStorage {
   PhotoError? nextReject;
   final saved = <String>[];
   final deleted = <String>[];
+  final files = <String, List<int>>{};
 
   @override
   int get maxSizeBytes => maxPhotoSizeBytes;
@@ -34,5 +36,8 @@ class FakePhotos implements LocalFileStorage {
   }
 
   @override
-  Future<Stream<List<int>>?> openRead(String url) async => null;
+  Future<Stream<List<int>>?> openRead(String url) async {
+    final bytes = files[url];
+    return bytes == null ? null : Stream.value(bytes);
+  }
 }
