@@ -14,7 +14,7 @@ son-guncelleme: 2026-12-12
 
 ## Bağlam
 
-- Dokuz geliştirici aynı `main`'e yazıyor; geçmişin okunur kalması ve her birleşmenin tek bir PR'a bağlanması isteniyor.
+- Ekipteki herkes aynı `main`'e yazıyor; geçmişin okunur kalması ve her birleşmenin tek bir PR'a bağlanması isteniyor.
 - Squash'ta PR başlığı `main`'deki commit mesajı olur (PR şablonu bunu söyler); PR içindeki test-önce ve kırmızı/yeşil commit'leri PR'da görünür, `main`'de tek commit olur.
 - Büyük işler küçük PR'lara bölünüp üst üste (yığın) açılıyor. Squash yalnızca tek tip birleşmeye izin verdiği için yığınlarda sorun çıktı: 17 Ekim'de #60 ve 1 Kasım'da #112, #114 alt PR'ın dalı silinince otomatik kapandı ve yeniden açılamadı ([hata kayıtları](../kayitlar/hata-kayitlari.md)).
 
