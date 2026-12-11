@@ -76,7 +76,10 @@ void main() {
     expect(item.place, 'B Blok 2. kat');
     expect(item.description, 'Koridor lambası yanmıyor');
     expect(item.imageUrl, 'http://sunucu.test/files/r1/foto.jpg');
-    expect(item.createdAt, DateTime.utc(2026, 10, 15, 9, 15));
+    expect(
+      item.createdAt.isAtSameMomentAs(DateTime.utc(2026, 10, 15, 9, 15)),
+      isTrue,
+    );
   });
 
   test('fetchPage_usesBuildingName_whenPlaceEmpty', () async {

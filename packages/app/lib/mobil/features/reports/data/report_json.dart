@@ -41,7 +41,7 @@ ReportListItem? reportListItemFromJson(
   }) {
     final category = _categoryFrom(categoryValue);
     final status = _statusFrom(statusValue);
-    final createdAt = DateTime.tryParse(createdAtValue);
+    final createdAt = DateTime.tryParse(createdAtValue)?.toLocal();
     if (category == null || status == null || createdAt == null) return null;
     final photoUrl = json['photoUrl'];
     final description = json['description'];
