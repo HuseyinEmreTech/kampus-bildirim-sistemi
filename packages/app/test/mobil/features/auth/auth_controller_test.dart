@@ -34,6 +34,12 @@ class FakeSessionStore implements SessionStore {
   Future<void> clear() async => stored = null;
 }
 
+http.Response jsonResponse(Object body, int status) => http.Response(
+  jsonEncode(body),
+  status,
+  headers: {'content-type': 'application/json; charset=utf-8'},
+);
+
 const session = Session(
   accessToken: 'sahte-erisim',
   refreshToken: 'sahte-yenileme',
@@ -128,5 +134,77 @@ void main() {
     await controller.signOut();
     expect(store.stored, isNull);
     expect(controller.isLoggedIn, isFalse);
+  });
+
+  test('refresh_savesNewSession_whenServerAccepts', () async {
+    final requests = <http.Request>[];
+    final store = FakeSessionStore(session);
+    final controller = controllerFor(
+      store,
+      client: MockClient((request) async {
+        requests.add(request);
+        return jsonResponse({
+          ...session.toJson(),
+          'accessToken': 'yeni-erisim',
+          'refreshToken': 'yeni-yenileme',
+        }, 200);
+      }),
+    );
+    await controller.restore();
+
+    final ok = await controller.refresh();
+
+    expect(ok, isTrue);
+    expect(requests.single.url.path, '/api/auth/refresh');
+    expect(jsonDecode(requests.single.body), {
+      'refreshToken': session.refreshToken,
+    });
+    expect(controller.session?.accessToken, 'yeni-erisim');
+    expect(store.stored?.refreshToken, 'yeni-yenileme');
+  });
+
+  test('refresh_returnsFalse_whenServerRejects', () async {
+    final controller = controllerFor(
+      FakeSessionStore(session),
+      client: MockClient(
+        (_) async => http.Response(
+          jsonEncode({
+            'error': {'code': 'UNAUTHORIZED', 'message': 'Geçersiz'},
+          }),
+          401,
+        ),
+      ),
+    );
+    await controller.restore();
+
+    expect(await controller.refresh(), isFalse);
+    expect(controller.session, session);
+  });
+
+  test('refresh_sendsOneRequest_whenCalledTogether', () async {
+    // Yenileme belirteci tek kullanımlık: aynı anda gelen iki 401 tek istek
+    // göndermeli, yoksa ikincisi eski belirteçle reddedilir.
+    var calls = 0;
+    final controller = controllerFor(
+      FakeSessionStore(session),
+      client: MockClient((_) async {
+        calls++;
+        return jsonResponse(session.toJson(), 200);
+      }),
+    );
+    await controller.restore();
+
+    final results = await Future.wait([
+      controller.refresh(),
+      controller.refresh(),
+    ]);
+
+    expect(results, [true, true]);
+    expect(calls, 1);
+  });
+
+  test('refresh_returnsFalse_whenLoggedOutOrDemo', () async {
+    expect(await controllerFor(FakeSessionStore()).refresh(), isFalse);
+    expect(await AuthController(FakeSessionStore(session)).refresh(), isFalse);
   });
 }

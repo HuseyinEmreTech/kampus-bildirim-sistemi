@@ -38,7 +38,8 @@ guvenilen="$(printf '%s\n' "$yapilandirma_metni" | sed -n 's/^ *TRUSTED_PROXIES:
 
 # default ağının otomatik adres aralığı (ip_range:). Verilmezse Docker tüm alt ağı dağıtır ve
 # Caddy'den önce açılan bir konteyner Caddy'nin sabit adresini alabilir (#295).
-otomatik_aralik="$(printf '%s\n' "$yapilandirma_metni" | sed -n 's/^ *ip_range: *//p' | head -1)"
+# Yalnız default ağının bloğundan okunur; başka ağdaki ip_range yanlış aralık verir.
+otomatik_aralik="$(printf '%s\n' "$yapilandirma_metni" | sed -n '/^  default:/,/^[a-z]/p' | sed -n 's/^ *ip_range: *//p' | head -1)"
 
 caddy_sabit_ip_var() { [ -n "$caddy_ip" ]; }
 caddy_ip_otomatik_araligin_disinda() {

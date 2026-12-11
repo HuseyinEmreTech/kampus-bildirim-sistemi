@@ -68,5 +68,11 @@ bekle "şablondaki başlık eksikse reddedilir" 1 "$v"
 v=$(saglam); sed -i 's/^# ADR-03: Karar/# ADR-03: Başka/' "$v/adr/03-karar.md"
 bekle "title ile H1 farklıysa reddedilir" 1 "$v"
 
+v=$(saglam); indeks "$v" "01|Kabul edildi" "02|Yerini ADR-03 aldı" "03|Önerildi" "04|Önerildi"
+bekle "indekste olup dosyası olmayan ADR reddedilir" 1 "$v"
+
+v=$(saglam); sed -i 's/$/\r/' "$v/adr/01-karar.md" "$v/00-index.md"
+bekle "CRLF satır sonlu tutarlı ADR'lar geçer" 0 "$v"
+
 printf '\n%s geçti, %s kaldı\n' "$gecen" "$kalan"
 [ "$kalan" -eq 0 ]

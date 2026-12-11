@@ -20,7 +20,8 @@ class Resolution {
 /// Bildirim detayı ve durum geçmişi (`GET /api/reports/{id}`).
 ///
 /// Fotoğraf adresleri tam adrestir; sunucunun verdiği yolu tam adrese
-/// çevirmek gerçek kaynağın işidir.
+/// çevirmek ve fotoğrafın istediği başlıkları ([photoHeaders]) vermek gerçek
+/// kaynağın işidir.
 class ReportDetail {
   const ReportDetail({
     required this.id,
@@ -32,6 +33,7 @@ class ReportDetail {
     required this.photoUrl,
     required this.history,
     this.resolution,
+    this.photoHeaders = const {},
   });
 
   final String id;
@@ -47,4 +49,7 @@ class ReportDetail {
 
   /// Yalnızca çözülen bildirimde dolu.
   final Resolution? resolution;
+
+  /// Fotoğraf isteklerinin başlıkları; sunucu `Authorization: Bearer` ister.
+  final Map<String, String> photoHeaders;
 }

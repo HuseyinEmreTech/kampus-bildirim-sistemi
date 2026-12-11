@@ -1,7 +1,7 @@
 ---
 title: "ADR-06: Demo ve Canlı Ortam"
 durum: Önerildi
-son-guncelleme: 2026-12-02
+son-guncelleme: 2026-12-12
 ---
 
 # ADR-06: Demo ve Canlı Ortam
@@ -10,12 +10,12 @@ son-guncelleme: 2026-12-02
 
 ## Durum
 
-**Önerildi (2026-12-02).** Yapay zekanın yazdığı taslaktır; ekip ve lider doğrulamadan kabul edilmez. Karar maddelerinin bir kısmı henüz birleşmemiş [PR #203](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/203)'e dayanıyor; "Sonuçlar" bölümünde hangisi olduğu yazılı.
+**Önerildi (2026-12-02; 12 Aralık güncellemesi).** Yapay zekanın yazdığı taslaktır; ekip ve lider doğrulamadan kabul edilmez. Karar uygulandı: demo verisi canlıya yüklenmedi, HTTPS ile canlı ortam 11 Aralık 2026'da VPS'te açıldı ([#167](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/167)).
 
 ## Bağlam
 
 - Proje bir ders projesidir, canlı demo ve sunum içindir; üretim sistemi değildir (tek kampüs, en fazla birkaç yüz kullanıcı).
-- Sunucu ve veritabanı `compose.prod.yaml` ile konteynerde çalışır. [Teslim planı](../planlar/2026-11-24-teslim-plani.md) "bitti" tanımında bunu şöyle koyar: HTTPS "olursa" kapsamında; VPS yoksa demo yerel ağda yapılır ve README'de adım adım yazılır. Bir VPS ve alan adının var olup olmadığı **doğrulanmadı** ([#167](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/167) de aynı yolu söylüyor).
+- Sunucu ve veritabanı `compose.prod.yaml` ile konteynerde çalışır. [Teslim planı](../planlar/2026-11-24-teslim-plani.md) "bitti" tanımında bunu şöyle koyar: HTTPS "olursa" kapsamında; VPS yoksa demo yerel ağda yapılır ve README'de adım adım yazılır. VPS 11 Aralık 2026'da kuruldu; adres `https://194-62-52-90.sslip.io` ([#167](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/167)). Bu adres bir `sslip.io` alt alan adı: kendi satın alınmış bir alan adı değil.
 - Sunucu yalnızca HTTP ile `8080`'den açılıyordu; giriş bilgileri ve belirteçler şifresiz gidiyordu.
 - Demo verisi (`db/seed/001_ornek.sql`, `002_demo.sql`) tüm sahte hesaplar için aynı parolayı (`Demo.1234`) kullanır ve bu parola **herkese açık repoda yazılıdır**. Bu veri canlı sunucuya yüklenirse repoyu okuyan herkes görevli olarak girebilir.
 - Canlıda kayıt ekranı yok; hesapları bir yolla açmak gerekir.
@@ -26,7 +26,7 @@ son-guncelleme: 2026-12-02
 | Seçenek | Artı | Eksi |
 | --- | --- | --- |
 | **A. Yalnızca HTTP, `8080` açık** | Sıfır ek bileşen | Giriş bilgileri ve belirteçler şifresiz gider; hoca güvenliği soracak |
-| **B. Caddy ile HTTPS (`https` profili)** | Sertifikayı kendisi alıp yeniler, yapılandırma birkaç satır (`Caddyfile`), 6 MB üstü isteği sunucuya ulaştırmaz | Gerçek alan adı ve açık 80/443 portları gerekir; gerçek alan adıyla sertifika alma **doğrulanmadı** |
+| **B. Caddy ile HTTPS (`https` profili)** | Sertifikayı kendisi alıp yeniler, yapılandırma birkaç satır (`Caddyfile`), 6 MB üstü isteği sunucuya ulaştırmaz | Alan adı ve açık 80/443 portları gerekir; canlıda doğrulandı: `sslip.io` adıyla Let's Encrypt sertifikası alındı, `GET /health` 200 |
 | **C. Nginx + certbot** | Yaygın | Sertifika yenilemesi ayrı bir iş; yapılandırma B'den uzun. 9 Kasım'da elendi |
 | **D. Demo verisini canlıya da yükle, parolayı değiştir** | Demo canlıda da aynı veriyle açılır | Parolayı değiştirmek unutulursa hesaplar açık kalır; seed dosyasındaki parola yine repoda. Reddedildi |
 | **E. Canlıda hesapları ayrı betikle aç** | Her hesap kendi parolasıyla, parola repoda yok | Hesap açma elle yapılır |
@@ -60,13 +60,13 @@ son-guncelleme: 2026-12-02
 
 | Madde | Durum |
 | --- | --- |
-| Demo verisinin canlıya yüklenmemesi (README) | [PR #202](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/202)'de, birleşmedi |
-| Caddy ile HTTPS, hesap açma betiği, `TRUSTED_PROXIES`, `8080` varsayılanı | [PR #203](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/203)'te, birleşmedi |
-| Gerçek alan adıyla sertifika alma, imajın derlenmesi, Caddy'nin canlı çalışması | **Doğrulanmadı** |
+| Demo verisinin canlıya yüklenmemesi (README) | [PR #202](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/202), birleşti |
+| Caddy ile HTTPS, hesap açma betiği, `TRUSTED_PROXIES`, `8080` varsayılanı | [PR #203](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/203), birleşti |
+| Sertifika alma, imajın derlenmesi, Caddy'nin canlı çalışması | **Doğrulandı** (11 Aralık, [#167](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/167) yorumları) |
 
 ## Açık sorular
 
-- Bir VPS ve alan adı var mı, hangi sağlayıcıda? Yoksa teslimde tek yol yerel ağ demosu olur.
+- ~~Bir VPS ve alan adı var mı?~~ VPS var ve çalışıyor; sağlayıcı kayıtlarda yok (doğrulanmadı). Alan adı `sslip.io` alt alan adı.
 - Demo hangi ortamda ve ne zaman yapılacak (sunum tarihi hocaya soruluyor)?
 - Canlıda hazır veri istenirse, parolası herkese açık olmayan ayrı bir demo seed'i mi yazılmalı?
 
