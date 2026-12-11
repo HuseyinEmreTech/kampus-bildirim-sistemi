@@ -184,6 +184,14 @@ jobs:
       # Şimdilik yalnızca uyarı: mevcut ADR hataları #229 ile düzelince zorunlu olur (#300).
       - name: ADR kontrolü (uyarı)
         run: bash scripts/adr-kontrol.sh || echo "::warning::ADR kontrolü hata buldu; ayrıntı bu adımın çıktısında (#300)."
+      - name: Doküman kontrolü betiğinin testleri
+        run: bash scripts/dokuman-kontrol-test.sh
+      # PR'da ayrıca: uç değişip 05-api-design.md değişmediyse uyarır.
+      - name: Doküman kontrolü (uyarı)
+        run: |
+          degisen=""
+          if [ "${{ github.event_name }}" = "pull_request" ]; then degisen="--degisen origin/main"; fi
+          bash scripts/dokuman-kontrol.sh $degisen || echo "::warning::Doküman kontrolü hata buldu; ayrıntı bu adımın çıktısında (#300)."
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
