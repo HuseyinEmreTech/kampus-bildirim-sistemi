@@ -138,7 +138,7 @@ void main() {
     expect(find.byType(ReportDetailScreen), findsOneWidget);
     expect(find.text('Sonuç'), findsOneWidget);
 
-    await tester.pageBack();
+    await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Bildirimler'));
     await tester.pumpAndSettle();
