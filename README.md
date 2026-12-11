@@ -425,6 +425,8 @@ Ortam ayrıntısı: [geliştirme ortamı](proje-bilgileri/07-development-environ
 
 Ayrıntı: [geliştirme süreci](proje-bilgileri/08-development-process.md#test).
 
+**Kapsam nasıl ölçülür.** `bash scripts/kapsam.sh` bütün Dart paketlerinin testlerini kapsamla koşar, tek bir `coverage/lcov.info` yazar ve paket paket satır kapsamını basar; Python servisinin kapsamı `services/python-report-service/coverage.xml`'e yazılır. SonarCloud işi (`.github/workflows/sonar.yml`) aynı betiği kullanır, yani Sonar'a giden LCOV dosyası yerelde de aynı yolla üretilir (Sonar yüzdeyi kendi satır sayımıyla hesaplar; küçük fark olabilir). Veritabanı testleri için önce `DATABASE_URL` tanımlanır ve migration'lar uygulanır (yukarıdaki "Veritabanı (PostgreSQL 16)"). Kapsam dışı bırakılan dosyalar `sonar-project.properties` içindeki `sonar.coverage.exclusions` satırındadır. Kodun çoğu Dart olduğu için SonarQube'un Dart desteği olmayan sürümüyle yapılan taramada kapsam düşük görünür ([ADR-02](proje-bilgileri/adr/02-kalite-araci-sonarqube-cloud.md)).
+
 ## 12. Kod kalitesi
 
 Her kod commit'inden sonra statik analiz yapılır ve puanlar kayıt altına alınır. Bulgular toplu değil tek tek çözülür; her bulgu için izlenen yol kaydedilir.
