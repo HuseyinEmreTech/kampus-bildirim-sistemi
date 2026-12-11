@@ -95,6 +95,11 @@ class _ReportCreateScreenState extends State<ReportCreateScreen> {
     }
   }
 
+  void _clearServerError() {
+    if (_errorMessage == null) return;
+    setState(() => _errorMessage = null);
+  }
+
   void _showError(String message) {
     setState(() {
       _isSubmitting = false;
@@ -115,6 +120,8 @@ class _ReportCreateScreenState extends State<ReportCreateScreen> {
       body: Form(
         key: _formKey,
         autovalidateMode: _autovalidate,
+        // Kullanıcı bir alanı değiştirince eski sunucu hatası kalkar.
+        onChanged: _clearServerError,
         // Bütün alanlar her zaman oluşturulsun ki ekran dışında kalanların
         // doğrulaması da çalışsın (ListView görünmeyeni oluşturmaz).
         child: SingleChildScrollView(

@@ -1,12 +1,9 @@
-import 'dart:convert';
-
 import 'package:campus_app/mobil/app/mobil_app.dart';
 import 'package:campus_app/mobil/demo/demo_backend.dart';
 import 'package:campus_app/mobil/demo/memory_session_store.dart';
 import 'package:campus_app/mobil/features/auth/state/auth_controller.dart';
 import 'package:campus_app/mobil/shared/photo/photo_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Gerçek telefonda bulunanlar (#238, tur 1). Ekran Galaxy A56'ya yakın:
@@ -16,32 +13,6 @@ const _navigationBar = 48.0;
 
 /// Formun kaydırılması gereken kısa ekran.
 const _shortScreen = Size(384, 480);
-
-final _tinyPng = PickedPhoto(
-  bytes: base64Decode(
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
-  ),
-  contentType: 'image/png',
-);
-
-/// Android'in kapattığı uygulamadan bir fotoğraf bekleten seçici; bekleyen
-/// fotoğraf bir kez okununca silinir (`image_picker` gibi).
-class _PendingPhotoPicker implements PhotoPicker, LostPhotoRecovery {
-  _PendingPhotoPicker([this.pending]);
-
-  PickedPhoto? pending;
-
-  @override
-  Future<PhotoPickResult> pick(PhotoSource source) async =>
-      PhotoPicked(_tinyPng);
-
-  @override
-  Future<PickedPhoto?> recoverLostPhoto() async {
-    final photo = pending;
-    pending = null;
-    return photo;
-  }
-}
 
 Future<void> _pumpApp(
   WidgetTester tester, {
@@ -86,18 +57,6 @@ Future<void> _scrollToEnd(WidgetTester tester) async {
     const Offset(0, -3000),
   );
   await tester.pumpAndSettle();
-}
-
-/// [text] tek satırda mı çizildi (kelime ortadan bölünmedi mi).
-bool _onOneLine(WidgetTester tester, Finder text) {
-  final paragraph = tester.renderObject<RenderParagraph>(text);
-  final boxes = paragraph.getBoxesForSelection(
-    TextSelection(
-      baseOffset: 0,
-      extentOffset: paragraph.text.toPlainText().length,
-    ),
-  );
-  return boxes.map((box) => box.top.round()).toSet().length == 1;
 }
 
 void main() {
