@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:campus_app/mobil/shared/api/api_client.dart';
+import 'package:campus_app/mobil/shared/api/multipart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -166,7 +167,17 @@ void main() {
 
     unawaited(
       apiClient(server)
-          .send(http.MultipartRequest('POST', baseUrl.resolve('/api/reports')))
+          .send(
+            multipartRequest(
+              'POST',
+              baseUrl.resolve('/api/reports'),
+              fields: {'category': 'Ariza'},
+              fileField: 'photo',
+              fileBytes: [1, 2, 3],
+              fileContentType: 'image/jpeg',
+              fileName: 'foto.jpg',
+            ),
+          )
           .then((value) => response = value),
     );
     await tester.pump(serverBodyReadTimeout + const Duration(seconds: 3));
