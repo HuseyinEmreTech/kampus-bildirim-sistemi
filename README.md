@@ -293,7 +293,7 @@ dart run bin/server.dart
 # http://localhost:8080/health
 ```
 
-Sunucu `DATABASE_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` ve `FILES_DIR` tanımlı değilse günlüğe yazıp açılmaz (`.env.example`).
+Sunucu `DATABASE_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `FILES_DIR` ve dört `CAMPUS_*` kampüs sınırı değeri tanımlı değilse günlüğe yazıp açılmaz (`.env.example`).
 
 **Python rapor dışa aktarma servisi**
 
@@ -383,7 +383,7 @@ Mobil ekranlar `lib/mobil/`, web ekranlar `lib/web/` altında geliştiriliyor. P
 | --- | --- | --- |
 | `DATABASE_URL` | (yok) | PostgreSQL bağlantı adresi; havuz boyutu ve zaman aşımları adresin sonundaki ayarlarla verilir (`.env.example`) |
 | `PORT` | `8080` | Sunucu portu |
-| `CAMPUS_BOUNDS` | (yok) | Kampüs sınırı (dikdörtgen koordinatları) |
+| `CAMPUS_SW_LAT`, `CAMPUS_SW_LNG`, `CAMPUS_NE_LAT`, `CAMPUS_NE_LNG` | (yok) | Kampüs sınırı: dikdörtgenin güneybatı ve kuzeydoğu köşeleri (Rule 06); eksikse sunucu açılmaz |
 | `FILES_DIR` | (yok) | Fotoğrafların saklanacağı klasör; tanımlı değilse sunucu açılmaz (canlıda `/data/files`) |
 
 Ortam ayrıntısı: [geliştirme ortamı](proje-bilgileri/07-development-environment.md).

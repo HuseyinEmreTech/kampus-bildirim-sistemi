@@ -31,6 +31,8 @@ final class ReportCreateUseCase {
     );
 
     return switch (reportResult) {
+      Success(value: final report) when !_campus.contains(report.location) =>
+        const Failure(OutsideCampusError()),
       Success(value: final report) => await _repository.create(report),
       Failure(error: final error) => Failure(mapDomainError(error)),
     };

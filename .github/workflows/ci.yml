@@ -13,6 +13,11 @@ jobs:
     env:
       LOGIN_RATE_LIMIT_PER_MINUTE: "100"
       E2E_ZORUNLU: "1"
+      # Kampüs sınırı (Rule 06): .env.example'daki örnek dikdörtgen.
+      CAMPUS_SW_LAT: "36.5840"
+      CAMPUS_SW_LNG: "36.1715"
+      CAMPUS_NE_LAT: "36.5900"
+      CAMPUS_NE_LNG: "36.1770"
       E2E_BASE_URL: http://127.0.0.1:8080
       PGPASSWORD: campus_ci
     services:
@@ -78,7 +83,8 @@ jobs:
           export JWT_ACCESS_SECRET="$(openssl rand -hex 32)"
           export JWT_REFRESH_SECRET="$(openssl rand -hex 32)"
           docker run --detach --name campus-e2e --network host \
-            -e DATABASE_URL -e FILES_DIR -e JWT_ACCESS_SECRET -e JWT_REFRESH_SECRET -e LOGIN_RATE_LIMIT_PER_MINUTE campus-e2e
+            -e DATABASE_URL -e FILES_DIR -e JWT_ACCESS_SECRET -e JWT_REFRESH_SECRET -e LOGIN_RATE_LIMIT_PER_MINUTE \
+            -e CAMPUS_SW_LAT -e CAMPUS_SW_LNG -e CAMPUS_NE_LAT -e CAMPUS_NE_LNG campus-e2e
           for deneme in {1..30}; do
             if test "$(curl --silent --fail --max-time 2 "$E2E_BASE_URL/health")" = OK; then
               exit 0

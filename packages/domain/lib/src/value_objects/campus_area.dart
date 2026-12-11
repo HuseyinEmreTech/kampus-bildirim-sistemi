@@ -39,5 +39,9 @@ final class CampusArea {
   }
 
   /// Sınırın üstündeki konum kampüsün içindedir.
-  bool contains(Location location) => true;
+  bool contains(Location location) =>
+      location.latitude >= southWestLatitude &&
+      location.latitude <= northEastLatitude &&
+      location.longitude >= southWestLongitude &&
+      location.longitude <= northEastLongitude;
 }

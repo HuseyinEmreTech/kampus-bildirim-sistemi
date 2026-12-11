@@ -18,6 +18,10 @@ Future<Process> _startServer(Map<String, String> config) async {
       'FILES_DIR': files.path,
       'JWT_ACCESS_SECRET': 'test-access-secret-with-at-least-32-characters',
       'JWT_REFRESH_SECRET': 'test-refresh-secret-with-at-least-32-characters',
+      'CAMPUS_SW_LAT': '36.5840',
+      'CAMPUS_SW_LNG': '36.1715',
+      'CAMPUS_NE_LAT': '36.5900',
+      'CAMPUS_NE_LNG': '36.1770',
       ...config,
     });
   // flutter test altında resolvedExecutable, Dart CLI yerine flutter_tester'dır.
