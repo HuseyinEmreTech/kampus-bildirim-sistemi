@@ -21,6 +21,7 @@ Future<ReportsPageResult> _fetch(
     final items = reportItemsFromJson(
       body,
       photoUrlOf: (photo) => api.url(photo).toString(),
+      photoHeaders: api.authHeaders,
     );
     if (items != null) return ReportsPageLoaded(items);
   }
