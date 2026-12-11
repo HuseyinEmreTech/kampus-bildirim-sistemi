@@ -63,7 +63,9 @@ class TokenService {
     if (jwt == null) return null;
     final userId = jwt.subject;
     final payload = jwt.payload;
-    if (userId == null || payload is! Map) return null;
+    if (userId == null || payload is! Map || payload['exp'] is! num) {
+      return null;
+    }
     final role = payload[_roleClaim];
     if (role is! String) return null;
     return (userId: userId, role: role);
@@ -77,7 +79,10 @@ class TokenService {
       SecretKey(_config.refreshSecret),
       issuer: JwtConfig.issuer,
     );
-    return jwt?.subject;
+    if (jwt == null || jwt.payload is! Map || jwt.payload['exp'] is! num) {
+      return null;
+    }
+    return jwt.subject;
   }
 
   /// Yenileme belirtecinin veritabanında saklanan özeti (SHA-256).

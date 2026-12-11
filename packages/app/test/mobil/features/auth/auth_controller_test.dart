@@ -1,7 +1,22 @@
+import 'dart:convert';
+
 import 'package:campus_app/mobil/features/auth/data/session.dart';
 import 'package:campus_app/mobil/features/auth/data/session_store.dart';
 import 'package:campus_app/mobil/features/auth/state/auth_controller.dart';
+import 'package:campus_app/mobil/shared/api/api_client.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+AuthController controllerFor(SessionStore store, {http.Client? client}) =>
+    AuthController(
+      store,
+      api: ApiClient(
+        baseUrl: Uri.parse('http://server.test'),
+        token: () => null,
+        client: client ?? MockClient((_) async => http.Response('', 204)),
+      ),
+    );
 
 /// Oturumu bellekte tutan sahte depo.
 class FakeSessionStore implements SessionStore {
@@ -29,7 +44,7 @@ const session = Session(
 
 void main() {
   test('restore_setsSession_whenSessionStored', () async {
-    final controller = AuthController(FakeSessionStore(session));
+    final controller = controllerFor(FakeSessionStore(session));
 
     await controller.restore();
 
@@ -38,7 +53,7 @@ void main() {
   });
 
   test('restore_staysLoggedOut_whenNothingStored', () async {
-    final controller = AuthController(FakeSessionStore());
+    final controller = controllerFor(FakeSessionStore());
 
     await controller.restore();
 
@@ -47,7 +62,7 @@ void main() {
 
   test('signIn_savesSessionAndNotifies', () async {
     final store = FakeSessionStore();
-    final controller = AuthController(store);
+    final controller = controllerFor(store);
     var notified = 0;
     controller.addListener(() => notified++);
 
@@ -60,7 +75,7 @@ void main() {
 
   test('signOut_clearsStoreAndNotifies', () async {
     final store = FakeSessionStore(session);
-    final controller = AuthController(store);
+    final controller = controllerFor(store);
     await controller.restore();
     var notified = 0;
     controller.addListener(() => notified++);
@@ -70,5 +85,48 @@ void main() {
     expect(store.stored, isNull);
     expect(controller.isLoggedIn, isFalse);
     expect(notified, 1);
+  });
+
+  test('signOut_revokesRefreshToken', () async {
+    final requests = <http.Request>[];
+    final controller = controllerFor(
+      FakeSessionStore(session),
+      client: MockClient((request) async {
+        requests.add(request);
+        return http.Response('', 204);
+      }),
+    );
+    await controller.restore();
+    await controller.signOut();
+    expect(requests.single.method, 'POST');
+    expect(requests.single.url.path, '/api/auth/logout');
+    expect(jsonDecode(requests.single.body), {
+      'refreshToken': session.refreshToken,
+    });
+    expect(controller.session, isNull);
+  });
+
+  test('signOut_networkFailure_stillClearsLocalSession', () async {
+    final store = FakeSessionStore(session);
+    final controller = controllerFor(
+      store,
+      client: MockClient((_) async {
+        throw http.ClientException('offline');
+      }),
+    );
+    await controller.restore();
+    await controller.signOut();
+    expect(store.stored, isNull);
+    expect(controller.session, isNull);
+  });
+
+  test('signOut_withoutApi_clearsLocalSessionOnly', () async {
+    // Demo modunda (#170 kabuğu) API istemcisi yok: çıkış yalnız yerel oturumu siler.
+    final store = FakeSessionStore(session);
+    final controller = AuthController(store);
+    await controller.restore();
+    await controller.signOut();
+    expect(store.stored, isNull);
+    expect(controller.isLoggedIn, isFalse);
   });
 }
