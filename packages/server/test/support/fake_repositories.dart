@@ -20,6 +20,14 @@ class FakeSessions implements SessionRepositoryImpl {
   final sessions = <String, ({String userId, bool revoked})>{};
 
   @override
+  Future<void> revoke(String refreshTokenHash) async {
+    final old = sessions[refreshTokenHash];
+    if (old != null) {
+      sessions[refreshTokenHash] = (userId: old.userId, revoked: true);
+    }
+  }
+
+  @override
   Future<String> create(
     String userId,
     String refreshTokenHash,
