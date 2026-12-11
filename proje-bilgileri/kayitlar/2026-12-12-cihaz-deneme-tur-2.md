@@ -31,10 +31,13 @@ son-guncelleme: 2026-12-12
 | 6 | Ekran okuyucu etiketleri (#271) | Türkçe etiketler | geçti | Erişilebilirlik ağacı okundu: "Geri", "500 karakter kaldı". TalkBack sesli dinlenmedi; "Seçilen fotoğraf" etiketi telefonda görülmedi (testte doğrulandı) |
 | 7 | Galeriden PNG gönder | Sunucu kabul eder | kaldı | "Fotoğraf yalnızca JPEG veya PNG olabilir." JPEG kabul edildi; PNG iki ayrı denemede reddedildi. Neden bilinmiyor (sunucu mu, uygulama mı) |
 | 8 | Görevli akışı: Üstlen, Çöz | Kart Benimkiler'e geçer, çözülünce öğrenciye bildirim | geçti | Çöz gri JPEG ile, not boş denendi; öğrenci "Bildiriminiz çözüldü." gördü, okundu işaretlendi |
+| 9 | Görevli detayından Üstlen (#173, yerel dal) | Geri dönünce kart Gelen'den kalkar | geçti | İlk denemede liste yenilenmiyordu (hata); düzeltmeden sonra kart kalktı, kayıt Benimkiler'de "Üstlenildi" |
+| 10 | Görevli detayından Çöz (#173, yerel dal) | Sonuç fotoğrafı detayda görünür, liste güncellenir | geçti | Gri JPEG seçimi önizlemede doğrulandı; detayda "Sonuç" bölümü ve durum geçmişi var, kart "Çözüldü" oldu |
 
 ## Bulgular
 
 1. PNG neden reddediliyor, bilinmiyor. Hüseyin'e #313 yorumunda bildirildi.
-2. Kartta tarih 11.12 görünüyor, aynı kaydın detayında 12.12 (kayıt 00:49'da oluştu). Neden doğrulanmadı.
+2. Kartta tarih 11.12 görünüyor, aynı kaydın detayında 12.12 (kayıt gece 00:49'da oluştu). Neden: ortak `report_card.dart` tarihi yerel saate çevirmeden (`toLocal`) yazıyor, mobil detay ekranı çeviriyor; sunucu UTC gönderdiği için gece kayıtları kartta bir gün geride kalıyor. Henüz düzeltilmedi (ortak dosya, Müberra/Fatma'ya haber verilecek).
+3. Görevli detayında Üstlen/Çöz sonrası liste yenilenmiyordu; `feature/173-gorevli-detay-v5` dalında test-önce düzeltildi (#314 birleşince PR olacak).
 
 Not: Denemede kişisel galeri fotoğrafları seçilmedi; yalnızca sahte gri test görseli kullanıldı ve telefondan silindi.
