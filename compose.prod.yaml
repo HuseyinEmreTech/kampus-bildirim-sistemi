@@ -108,6 +108,31 @@ services:
       SERVICE_HEALTHCHECK_TIMEOUT_SECONDS: ${SERVICE_HEALTHCHECK_TIMEOUT_SECONDS:-2}
       REPORT_EXPORT_FILENAME: ${REPORT_EXPORT_FILENAME:-reports.csv}
 
+  # C# istatistik servisi (isteğe bağlı, #168, ADR-04):
+  # docker compose -f compose.prod.yaml --profile servisler up -d --build
+  # Sunucu buna bağlı değil; servis kapalıyken çekirdek etkilenmez.
+  rapor-istatistik:
+    profiles: ["servisler"]
+    build:
+      context: ./services/rapor-istatistik
+    restart: unless-stopped
+    networks:
+      # default: portun bu bilgisayara açılması için; database: db yalnız bu iç ağda (#290).
+      - default
+      - database
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Sunucuyla aynı kısıtlı hesap; servis bağlantıyı default_transaction_read_only=on
+      # ile açtığı için yazma sorgusu veritabanında reddedilir.
+      DATABASE_URL: postgres://${APP_DB_USER:-campus_app}:${APP_DB_PASSWORD}@db:5432/${POSTGRES_DB:-campus}?sslmode=disable
+      # Çekirdeğin ürettiği erişim belirtecini doğrulamak için aynı sır.
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET .env dosyasinda tanimli olmali}
+    ports:
+      # Yalnızca bu bilgisayardan erişilir; Caddy bu servise istek yönlendirmez.
+      - "127.0.0.1:${ISTATISTIK_PORT:-8090}:8080"
+
 # Ağ aralığı sabit: Caddy'ye sabit adres verebilmek için. Bilgisayarda bu aralık başka bir
 # ağla çakışıyorsa hem subnet'i, hem Caddy'nin adresini, hem TRUSTED_PROXIES'i birlikte değiştir.
 networks:

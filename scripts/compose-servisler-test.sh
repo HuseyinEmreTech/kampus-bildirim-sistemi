@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# compose.prod.yaml'daki C# istatistik servisinin ayarlarını sınar (#168, ADR-04).
+# Yalnızca `docker compose config` kullanır: konteyner açmaz, Docker motoru çalışmasa da koşar.
+#
+# Kullanım: bash scripts/compose-servisler-test.sh
+set -u
+
+cd "$(dirname "$0")/.."
+
+basarisiz=0
+kontrol() { # kontrol "ad" komut...
+  local ad="$1"
+  shift
+  if "$@"; then
+    printf '  ✓ %s\n' "$ad"
+  else
+    printf '  ✗ %s\n' "$ad"
+    basarisiz=$((basarisiz + 1))
+  fi
+}
+
+# Değişkenler sahte değerlerle verilir (kökte .env varsa onun yerine bunlar geçer); istatistik
+# portu verilmez: varsayılan güvenli olmalı.
+yapilandirma() { # yapilandirma [compose seçenekleri...]
+  env -u ISTATISTIK_PORT -u SUNUCU_ADRESI \
+    POSTGRES_DB=campus APP_DB_USER=campus_app \
+    POSTGRES_PASSWORD=sinama-yonetici APP_DB_PASSWORD=sinama-uygulama \
+    JWT_ACCESS_SECRET=sinama-erisim-sirri-en-az-otuz-iki-karakter \
+    JWT_REFRESH_SECRET=sinama-yenileme-sirri-en-az-otuz-iki-karakter \
+    docker compose -f compose.prod.yaml "$@" config 2>&1
+}
+
+profilsiz="$(yapilandirma)"
+profilli="$(yapilandirma --profile servisler)"
+
+# Bir servisin bloğu: "  ad:" satırından bir sonraki servise kadar.
+blok() { printf '%s\n' "$1" | sed -n "/^  $2:\$/,/^  [a-z-]*:\$/p"; }
+istatistik="$(blok "$profilli" rapor-istatistik)"
+sunucu="$(blok "$profilli" server)"
+veritabani="$(blok "$profilli" db)"
+
+# Bir servis bloğunun bağlandığı ağ adları (her satırda bir ad).
+aglar() { printf '%s\n' "$1" | sed -n '/^    networks:$/,/^    [a-z_]*:/p' | sed -n 's/^      \([a-z_-]*\):.*/\1/p'; }
+
+servis_profille_aciliyor() { [ -n "$istatistik" ]; }
+servis_profilsiz_acilmiyor() { [ -z "$(blok "$profilsiz" rapor-istatistik)" ]; }
+sunucu_servise_bagli_degil() {
+  [ -n "$sunucu" ] && ! printf '%s\n' "$sunucu" | grep -q 'rapor-istatistik'
+}
+kisitli_hesapla_baglaniyor() {
+  printf '%s\n' "$istatistik" | grep -Eq 'DATABASE_URL: *"?postgres://campus_app:sinama-uygulama@db:5432/'
+}
+ayni_erisim_sirri() {
+  printf '%s\n' "$istatistik" | grep -Eq 'JWT_ACCESS_SECRET: *"?sinama-erisim-sirri-en-az-otuz-iki-karakter'
+}
+veritabaniyla_ayni_agda() {
+  local ortak
+  ortak="$(comm -12 <(aglar "$istatistik" | sort) <(aglar "$veritabani" | sort))"
+  [ -n "$ortak" ]
+}
+portu_yerel() {
+  printf '%s\n' "$istatistik" | grep -Eq 'host_ip: *(127\.0\.0\.1|"127\.0\.0\.1")'
+}
+
+echo "compose.prod.yaml C# istatistik servisi (rapor-istatistik)"
+kontrol "--profile servisler ile servis açılıyor" servis_profille_aciliyor
+kontrol "Profil verilmeden servis açılmıyor (çekirdek tek başına çalışır)" servis_profilsiz_acilmiyor
+kontrol "Sunucu servise bağlı değil (servis kapalıyken çekirdek etkilenmez)" sunucu_servise_bagli_degil
+kontrol "Veritabanına yönetici değil kısıtlı uygulama hesabıyla bağlanıyor" kisitli_hesapla_baglaniyor
+kontrol "Veritabanıyla aynı ağda (db:5432 çözülebiliyor)" veritabaniyla_ayni_agda
+kontrol "Çekirdekle aynı erişim belirteci sırrını kullanıyor" ayni_erisim_sirri
+kontrol "Port varsayılan olarak yalnızca 127.0.0.1'e açık" portu_yerel
+
+echo
+if [ "$basarisiz" -gt 0 ]; then
+  echo "Sonuç: $basarisiz kontrol başarısız."
+  exit 1
+fi
+echo "Sonuç: hepsi geçti."
