@@ -247,6 +247,11 @@ textarea {
   min-height: 72px;
 }
 
+.notice {
+  display: block;
+  margin: 1em 0;
+}
+
 .notice:empty {
   display: none;
 }

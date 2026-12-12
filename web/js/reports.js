@@ -62,7 +62,7 @@ function placeOf(report) {
 export const TAKEN_MESSAGE = 'Bu bildirimi başka bir görevli üstlendi; liste yenilendi.';
 
 /** Çözme bu durumlarla reddedilince liste güncel değildir (Rule 03, geçersiz geçiş). */
-const REFRESH_ON_RESOLVE_ERROR = [403, 409];
+const REFRESH_ON_RESOLVE_ERROR = new Set([403, 409]);
 
 /** Sonuç mesajı; hata ekran okuyucuya hemen okunsun diye role="alert". */
 export function showNotice(element, text, kind) {
@@ -105,7 +105,7 @@ export async function resolveAndRefresh(api, reportId, { photo, note }, { notify
   if (!result.ok) {
     notify(result.error.message, 'error');
     // 403/409: bildirim başkasına geçmiş ya da durumu değişmiş; güncel listeyi göster.
-    if (REFRESH_ON_RESOLVE_ERROR.includes(result.error.status)) await refresh();
+    if (REFRESH_ON_RESOLVE_ERROR.has(result.error.status)) await refresh();
     return result;
   }
   notify('Bildirim çözüldü.', 'success');
