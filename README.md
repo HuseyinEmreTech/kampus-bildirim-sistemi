@@ -455,7 +455,7 @@ Yukarıdaki iki bölümün sırayla uygulanışı. Lider 11 Aralık’ta canlı 
 10. **Fotoğraf kalıcılığı:** bir bildirim oluştur, `docker compose -f compose.prod.yaml restart server`, fotoğraf hâlâ açılıyor mu bak.
 11. **Adresi paylaş:** demo adresini #174'e yorum olarak yaz; mobil uygulamanın cihaz turu bu adresle yapılacak.
 
-**Güncelleme:** `git pull`, ardından 6. adım. Yeni bir migration geldiyse yukarıdaki gibi yönetici hesabıyla elle uygulanır.
+**Güncelleme:** otomatiktir. `main`'e giren her sürüm CI yeşil bitince canlıya kurulur (aşağıda [CI/CD hattı](#cicd-hattı)). Elle güncellemek gerekirse `git pull`, ardından 6. adım. Yeni bir migration geldiyse yukarıdaki gibi yönetici hesabıyla elle uygulanır; otomatik dağıtım migration çalıştırmaz.
 
 **Mobil istemci**
 
@@ -520,6 +520,44 @@ Puanlar ve bulgu günlüğü: [SonarQube puanları](proje-bilgileri/kayitlar/son
 - Commit mesajları önek taşır: `feat:`, `fix:`, `docs:`, `test:`, `refactor:`.
 - **Her PR açıklaması bir kayıttır** (şablon: ne yapıldı, nasıl test edildi, yapay zeka kullanımı, doküman). Herkes kendi haftalık günlüğünü kendi plan dosyasına yazar: [kayıt sistemi](proje-bilgileri/10-ekip-ve-yol-haritasi.md#6-kayıt-sistemi).
 - Haftalık düzenli commit; toplu son gece push'u yoktur.
+
+### CI/CD hattı
+
+Her değişiklik aynı yoldan geçer: dal, PR, otomatik kontroller, inceleme, `main`, canlı.
+
+```mermaid
+flowchart LR
+    dal["Dal + commit<br/>(yerel kancalar)"] --> pr["Pull Request"]
+    pr --> ci["CI işleri<br/>(paralel)"]
+    ci --> onay["İnceleme + onay"]
+    onay --> main["main<br/>(squash)"]
+    main --> ci2["CI yeniden<br/>(main'de)"]
+    ci2 -- "hepsi yeşil" --> cd["Canlıya dağıtım"]
+    cd --> vps["VPS: git pull,<br/>compose up, /health"]
+```
+
+**1. Yerelde (commit ve push öncesi).** `bash scripts/hook-kur.sh` ile kurulan kancalar her commit'te `gorev-kontrol.sh` çalıştırır: dal adı, commit mesajı, önce test kuralı, `print` ve `default` yasağı, sır taraması. Hata varsa commit olmaz; `--no-verify` kullanılmaz.
+
+**2. CI (her PR'da ve `main`'e her push'ta).** İşler GitHub Actions'ta paralel koşar:
+
+| İş | Ne doğrular |
+| --- | --- |
+| `kontrol` | `dart format`, `dart analyze --fatal-infos`, mimari test, Dart ve Flutter testleri, ADR/doküman betikleri, compose ve canlı güncelleme betiği testleri |
+| `E2E (PostgreSQL 16)` | Gerçek veritabanı ve Docker'daki sunucuyla HTTP kabul testleri (pytest) |
+| `PostgreSQL ve HTTP güvenlik` | Gerçek sunucuya karşı güvenlik başlıkları, CORS izin listesi, çıkıştan sonra yenileme belirtecinin geçersiz olması; ayrıca infrastructure paketinin tam testi |
+| `Infrastructure PostgreSQL (3 paralel koşu)` | Veritabanı testleri üç kez; atlanan test varsa hata |
+| `Python report service`, `C# rapor-istatistik`, `Web testleri` | Yan servisler ve web istemcisi (pytest, `dotnet test`, başsız Chrome) |
+| `sonar` | Kapsamla testler ve SonarQube Cloud taraması; sonuç `SonarCloud Code Analysis` olarak gelir |
+| `Görev adımları` | Yalnız PR'da: PR başlığı, yapay zeka beyanı, adım kanıtı, önce test commit'i |
+
+**3. Birleştirme.** `main` korumalıdır: doğrudan push yok, en az bir onay ve kod sahibi onayı, yalnızca squash. Birleşme için zorunlu kontroller `SonarCloud Code Analysis`, `C# rapor-istatistik` ve `Web testleri`dir. Kurallar: [geliştirme süreci](proje-bilgileri/08-development-process.md).
+
+**4. CD (canlıya otomatik dağıtım).** `main`'deki CI koşusu başarıyla bitince `.github/workflows/canli.yml` başlar ([ADR-10](proje-bilgileri/adr/10-canliya-otomatik-dagitim.md)):
+
+- **Güvenlik:** GitHub sunucuya `CANLI_SSH_KEY` sırrındaki anahtarla bağlanır. Sunucunun parmak izi workflow dosyasına sabitlenmiştir. Anahtar sunucuda `command=` ile kısıtlıdır: yalnızca `scripts/canli-guncelle.sh` çalıştırabilir, kabuk açamaz.
+- **Betiğin işi:** kilit alır (iki dağıtım aynı anda koşmaz), `git pull --ff-only` ile kodu çeker, `docker compose ... up -d --build` ile kurar, `/health` 200 dönene kadar bekler. Sağlık denetimi geçmezse iş kırmızı biter.
+- **Elle tetikleme:** Actions sekmesinden "Canlıya dağıtım" → "Run workflow" (ör. sunucudaki `.env` değişince). Yalnızca `main`'den çalışır.
+- **Sınırlar:** migration otomatik uygulanmaz; geri alma elle yapılır (önceki commit'e dönüp yeniden kurmak).
 
 ## 14. Yapay zeka kullanımı
 
