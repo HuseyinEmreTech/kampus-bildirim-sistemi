@@ -1,7 +1,7 @@
 ---
 title: Geliştirme Ortamı
 durum: Güncel
-son-guncelleme: 2026-12-12
+son-guncelleme: 2026-12-13
 ---
 
 # Geliştirme Ortamı
@@ -19,7 +19,7 @@ Proje için **zorunlu tek bir makine veya araç yoktur.** Her geliştirici kendi
 | Git | 2.55.0 | |
 | Konteyner | Podman + podman-compose **veya** Docker + Docker Compose | Hangisi kuruluysa; komutlar benzer |
 | Python | 3.12 | HTTP kabul testleri (`test/e2e`), Python rapor servisi (`services/python-report-service`), `scripts/compose-prod-test.sh`; CI'daki sürüm. Yalnız bu işlere dokunan kurar |
-| .NET SDK | 10.0 | C# istatistik servisi (`services/rapor-istatistik`). Kurulu değilse testler Docker'daki SDK imajıyla koşar: `docker run --rm -v "$PWD/services/rapor-istatistik:/src" -w /src mcr.microsoft.com/dotnet/sdk:10.0 dotnet test RaporIstatistik.slnx` |
+| .NET SDK | 10.0 | C# istatistik servisi (`services/rapor-istatistik`). Kurulu değilse testler Docker'daki SDK imajıyla koşar: `docker run --rm -v "$PWD/services/rapor-istatistik:/src:z" -w /src mcr.microsoft.com/dotnet/sdk:10.0 dotnet test RaporIstatistik.slnx` (`:z`, SELinux açık sistemlerde (Fedora) bağlanan klasörün okunabilmesi için; SELinux yoksa etkisiz, bkz. `scripts/compose-prod-test.sh`) |
 | Tarayıcı | Chrome ya da Edge | Web istemcisi ve testleri (`web/tests/index.html`); CI başsız Chrome kullanır |
 
 ## Geliştirici ortamları

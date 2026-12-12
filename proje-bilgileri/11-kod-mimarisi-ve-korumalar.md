@@ -1,7 +1,7 @@
 ---
 title: Kod Mimarisi ve Korumalar
 durum: Onaylandı
-son-guncelleme: 2026-12-12
+son-guncelleme: 2026-12-13
 ---
 
 # Kod Mimarisi ve Korumalar
@@ -53,8 +53,8 @@ kampus-bildirim-sistemi/
 
 | Paket | Klasör | Neyi içerir | Hangi paketlere bağlanabilir | Sahibi |
 | --- | --- | --- | --- | --- |
-| `campus_domain` | `packages/domain` | Varlıklar, değer nesneleri, enum'lar, kurallar (Rule 00-07), domain hataları | **Hiçbiri** (yalnızca Dart çekirdeği; `dart:io` yasak) | Hüseyin Emre |
-| `campus_application` | `packages/application` | Kullanım senaryosu servisleri, repository ve depolama arayüzleri, `Result` ve uygulama hataları | `campus_domain` (`dart:io` yasak) | Hüseyin Emre |
+| `campus_domain` | `packages/domain` | Varlıklar, değer nesneleri, enum'lar, kurallar (Rule 00-07), `Result` tipi (`core/result.dart`), domain hataları | **Hiçbiri** (yalnızca Dart çekirdeği; `dart:io` yasak) | Hüseyin Emre |
+| `campus_application` | `packages/application` | Kullanım senaryosu servisleri, repository ve depolama arayüzleri, uygulama hataları (`AppError`) | `campus_domain` (`dart:io` yasak) | Hüseyin Emre |
 | `campus_contracts` | `packages/contracts` | API istek ve yanıt DTO'ları (JSON) ve testleri; teslimde uygulama ve sunucu bunları kullanmaz ([ADR-09](adr/09-campus-contracts-teslim-sonrasi.md)) | **Hiçbiri** (`dart:io` yasak) | Hüseyin Emre |
 | `campus_infrastructure` | `packages/infrastructure` | PostgreSQL repository'leri, dosya depolama, EXIF temizleme | `campus_domain`, `campus_application`, dış paketler | Ertuğrul Pekdemir |
 | `campus_server` | `packages/server` | Shelf endpoint'leri, kimlik doğrulama ara katmanı, parola hash (`password_hasher.dart`), hata eşleme, `bin/server.dart` (tek bağlama noktası) | Hepsi | Çağdaş Kemal Ağca |
