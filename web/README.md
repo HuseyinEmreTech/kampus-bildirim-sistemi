@@ -50,4 +50,4 @@ Statik sunucu açıkken tarayıcıda `tests/index.html` sayfasını aç. Sonuç 
 - Liste yalnızca görevli rolüne açıktır; öğrenci girerse `403` için "yalnızca görevliler" mesajı gösterilir.
 - `PUT /api/reports/{id}/assignment` gövdesizdir. Başka görevli önce üstlendiyse `409 CONFLICT` döner (Rule 02); kartta "başka bir görevli üstlendi" yazar ve liste yenilenir.
 - `PUT /api/reports/{id}/resolution` `multipart/form-data`: `resolutionPhoto` (zorunlu, Rule 04) ve `note` (isteğe bağlı). Fotoğraf yoksa, JPEG/PNG değilse ya da 5 MB'ı aşıyorsa istek hiç gönderilmez; sunucu aynı denetimi yine kendisi yapar. `Content-Type` elle verilmez, sınırı (boundary) tarayıcı yazar.
-- **Bina filtresi sunucuda yok:** çekirdek `buildingId` parametresini henüz tanımıyor (sunucu tarafı #160'ta). Bina seçimi bu yüzden kapalı ve yanında "(yakında)" yazar; #160 birleşince `reports-page.js`'teki `markBuildingFilterPending` çağrısı kaldırılır.
+- **Bina filtresi:** `GET /api/reports?buildingId=` ile süzülür (sunucu tarafı #160). Seçili bina adresten (`?buildingId=`) okunur ve listede seçili görünür; bina listede yoksa ya da bina listesi alınamazsa süzgeç "Tümü"ye döner (#338).

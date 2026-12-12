@@ -4,7 +4,6 @@ import {
   renderReportList,
   renderPagination,
   normalizeBuildings,
-  markBuildingFilterPending,
 } from '../js/reports.js';
 import { reportQuery } from '../js/api.js';
 import { test, assertEqual, assertTrue } from './harness.js';
@@ -38,21 +37,6 @@ test('bina listesi sunucunun { items } biçiminden okunur', () => {
   assertEqual(normalizeBuildings({ items: raw }), raw);
   assertEqual(normalizeBuildings(raw), [], 'düz dizi sunucu biçimi değil');
   assertEqual(normalizeBuildings(null), []);
-});
-
-// Sunucu buildingId süzgecini #160 gelene dek tanımıyor; seçen kişi liste değişmeyince hata sanmasın.
-test('bina süzgeci sunucu desteklemeyene dek devre dışı ve "yakında" yazar', () => {
-  const label = document.createElement('label');
-  label.textContent = 'Bina';
-  const select = document.createElement('select');
-  select.add(new Option('Tümü', ''));
-  select.add(new Option('A Blok', 'b1'));
-  select.value = 'b1';
-  label.append(select);
-  markBuildingFilterPending(select);
-  assertEqual(select.disabled, true);
-  assertEqual(select.value, '');
-  assertTrue(label.textContent.includes('yakında'), `etiket: ${label.textContent}`);
 });
 
 // #338: sunucu #160'tan beri buildingId süzgecini tanıyor; adresteki bina seçili kalır ve isteğe gider.
