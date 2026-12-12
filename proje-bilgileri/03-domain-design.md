@@ -1,7 +1,7 @@
 ---
 title: Domain Tasarımı
 durum: Taslak
-son-guncelleme: 2026-12-12
+son-guncelleme: 2026-12-13
 ---
 
 # Domain Tasarımı
@@ -33,7 +33,7 @@ stateDiagram-v2
 | email | Text | Giriş e-postası | ayse@ornek.edu | Tam bir `@` ve iki yanında boşluksuz metin (yalnız veritabanı kısıtı `users_email_format`); büyük/küçük harf fark etmeden benzersiz |
 | role | Role | Rol | Student | `Student` veya `Staff` |
 
-Kayıt ucu yoktur; kullanıcılar seed verisinden gelir (`db/seed/001_ornek.sql`). Giriş e-postayı `lower(email)` ile arar (`user_repository_impl.dart`).
+Kayıt ucu yoktur. Yerel/demo ortamında kullanıcılar seed verisinden gelir (`db/seed/001_ornek.sql`); canlıda demo seed'i yüklenmez, hesaplar `db/hesap/hesap-ekle.sql` ile tek tek açılır (`db/prod/ilk-kurulum.sh` yalnız migration'ları uygular ve kısıtlı sunucu hesabını açar). Giriş e-postayı `lower(email)` ile arar (`user_repository_impl.dart`).
 
 ## Report (Aggregate root)
 

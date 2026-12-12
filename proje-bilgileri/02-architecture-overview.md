@@ -1,7 +1,7 @@
 ---
 title: Mimari Genel Bakış
 durum: Güncel
-son-guncelleme: 2026-12-12
+son-guncelleme: 2026-12-13
 ---
 
 # Mimari Genel Bakış
@@ -15,7 +15,7 @@ son-guncelleme: 2026-12-12
 | Konu | Teknoloji | Açıklama |
 | --- | --- | --- |
 | Mobil istemci | Flutter (Dart), `packages/app` | Android; `lib/mobil/` altında 7 ekran |
-| Web istemcisi | HTML, CSS, JS (ES modülleri), `web/` | Görevli: liste, üstlenme, sonuç fotoğrafıyla çözme; derleme adımı yok, statik sunucuyla açılır |
+| Web istemcisi | HTML, CSS, JS (ES modülleri), `web/` | Görevli: liste, üstlenme, sonuç fotoğrafıyla çözme; derleme adımı yok; yerel geliştirmede statik sunucuyla, canlıda Caddy ile API'yle aynı adresten açılır |
 | Backend | Dart, Shelf | Küçük ve anlaşılır çatı; akışı okunabilir tutar |
 | Veritabanı | PostgreSQL 16 | Durum değişimi ve bildirimin aynı işlemde yazılması (ACID) için |
 | Veritabanı erişimi | `postgres` paketi | Parametreli sorgu (SQL Injection'a karşı) |
@@ -68,7 +68,7 @@ flowchart LR
 
 - **Mobil ve web** yalnızca çekirdeğin REST API'siyle konuşur. `contracts` paketinde mobilin okuyacağı yanıt sınıfları (`dto.dart`) var, ama uygulama henüz bunlara bağlanmadı; bağlama teslimden sonra yapılacak ([ADR-09](adr/09-campus-contracts-teslim-sonrasi.md)). Diyagramdaki kesikli ok bu yüzden.
 - **Python rapor servisi** (`services/python-report-service`) `GET /api/reports/export` ucunda, gelen isteğin `Authorization` başlığıyla çekirdeğin `GET /api/reports` ucunu çağırır ve CSV üretir; veritabanına bağlanmaz. Canlıda Caddy `/api/reports/export*` isteklerini bu servise yönlendirir.
-- **C# istatistik servisi** (`services/rapor-istatistik`, .NET 10) `GET /api/stats/summary` ve `GET /api/stats/export.csv` uçlarını yalnız `Staff` rolüne açar; veritabanını `default_transaction_read_only=on` bağlantısıyla okur, çekirdeğin erişim belirtecini aynı `JWT_ACCESS_SECRET` ile doğrular. Caddy bu servise yönlendirmez; port yalnız `127.0.0.1`'e açılır.
+- **C# istatistik servisi** (`services/rapor-istatistik`, .NET 10) `GET /api/stats/summary` ve `GET /api/stats/export.csv` uçlarını yalnız `Staff` rolüne açar; veritabanını `default_transaction_read_only=on` bağlantısıyla okur, çekirdeğin erişim belirtecini aynı `JWT_ACCESS_SECRET` ile doğrular. Canlıda Caddy `/api/stats/*` isteklerini bu servise yönlendirir; port ayrıca yalnız `127.0.0.1`'e açılır.
 - İki yan servis de `compose.prod.yaml`'da `servisler` profilindedir; çekirdek onlara bağlı değildir, kapalıyken etkilenmez.
 
 ## Katmanlar
@@ -121,4 +121,4 @@ Ayrıntı: [API tasarımı](05-api-design.md).
 
 ## Dağıtım
 
-Canlı ortamda `compose.prod.yaml` ile sunucu ve PostgreSQL. Veritabanı yalnız iç ağdadır (`database`, `internal: true`), port açılmaz; sunucu yönetici hesabıyla değil, `db/prod/ilk-kurulum.sh`'in açtığı kısıtlı `APP_DB_USER` hesabıyla bağlanır. Fotoğraflar `files` diskinde kalır. HTTPS `https` profilindeki Caddy ile (`Caddyfile`): `/api/reports/export*` Python servisine, geri kalanı `server:8080`'e gider; istek gövdesi 6 MB ile sınırlıdır. Sunucu portu varsayılan olarak yalnız `127.0.0.1`'e açılır. Yan servisler `servisler` profilindedir. Web istemcisi (`web/`) bu compose'da yoktur, ayrı bir statik sunucuyla açılır ([web/README](../web/README.md)). Yerel geliştirmede `compose.yaml` yalnızca PostgreSQL'i açar. Yapılandırma ve sırlar `.env` ile verilir, repo'ya girmez. İki dosya da Podman ve Docker ile çalışır. Çalıştırma adımları: [README §10](../README.md#10-kurulum-ve-çalıştırma).
+Canlı ortamda `compose.prod.yaml` ile sunucu ve PostgreSQL. Veritabanı yalnız iç ağdadır (`database`, `internal: true`), port açılmaz; sunucu yönetici hesabıyla değil, `db/prod/ilk-kurulum.sh`'in açtığı kısıtlı `APP_DB_USER` hesabıyla bağlanır. Fotoğraflar `files` diskinde kalır. HTTPS `https` profilindeki Caddy ile (`Caddyfile`): `/api/reports/export*` Python servisine, `/api/stats/*` C# istatistik servisine, `/api/*`, `/files/*` ve `/health` `server:8080`'e gider, geri kalan istekler web istemcisinin statik dosyalarından sunulur; istek gövdesi 6 MB ile sınırlıdır. Sunucu portu varsayılan olarak yalnız `127.0.0.1`'e açılır. Yan servisler `servisler` profilindedir. Web istemcisi (`web/`) canlıda Caddy'ye salt okunur bağlanır (`/srv/web`) ve API'yle aynı adresten sunulur; yerel geliştirmede ayrı bir statik sunucuyla açılır ([web/README](../web/README.md)). Yerel geliştirmede `compose.yaml` yalnızca PostgreSQL'i açar. Yapılandırma ve sırlar `.env` ile verilir, repo'ya girmez. İki dosya da Podman ve Docker ile çalışır. Çalıştırma adımları: [README §10](../README.md#10-kurulum-ve-çalıştırma).
