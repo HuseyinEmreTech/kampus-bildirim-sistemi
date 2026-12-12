@@ -1,3 +1,3 @@
 tags:
-  # Gerçek PostgreSQL ister (DATABASE_URL). CI'da `kontrol` işi -x db ile atlar; E2E, güvenlik ve infrastructure-db işleri gerçek PostgreSQL ile koşar.
+  # Gerçek PostgreSQL ister (DATABASE_URL). CI şimdilik -x db ile atlar.
   db:
