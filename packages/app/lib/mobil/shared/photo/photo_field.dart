@@ -113,6 +113,7 @@ class _PhotoFieldViewState extends State<_PhotoFieldView> {
             photo.bytes,
             height: _previewHeight,
             fit: BoxFit.cover,
+            semanticLabel: 'Seçilen fotoğraf',
             errorBuilder: (_, _, _) => const Icon(Icons.broken_image),
           ),
           if (_recovered) const Text('Önceki çekimden kalan fotoğraf eklendi'),

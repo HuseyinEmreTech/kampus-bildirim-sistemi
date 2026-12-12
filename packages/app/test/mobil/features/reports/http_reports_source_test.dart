@@ -76,7 +76,10 @@ void main() {
     expect(item.place, 'B Blok 2. kat');
     expect(item.description, 'Koridor lambası yanmıyor');
     expect(item.imageUrl, 'http://sunucu.test/files/r1/foto.jpg');
-    expect(item.createdAt, DateTime.utc(2026, 10, 15, 9, 15));
+    expect(
+      item.createdAt.isAtSameMomentAs(DateTime.utc(2026, 10, 15, 9, 15)),
+      isTrue,
+    );
   });
 
   test('fetchPage_usesBuildingName_whenPlaceEmpty', () async {
@@ -92,6 +95,32 @@ void main() {
     final item = (result as ReportsPageLoaded).items.single;
     expect(item.place, 'Kütüphane');
     expect(item.imageUrl, isNull);
+  });
+
+  test('fromJson_utcCreatedAt_returnsLocalTime', () {
+    // Arrange: sunucu UTC ("Z") gönderir; kart tarihi yerel saate göre yazar.
+    final json = summary();
+
+    // Act
+    final item = reportListItemFromJson(json, photoUrlOf: (path) => path);
+
+    // Assert
+    expect(item!.createdAt.isUtc, isFalse);
+    expect(
+      item.createdAt,
+      DateTime.parse('2026-10-15T09:15:00.000Z').toLocal(),
+    );
+  });
+
+  test('fromJson_nullPlace_usesBuildingName', () {
+    // Arrange: yer tarifi isteğe bağlı; sunucu alanı null gönderebilir (#254).
+    final json = {...summary(buildingName: 'Kütüphane'), 'place': null};
+
+    // Act
+    final item = reportListItemFromJson(json, photoUrlOf: (path) => path);
+
+    // Assert
+    expect(item?.place, 'Kütüphane');
   });
 
   test('fromJson_nonStringDescription_returnsNull', () {
