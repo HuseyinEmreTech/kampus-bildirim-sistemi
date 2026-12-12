@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # compose.prod.yaml'daki C# istatistik servisinin ayarlarını sınar (#168, ADR-04).
+# Caddyfile istatistik yolunun aynı servise yönlendiğini de denetler (#340).
 # Yalnızca `docker compose config` kullanır: konteyner açmaz, Docker motoru çalışmasa da koşar.
 #
 # Kullanım: bash scripts/compose-servisler-test.sh
@@ -62,6 +63,12 @@ portu_yerel() {
   printf '%s\n' "$istatistik" | grep -Eq 'host_ip: *(127\.0\.0\.1|"127\.0\.0\.1")'
 }
 
+# Hedef başka bir blokta veya yorumda bulunsa da yalnız stats bloğu geçerli sayılır.
+istatistik_yonlendirmesi() {
+  sed -nE '/^[[:space:]]*handle[[:space:]]+\/api\/stats\/\*[[:space:]]+\{[[:space:]]*$/,/^[[:space:]]*\}[[:space:]]*$/p' Caddyfile |
+    grep -Eq '^[[:space:]]*reverse_proxy[[:space:]]+rapor-istatistik:8080[[:space:]]*$'
+}
+
 echo "compose.prod.yaml C# istatistik servisi (rapor-istatistik)"
 kontrol "--profile servisler ile servis açılıyor" servis_profille_aciliyor
 kontrol "Profil verilmeden servis açılmıyor (çekirdek tek başına çalışır)" servis_profilsiz_acilmiyor
@@ -70,6 +77,7 @@ kontrol "Veritabanına yönetici değil kısıtlı uygulama hesabıyla bağlanı
 kontrol "Veritabanıyla aynı ağda (db:5432 çözülebiliyor)" veritabaniyla_ayni_agda
 kontrol "Çekirdekle aynı erişim belirteci sırrını kullanıyor" ayni_erisim_sirri
 kontrol "Port varsayılan olarak yalnızca 127.0.0.1'e açık" portu_yerel
+kontrol "Caddy /api/stats/* yolunu rapor-istatistik:8080 servisine yönlendiriyor" istatistik_yonlendirmesi
 
 echo
 if [ "$basarisiz" -gt 0 ]; then
