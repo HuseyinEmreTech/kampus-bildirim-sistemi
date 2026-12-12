@@ -1,7 +1,7 @@
 ---
 title: Yapay Zeka Kullanımı
 durum: Güncel
-son-guncelleme: 2026-12-06
+son-guncelleme: 2026-12-12
 ---
 
 # Yapay Zeka Kullanımı
@@ -17,7 +17,8 @@ Yapay zeka çıktısı taslak kabul edilir; okunur, doğrulanır ve gerektiğind
 | Her Skill'in ne olduğu, neden var olduğu ve projede neden kullanıldığı | [Skill kataloğu](kayitlar/skill-katalogu.md) |
 | Haftalık kullanım: hangi Skill, nerede, neden, sonuç; eklentiler; değerlendirilen araçlar | [Skill, Plugin ve araç kullanım günlüğü](kayitlar/skill-ve-arac-kullanimi.md) |
 | Yapay zekanın yanıldığı yerler ve düzeltmeler | [Hata kayıtları](kayitlar/hata-kayitlari.md) |
-| PR başına kullanım (araç, neden, skill, prompt, token) ve review notu | PR açıklaması (şablondaki "Yapay zeka kullanımı" bölümü) |
+| PR başına kullanım (araç ve model, neden, skill, prompt, çıktıda neyi değiştirdiğin, token, emin olunmayan yer, geliştirme ortamı, çalıştırılan araç sürümleri) ve review notu | PR açıklaması (şablondaki "Yapay zeka kullanımı" bölümü); alanların dolu olduğunu `bash scripts/gorev-kontrol.sh pr <no>` denetler |
+| Beyanın commit ve PR öncesi denetimi | [Görev adımları](ekip/gorev-adimlari.md) (adım 13); Claude Code'da repodaki `gorev-kontrol` skill'i (`.claude/skills/gorev-kontrol/`), diğer araçlarda [AGENTS.md](../AGENTS.md) 8. madde |
 | Ekipteki herkesin yapay zeka aracına verilen kurallar | [AGENTS.md](../AGENTS.md) |
 | Yapay zeka ile nasıl çalışıyoruz | [Başlangıç rehberi](ekip/00-baslangic-rehberi.md#5-yapay-zeka-ile-nasıl-çalışıyoruz) |
 
@@ -31,6 +32,7 @@ Yapay zeka çıktısı taslak kabul edilir; okunur, doğrulanır ve gerektiğind
 - Basit işler elle yazılır; yapay zeka karmaşık ve tekrarlayan işlerde kullanılır.
 - Anlaşılmayan kod projeye alınmaz.
 - Yapay zekanın yazdığı test ve ADR taslaktır; satır satır incelenir.
+- Commit'ten önce `bash scripts/gorev-kontrol.sh staged`, PR'dan önce `bash scripts/gorev-kontrol.sh pr <no>` çalıştırılır; hata `--no-verify` ile atlatılmaz ([AGENTS.md](../AGENTS.md) 8. madde).
 
 ## Token kullanımı
 
@@ -50,13 +52,13 @@ Yapay zekanın ürettiği işin okunup doğrulanması süre alır. Her Pull Requ
 | [#14](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/14), Hüseyin Emre | Kaydedilmemiş | Kaydedilmemiş | 16 yerine 15 hafta ve C# yerine Dart kararı korundu. |
 | [#53](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/53), Ertuğrul | Kaydedilmemiş | Kaydedilmemiş | Gereksiz bakeOrientation kaldırıldı; yön testi korundu, piksel ve yeniden kodlama boyut sınırları eklendi. |
 | [#104](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/104), Hüseyin Emre | Kaydedilmemiş | Kaydedilmemiş | Hafta 4’ün eksik kayıtları uydurulmadı; kayıtlı olmayan skill adları eklenmedi. |
-| [#204](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/204), Kerem | Kaydedilmemiş | Kaydedilmemiş | Son import düzeltmesi sonrası Docker/DB adımları geçti; Önceki HTTP koşusu 7/8; #216 6 Aralık’ta birleşti, #252 bekleniyor. Son incelemede geçici seri test sınırının kaldırılması ve çakışma çözümü istendi. |
+| [#204](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/204), Kerem | Kaydedilmemiş | Kaydedilmemiş | Son import düzeltmesi sonrası Docker/DB adımları geçti; Önceki HTTP koşusu 7/8; #216 6 Aralık’ta, #252 ve #204 9 Aralık’ta birleşti. Son incelemede geçici seri test sınırının kaldırılması ve çakışma çözümü istendi. |
 | [#205](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/205), Kerem | Kaydedilmemiş | Kaydedilmemiş | 24 Kasım incelemesi ve Yusuf’un 2 Aralık mobil notları; gerçek kabul turu yapılmış sayılmadı. |
 | [#206](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/206), Kerem | Kaydedilmemiş | Kaydedilmemiş | conftest bağı kaldırıldı; fotoğraf hatası code/details ile sınanıyor; sahip 200 kontrolü korunuyor. |
 | [#248](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/248), Hüseyin Emre | Kaydedilmemiş | Kaydedilmemiş | Alt ajanın #207’yi yazara bağlayan yorumu reddedildi; hata denetim betiğinde bulundu. |
 | [#272](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/272), Yusuf | Kaydedilmemiş | Kaydedilmemiş | Yanlış uygulama sürümündeki ilk cihaz turu sayılmadı; görev sürümü yeniden denendi. Sunuculu uçtan uca kabul değildir. |
 
-6 Aralık taramasında bu PR’ların açıklamalarında sayısal üretim veya aktif inceleme süresi yoktu. “Kaydedilmemiş” sıfır dakika demek değildir. PR oluşturulması ile yorum arasındaki takvim farkı aktif çalışma süresi diye sunulmadı. Görev sırasında ölçülmeyen süreler sonradan uydurulmadı; yeni raporlarda üretim ve aktif insan incelemesi ayrı sürelerle tutulmalıdır.
+6 Aralık taramasında bu PR’ların açıklamalarında sayısal üretim veya aktif inceleme süresi yoktu; 12 Aralık’ta birleşmiş 206 PR’ın açıklaması yeniden tarandı (`gh pr list --state merged --limit 500 --json number,body`), hiçbirinde sayısal süre yok. “Kaydedilmemiş” sıfır dakika demek değildir. PR oluşturulması ile yorum arasındaki takvim farkı aktif çalışma süresi diye sunulmadı. Görev sırasında ölçülmeyen süreler sonradan uydurulmadı; yeni raporlarda üretim ve aktif insan incelemesi ayrı sürelerle tutulmalıdır.
 
 Araç, kişi, model ve skill eşleştirmesi [README §14](../README.md#14-yapay-zeka-kullanımı) ve [araç günlüğünde](kayitlar/skill-ve-arac-kullanimi.md) kaynaklarıyla yer alır.
 

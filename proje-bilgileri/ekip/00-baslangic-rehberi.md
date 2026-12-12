@@ -1,7 +1,7 @@
 ---
 title: Başlangıç Rehberi
 durum: Güncel
-son-guncelleme: 2026-10-02
+son-guncelleme: 2026-12-12
 ---
 
 # Başlangıç Rehberi
@@ -17,7 +17,8 @@ Ekibe yeni katıldıysan buradan başla. Sırayla oku ve uygula; her adımın so
 3. [Domain tasarımı](../03-domain-design.md): bildirimin durumları ve kurallar (Rule 00-07).
 4. [Kod mimarisi ve korumalar](../11-kod-mimarisi-ve-korumalar.md): kod nereye yazılır, nereye yazılmaz.
 5. [Ekip ve yol haritası](../10-ekip-ve-yol-haritasi.md): kim ne yapıyor, nasıl çalışıyoruz.
-6. Kendi plan dosyan: [Hüseyin Emre](huseyinemretech.md), [Ertuğrul Pekdemir](ertrlpkdmr.md), [Çağdaş Kemal Ağca](cagdas3307.md), [Yusuf Ekenel](yusufekenel.md), [Fatma Müberra Yener](muberrayener.md), [Emir Kerem Çakıcı](emirkerem.md).
+6. [Görev adımları](gorev-adimlari.md): her görev issue'dan birleşmeye kadar bu adımlarla, harfiyen yürür.
+7. Kendi plan dosyan: [Hüseyin Emre](huseyinemretech.md), [Ertuğrul Pekdemir](ertrlpkdmr.md), [Çağdaş Kemal Ağca](cagdas3307.md), [Yusuf Ekenel](yusufekenel.md), [Fatma Müberra Yener](muberrayener.md), [Emir Kerem Çakıcı](emirkerem.md), [Murat Yaman](yamanmurat.md).
 
 ## 2. Kurulum
 
@@ -29,8 +30,10 @@ Sürümler projede kullanılanla aynı olmalı; daha eskiyse güncelle.
 | Flutter (Dart'ı içerir) | 3.47.0 (Dart 3.13.0) | [docs.flutter.dev/get-started/install](https://docs.flutter.dev/get-started/install) | `flutter --version` |
 | Android Studio (Android SDK ve emülatör) | güncel | [developer.android.com/studio](https://developer.android.com/studio) | `flutter doctor` |
 | VS Code ve Flutter eklentisi | güncel | [code.visualstudio.com](https://code.visualstudio.com) | |
-| Docker Desktop **veya** Podman (yalnızca veritabanı işleri için) | güncel | [docker.com](https://www.docker.com/products/docker-desktop/) / [podman.io](https://podman.io) | `docker --version` veya `podman --version` |
-| GitHub CLI (isteğe bağlı) | güncel | [cli.github.com](https://cli.github.com) | `gh --version` |
+| Docker Desktop **veya** Podman (PostgreSQL ve `compose.yaml` servisleri için) | güncel | [docker.com](https://www.docker.com/products/docker-desktop/) / [podman.io](https://podman.io) | `docker --version` veya `podman --version` |
+| GitHub CLI (isteğe bağlı; `gorev-kontrol.sh pr` için gerekli) | güncel | [cli.github.com](https://cli.github.com) | `gh --version` |
+| Python (yalnızca `services/python-report-service` ve `test/e2e` için) | 3.12 (CI'daki sürüm) | [python.org](https://www.python.org/downloads/) | `python --version` |
+| .NET SDK (yalnızca `services/rapor-istatistik` için) | 10 (CI'da `10.0.x`) | [dotnet.microsoft.com](https://dotnet.microsoft.com/download) | `dotnet --version` |
 
 Bitince çalıştır:
 
@@ -56,7 +59,7 @@ git clone https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi.git
 cd kampus-bildirim-sistemi
 ```
 
-Kod iskeleti eklendikten sonra (hafta 4) bağımlılıkları kur ve testleri çalıştır:
+Bağımlılıkları kur ve mimari testi çalıştır (kök `pubspec.yaml` bir Dart workspace'i, bütün paketleri birlikte kurar):
 
 ```bash
 flutter pub get
@@ -65,6 +68,17 @@ dart test test/architecture_test.dart
 
 Beklenen: `All tests passed!`
 
+Git kancalarını bir kez kur ([görev adımları](gorev-adimlari.md) 0. bölüm):
+
+```bash
+bash scripts/hook-kur.sh
+git config --get core.hooksPath
+```
+
+Beklenen: `.githooks`. Bundan sonra her commit'te `pre-commit` ve `commit-msg`, her push'ta `pre-push` kancası `scripts/gorev-kontrol.sh`'ı çalıştırır.
+
+Veritabanı, sunucu, web istemcisi ve servisleri çalıştırmak için: [README §10](../../README.md#10-kurulum-ve-çalıştırma).
+
 ## 4. Bir görevin baştan sona yolu
 
 Örnek: sana 12 numaralı issue atandı.
@@ -72,29 +86,34 @@ Beklenen: `All tests passed!`
 ```bash
 # 1. main'i güncelle
 git switch main
-git pull
+git pull --ff-only
 
 # 2. Görev için branch aç (issue numarası + kısa ad)
 git switch -c feature/12-giris-ekrani
 
-# 3. Çalış, küçük adımlarla commit at (mesaj Türkçe ve önekli)
-git add packages/app/lib/screens/login_screen.dart
-git commit -m "feat: giriş ekranı iskeleti"
+# 3. Önce testi yaz, kırmızı olduğunu gör, commit at (mesaj Türkçe ve önekli)
+git add packages/app/test/...
+git commit -m "test: giriş ekranı e-posta doğrulaması (#12)"
 
-# 4. Göndermeden önce kontrol et
+# 4. En küçük kodu yaz, testi yeşile çevir, commit at
+git add packages/app/lib/mobil/features/auth/presentation/login_screen.dart
+git commit -m "feat: giriş ekranında e-posta doğrulaması (#12)"
+
+# 5. Göndermeden önce kontrol et
 dart format .
 dart analyze --fatal-infos
-dart test            # ya da kendi paketinde: flutter test
+(cd packages/<paket> && dart test)   # packages/app için: (cd packages/app && flutter analyze --fatal-infos && flutter test)
+bash scripts/gorev-kontrol.sh      # dal kontrolü; kanca push'ta da çalıştırır
 
-# 5. Gönder
+# 6. Gönder
 git push -u origin feature/12-giris-ekrani
 ```
 
-Sonra GitHub'da **Compare & pull request**: şablonu doldur, açıklamaya `Closes #12` yaz, inceleyici olarak Hüseyin Emre'yi ekle.
+Sonra GitHub'da **Compare & pull request**: başlık `feat: <Türkçe kısa özet> (#12)` (repo squash-only, başlık `main`'deki commit mesajı olur), şablonun her alanını ve "Adım kanıtı" bölümünü doldur, açıklamaya `Closes #12` yaz, inceleyici olarak Hüseyin Emre'yi ekle. PR açılınca `bash scripts/gorev-kontrol.sh pr <PR-no>` çalıştır. Komutların ve adımların tam listesi: [görev adımları](gorev-adimlari.md).
 
 İnceleme yorum gelirse aynı branch'te düzelt, commit at, `git push`. PR birleşince branch otomatik silinir; sen de yerelde `git switch main && git pull` yap.
 
-**Asla:** `main` üzerinde çalışma, `git push --force` kullanma, başkasının branch'ine sormadan commit atma. `main` korumalı olduğu için bunlar zaten reddedilir.
+**Asla:** `main` üzerinde çalışma, `git push --force` kullanma, başkasının branch'ine sormadan commit atma, kancayı `--no-verify` ile atlama. `main` korumalı: doğrudan push ve force push reddedilir, birleşme için kod sahibi onayı gerekir.
 
 Commit önekleri: `feat:` (özellik), `fix:` (hata), `test:` (test), `docs:` (doküman), `refactor:` (davranışı değiştirmeyen düzenleme), `chore:` (ayar, bağımlılık).
 
@@ -104,12 +123,13 @@ Bu ders yapay zeka destekli geliştirme dersi; yapay zeka kullanmak beklenen bir
 
 Adımlar:
 
-1. **Bağlam ver.** Aracına önce [AGENTS.md](../../AGENTS.md) dosyasını okut (Claude Code bunu kendisi okur), sonra issue metnini yapıştır.
+1. **Bağlam ver.** Aracına önce [AGENTS.md](../../AGENTS.md) dosyasını okut (Claude Code bunu `CLAUDE.md` üzerinden kendisi okur), sonra issue metnini yapıştır.
 2. **Küçük iste.** "Tüm ekranı yaz" değil, "giriş ekranına e-posta alanı ekle, doğrulamasıyla" gibi.
 3. **Önce plan iste, sonra kod.** "Kod yazmadan önce ne yapacağını ve hangi dosyalara dokunacağını söyle." Dokunulmayacak dosyalar listesindeki bir dosya geçiyorsa durdur.
 4. **Özeti ve varsayımları oku.** Anlamadığın her satırı sor: "Bu satır ne yapıyor, neden gerekli?"
 5. **Testleri sen çalıştır.** Araç "testler geçiyor" dese de kendin çalıştır.
-6. **PR şablonundaki yapay zeka bölümünü doldur:** hangi araç, ne sordun, çıktıda neyi değiştirdin, neyi anlamadın.
+6. **Commit'ten önce denetlet.** `bash scripts/gorev-kontrol.sh staged`. Claude Code'da repodaki `gorev-kontrol` skill'i (`.claude/skills/gorev-kontrol/`) aynı işi yapar; Codex, Copilot, OpenCode ve Gemini için aynı komutlar AGENTS.md 8. maddede.
+7. **PR şablonundaki yapay zeka bölümünü doldur:** araç ve model adı (örn. "Claude Opus 5.5"; yalnızca "Claude" yetmez), neden o araç, kullanılan skill, ne sordun, çıktıda neyi değiştirdin, token, neyi anlamadın, geliştirme ortamı, çalıştırılan araçlar ve sürümleri. "Yok" yazılmaz; `gorev-kontrol.sh pr` boş ya da "yok" alanı hata sayar. Ayrıntı: [Yapay zeka kullanımı](../09-ai-usage.md).
 
 Yasaklar:
 
@@ -126,8 +146,8 @@ Yasaklar:
 
 ## 7. Her çalıştığın gün: günlük rapor
 
-[Şablonu](../Templates/gunluk-rapor.md) kopyala, `ekip/raporlar/<adin-soyadin>/YYYY-AA-GG.md` olarak kaydet ve doldur: ne yaptın (issue ve PR numarasıyla), ne yapamadın ve neden, plandan ne değişti, hangi tercihi neden yaptın, yapay zekayı nasıl kullandın, nerede takıldın, sıradaki iş. 5-10 dakika sürer.
+[Şablonu](../Templates/gunluk-rapor.md) kopyala, `proje-bilgileri/ekip/raporlar/<kullanıcı-adın>/YYYY-AA-GG.md` olarak kaydet (klasör varsa kendi klasörünü kullan; ör. `huseyin-emre/`, `yamanmurat/`) ve doldur: ne yaptın (issue ve PR numarasıyla), ne yapamadın ve neden, plandan ne değişti, hangi tercihi neden yaptın, yapay zekayı nasıl kullandın, nerede takıldın, sıradaki iş. 5-10 dakika sürer.
 
 - Rapor o günün iş branch'inde commit'lenir, işin PR'ıyla birlikte girer. PR açmadığın günün raporu bir sonraki PR'a eklenir.
-- Plan dosyandaki **Raporlar** listesine bir satır ekle.
+- Plan dosyandaki `## Raporlar` listesine bir satır ekle.
 - Yalnızca kendi klasörüne yaz. Hoca kimin ne yaptığını sorduğunda bu raporlar ve PR'lar cevaptır; dönem sonundaki katkı raporun da buradan derlenir.

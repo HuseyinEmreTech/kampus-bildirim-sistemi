@@ -1,7 +1,7 @@
 ---
 title: Skill, Plugin ve Araç Kullanım Günlüğü
 durum: Güncel
-son-guncelleme: 2026-12-06
+son-guncelleme: 2026-12-12
 ---
 
 # Skill, Plugin ve Araç Kullanım Günlüğü
@@ -12,25 +12,32 @@ Her hafta hangi Skill'in **nerede, neden** kullanıldığı ve **sonucu** burada
 
 ## Kullanılan araçlar
 
-| Araç | Model | Ne için |
-| --- | --- | --- |
-| Claude Code (terminal) | Claude Sonnet 5.5, Opus 5.5 | Kod, test, doküman taslakları, inceleme |
-| OpenCode (terminal) | DeepSeek V4 Pro / V4.1 Flash; GLM-5.3 Flash; Kimi K2.7 Code (#72/#73) | PR inceleme/birleştirme, doküman, Sonar teşhisi, token sayımı |
-| Gemini | - | İlk sunucu iskeleti ve SonarCloud kurulumu (#19 öncesi) |
-| GitHub Copilot / Copilot SDK | gpt-6-luna; mai-code-2-flash (#207) | Responsive liste ve Python CSV servisi |
-| OpenAI Codex | GPT-6 | Kerem: E2E, CI, giriş ayarı, PostgreSQL fixture ayrımı; #204–#206, #257/#258 |
-| Obsidian | - | Doküman vault'u |
-| GitHub CLI (`gh`) | - | Repo görünürlüğü ve durumunu kontrol etme |
-| Web araması (Claude Code aracı) | - | Bir aracın gerçek olup olmadığını doğrulama (Graphify) |
+Kaynak: birleşmiş PR açıklamalarındaki yapay zeka beyanı (12 Aralık 2026, 206 birleşmiş PR). Model adları beyanda yazıldığı gibidir; beyanda olmayan model tahmin edilmedi.
+
+| Araç | Model (beyandaki adıyla) | Beyan eden, birleşmiş PR sayısı | Ne için |
+| --- | --- | --- | --- |
+| Claude Code | Claude Opus 5.5 (68 PR), Claude Sonnet 5.5 (20 PR); 76 PR'da yalnızca "Claude" yazıyor, model sürümü yok | Ertuğrul 50, Yusuf 40, Çağdaş 39, Hüseyin Emre 23, Murat 6; Kerem 1 (#132, yalnızca "Claude", arayüz yazılmamış) | Kod, test, doküman, inceleme |
+| OpenCode | DeepSeek V4 Pro (8), DeepSeek V4.1 Flash (10; 7'sinde Claude Code'un alt ajanı olarak), GLM-5.3 Flash (5), Kimi K2.7 Code (3: #51, #72, #73); #133'te model yazılmamış | Hüseyin Emre 27 | PR inceleme ve birleştirme, doküman, Sonar teşhisi, denetimde olgu toplama |
+| GitHub Copilot (Copilot SDK, VS Code) | gpt-6-luna (5), mai-code-2-flash (1, #207) | Müberra 5 | Web listesi, Python servisi, DTO'lar |
+| OpenAI Codex (Codex Desktop) | GPT-6 | Kerem 8 | E2E, CI, giriş sınırı, fixture ayrımı, README/AI kayıtları |
+| Gemini | Model sürümü yok | PR beyanında yok; kaynak Çağdaş'ın [15 Ekim günlük raporu](../ekip/raporlar/cagdas3307/2026-10-15.md) | İlk sunucu iskeleti ve SonarCloud kurulumu |
+| Obsidian | - | - | Doküman vault'u |
+| GitHub CLI (`gh`) | - | - | Repo, issue ve PR durumunu kontrol etme |
+| Web araması (Claude Code aracı) | - | - | Bir aracın gerçek olup olmadığını doğrulama (Graphify) |
+
+Nasıl sayıldı: `gh pr list --state merged --limit 500 --json number,author,body` ile 206 PR alındı; her PR'da "Araç ve model" (yoksa "Araç/model" ya da "- Araç:") satırı okundu ve araç/model adı arandı. Bir PR birden fazla model yazıyorsa her birine sayıldı. 14 PR'da beyan yok (#24, #26-#29, #31, #39, #50, #71, #75, #76, #95, #96, #208; hepsi Hüseyin Emre). #51'in satırı "Claude Code (OpenCode / kimi-k2.7-code)" diyor; model OpenCode'un olduğu için OpenCode'a sayıldı. Çağdaş #113'te VS Code Copilot'un otomatik tamamladığı satırları sildiğini yazıyor; araç satırında olmadığı için tabloya sayılmadı.
+
+Arayüz ("Geliştirme ortamı" alanından): Hüseyin Emre T3 Code; Yusuf, Murat ve Ertuğrul Claude masaüstü uygulaması; Çağdaş claude.ai ve VS Code; Müberra VS Code; Kerem Codex Desktop. Kerem #277 ve #288'de GitHub yazma işlemleri için Codex'in Computer Use özelliğini kullandığını yazıyor.
 
 ## Kurulu eklentiler
 
 | Eklenti | Sürüm | Ne içerir | Projede |
 | --- | --- | --- | --- |
-| `obsidian-skills` | 1.0.1 | 5 Obsidian Skill'i | `obsidian-cli`, `obsidian-bases` kullanıldı |
-| `superpowers` | 6.4.1 (6.3.0 eski kopya diskte) | 15 süreç Skill'i | `brainstorming` kullanıldı, `using-superpowers` otomatik |
-| `ponytail` | 4.8.4 | 6 sadelik Skill'i | Otomatik "full" modda etkin |
-| Ruflo (MCP sunucusu) | - | Çoklu ajan, bellek, komut aileleri | Projede kullanılmadı |
+| `gorev-kontrol` (proje skill'i) | Repoda, sürüm yok (`.claude/skills/gorev-kontrol/`) | `scripts/gorev-kontrol.sh` ile görev adımlarını denetler | PR beyanlarında en çok geçen skill; ayrıntı [katalogda](skill-katalogu.md) |
+| Obsidian skill'leri | Eklenti değil, ayrı skill olarak kurulu; sürüm doğrulanmadı | 5 Obsidian Skill'i | `obsidian-cli`, `obsidian-bases` kullanıldı |
+| `superpowers` | 7.0.2 (12 Aralık, lider makinesi; ilk kayıtta 6.4.1) | Süreç Skill'leri | `brainstorming`, `writing-plans`, `systematic-debugging`, `verification-before-completion`, `test-driven-development` kullanıldı; `using-superpowers` otomatik |
+| `ponytail` | 5.3.2 (12 Aralık, lider makinesi; ilk kayıtta 4.8.4) | Sadelik Skill'leri | Otomatik "full" modda etkin; #235 ve #237'de bilinçli kullanıldı |
+| Ruflo (MCP sunucusu) | - | Çoklu ajan, bellek, komut aileleri | Projede kullanılmadı; 12 Aralık'ta kurulu değil |
 
 ## Otomatik etkin olanlar
 
@@ -125,7 +132,7 @@ Not: Bu haftanın günlük raporlarında **skill adı** yazılmamış; tablo ara
 | Tarih | Skill / araç | Nerede | Neden | Sonuç | Sorun |
 | --- | --- | --- | --- | --- | --- |
 | 26 Kasım | Claude Code Opus 5.5; OpenCode GO DeepSeek V4.1 Flash; gorev-kontrol | Hüseyin Emre, [PR #251](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/251) | Teslim denetimini belgeleme | Bulgular issue'lara dağıtıldı, doküman düzeltmeleri hazırlandı | Canlıya seed yüklenip yüklenmediği doğrulanmadı |
-| 29 Kasım | Codex GPT-6; gorev-kontrol | Kerem, #210 ve #211 hazırlığı | Giriş sınırı ve paralel DB fixture çakışması | Sunucu 149 test geçti; fixture çakışması testle yakalandı | Kullanıcı Git Bash’te kancalarla gönderdi; 29 Kasım gönderimi başarılıydı; 6 Aralık güncellemesinde #258 onaylanıp main’e birleşti, #257 inceleme düzeltmesi bekliyor |
+| 29 Kasım | Codex GPT-6; gorev-kontrol | Kerem, #210 ve #211 hazırlığı | Giriş sınırı ve paralel DB fixture çakışması | Sunucu 149 test geçti; fixture çakışması testle yakalandı | Kullanıcı Git Bash’te kancalarla gönderdi; 29 Kasım gönderimi başarılıydı; 6 Aralık güncellemesinde #258 onaylanıp main’e birleşti; #257 9 Aralık’ta birleşti |
 | 25-26 Kasım | OpenCode GO, DeepSeek V4.1 Flash (T3 Code görev devri) | 5 PR incelemesi (#242, #244-247), 6 denetim (#249) | Olgu toplamayı paralel yürütmek; lider yalnızca doğrulasın ve karar versin | 11 ajan raporu geldi; önemli iddialar `gh` ve `git` ile doğrulandı | Ajanlar 3 yanlış bulgu getirdi (#200, #241, #207); doğrulama olmadan gönderilmedi |
 | 25 Kasım | agent-bridge `ask_opencode` | PR incelemesi | OpenCode'u Claude Code'dan çağırmak | Vazgeçildi | 5 dakikalık zaman aşımı, model 2 eşzamanlı istekle sınırlı |
 | 26 Kasım | `gorev-kontrol`, `superpowers:test-driven-development` | #248 | Kontrol betiğindeki iki hatayı önce testle göstermek | Kırmızı 16/2 → yeşil 18/0 | — |
@@ -138,15 +145,27 @@ Kimi K2.7 Code: Hüseyin Emre’nin [#72](https://github.com/HuseyinEmreTech/kam
 | --- | --- | --- | --- | --- | --- |
 | 30 Kasım | Codex GPT-6; gorev-kontrol | Kerem, #204–#206, #257/#258 | Eski inceleme düzeltmeleri ve gerçek HTTP doğrulaması | Ayrı #216+#252+#257 ağacında 8/8; #204 Actions’ta 7/8 | Main kabulü tamamlanmadı; import os yığın hatası 10454fa ile düzeltildi. |
 | 4 Aralık | Claude Code, Opus 5.5 ve Sonnet 5.5; skill yok | Yusuf, [#272](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/272) | Cihaz turu 1 | Beyana göre 10 geçti, 2 kaldı; #268–#271 açıldı | İlk yanlış sürüm turu reddedildi. Sunucu olmadan demo veriyle denendi; gerçek E2E kabulü değildir. |
-| 6 Aralık | Codex GPT-6; gorev-kontrol | Kerem, #226 ve #205 düzeltmesi | README/AI kayıtlarını gerçek PR kanıtlarına bağlamak; mobil demo notlarını uygulamak | Belge revizyonu hazırlandı; gönderim ve uzak CI ilgili PR’da izlenecek | Aktif inceleme süreleri kaydedilmemiş; sayı uydurulmadı. Ajanın Bash süreci erişim hatası verdi; kancalar kullanıcı betiğinde çalıştırılacak. |
+| 6 Aralık | Codex GPT-6; gorev-kontrol | Kerem, #226 ve #205 düzeltmesi | README/AI kayıtlarını gerçek PR kanıtlarına bağlamak; mobil demo notlarını uygulamak | Belge revizyonu hazırlandı; #273 olarak 9 Aralık’ta birleşti | Aktif inceleme süreleri kaydedilmemiş; sayı uydurulmadı. Ajanın Bash süreci erişim hatası verdi; kancalar kullanıcı betiğinde çalıştırılacak. |
+
+### Hafta 13 (7–13 Aralık 2026)
+
+12 Aralık'a kadar bu hafta birleşen PR'ların beyanından; önceki haftalarda yazılan PR'lar (#204-#206, #207, #257, #258, #272, #273) tekrar yazılmadı.
+
+| Tarih (birleşme) | Skill / araç | Nerede | Neden | Sonuç | Sorun / sınır |
+| --- | --- | --- | --- | --- | --- |
+| 9-11 Aralık | Claude Code, Opus 5.5 (T3 Code); `gorev-kontrol`; #274-#276 ve #281'de OpenCode GO, DeepSeek V4.1 Flash alt ajanı | Hüseyin Emre: #274-#276, #280, #281, #296, #302, #303, #306, #308, #309, #311 | Haftalık ve Sonar kayıtları, katkı raporu iskeleti, ADR/doküman kontrolleri (#300), canlı compose (#295) ve fotoğraf (#304) düzeltmeleri, mobil `API_URL` (#170) | Birleşti | #303 ve #308'de kodu alt ajan yazdı, lider doğruladı (beyana göre) |
+| 9 Aralık | Claude Code, Sonnet 5.5; `gorev-kontrol` | Ertuğrul: #266, #279 | ADR-08 (#229) ve SELinux'lu Podman bind mount düzeltmesi (#167) | Birleşti | Ertuğrul'un aynı haftadaki diğer PR'larında skill yok |
+| 11 Aralık | Codex GPT-6; `gorev-kontrol`, Computer Use | Kerem: #277, #288 | Güvenlik sınırları (#232) ve seed açılış geçmişi (#233); Computer Use GitHub yazma işlemleri için | Birleşti | — |
+| 11 Aralık | Claude Code, Opus 5.5; skill yok | Murat: #194, #247 | Web istemcisini gerçek sunucuya bağlama (#176), README mimari ve çalıştırma (#227) | Birleşti | `gorev-kontrol` skill'i yerine `scripts/gorev-kontrol.sh` doğrudan çalıştırıldı |
+| 9-12 Aralık | Skill yok | Çağdaş (Claude Code, Opus 5.5), Yusuf (Claude Code, Opus/Sonnet 5.5), Müberra (Copilot SDK, gpt-6-luna), Ertuğrul'un diğer PR'ları (Sonnet 5.5) | — | Birleşti | — |
 
 ## Planlanan
 
 | Öğe | Amaç | Ne zaman | Durum |
 | --- | --- | --- | --- |
-| Proje standartları Skill'i | Git akışı, isimlendirme, doküman biçimi, test ve SonarQube kurallarını ajana vermek | Kod reposu açılınca; `writing-skills` ile yazılıp test edilecek | Planlandı |
+| Proje standartları Skill'i | Git akışı, isimlendirme, doküman biçimi, test ve SonarQube kurallarını ajana vermek | Kod reposu açılınca; `writing-skills` ile yazılıp test edilecek | Yapıldı: `gorev-kontrol` (#234, PR #235). PR #235 beyanında skill olarak `writing-plans` ve `ponytail` yazıyor, `writing-skills` yok; betiğin kendi testleri `scripts/gorev-kontrol-test.sh` |
 | Kod inceleme ajanı | PR'ı proje standartlarına göre denetlemek | Skill'den sonra | Kullanıldı (2026-10-24, `github-code-review` ile #97-#99 denetimi) |
-| TDD, doğrulama ve inceleme Skill'leri | Kodlama aşamasında disiplin | İlk kod PR'ı | Test önce pratikte kullanıldı (raporlar); skill adı kaydedilmedi |
+| TDD, doğrulama ve inceleme Skill'leri | Kodlama aşamasında disiplin | İlk kod PR'ı | Test önce pratikte kullanıldı (raporlar). Skill adıyla beyan: `verification-before-completion` #108, #109; `superpowers:test-driven-development` #248 |
 
 ## Değerlendirilen araçlar
 
@@ -159,7 +178,7 @@ Kimi K2.7 Code: Hüseyin Emre’nin [#72](https://github.com/HuseyinEmreTech/kam
 | Neden şimdi değil | Proje henüz doküman aşamasında; graf için yeterli kod yok. Yapılandırılmış dokümanlar zaten iyi bir bağlam sağlıyor |
 | Dikkat | Araç bir Skill ve kanca (PreToolUse hook) ekliyor; kaynağının güvenilirliği ve güncelliği kurulmadan önce kontrol edilmeli. Tanıtım yazılarındaki token tasarrufu iddiaları doğrulanmadı |
 | Karar | Kod oluştuktan sonra ayrı bir feature branch'inde denenecek; token kullanımı ölçülüp bu dosyaya yazılacak. Benimsenirse ADR yazılır |
-| Durum | Değerlendiriliyor, kurulmadı |
+| Durum | Lider makinesinde skill olarak kurulu (12 Aralık kontrolü); hiçbir birleşmiş PR beyanında kullanımı yok, repoda `graphify-out/` yok. Kullanılmadı sayılır |
 
 ## Yeni hafta ekleme şablonu
 
