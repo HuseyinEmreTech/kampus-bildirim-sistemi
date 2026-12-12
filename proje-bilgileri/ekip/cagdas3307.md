@@ -1,7 +1,7 @@
 ---
 title: Çağdaş Kemal Ağca - Kişisel Plan
 durum: Taslak
-son-guncelleme: 2026-12-12
+son-guncelleme: 2026-12-13
 ---
 
 # Çağdaş Kemal Ağca (@Cagdas3307) - Kişisel Plan
@@ -135,3 +135,4 @@ son-guncelleme: 2026-12-12
 - [2026-12-06](raporlar/cagdas3307/2026-12-06.md): 6 Aralık inceleme düzeltmeleri: 404 testleri, `openapi.yaml` sayıları, CI cümlesi ve web test sayısı (#252, #253, #255, #267)
 - [2026-12-10](raporlar/cagdas3307/2026-12-10.md): C# istatistik servisi `compose.prod.yaml`'a eklendi, canlı compose ile 200/403 denendi; oluşturma ve çözme uçlarında S3776 sadeleştirmesi; web'de görevli üstlen ve çöz (#168, #182, #177)
 - [2026-12-12](raporlar/cagdas3307/2026-12-12.md): 11 Aralık incelemesinin düzeltmeleri: C# servisi veritabanı ağına bağlandı, imaja sağlık denetimi, katkı raporu tarihleri (#168, #224)
+- [2026-12-13](raporlar/cagdas3307/2026-12-13.md): 12 Aralık incelemesinin düzeltmeleri: dokümanlarda `:z` ve `Result`'ın yeri, katkı raporunda güncel sayılar (#297, #224)
