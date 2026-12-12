@@ -67,7 +67,7 @@ void main() {
     expect(find.text(_recoveredMessage), findsNothing);
   });
 
-  testWidgets('lostPhoto_returnsToSameSession', (tester) async {
+  testWidgets('lostPhoto_stillReturnsToSameSession', (tester) async {
     // Arrange: öğrenci girişteyken kaybolan fotoğraf bekliyor.
     final picker = _PendingPhotoPicker();
     await tester.pumpWidget(
