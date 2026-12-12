@@ -136,3 +136,10 @@ test('api_usesSameOriginWhenBaseUrlEmpty', async () => {
 test('yerel geliştirmede (localhost:8000) istek 8080 portundaki sunucuya gider', () => {
   assertEqual(config.apiBaseUrlFor({ hostname: 'localhost', port: '8000' }), 'http://localhost:8080');
 });
+
+// #253 incelemesi: kategori çıktısı da sınansın (önceki testte kategori boştu).
+test('kategori filtresi sorgu dizgesine yazılır', async () => {
+  const { api, fetchFn } = setup([{ status: 200, body: { items: [], page: 1, pageSize: 20, total: 0 } }]);
+  await api.listReports({ status: '', category: 'Temizlik', buildingId: '', page: 1, pageSize: 20 });
+  assertEqual(fetchFn.calls[0].url, `${BASE}/api/reports?category=Temizlik&page=1&pageSize=20`);
+});
