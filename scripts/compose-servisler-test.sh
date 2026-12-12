@@ -37,6 +37,10 @@ profilli="$(yapilandirma --profile servisler)"
 blok() { printf '%s\n' "$1" | sed -n "/^  $2:\$/,/^  [a-z-]*:\$/p"; }
 istatistik="$(blok "$profilli" rapor-istatistik)"
 sunucu="$(blok "$profilli" server)"
+veritabani="$(blok "$profilli" db)"
+
+# Bir servis bloğunun bağlandığı ağ adları (her satırda bir ad).
+aglar() { printf '%s\n' "$1" | sed -n '/^    networks:$/,/^    [a-z_]*:/p' | sed -n 's/^      \([a-z_-]*\):.*/\1/p'; }
 
 servis_profille_aciliyor() { [ -n "$istatistik" ]; }
 servis_profilsiz_acilmiyor() { [ -z "$(blok "$profilsiz" rapor-istatistik)" ]; }
@@ -49,6 +53,11 @@ kisitli_hesapla_baglaniyor() {
 ayni_erisim_sirri() {
   printf '%s\n' "$istatistik" | grep -Eq 'JWT_ACCESS_SECRET: *"?sinama-erisim-sirri-en-az-otuz-iki-karakter'
 }
+veritabaniyla_ayni_agda() {
+  local ortak
+  ortak="$(comm -12 <(aglar "$istatistik" | sort) <(aglar "$veritabani" | sort))"
+  [ -n "$ortak" ]
+}
 portu_yerel() {
   printf '%s\n' "$istatistik" | grep -Eq 'host_ip: *(127\.0\.0\.1|"127\.0\.0\.1")'
 }
@@ -58,6 +67,7 @@ kontrol "--profile servisler ile servis açılıyor" servis_profille_aciliyor
 kontrol "Profil verilmeden servis açılmıyor (çekirdek tek başına çalışır)" servis_profilsiz_acilmiyor
 kontrol "Sunucu servise bağlı değil (servis kapalıyken çekirdek etkilenmez)" sunucu_servise_bagli_degil
 kontrol "Veritabanına yönetici değil kısıtlı uygulama hesabıyla bağlanıyor" kisitli_hesapla_baglaniyor
+kontrol "Veritabanıyla aynı ağda (db:5432 çözülebiliyor)" veritabaniyla_ayni_agda
 kontrol "Çekirdekle aynı erişim belirteci sırrını kullanıyor" ayni_erisim_sirri
 kontrol "Port varsayılan olarak yalnızca 127.0.0.1'e açık" portu_yerel
 
