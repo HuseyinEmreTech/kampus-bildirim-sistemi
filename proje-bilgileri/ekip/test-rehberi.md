@@ -1,14 +1,14 @@
 ---
 title: E2E Test ve Demo Rehberi
 durum: Güncel
-son-guncelleme: 2026-12-06
+son-guncelleme: 2026-12-12
 ---
 
 # E2E Test ve Demo Rehberi
 
 ← [İndeks](../00-index.md)
 
-Gerçek sunucuya HTTP isteği atan E2E testleri ve yerel demo kurulumu. Testler yalnızca sahte veri içeren, bu iş için ayrılmış veritabanında çalıştırılır.
+Gerçek sunucuya HTTP isteği atan E2E testleri ve yerel demo kurulumu. Testler yalnızca sahte veri içeren, bu iş için ayrılmış veritabanında çalıştırılır. Diğer test takımları (Dart, Flutter, Python servis, C#, web) ve CI işleri: [geliştirme süreci](../08-development-process.md#test).
 
 ## 1. Gereksinimler
 
@@ -26,7 +26,7 @@ source .venv/Scripts/activate
 python -m pip install pytest==9.2.0 requests==2.34.2
 ```
 
-Linux'ta etkinleştirme yolu `.venv/bin/activate` olur. `pytest` yerine `python -m pytest` kullanılır. [PR #204](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/204) aynı sürümleri `test/e2e/requirements.txt` üzerinden CI'da kurar.
+Linux'ta etkinleştirme yolu `.venv/bin/activate` olur. `pytest` yerine `python -m pytest` kullanılır. Aynı sürümler `test/e2e/requirements.txt` içindedir; CI bu dosyayla kurar (`python -m pip install -r test/e2e/requirements.txt`).
 
 ## 3. Sunucu ve demo verisi
 
@@ -37,7 +37,7 @@ Git Bash'te, temiz demo kurulumu için:
 ```bash
 cp .env.example .env
 # .env içinde POSTGRES_DB=campus ve POSTGRES_USER=campus kullan.
-# POSTGRES_PASSWORD, APP_DB_PASSWORD ve iki farklı JWT sırrını doldur.
+# POSTGRES_PASSWORD, APP_DB_PASSWORD ve iki farklı JWT sırrını (en az 32 karakter) doldur.
 SUNUCU_ADRESI=127.0.0.1 docker compose -p campus-demo -f compose.prod.yaml up -d --build
 docker compose -p campus-demo -f compose.prod.yaml exec -T db \
   psql -U campus -d campus -v ON_ERROR_STOP=1 < db/seed/001_ornek.sql
@@ -57,22 +57,23 @@ Sahte hesaplar: `ayse@ornek.edu`, `mehmet@ornek.edu` (Student), `zeynep@ornek.ed
 E2E_BASE_URL=http://127.0.0.1:8080 python -m pytest test/e2e -v
 ```
 
-Testler yeni bildirimler ekler. Sunucu dakikada varsayılan beş giriş kabul eder. Oturumlar test süresince hesap başına saklanır; yerelde art arda koşular arasında bir dakika bekle veya yalnızca test sunucusunu yeniden başlat. [#210](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/210) ayarı bulunan sunucuda yalnızca `dart run` ile doğrudan açılan test sunucusuna `LOGIN_RATE_LIMIT_PER_MINUTE=100` verilebilir; compose bu değişkeni aktarmıyor; canlı varsayılanı değiştirilmez.
+Testler yeni bildirimler ekler. Sunucu dakikada varsayılan beş giriş kabul eder. Oturumlar test süresince hesap başına saklanır; yerelde art arda koşular arasında bir dakika bekle veya yalnızca test sunucusunu yeniden başlat. Yalnızca `dart run` ile doğrudan açılan test sunucusuna `LOGIN_RATE_LIMIT_PER_MINUTE=100` verilebilir ([#210](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/210)); `compose.prod.yaml` bu değişkeni sunucuya aktarmaz, canlı varsayılanı 5 kalır.
 
 ## 5. Beklenen sonuç
 
-Sekiz test çalışır. Sunucu kapalıysa yerel koşu gerekçesiyle atlanır. Kabul doğrulamasında sekiz test de `PASSED` olmalı, atlanan veya beklenen başarısız test bulunmamalı.
+`test/e2e/test_bildirim_akisi.py` içinde dokuz test çalışır. Sunucu kapalıysa yerel koşu gerekçesiyle atlanır. Kabul doğrulamasında dokuz test de `PASSED` olmalı, atlanan veya beklenen başarısız test bulunmamalı.
 
 - Yanlış parola ve girişsiz istek reddedilir; öğrenci görevli listesini göremez.
 - Öğrenci bildirim açar, tek görevli üstlenir; başka görevli çözemez. Üstlenen görevli sonuç fotoğrafıyla çözer ve öğrenciye bildirim gider.
-- Detay ucu önce sahibine `200`, sonra diğer öğrenciye JSON `404 NOT_FOUND` döner. Önce sahibin `200` alması şarttır; eksik route'un `404` üretmesi kabul kanıtı değildir. Bu test [#159](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/159), [PR #216](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/216) detay ucunu gerektirir.
+- Detay ucu önce sahibine `200`, sonra diğer öğrenciye JSON `404 NOT_FOUND` döner. Önce sahibin `200` alması şarttır; eksik route'un `404` üretmesi kabul kanıtı değildir ([#159](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/159)).
+- Öğrenci kendi bildiriminin fotoğrafını detaydaki `photoUrl` ile `GET /files/...` üzerinden alır: `200`, `image/png` ([#304](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/304)).
 - İkinci çözme `409` döner; sonuç fotoğrafı olmayan çözüm ve 5 MB üstü bildirim fotoğrafı reddedilir. Hatalarda `code` ve `details` sınanır.
 
 ## 6. GitHub Actions
 
-[PR #204](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/204) içindeki `E2E (PostgreSQL 16)` işi geçici PostgreSQL'e migration'ları sırayla uygular, sahte seed'i yükler, gerçek veritabanı testlerini çalıştırır, Dockerfile'dan sunucuyu kurar ve `/health` hazır olunca HTTP testlerini çalıştırır.
+`.github/workflows/ci.yml` içindeki `E2E (PostgreSQL 16)` işi geçici PostgreSQL'e migration'ları sırayla uygular, sahte seed'i yükler, gerçek veritabanı testlerini çalıştırır, Dockerfile'dan sunucuyu kurar ve `/health` hazır olunca HTTP testlerini çalıştırır.
 
-`E2E_ZORUNLU=1` ile kapalı sunucu atlanmak yerine hata verir. CI önce kapalı portta çıkış kodu `1` ve adresli hata mesajını birlikte doğrular. E2E işi test sunucusuna `LOGIN_RATE_LIMIT_PER_MINUTE=100` aktarır. PR bağımlılıkları birleşmeden bu işin başarılı çalıştığı varsayılmaz; güncel kanıt PR'ın Actions kaydıdır.
+`E2E_ZORUNLU=1` ile kapalı sunucu atlanmak yerine hata verir. CI önce kapalı portta çıkış kodu `1` ve adresli hata mesajını birlikte doğrular. E2E işi test sunucusuna `LOGIN_RATE_LIMIT_PER_MINUTE=100` aktarır. İş her PR'da ve `main`'e push'ta çalışır, ama `main` korumasında zorunlu kontrol değildir; güncel kanıt PR'ın Actions kaydıdır. Aynı dosyadaki `PostgreSQL ve HTTP güvenlik` işi ayrıca sunucuyu `dart run` ile açıp `test/security/check_http.py` ile güvenlik başlıklarını, CORS'u ve çıkışı sınar.
 
 ## 7. Sık hatalar
 
