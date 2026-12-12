@@ -55,7 +55,7 @@ Repo kökünden:
 docker compose -f compose.prod.yaml --profile servisler up -d --build
 ```
 
-Port yalnızca bu bilgisayara açılır: `http://127.0.0.1:8090` (değiştirmek için `.env`'de `ISTATISTIK_PORT`). Ayarları denetleyen test: `bash scripts/compose-servisler-test.sh`.
+Port yalnızca bu bilgisayara açılır: `http://127.0.0.1:8090` (değiştirmek için `.env`'de `ISTATISTIK_PORT`). Servis veritabanına `database` iç ağından ulaşır (`db` yalnız o ağda). İmajın `HEALTHCHECK`'i aynı ikiliyi `--healthcheck` ile çalıştırıp `/health`'i sorar; durum `docker ps`'te `(healthy)` olarak görünür. Ayarları denetleyen test: `bash scripts/compose-servisler-test.sh`.
 
 ### Elle doğrulama (200 ve 403)
 

@@ -116,6 +116,10 @@ services:
     build:
       context: ./services/rapor-istatistik
     restart: unless-stopped
+    networks:
+      # default: portun bu bilgisayara açılması için; database: db yalnız bu iç ağda (#290).
+      - default
+      - database
     depends_on:
       db:
         condition: service_healthy
