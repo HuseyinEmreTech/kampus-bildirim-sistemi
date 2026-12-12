@@ -1,7 +1,7 @@
 ---
 title: API Tasarımı
 durum: Taslak
-son-guncelleme: 2026-12-11
+son-guncelleme: 2026-12-12
 ---
 
 # API Tasarımı
@@ -32,6 +32,8 @@ Makinenin okuyabileceği tanım: `packages/server/openapi.yaml` (OpenAPI 3). Gö
 | `/api/buildings/{id}` | GET | Giriş yapmış herkes | Tek binanın adı ve koordinatı |
 | `/files/{id}/{name}` | GET | İlgili öğrenci veya görevli | Bildirimin fotoğrafı (`photoUrl`, `resolutionPhotoUrl`); yetkisizse `404` (aşağıda "Fotoğraf sunumu") |
 | `/health` | GET | Herkes | Sağlık kontrolü |
+
+**Aynı köken (#221).** Canlıda Caddy web istemcisini ve API'yi aynı adresten sunar, bu yüzden CORS gerekmez ve `CORS_ORIGINS` boş bırakılır. Yerel geliştirmede web ayrı portta (`localhost:8000`) açıldığı için sunucu yalnız bu listedeki adreslere CORS başlığı verir (`cors_preflight_returnsAllowHeaders`).
 
 ## Parametreler
 

@@ -23,11 +23,35 @@
 		-X-Powered-By
 	}
 
+	# Web ve API aynı adresten sunulur (#221): tarayıcıda CORS ve karışık içerik sorunu olmaz.
 	handle /api/reports/export* {
 		reverse_proxy python-report-service:8001
 	}
 
-	handle {
+	# C# istatistik servisi "servisler" profiliyle açılır; kapalıysa yalnız bu yol 502 döner.
+	handle /api/stats/* {
+		reverse_proxy rapor-istatistik:8080
+	}
+
+	handle /api/* {
 		reverse_proxy server:8080
+	}
+
+	# Fotoğraflar (yetki sunucuda denetlenir) ve sağlık ucu da sunucudadır.
+	handle /files/* {
+		reverse_proxy server:8080
+	}
+
+	handle /health {
+		reverse_proxy server:8080
+	}
+
+	# Kalan her şey web istemcisidir; testler ve doküman dışarı açılmaz.
+	handle {
+		root * /srv/web
+		@gizli path /tests /tests/* /README.md
+		respond @gizli 404
+		header X-Frame-Options "DENY"
+		file_server
 	}
 }
