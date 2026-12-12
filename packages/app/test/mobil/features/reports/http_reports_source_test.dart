@@ -153,4 +153,17 @@ void main() {
       'assignee': 'me',
     });
   });
+
+  test('fetchPage_addsAuthorizationHeaderToPhotos', () async {
+    // Arrange
+    final fake = apiWith(() => json(page([summary()]), 200));
+
+    // Act
+    final result = await HttpReportsSource(fake.api)
+        .fetchPage(offset: 0, limit: 20);
+
+    // Assert: küçük resim `/files/...` Bearer istediğinden başlık da gelir.
+    final items = (result as ReportsPageLoaded).items;
+    expect(items.single.imageHeaders, {'Authorization': 'Bearer belirtec'});
+  });
 }

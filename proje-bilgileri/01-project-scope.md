@@ -18,10 +18,10 @@ Bu doküman projenin **neden** var olduğunu, **kimin için** yapıldığını, 
 | --- | --- |
 | İsim | Campus Report |
 | Tür | Ders projesi (Yapay Zeka Destekli Yazılım Geliştirme) |
-| İstemci | Flutter (Dart) |
-| Sunucu | Dart (Shelf) ve PostgreSQL, öneri: [ADR-01](adr/01-dart-backend-postgresql.md) |
+| İstemci | Android için Flutter (Dart); web için HTML/JS |
+| Sunucu | Dart (Shelf) ve PostgreSQL, kabul: [ADR-01](adr/01-dart-backend-postgresql.md) |
 | Geliştirme yaklaşımı | Feature branch ile küçük iterasyonlar, spec önce ([süreç](08-development-process.md)) |
-| Durum | Onaylandı; hoca altı kişilik ekip dağıttı, Murat Yaman sonradan katıldı (7 kişi) |
+| Durum | Onaylandı; güncel üyeler ve roller [ekip tablosunda](10-ekip-ve-yol-haritasi.md#1-ekip) |
 
 ## 2. Problem
 
@@ -108,7 +108,7 @@ Ayrıntı: [Domain tasarımı](03-domain-design.md), [Kullanıcı hikayeleri](04
 | --- | --- |
 | Push bildirimi | Uygulama içi bildirim yeterli; ek altyapı gerektirir |
 | Puan, yorum, yeniden açma | Ana akışı büyütür; sonraki sürüm |
-| Kayıt ol ekranı | Hesaplar örnek veriden (seed) yüklenir |
+| Kayıt ol ekranı | Kayıt ekranı yok; yerelde seed, canlıda [hesap betiği](../db/hesap/hesap-ekle.sql) kullanılır ([ADR-06](adr/06-demo-ve-canli-ortam.md)) |
 | Yönetici paneli, otomatik atama | Ölçek küçük |
 | Harita ısı görünümü | Sunum için gerekli değil |
 | Yapay zeka ile kategori önerisi | Yapay zeka geliştirme aracı olarak kullanılır, ürün özelliği olarak değil |
@@ -121,7 +121,7 @@ Bu bölüm yapay zeka araçlarına her oturumda verilir; gereksiz karmaşıklı�
 - **Amaç:** ders projesi; canlı demo ve sunum için.
 - **Ölçek:** tek kampüs, en fazla birkaç yüz kullanıcı, aynı anda birkaç kullanıcı.
 - **Kullanım yeri:** üretim sistemi değil.
-- **Takım ve süre:** 6 kişi ([ekip](10-ekip-ve-yol-haritasi.md#1-ekip)); 15 ders haftası, geliştirme 4-12. haftalar.
+- **Takım ve süre:** Üyeler ve sayı [ekip tablosunda](10-ekip-ve-yol-haritasi.md#1-ekip); dönem 15 ders haftası. Özellikler 6 Aralık’ta donduruldu; teslim öncesi yalnız fix, test ve docs işleri sürer.
 - **Mimari sınır:** tek dağıtılabilir sunucu, katmanlı mimari, tek veritabanı. Mikroservis, mesaj kuyruğu ve önbellek yoktur.
 
 Bilinçli sadeleştirmeler:
@@ -136,7 +136,7 @@ Bilinçli sadeleştirmeler:
 ## 8. Varsayımlar
 
 - Kullanıcılar kampüs içindeyken bildirim açar; konum izni verilir.
-- Hesaplar önceden tanımlıdır (öğrenci ve görevli örnek veriden yüklenir).
+- Hesaplar önceden tanımlıdır. Yerel test/demo seed kullanır; canlı hesaplar [hesap betiğiyle](../db/hesap/hesap-ekle.sql) açılır, demo seed canlıya yüklenmez.
 - Tek bir kampüs sınırı yapılandırma dosyasında dikdörtgen olarak tanımlanır.
 - Fotoğraflar sunucu diskinde saklanır (ilk sürüm).
 
@@ -154,16 +154,18 @@ Bilinçli sadeleştirmeler:
 
 | Ders kriteri | Projede karşılığı |
 | --- | --- |
-| Takım (ders kuralı 1-4; hoca bu takımı 6 kişi olarak dağıttı) | Bkz. [kapsam](#7-ölçek-ve-kısıtlar-proje-bağlamı) |
+| Takım ve katkı dengesi | Hoca tarafından oluşturulan ekibin güncel listesi [ekip tablosunda](10-ekip-ve-yol-haritasi.md#1-ekip); katkı PR geçmişi ve kişisel raporlarla izlenir |
 | En az bir yapay zeka dil modeli aracı | Claude Code, [kayıtlar](kayitlar/skill-ve-arac-kullanimi.md) |
 | Clean Code, SOLID, mimari uyum, okunabilirlik, test edilebilirlik | [Mimari](02-architecture-overview.md), [süreç](08-development-process.md), [SonarQube puanları](kayitlar/sonarqube-puanlari.md) |
 | Dokümantasyon (mimari, AI araçları, zorluklar ve çözümler) | Bu vault, [README](../README.md), [hata kayıtları](kayitlar/hata-kayitlari.md) |
 | En az bir veritabanı | PostgreSQL |
-| En az iki sunum (10 dakikayı geçmeyecek) | Sunum planı: prototip ve kalite/dokümantasyon |
-| Teslim: dönemin son dersi | [Haftalık ilerleme](haftalik/00-haftalik-index.md) |
+| Sunum | Yazılı ölçütte en fazla 25 dakika; ikinci sunum tarihi/biçimi doğrulanmadı ([teslim planı](planlar/2026-11-24-teslim-plani.md)) |
+| Son teslim: 23 Aralık 2026 00:00 | Teslim adayı 20 Aralık; GitHub adresi 22 Aralık’ta paylaşılır ([teslim planı](planlar/2026-11-24-teslim-plani.md)) |
 | GitHub geçmişi | Feature branch, PR, her üyenin haftalık katkısı ([ekip ve yol haritası](10-ekip-ve-yol-haritasi.md)) |
 
 ## 11. Yol haritası
+
+Aşağıdaki tablo ilk planın tarihsel kaydıdır; tamamlanma durumu değildir. Güncel hedefler [ekip takviminde](10-ekip-ve-yol-haritasi.md#2-takvim) ve [11 Aralık teslim takviminde](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/236#issuecomment-7633807257) izlenir.
 
 | Hafta | Hedef |
 | --- | --- |
@@ -172,4 +174,4 @@ Bilinçli sadeleştirmeler:
 | 6-7 | Infrastructure (PostgreSQL), API, entegrasyon testi |
 | 8+ | Flutter ekranları, SonarQube ve kalite, ADR'lar, canlıya alma, sunum |
 
-Takvim dönem süresi netleşince güncellenir; gerçek ilerleme [haftalık kayıtlarda](haftalik/00-haftalik-index.md) tutulur.
+Gerçek ilerleme [haftalık kayıtlarda](haftalik/00-haftalik-index.md) tutulur.
