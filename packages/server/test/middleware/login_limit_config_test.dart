@@ -2,16 +2,26 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:campus_server/src/config/port_config.dart';
 import 'package:campus_server/src/middleware/rate_limit_middleware.dart';
 import 'package:test/test.dart';
 
-const _startupTimeout = Duration(seconds: 15);
+// Soğuk derleme ve paralel paket koşusunda da gerçek hazır olma satırını bekle.
+const _startupTimeout = Duration(seconds: 45);
+const _processTestTimeout = Timeout(Duration(minutes: 2));
 
 int? _listeningPortFromLogLine(String line) {
-  final message = (jsonDecode(line) as Map<String, dynamic>)['message'];
+  final Object? decoded;
+  try {
+    decoded = jsonDecode(line);
+  } on FormatException {
+    return null;
+  }
+  if (decoded is! Map<String, dynamic>) return null;
+  final message = decoded['message'];
   if (message is! String) return null;
   final match = RegExp(r'^Server listening on port (\d+)$').firstMatch(message);
-  return match == null ? null : int.parse(match.group(1)!);
+  return match == null ? null : int.tryParse(match.group(1)!);
 }
 
 Future<Process> _startServer(Map<String, String> config) async {
@@ -123,15 +133,15 @@ void main() {
       expect(error.osError?.errorCode, isIn([48, 98, 10048]));
     }
     await _expectLoginLimit({'LOGIN_RATE_LIMIT_PER_MINUTE': '2'}, 2);
-  });
+  }, timeout: _processTestTimeout);
 
   test('loginLimit_readsFromEnv', () async {
     await _expectLoginLimit({'LOGIN_RATE_LIMIT_PER_MINUTE': '2'}, 2);
-  });
+  }, timeout: _processTestTimeout);
 
   test('loginLimit_defaultsTo5', () async {
     await _expectLoginLimit({}, 5);
-  });
+  }, timeout: _processTestTimeout);
 
   test('loginLimit_rejectsInvalidValue', () {
     for (final value in ['', '0', '-1', '1.5', 'abc']) {
@@ -145,17 +155,31 @@ void main() {
     }
   });
 
-  test('serverPort_rejectsInvalidValue', () async {
-    for (final value in ['', '-1', '65536', '1.5', 'abc']) {
-      final server = await _startServer({'PORT': value});
-      final output = server.stdout.drain<void>();
-      final errors = server.stderr.drain<void>();
-      expect(
-        await server.exitCode.timeout(_startupTimeout),
-        1,
-        reason: 'Geçersiz PORT: $value',
-      );
-      await Future.wait([output, errors]);
+  test('serverPort_acceptsDefaultAndValidValues', () {
+    expect(serverPortFromEnvironment({}), defaultServerPort);
+    for (final port in [0, 1, 8081, maxServerPort]) {
+      expect(serverPortFromEnvironment({'PORT': '$port'}), port);
     }
   });
+
+  test('serverPort_rejectsInvalidValue', () {
+    for (final value in ['', '-1', '65536', '1.5', 'abc']) {
+      expect(
+        serverPortFromEnvironment({'PORT': value}),
+        isNull,
+        reason: 'Geçersiz PORT: $value',
+      );
+    }
+  });
+
+  test('serverPort_invalidConfigStopsBeforeListening', () async {
+    final server = await _startServer({'PORT': '-1'});
+    final output = server.stdout.transform(utf8.decoder).join();
+    final errors = server.stderr.drain<void>();
+    expect(await server.exitCode.timeout(_startupTimeout), 1);
+    final log = await output;
+    expect(log, contains('PORT 0-$maxServerPort arasında tam sayı olmalı.'));
+    expect(log, isNot(contains('Server listening on port')));
+    await errors;
+  }, timeout: _processTestTimeout);
 }
