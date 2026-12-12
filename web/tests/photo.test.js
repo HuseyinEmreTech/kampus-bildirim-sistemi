@@ -45,7 +45,8 @@ test('photoRevokesObjectUrl', async () => {
     const url = img.src;
     assertEqual(revoked, []);
     window.dispatchEvent(new Event('pagehide'));
-    assertEqual(revoked, [url]);
+    // Aynı sayfada önceki testlerin fotoğrafları da bırakılır; bu testinki aranır.
+    assertTrue(revoked.includes(url), `bırakılmadı: ${url}`);
   } finally {
     URL.revokeObjectURL = revoke;
   }
