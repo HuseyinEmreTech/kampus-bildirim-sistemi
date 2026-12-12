@@ -1,4 +1,5 @@
 import { createApiClient } from '../js/api.js';
+import * as config from '../js/config.js';
 import { createTokenStore } from '../js/token-store.js';
 import { test, assertEqual, assertTrue, fakeFetch, memoryStorage } from './harness.js';
 
@@ -121,4 +122,17 @@ test('bildirim listesi filtreleri sorgu dizgesine çevrilir', async () => {
   const { api, fetchFn } = setup([{ status: 200, body: { items: [], page: 2, pageSize: 20, total: 0 } }]);
   await api.listReports({ status: 'Yeni', category: '', buildingId: 'b1', page: 2, pageSize: 20 });
   assertEqual(fetchFn.calls[0].url, `${BASE}/api/reports?status=Yeni&buildingId=b1&page=2&pageSize=20`);
+});
+
+test('api_usesSameOriginWhenBaseUrlEmpty', async () => {
+  const baseUrl = config.apiBaseUrlFor({ hostname: 'kampus.example', port: '' });
+  assertEqual(baseUrl, '');
+  const fetchFn = fakeFetch([{ status: 200, body: SESSION }]);
+  const api = createApiClient({ baseUrl, store: createTokenStore(memoryStorage()), fetchFn });
+  await api.login('ayse@ornek.edu', 'parola-1234');
+  assertEqual(fetchFn.calls[0].url, '/api/auth/login');
+});
+
+test('yerel geliştirmede (localhost:8000) istek 8080 portundaki sunucuya gider', () => {
+  assertEqual(config.apiBaseUrlFor({ hostname: 'localhost', port: '8000' }), 'http://localhost:8080');
 });
