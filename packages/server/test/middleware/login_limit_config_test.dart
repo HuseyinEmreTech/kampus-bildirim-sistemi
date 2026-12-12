@@ -92,6 +92,25 @@ Future<void> _expectLoginLimit(Map<String, String> config, int limit) async {
 }
 
 void main() {
+  test('listeningPort_ignoresNonReadinessLines', () {
+    for (final line in [
+      'Resolving dependencies...',
+      '',
+      'null',
+      '[]',
+      '42',
+      '"a JSON string"',
+      '{"message": 42}',
+      '{"message": "Another startup message"}',
+    ]) {
+      expect(_listeningPortFromLogLine(line), isNull, reason: line);
+    }
+    expect(
+      _listeningPortFromLogLine('{"message":"Server listening on port 12345"}'),
+      12345,
+    );
+  });
+
   test('loginLimit_worksWithDefaultPortOccupied', () async {
     try {
       final occupied = await ServerSocket.bind(
