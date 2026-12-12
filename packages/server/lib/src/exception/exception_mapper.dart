@@ -44,6 +44,11 @@ Response appErrorResponse(AppError error, {LogWriter? write}) =>
         'Sonuç fotoğrafı zorunlu.',
         details: 'resolutionPhoto',
       ),
+      OutsideCampusError() => errorResponse(
+        422,
+        'OUTSIDE_CAMPUS',
+        'Konum kampüs dışında.',
+      ),
       UnknownError(:final message) => _internalError(message, write),
     };
 

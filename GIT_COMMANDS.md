@@ -15,7 +15,7 @@ podman compose up -d
 
 # Environment dosyası
 cp .env.example .env
-# .env dosyasını düzenle: DATABASE_URL, JWT_SECRET, CAMPUS_BOUNDS, PHOTO_DIR
+# .env dosyasını düzenle: DATABASE_URL, JWT_ACCESS_SECRET, JWT_REFRESH_SECRET, FILES_DIR ve dört CAMPUS_* (CAMPUS_SW_LAT, CAMPUS_SW_LNG, CAMPUS_NE_LAT, CAMPUS_NE_LNG)
 ```
 
 ## Geliştirme Döngüsü (Her Sprint İçin)
