@@ -10,6 +10,7 @@ import {
   renderReportList,
   renderState,
   resolveAndRefresh,
+  showNotice,
 } from './reports.js';
 import { api, redirectToLogin, store } from './session.js';
 
@@ -32,8 +33,7 @@ function errorMessage(error) {
 
 /** Üstlen/Çöz sonucunu listenin üstündeki mesaj kutusunda gösterir. */
 function notify(text, kind) {
-  message.textContent = text;
-  message.className = `notice notice--${kind}`;
+  showNotice(message, text, kind);
 }
 
 /** Görevli işlemleri; yalnızca görevli oturumunda kartlara eklenir. */
@@ -43,8 +43,8 @@ function staffActions() {
   const ui = { notify, refresh: loadReports };
   return {
     userId: user.userId,
-    onAssign: (reportId) => void assignAndRefresh(api, reportId, ui),
-    onResolve: (reportId, form) => void resolveAndRefresh(api, reportId, form, ui),
+    onAssign: (reportId) => assignAndRefresh(api, reportId, ui),
+    onResolve: (reportId, form) => resolveAndRefresh(api, reportId, form, ui),
   };
 }
 

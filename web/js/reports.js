@@ -61,6 +61,16 @@ function placeOf(report) {
 /** Üstlenme 409 dönünce (başkası önce üstlendi, Rule 02) gösterilen mesaj. */
 export const TAKEN_MESSAGE = 'Bu bildirimi başka bir görevli üstlendi; liste yenilendi.';
 
+/** Çözme bu durumlarla reddedilince liste güncel değildir (Rule 03, geçersiz geçiş). */
+const REFRESH_ON_RESOLVE_ERROR = [403, 409];
+
+/** Sonuç mesajı; hata ekran okuyucuya hemen okunsun diye role="alert". */
+export function showNotice(element, text, kind) {
+  element.textContent = text;
+  element.className = `notice notice--${kind}`;
+  element.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+}
+
 /** Çözüm fotoğrafının istemci denetimi; sorun yoksa null. Sunucu yine kendisi denetler. */
 export function photoProblem(file) {
   if (!file) return 'Sonuç fotoğrafı zorunlu.';
@@ -94,6 +104,8 @@ export async function resolveAndRefresh(api, reportId, { photo, note }, { notify
   const result = await api.resolveReport(reportId, photo, note.trim());
   if (!result.ok) {
     notify(result.error.message, 'error');
+    // 403/409: bildirim başkasına geçmiş ya da durumu değişmiş; güncel listeyi göster.
+    if (REFRESH_ON_RESOLVE_ERROR.includes(result.error.status)) await refresh();
     return result;
   }
   notify('Bildirim çözüldü.', 'success');
@@ -104,9 +116,11 @@ export async function resolveAndRefresh(api, reportId, { photo, note }, { notify
 function assignButton(report, actions) {
   const button = element('button', 'button button--primary', 'Üstlen');
   button.type = 'button';
-  button.addEventListener('click', () => {
+  button.addEventListener('click', async () => {
     button.disabled = true;
-    actions.onAssign(report.reportId);
+    const result = await actions.onAssign(report.reportId);
+    // Başarıda ve 409'da liste yeniden çizilir; diğer hatada düğme yeniden denenebilsin.
+    if (!result?.ok) button.disabled = false;
   });
   return button;
 }
@@ -127,9 +141,12 @@ function resolveForm(report, actions) {
   const submit = element('button', 'button button--primary', 'Çöz');
   submit.type = 'submit';
   form.append(photoLabel, noteLabel, submit);
-  form.addEventListener('submit', (event) => {
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    actions.onResolve(report.reportId, { photo: photo.files[0] ?? null, note: note.value });
+    // Çift tıklamada iki istek gitmesin; sonuç gelene kadar düğme kilitli.
+    submit.disabled = true;
+    const result = await actions.onResolve(report.reportId, { photo: photo.files[0] ?? null, note: note.value });
+    if (!result?.ok) submit.disabled = false;
   });
   return form;
 }
