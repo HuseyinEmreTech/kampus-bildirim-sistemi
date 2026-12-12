@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:http/http.dart' as http;
 
 import '../demo/demo_backend.dart';
@@ -150,6 +151,11 @@ class MobilApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Kampüs Bildirim',
+      // Flutter'ın kendi metinleri (geri düğmesi, karakter sayacı, ekran
+      // okuyucu ipuçları) Türkçe.
+      locale: const Locale('tr'),
+      supportedLocales: const [Locale('tr')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: buildLightTheme(),
       darkTheme: buildDarkTheme(),
       home: ListenableBuilder(
