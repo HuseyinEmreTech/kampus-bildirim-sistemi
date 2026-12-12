@@ -1,7 +1,7 @@
 ---
 title: Veritabanı Şeması
 durum: Taslak
-son-guncelleme: 2026-12-09
+son-guncelleme: 2026-12-12
 ---
 
 # Veritabanı Şeması
@@ -43,6 +43,13 @@ Bu kısıtlar bir kod hatası kuralı atlasa bile bozuk satırın kaydedilmesini
 | E-posta büyük/küçük harf fark etmeden tekil | `UNIQUE (email)` ve `users_email_lower_key` (`lower(email)`) | V1, V3 |
 | E-postada tam bir `@` ve iki yanında boşluksuz metin | `users_email_format` | V5 |
 | Oturum, oluşmasından sonra sona erer | `sessions` üzerinde CHECK: `expires_at > created_at` | V1 |
+| Refresh token tekrar etmez | `sessions.refresh_token_hash` UNIQUE | V1 |
+| Ad soyad 3-100, bina adı 2-100, açıklama 5-500 karakter | `char_length(...)` CHECK'leri (`users.full_name`, `buildings.name`, `reports.description`) | V1 |
+| Bina adı tekil | `buildings.name` UNIQUE | V1 |
+| Enum değerleri: rol, kategori, konum kaynağı, durum, haber türü | `IN (...)` CHECK'leri (`users.role`, `reports.category`, `reports.location_source`, `reports.status`, `status_history.from_status`/`to_status`, `notifications.type`) | V1 |
+| Yeni bildirim `Yeni` durumunda başlar | `reports.status` DEFAULT `'Yeni'` | V1 |
+| Enlem -90..90, boylam -180..180 | `buildings` ve `reports` üzerinde `latitude`/`longitude` CHECK'leri | V1 |
+| Fotoğraf boyutu sıfırdan büyük | `photo_size_bytes > 0`, `resolution_photo_size_bytes > 0` | V1 |
 
 ## İndeksler
 
@@ -64,7 +71,9 @@ Bu kısıtlar bir kod hatası kuralı atlasa bile bozuk satırın kaydedilmesini
 | `V2__status_history_ilk_durum.sql` | `status_history.from_status` boş olabilir: bildirimin oluşması (boş → `Yeni`) da geçmişe yazılır |
 | `V3__email_buyuk_kucuk_harf_tekil.sql` | `lower(email)` üzerinde tekil indeks |
 | `V4__bildirim_tarih_indeksi.sql` | `idx_reports_created` |
-| `V5__kural_kisitlari.sql` | Fotoğraf boyutu üst sınırı, zaman sırası, geçerli durum geçişi ve e-posta biçimi kısıtları |
+| `V5__kural_kisitlari.sql` | Fotoğraf boyutu üst sınırı, zaman sırası, geçerli durum geçişi ve e-posta biçimi kısıtları (tek transaction içinde) |
+
+Migration'ları bir araç izlemez; yalnızca veri klasörü boşken, ilk açılışta çalışırlar. Yerelde `compose.yaml` klasörü `docker-entrypoint-initdb.d`'ye bağlar; canlıda `compose.prod.yaml` `db/prod/ilk-kurulum.sh`'i çalıştırır, o da `V*.sql` dosyalarını sürüm sırasıyla uygular ve sunucu için yalnız `SELECT, INSERT, UPDATE, DELETE` yetkili kısıtlı kullanıcıyı (`APP_DB_USER`) açar. Var olan bir veritabanına yeni migration elle uygulanır.
 
 ## Doğrulama
 

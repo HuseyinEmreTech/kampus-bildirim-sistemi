@@ -1,12 +1,14 @@
 ---
 title: Domain Tasarımı
 durum: Taslak
-son-guncelleme: 2026-12-10
+son-guncelleme: 2026-12-12
 ---
 
 # Domain Tasarımı
 
 ← [İndeks](00-index.md)
+
+Kodda `packages/domain` yalnızca `Report` (aggregate root), değer nesneleri (`Photo`, `Location`, `ReportId`, `UserId`) ve enum'ları içerir. `User`, `Building`, `Notification` ve `StatusHistory` için domain sınıfı yoktur; bunlar tablodur ve `packages/infrastructure/lib/src/repository/` altındaki depolar okur, yazar. Aşağıdaki tablolar alanları ve kuralları bu ayrımdan bağımsız anlatır.
 
 ## Durum akışı
 
@@ -28,8 +30,10 @@ stateDiagram-v2
 | --- | --- | --- | --- | --- |
 | userId | Guid | Benzersiz kimlik | 5c98741b-... | Tekrar etmez |
 | fullName | Text | Ad soyad | Ayşe Yılmaz | 3-100 karakter |
-| email | Text | Giriş e-postası | ayse@ornek.edu | Geçerli biçim, büyük/küçük harf fark etmeden benzersiz |
+| email | Text | Giriş e-postası | ayse@ornek.edu | Tam bir `@` ve iki yanında boşluksuz metin (yalnız veritabanı kısıtı `users_email_format`); büyük/küçük harf fark etmeden benzersiz |
 | role | Role | Rol | Student | `Student` veya `Staff` |
+
+Kayıt ucu yoktur; kullanıcılar seed verisinden gelir (`db/seed/001_ornek.sql`). Giriş e-postayı `lower(email)` ile arar (`user_repository_impl.dart`).
 
 ## Report (Aggregate root)
 
@@ -41,7 +45,7 @@ stateDiagram-v2
 | category | Category | Sorun türü | `Ariza`, `Temizlik`, `Guvenlik`, `Diger` |
 | description | Text | Açıklama | 5-500 karakter |
 | photo | Photo | Fotoğraf | Zorunlu; jpeg veya png, en fazla 5 MB |
-| location | Location | Konum | Zorunlu; kampüs sınırları içinde |
+| location | Location | Konum | Zorunlu; kampüs sınırı denetimi henüz uygulanmadı (#292) |
 | status | ReportStatus | Durum | Yalnızca diyagramdaki geçişler |
 | createdAt | DateTime | Oluşma zamanı | Sunucu atar |
 | takenAt | DateTime? | Üstlenme zamanı | Üstlenince dolar |
@@ -67,9 +71,9 @@ stateDiagram-v2
 | source | LocationSource | `Gps` veya `Building` |
 | buildingId | Guid? | `Building` kaynağında zorunlu; konum binanın merkez koordinatıdır |
 
-Konum GPS ile alınır; kullanıcı konum iznini vermezse bina listesinden seçer. İki durumda da sınır kontrolü sunucuda yapılır; istemciden gelen koordinata güvenilmez.
+Konum GPS ile alınır; kullanıcı konum iznini vermezse bina listesinden seçer. `Building` kaynağında sunucu istemcinin koordinatını kullanmaz, seçilen binanın kayıtlı koordinatını yazar; bina yoksa `422 BUILDING_NOT_FOUND` (`ReportCreationEndpoint._location`).
 
-Kampüs sınırı bir dikdörtgen olarak yapılandırma dosyasında tutulur; koda gömülmez. Koordinatlar bu alanın dışındaysa bildirim oluşturulmaz.
+Kampüs sınırı bir dikdörtgen olarak ortam değişkenlerinde tutulur (`CAMPUS_SW_LAT`, `CAMPUS_SW_LNG`, `CAMPUS_NE_LAT`, `CAMPUS_NE_LNG`; `.env.example`). Bu değerleri okuyan `loadCampusBounds` (`packages/infrastructure/lib/src/config/campus_bounds_config.dart`) var, ama sunucuya bağlı değildir: kampüs dışındaki koordinat bugün reddedilmez. Reddetme (`422 OUTSIDE_CAMPUS`) açık PR #292'dedir, henüz uygulanmadı.
 
 ## Building (Entity)
 
@@ -79,9 +83,9 @@ Konum izni verilmediğinde seçilen kampüs binası. Seed veriden yüklenir; ilk
 | --- | --- | --- |
 | buildingId | Guid | Benzersiz |
 | name | Text | 2-100 karakter, benzersiz |
-| latitude, longitude | Double | Kampüs sınırı içinde |
+| latitude, longitude | Double | -90..90 ve -180..180 (veritabanı CHECK); kampüs sınırı içinde olması denetlenmez |
 
-Gerçek kampüs sınırı ve bina listesi hafta 3'te belirlenir (Çağdaş Kemal Ağca); o zamana kadar örnek değerler kullanılır.
+Bina listesi `db/seed/001_ornek.sql`'deki beş örnek binadır (A Blok, B Blok, Kütüphane, Yemekhane, Spor Salonu). Bina koordinatları ve `.env.example`'daki kampüs dikdörtgeni örnek değerdir; gerçek kampüs sınırı doğrulanmadı.
 
 ## Notification (Entity)
 
@@ -93,14 +97,15 @@ Gerçek kampüs sınırı ve bina listesi hafta 3'te belirlenir (Çağdaş Kemal
 | userId | Guid | Sorunu bildiren öğrenci |
 | reportId | Guid | Zorunlu |
 | type | NotificationType | `ReportResolved` |
-| LocationSource | `Gps`, `Building` |
 | message | Text | En fazla 200 karakter |
 | createdAt | DateTime | Sunucu atar |
 | readAt | DateTime? | Okununca dolar |
 
+Çözme işlemi mesajı `Bildiriminiz çözüldü.` olarak yazar (`report_repository_impl.dart`).
+
 ## StatusHistory (Entity)
 
-Her durum değişimi denetim izi olarak kaydedilir: `reportId`, `from`, `to`, `changedBy`, `changedAt`, `note`.
+Her durum değişimi denetim izi olarak kaydedilir: `reportId`, `from`, `to`, `changedBy`, `changedAt`, `note`. Bildirimin açılışı da yazılır (`from` boş, `to` `Yeni`); satır, durumu değiştiren işlemle aynı transaction'da yazılır (`ReportRepositoryImpl.create`, `assign`, `resolve`).
 
 ## Enum'lar
 
@@ -110,6 +115,7 @@ Her durum değişimi denetim izi olarak kaydedilir: `reportId`, `from`, `to`, `c
 | Category | `Ariza`, `Temizlik`, `Guvenlik`, `Diger` |
 | ReportStatus | `Yeni`, `Ustlenildi`, `Cozuldu` |
 | NotificationType | `ReportResolved` |
+| LocationSource | `Gps`, `Building` |
 
 ## Veritabanı şeması (ER diyagramı)
 
@@ -200,16 +206,16 @@ erDiagram
 
 ## Kurallar (Rules)
 
-| Kod | Kural |
-| --- | --- |
-| Rule 00 | Yalnızca `Staff` bildirimi üstlenebilir ve çözüldü işaretleyebilir. |
-| Rule 01 | `Student` yalnızca kendi bildirimlerini ve kendi "çözüldü" bildirimlerini görür. |
-| Rule 02 | Bir bildirimi aynı anda tek görevli üstlenir; ikinci istek `409` ile reddedilir. Veritabanında koşullu güncelleme ile sağlanır (`WHERE assignee_id IS NULL AND status = 'Yeni'`). |
-| Rule 03 | Çözüldü işaretini yalnızca üstlenen görevli yapar. |
-| Rule 04 | Çözüldü işaretlemek için **sonuç fotoğrafı zorunludur** (Rule 07 kuralları geçerli). `Cozuldu` olunca sorunu bildiren öğrenciye bir kez "çözüldü" bildirimi oluşur; öğrenci sonuç fotoğrafını bildirim detayında görür. Durum değişimi, durum geçmişi ve bildirim aynı işlemde (transaction) yazılır. |
-| Rule 05 | Durum geçişleri diyagram dışına çıkamaz; geçersiz geçiş hata döner. |
-| Rule 06 | Konum kampüs dışındaysa bildirim oluşturulmaz. Bina kaynağında konum, kayıtlı bina koordinatıdır; listede olmayan bina reddedilir. |
-| Rule 07 | Fotoğraf yalnızca jpeg veya png, en fazla 5 MB; dosya adını sunucu üretir; EXIF verisi temizlenir. |
+| Kod | Kural | Kodda |
+| --- | --- | --- |
+| Rule 00 | Yalnızca `Staff` bildirimi üstlenebilir ve çözüldü işaretleyebilir. | `PUT /api/reports/{id}/assignment` ve `/resolution` önünde `requireRole('Staff')`, öğrenci `403 FORBIDDEN`; ayrıca `loadStaffMutation` (`report_mutation.dart`) ve `Report.assign`/`resolve` rolü denetler. |
+| Rule 01 | `Student` yalnızca kendi bildirimlerini ve kendi "çözüldü" bildirimlerini görür. | `GET /api/reports` yalnız görevliye, `GET /api/me/reports` yalnız öğrenciye açık; `ListReportsUseCase` öğrenci için süzgeci kendi kimliğine sabitler. Başkasının bildirim detayı `404` döner (`GetReportUseCase`). Bildirim sorguları kullanıcı kimliğiyle süzülür (`notification_repository_impl.dart`). |
+| Rule 02 | Bir bildirimi aynı anda tek görevli üstlenir; ikinci istek `409` ile reddedilir. Veritabanında koşullu güncelleme ile sağlanır (`WHERE assignee_id IS NULL AND status = 'Yeni'`). | `ReportRepositoryImpl._assignSql`; ikinci istek `409 CONFLICT`. Gerekçe: [ADR-08](adr/08-durum-gecisi-sql-atomik.md). |
+| Rule 03 | Çözüldü işaretini yalnızca üstlenen görevli yapar. | `ReportResolveUseCase` ve `_resolveSql` (`assignee_id = $2` koşulu); başka görevli `403 FORBIDDEN`. |
+| Rule 04 | Çözüldü işaretlemek için **sonuç fotoğrafı zorunludur** (Rule 07 kuralları geçerli). `Cozuldu` olunca sorunu bildiren öğrenciye bir kez "çözüldü" bildirimi oluşur; öğrenci sonuç fotoğrafını bildirim detayında görür. Durum değişimi, durum geçmişi ve bildirim aynı işlemde (transaction) yazılır. | Fotoğraf yoksa `400 VALIDATION_ERROR` (`details: "resolutionPhoto"`). `ReportRepositoryImpl.resolve` üç yazmayı tek transaction'da yapar; detay yanıtı `resolutionPhotoUrl` alanını yalnız `Cozuldu` iken verir (`report_mapper.dart`). Veritabanında CHECK ve `UNIQUE (report_id, type)` ([şema](12-veritabani-semasi.md)). |
+| Rule 05 | Durum geçişleri diyagram dışına çıkamaz; geçersiz geçiş hata döner. | `Yeni` olmayan bildirimi üstlenmek `409 CONFLICT`, `Ustlenildi` olmayanı çözmek `409 INVALID_TRANSITION`. Veritabanında `status_history_valid_transition` (V5). |
+| Rule 06 | Konum kampüs dışındaysa bildirim oluşturulmaz. Bina kaynağında konum, kayıtlı bina koordinatıdır; listede olmayan bina reddedilir. | Bina yarısı uygulandı: `422 BUILDING_NOT_FOUND`, koordinat binadan alınır (`ReportCreationEndpoint`). Kampüs sınırı yarısı **henüz uygulanmadı (#292)**. |
+| Rule 07 | Fotoğraf yalnızca jpeg veya png, en fazla 5 MB; dosya adını sunucu üretir; EXIF verisi temizlenir. | `LocalFileStorage`: tür dosyanın ilk baytlarından anlaşılır; 5 MB ve 25 megapiksel sınırı; fotoğraf yeniden kodlanarak EXIF'siz yazılır; adres `/files/<reportId>/<32 hex>.jpg` ya da `.png`. Reddedilen fotoğraf `400 VALIDATION_ERROR`. |
 
 ## Örnek veri (sahte)
 
@@ -220,8 +226,8 @@ erDiagram
   "assigneeId": null,
   "category": "Ariza",
   "description": "B blok 2. kat koridor lambası yanmıyor",
-  "photo": { "url": "/files/lamba.jpg", "contentType": "image/jpeg", "sizeBytes": 812345 },
-  "location": { "latitude": 36.5871, "longitude": 36.1742, "place": "B Blok 2. kat" },
+  "photo": { "url": "/files/d4816d0a-cd8e-4442-98c0-65d3ba11be70/3f2a9c4e8b1d4a7f9e6c5b2a1d0e8f7c.jpg", "contentType": "image/jpeg", "sizeBytes": 812345 },
+  "location": { "latitude": 36.5871, "longitude": 36.1742, "place": "B Blok 2. kat", "source": "Gps", "buildingId": null },
   "status": "Yeni",
   "createdAt": "2026-10-02T09:15:00Z",
   "takenAt": null,
@@ -233,6 +239,6 @@ Koordinatlar örnektir; gerçek kampüs sınırı değildir.
 
 ## Test edilecekler
 
-- Her kural için en az bir test (yanlış rol, geçersiz geçiş, kampüs dışı konum, bilinmeyen bina, sonuç fotoğrafı olmadan çözme, ikinci görevli).
+- Her kural için en az bir test (yanlış rol, geçersiz geçiş, kampüs dışı konum, bilinmeyen bina, sonuç fotoğrafı olmadan çözme, ikinci görevli). Kampüs dışı konum testi #292 ile gelecek; main'de yok.
 - Sıfır veri testi: hiç bildirim yokken listeler boş döner.
 - Yarış durumu testi: iki görevli aynı anda üstlenmeye çalışınca yalnızca biri başarılı olur.
