@@ -9,6 +9,7 @@ import 'package:campus_server/src/service/token_service.dart';
 import 'package:shelf/shelf.dart';
 import 'package:test/test.dart';
 
+import '../support/campus.dart';
 import '../support/fake_buildings.dart';
 import '../support/fake_photos.dart';
 import '../support/fake_report_repository.dart';
@@ -44,6 +45,7 @@ void main() {
             createReport: ReportCreateUseCase(
               reports,
               FixedClock(DateTime.utc(2026, 10, 24, 22)),
+              exampleCampus,
             ),
             photos: photos,
             buildings: buildings,

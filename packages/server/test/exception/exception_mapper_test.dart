@@ -14,6 +14,7 @@ void main() {
     const ConflictError('zaten üstlenilmiş'): (409, 'CONFLICT'),
     const InvalidTransitionError(): (409, 'INVALID_TRANSITION'),
     const MissingResolutionPhotoError(): (400, 'VALIDATION_ERROR'),
+    const OutsideCampusError(): (422, 'OUTSIDE_CAMPUS'),
   };
 
   cases.forEach((error, expected) {

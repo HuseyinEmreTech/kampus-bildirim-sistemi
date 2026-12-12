@@ -60,7 +60,7 @@ Makinenin okuyabileceği tanım: `packages/server/openapi.yaml` (OpenAPI 3). Gö
 | 409 | `CONFLICT` | Bildirim zaten üstlenilmiş |
 | 409 | `INVALID_TRANSITION` | Bildirimin şu anki durumunda bu işlem yapılamaz |
 | 413 | `PAYLOAD_TOO_LARGE` | İstek gövdesi 6 MB'ı geçiyor (5 MB fotoğraf + form alanları); büyük istek okunmadan reddedilir |
-| 422 | `OUTSIDE_CAMPUS` | Konum kampüs dışında (öneri) |
+| 422 | `OUTSIDE_CAMPUS` | Konum kampüs dışında (Rule 06; sınırın üstü içeride sayılır) |
 | 422 | `BUILDING_NOT_FOUND` | Seçilen bina yok |
 | 408 | `REQUEST_TIMEOUT` | İstek gövdesi zamanında gelmedi: iki bayt grubu arasında 30 saniyeden uzun sessizlik (toplam süre değil, boşta kalma süresi). Fotoğraf yüklemesi yarıda kesilir ya da takılırsa görülür; kaydedilen yarım dosya silinir |
 | 429 | `RATE_LIMITED` | İstek sınırı aşıldı: IP başına dakikada 100 istek, girişte dakikada 5 deneme. `Retry-After` başlığı kaç saniye bekleneceğini söyler. Sunucu proxy arkasındaysa IP, yalnızca `TRUSTED_PROXIES`'teki adreslerden gelen isteklerde `X-Forwarded-For`'dan okunur |
@@ -113,7 +113,7 @@ curl -X POST "http://localhost:8080/api/reports" \
 
 Konum izni yoksa `locationSource=Building` ve `buildingId=<bina-id>` gönderilir; `latitude` ve `longitude` gönderilmez.
 
-Yalnızca öğrenci oluşturabilir (görevli `403`). Yanıt `201`: `{ "reportId", "status": "Yeni" }`. Zorunlu alan eksikse, `latitude`/`longitude` sayı değilse, fotoğraf JPEG/PNG değilse ya da 5 MB'ı geçiyorsa `400 VALIDATION_ERROR` (`details` alan adı); açıklama 5-500 karakter değilse (`details: "description"`), kategori geçersizse (`details: "category"`), yer tarifi (`place`) 100 karakteri aşarsa (`details: "place"`) ya da koordinat sonlu bir sayı değilse (NaN, sonsuz; `details: "location"`) de `400`. `Building` kaynağında koordinatlar seçilen binadan alınır; bina yoksa `422 BUILDING_NOT_FOUND` ([Rule 06](03-domain-design.md#kurallar-rules)). İstek reddedilirse kaydedilen fotoğraf silinir. Gövde `multipart/form-data` olarak çözülemezse (bozuk ya da eksik biçim) `400 VALIDATION_ERROR` (`details: "body"`); yükleme yarıda kesilir ya da takılırsa `408 REQUEST_TIMEOUT` ve yarım dosya diskte kalmaz.
+Konum kampüs sınırının dışındaysa `422 OUTSIDE_CAMPUS` ([Rule 06](03-domain-design.md#kurallar-rules)); sınır `CAMPUS_*` ortam değişkenlerinden okunur. Yalnızca öğrenci oluşturabilir (görevli `403`). Yanıt `201`: `{ "reportId", "status": "Yeni" }`. Zorunlu alan eksikse, `latitude`/`longitude` sayı değilse, fotoğraf JPEG/PNG değilse ya da 5 MB'ı geçiyorsa `400 VALIDATION_ERROR` (`details` alan adı); açıklama 5-500 karakter değilse (`details: "description"`), kategori geçersizse (`details: "category"`), yer tarifi (`place`) 100 karakteri aşarsa (`details: "place"`) ya da koordinat sonlu bir sayı değilse (NaN, sonsuz; `details: "location"`) de `400`. `Building` kaynağında koordinatlar seçilen binadan alınır; bina yoksa `422 BUILDING_NOT_FOUND` ([Rule 06](03-domain-design.md#kurallar-rules)). İstek reddedilirse kaydedilen fotoğraf silinir. Gövde `multipart/form-data` olarak çözülemezse (bozuk ya da eksik biçim) `400 VALIDATION_ERROR` (`details: "body"`); yükleme yarıda kesilir ya da takılırsa `408 REQUEST_TIMEOUT` ve yarım dosya diskte kalmaz.
 
 ### Bildirimi üstlen
 

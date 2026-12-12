@@ -284,7 +284,9 @@ paths:
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
         '422':
-          description: Seçilen bina yok (`BUILDING_NOT_FOUND`).
+          description: >
+            Seçilen bina yok (`BUILDING_NOT_FOUND`) ya da konum kampüs sınırının
+            dışında (`OUTSIDE_CAMPUS`, Rule 06).
           content:
             application/json:
               schema:

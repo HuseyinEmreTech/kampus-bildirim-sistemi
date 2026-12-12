@@ -2,7 +2,8 @@ import 'dart:io';
 
 import 'package:campus_infrastructure/campus_infrastructure.dart';
 import 'package:campus_application/campus_application.dart';
-import 'package:campus_domain/campus_domain.dart' show Clock;
+import 'package:campus_domain/campus_domain.dart'
+    show CampusArea, Clock, Failure, Success;
 import 'package:campus_server/src/endpoint/file_endpoints.dart';
 import 'package:campus_server/src/endpoint/report_creation_endpoint.dart';
 import 'package:campus_server/src/endpoint/report_endpoints.dart';
@@ -68,6 +69,12 @@ void main() async {
     return;
   }
 
+  final campus = _campusArea(env);
+  if (campus == null) {
+    exitCode = 1;
+    return;
+  }
+
   final db = Database.fromUrl(databaseUrl);
   final tokens = TokenService(jwtConfig);
   final auth = AuthEndpoints(
@@ -93,7 +100,7 @@ void main() async {
     photos: photos,
   );
   final reportCreation = ReportCreationEndpoint(
-    createReport: ReportCreateUseCase(reports, const SystemClock()),
+    createReport: ReportCreateUseCase(reports, const SystemClock(), campus),
     photos: photos,
     buildings: BuildingRepositoryImpl(db),
   );
@@ -162,4 +169,24 @@ class SystemClock implements Clock {
 
   @override
   DateTime now() => DateTime.now().toUtc();
+}
+
+/// `CAMPUS_*` değerlerinden kampüs dikdörtgeni (Rule 06). Eksik ya da hatalıysa
+/// hangi değişkenin düzeltileceğini günlüğe yazar ve `null` döner.
+CampusArea? _campusArea(Map<String, String> environment) {
+  switch (loadCampusBounds(environment)) {
+    case CampusBoundsInvalid(:final key, :final reason):
+      serverLog('Sunucu açılamadı: $key geçersiz (${reason.name}).');
+      return null;
+    case CampusBoundsLoaded(:final bounds):
+      return switch (CampusArea.create(
+        southWestLatitude: bounds.southWestLatitude,
+        southWestLongitude: bounds.southWestLongitude,
+        northEastLatitude: bounds.northEastLatitude,
+        northEastLongitude: bounds.northEastLongitude,
+      )) {
+        Success(:final value) => value,
+        Failure() => null,
+      };
+  }
 }
