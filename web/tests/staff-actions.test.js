@@ -111,3 +111,76 @@ test('kartta Yeni için Üstlen, kendi üstlendiğinde Çöz formu görünür', 
   assertEqual(assigned, ['r1']);
   assertEqual(button.disabled, true);
 });
+
+// #286 incelemesi: hata yollarında düğmeler kilitli kalmasın, gerekli yerde liste yenilensin.
+const CARD = { category: 'Ariza', description: 'Lamba yanmıyor', place: 'B Blok', createdAt: '2026-12-10T09:00:00Z' };
+
+function staffCards(reports, actions) {
+  const container = document.createElement('div');
+  reports.renderReportList(container, [
+    { ...CARD, reportId: 'r1', status: 'Yeni', assigneeId: null },
+    { ...CARD, reportId: 'r2', status: 'Ustlenildi', assigneeId: 'g1' },
+  ], { userId: 'g1', onAssign: async () => ({ ok: true }), onResolve: async () => ({ ok: true }), ...actions });
+  return container.querySelectorAll('.report-card');
+}
+
+test('assignFailureUnlocksButton', async () => {
+  const cards = staffCards(reports, { onAssign: async () => ({ ok: false, error: { status: 500 } }) });
+  const button = cards[0].querySelector('button');
+  button.click();
+  assertEqual(button.disabled, true);
+  await Promise.resolve();
+  await Promise.resolve();
+  assertEqual(button.disabled, false);
+});
+
+test('assignNetworkErrorKeepsListAsIs', async () => {
+  const { api, ui, messages, refreshCount } = setup([{ status: 503, body: { error: { code: 'X', message: 'Sunucuya ulaşılamadı.', details: '' } } }]);
+  const result = await reports.assignAndRefresh(api, 'r1', ui);
+  assertEqual(result.ok, false);
+  assertEqual(messages, [{ text: 'Sunucuya ulaşılamadı.', kind: 'error' }]);
+  assertEqual(refreshCount(), 0);
+});
+
+test('resolveLocksButtonWhileSending', async () => {
+  let finish;
+  const cards = staffCards(reports, { onResolve: () => new Promise((resolve) => (finish = resolve)) });
+  // requestSubmit yalnız sayfaya bağlı formda submit olayı üretir.
+  document.body.append(cards[1]);
+  const form = cards[1].querySelector('form');
+  const submit = form.querySelector('button[type="submit"]');
+  form.requestSubmit();
+  assertEqual(submit.disabled, true);
+  finish({ ok: false, error: { status: 400 } });
+  await Promise.resolve();
+  await Promise.resolve();
+  assertEqual(submit.disabled, false);
+  cards[1].remove();
+});
+
+test('resolveConflictRefreshesList', async () => {
+  const { api, ui, messages, refreshCount } = setup([
+    { status: 409, body: { error: { code: 'INVALID_TRANSITION', message: 'Bildirimin şu anki durumunda bu işlem yapılamaz.', details: '' } } },
+  ]);
+  await reports.resolveAndRefresh(api, 'r1', { photo: jpeg(), note: '' }, ui);
+  assertEqual(messages, [{ text: 'Bildirimin şu anki durumunda bu işlem yapılamaz.', kind: 'error' }]);
+  assertEqual(refreshCount(), 1);
+});
+
+test('resolveForbiddenRefreshesList', async () => {
+  const { api, ui, refreshCount } = setup([
+    { status: 403, body: { error: { code: 'FORBIDDEN', message: 'Bu işlem için yetkiniz yok.', details: '' } } },
+  ]);
+  await reports.resolveAndRefresh(api, 'r1', { photo: jpeg(), note: '' }, ui);
+  assertEqual(refreshCount(), 1);
+});
+
+test('errorNoticeIsAnnouncedAsAlert', () => {
+  const notice = document.createElement('p');
+  reports.showNotice(notice, 'Sonuç fotoğrafı zorunlu.', 'error');
+  assertEqual(notice.textContent, 'Sonuç fotoğrafı zorunlu.');
+  assertEqual(notice.getAttribute('role'), 'alert');
+  assertEqual(notice.className, 'notice notice--error');
+  reports.showNotice(notice, 'Bildirim çözüldü.', 'success');
+  assertEqual(notice.getAttribute('role'), 'status');
+});
