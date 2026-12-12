@@ -22,7 +22,7 @@ Sayılar 6 Aralık 2026 gecesi itibarıyladır; teslimden önce bir kez daha gü
 | Çağdaş Kemal Ağca (`Cagdas3307`) | 31 | 4 | 5, 6, 7, 8, 11, 12 | 24 |
 | Murat Yaman (`yamanmurat761`) | 4 | 2 | 6, 7, 8, 11, 12 | 2 |
 | Fatma Müberra Yener (`muberrayener`) | 2 | 2 | 5, 6, 7, 10, 11 | 6 |
-| Emir Kerem Çakıcı (`KeremC23`) | 11 | 0 (bu katkı PR’ı hariç) | 7, 9, 11, 12, 13 | 7 |
+| Emir Kerem Çakıcı (`KeremC23`) | 11 | 0 | 7, 9, 11, 12, 13 | 7 |
 
 **KeremC23 sayım notu (13 Aralık 2026):** Yalnız bu satır ve aşağıdaki kişisel bölüm yeniden kontrol edildi. Diğer üyelerin satırları ve denge yorumu 6 Aralık kaydıyla korunur. #289 ve #328 main’e birleşti; güncel sonuç 11 birleşen PR / 11 main commit’i ve bu raporu taşıyan #334 hariç 0 açık PR’dır. #334 henüz birleşmedi; bu yüzden birleşmiş katkıya eklenmedi. Git/PR tarihleri aktif hafta hesabının kaynağıdır; 25 Ekim tarihli günlükteki hafta 6 için aynı tarihe ait commit doğrulanmadığından Git aktivitesine eklenmedi.
 
