@@ -127,9 +127,7 @@ void main() {
     expect(find.text(resolvedNotificationMessage), findsNWidgets(2));
   });
 
-  testWidgets('studentOpensDetail_fromMyReportsAndNotifications', (
-    tester,
-  ) async {
+  testWidgets('studentReportTap_opensDetail', (tester) async {
     await pumpApp(tester);
     await login(tester, 'ogrenci@ornek.edu');
 
@@ -143,6 +141,16 @@ void main() {
     await tester.tap(find.text('Bildirimler'));
     await tester.pumpAndSettle();
     await tester.tap(find.textContaining('Bildiriminiz çözüldü'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ReportDetailScreen), findsOneWidget);
+  });
+
+  testWidgets('staffReportTap_opensDetail', (tester) async {
+    await pumpApp(tester);
+    await login(tester, 'gorevli@ornek.edu');
+
+    await tester.tap(find.textContaining('B Blok 2. kat'));
     await tester.pumpAndSettle();
 
     expect(find.byType(ReportDetailScreen), findsOneWidget);
