@@ -1,7 +1,7 @@
 ---
 title: Güvenlik ve Gizlilik
 durum: Taslak
-son-guncelleme: 2026-12-12
+son-guncelleme: 2026-12-13
 ---
 
 # Güvenlik ve Gizlilik
@@ -35,7 +35,7 @@ Uygulama kampüs sorunlarını (arıza, temizlik, güvenlik) bildirmek içindir;
 Sunucunun ara katman sırası `packages/server/bin/server.dart` içindedir: istek günlüğü → güvenlik başlıkları → CORS → gövde sınırı → genel istek sınırı → giriş sınırı; korumalı uçlarda ayrıca JWT doğrulama ve denetim kaydı.
 
 - Erişim ve yenileme JWT'lerinde sayısal `exp` zorunludur; imza, yayıncı (`campus-report`) ve süre denetimine ek olarak eksik bitiş zamanı reddedilir. Erişim belirteci 15 dakika, yenileme belirteci 7 gün geçerlidir. `JWT_ACCESS_SECRET` ve `JWT_REFRESH_SECRET` en az 32 karakter ve birbirinden farklı olmalıdır; değilse sunucu açılmaz (`jwt_config.dart`).
-- Korumalı uçlar `Authorization: Bearer` ister; yoksa ya da geçersizse `401 UNAUTHORIZED`. Rol yetkisi sunucudadır: rol isteyen uçlarda `requireRole` yanlış role `403 FORBIDDEN` döner; bildirimin kime görüneceği (Rule 01) use case'tedir. Veriyi değiştiren her istek (POST, PUT, PATCH, DELETE) kullanıcı kimliği, yol ve durum koduyla denetim kaydına yazılır (`audit_log_middleware.dart`).
+- Korumalı uçlar `Authorization: Bearer` ister; yoksa ya da geçersizse `401 UNAUTHORIZED`. Rol yetkisi sunucudadır: rol isteyen uçlarda `requireRole` yanlış role `403 FORBIDDEN` döner; bildirimin kime görüneceği (Rule 01) use case'tedir. Korumalı uçlardaki her değiştiren istek (POST, PUT, PATCH, DELETE) kullanıcı kimliği, yol ve durum koduyla denetim kaydına yazılır (`audit_log_middleware.dart`); giriş, yenileme ve çıkış (`/api/auth/*`) korumalı zincirin dışında olduğu için yazılmaz.
 - HTTP yanıtları `X-Powered-By` içermez. Her yanıta `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`, `Referrer-Policy: no-referrer`, `Strict-Transport-Security: max-age=31536000` ve `Cache-Control: no-store` eklenir. Dart HTTP sunucusunun eski filtreyi yeniden eklememesi için `X-XSS-Protection: 0` açıkça yazılır; OPTIONS yanıtları da güvenlik başlıklarından geçer (`security_headers_middleware.dart`). Caddy ayrıca `Server`, `Via` ve `X-Powered-By` başlıklarını siler.
 - İstek gövdesi en fazla 6 MB'dır (5 MB fotoğraf ve form alanları): `Content-Length` büyükse gövde okunmadan, başlık yoksa okurken sınır aşıldığı anda `413 PAYLOAD_TOO_LARGE` döner (`body_limit_middleware.dart`). Caddy'de de `request_body max_size 6MB` vardır.
 - Genel istek sınırı IP başına dakikada 100 istektir; aşılınca `429 RATE_LIMITED` ve `Retry-After` döner. Sayaçlar bellekte tutulur, sunucu yeniden başlayınca sıfırlanır. Sunucu `X-Forwarded-For` başlığına yalnızca `TRUSTED_PROXIES` içindeki adresten (canlıda Caddy, `172.29.77.2`) gelen istekte güvenir; aksi hâlde istemci sahte IP yazıp sınırı atlatabilirdi.

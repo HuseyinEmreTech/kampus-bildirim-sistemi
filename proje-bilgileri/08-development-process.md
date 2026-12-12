@@ -1,7 +1,7 @@
 ---
 title: Geliştirme Süreci
 durum: Taslak
-son-guncelleme: 2026-12-12
+son-guncelleme: 2026-12-13
 ---
 
 # Geliştirme Süreci
@@ -26,7 +26,7 @@ son-guncelleme: 2026-12-12
 - Bir branch tek konuyu ele alır; bittiğinde PR açılır, incelenir, birleştirilir ve silinir.
 - Her PR açıklaması şablonla doldurulur ve kayıt sayılır ([kayıt sistemi](10-ekip-ve-yol-haritasi.md#6-kayıt-sistemi)); GitHub kullanımı ve koruma kuralları: [ekip ve yol haritası](10-ekip-ve-yol-haritasi.md#4-githubda-ne-kullanıyoruz), [kod mimarisi ve korumalar](11-kod-mimarisi-ve-korumalar.md).
 - Commit mesajları Türkçe ve önekli: `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:` (`MESAJ_RE`). PR başlığı da bu biçimde ve sonunda `(#<issue-no>)` olur; squash yüzünden `main`'deki commit mesajı PR başlığıdır.
-- Görev adımları [gorev-adimlari.md](ekip/gorev-adimlari.md)'deki gibi yürür. Yerel kancalar bir kez `bash scripts/hook-kur.sh` ile kurulur (`core.hooksPath = .githooks`): `pre-commit` → `gorev-kontrol.sh staged` (kod kuralları, sır dosyası), `commit-msg` → mesaj kuralı, `pre-push` → dal adı. Kancalar atlanabildiği için aynı kontrol PR'da `Görev adımları` işinde de koşar.
+- Görev adımları [gorev-adimlari.md](ekip/gorev-adimlari.md)'deki gibi yürür. Yerel kancalar bir kez `bash scripts/hook-kur.sh` ile kurulur (`core.hooksPath = .githooks`): `pre-commit` → `gorev-kontrol.sh staged` (kod kuralları, sır dosyası), `commit-msg` → mesaj kuralı, `pre-push` → `gorev-kontrol.sh dal` (`origin/main`'e göre: dal adı, daldaki commit mesajları, kod değiştiyse önce `test:` commit'i ve test dosyası, günlük rapor uyarısı, kod kuralları ve sır dosyası, değişen Dart dosyalarında `dart format`; `main`'de çalışmaz). Kancalar atlanabildiği için aynı kontrol PR'da `Görev adımları` işinde de koşar.
 - Haftalık düzenli commit; toplu son gece push'u yoktur.
 - Her Pull Request incelenir; PR açıklaması "ne yaptım, hangi varsayımı yaptım, neyi bilmiyorum" özetini ve doküman güncelleme onayını içerir.
 
@@ -101,7 +101,7 @@ Tarama puanları ve çözülen bulgular [SonarQube puanları](kayitlar/sonarqube
 - **Entegrasyon testi:** gerçek PostgreSQL konteyneriyle, en az bir uçtan uca akış.
 - **Yarış durumu testi:** iki görevli aynı anda üstlenmeye çalışır ([Rule 02](03-domain-design.md#kurallar-rules)).
 - **Sıfır veri testi:** sistem boşken listeler boş döner ve ekranlar boş durumu gösterir.
-- **Adlandırma:** `Metot_Senaryo_BeklenenSonuc`; gövde Arrange, Act, Assert. Bu biçim Dart testlerinin çoğunda var, hepsinde değil (12 Aralık 2026 sayımı: `test(` çağrılarının yarıdan biraz fazlası); bir kısmı Türkçe cümleyle adlandırılmış.
+- **Adlandırma:** `Metot_Senaryo_BeklenenSonuc`; gövde Arrange, Act, Assert. Bu üç parçalı biçim Dart testlerinin yaklaşık beşte üçünde var (436/721, 13 Aralık 2026, `main` `0e023a7`): 274'ü iki parçalı (`Senaryo_BeklenenSonuc`, metot adı yok), kalan 11'i alt çizgisiz, düz cümle ya da adı değişkenden gelir. Sayım: `git grep -E "(test|testWidgets)\(" -- '*.dart'` ile bütün çağrılar, adı `^[A-Za-z0-9]+(_[A-Za-z0-9]+){2,}$` kalıbına uyanlar üç parçalı sayıldı.
 - **Geliştirme döngüsü:** Red, Green, Refactor. `@Tags(['bekliyor'])` ile işaretli kabul testi değiştirilmez; yalnızca etiketi kaldırılıp yeşile çevrilir.
 
 Testlerin çalıştırılması (repo kökünden, `flutter pub get` sonrası):
