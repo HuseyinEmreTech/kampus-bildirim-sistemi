@@ -1,12 +1,14 @@
 ---
 title: Çağdaş Kemal Ağca - Kişisel Plan
 durum: Taslak
-son-guncelleme: 2026-12-06
+son-guncelleme: 2026-12-12
 ---
 
 # Çağdaş Kemal Ağca (@Cagdas3307) - Kişisel Plan
 
 > **Güncel görevler (1 Kasım 2026):** [Kalan işler planı](../planlar/2026-11-01-kalan-isler.md) ve `gh issue list --assignee Cagdas3307`. Son tarih yok; sıra bağımlılığa göre. Bu dosyadaki haftalık hedefler geçmiş kayıttır.
+>
+> **10 Aralık durumu:** Aşağıdaki kutular gerçekleşene göre işaretlendi. Yapılmayan maddelerin yanında nedeni yazılı; çoğu, ekibin "en basit çalışan çözüm" kuralıyla (AGENTS.md) kapsam dışı kaldı. Başkasının yaptığı işler o kişinin PR'ıyla gösterildi.
 
 
 **Rol:** Backend API / Sunucu Geliştirici
@@ -35,9 +37,9 @@ son-guncelleme: 2026-12-06
 > Durum (24 Eki): #20'nin uçları PR olarak açıldı (#115-#121). Bildirim uçlarını `server.dart`'a bağlamak için #17 (`ReportRepositoryImpl` arayüzü), detay için application'da use case bekleniyor.
 
 - [x] `POST /reports`: Bildirim oluşturma (multipart/form-data: photo, location, category, description, buildingId?) — #121
-- [ ] Request validation: Contract DTO → Domain/Application'e geçiş — alanlar sunucuda okunup application komutuna çevriliyor; `campus_contracts` DTO'ları (#94) gelince uyarlanacak
+- [x] Request validation: alanlar sunucuda okunup application komutuna çevriliyor (#121); alan sınırları sunucuda da denetleniyor (#242, Murat). `campus_contracts` DTO'larına geçilmedi: sunucu formu kendisi okuyor
 - [x] `GET /reports`: Listeleme (query: status, category, page, limit) - Student: sadece kendi — #116
-- [ ] `GET /reports/:id`: Detay (foto URL, konum, durum geçmişi) — öğrencinin yalnızca kendi bildirimini görmesi kuralı için application'da use case gerekiyor
+- [x] `GET /reports/:id`: Detay (foto URL, konum, durum geçmişi) — `GET /api/reports/{id}`, #216 (#159); öğrenci yalnızca kendi bildirimini görüyor, başkasınınki 404
 - [x] Hata eşleme: Domain/Application hataları → HTTP 400/404/409/422 — #115
 - [x] PR: Her endpoint ayrı PR (#115-#121); contract testleri contracts gelince
 
@@ -66,38 +68,38 @@ son-guncelleme: 2026-12-06
 - [x] PR: Güvenlik middleware + testleri — #110, #113, #124
 
 ### Hafta 9 (9 - 15 Kas): 1. Sunum ve API Dokümantasyonu
-- [ ] **1. Sunum** (varsayım): API demo
-- [x] OpenAPI/Swagger spec: `package:shelf_openapi` veya manuel YAML — manuel YAML (health, login, refresh, users/me), #114
-- [ ] API dokümantasyonu: `/docs` endpoint (Scalar/Swagger UI)
-- [ ] Request/Response örnekleri her endpoint için
-- [ ] PR: API docs + contract testleri
+- [ ] **1. Sunum** (varsayım): API demo — doğrulanmadı: sunum tarihi hocadan gelmedi ([yol haritası](../10-ekip-ve-yol-haritasi.md))
+- [x] OpenAPI/Swagger spec: `package:shelf_openapi` veya manuel YAML — manuel YAML (health, login, refresh, users/me), #114 (taban dalı silinince kapandı, aynı içerik #154 ile birleşti); çalışan bütün uçlar #267
+- [ ] API dokümantasyonu: `/docs` endpoint (Scalar/Swagger UI) — yapılmadı: arayüz için paket ya da dışarıdan betik gerekiyordu; belge `packages/server/openapi.yaml`'da kaldı
+- [x] Request/Response: `openapi.yaml`'da 14 operasyonun hepsi istek ve yanıt şemalarıyla (#267)
+- [x] PR: API docs + contract testleri — #267; `openapi_listsEveryRoute` testi belgelenmemiş bir yol eklenince kırılıyor
 
 ### Hafta 10 (16 - 22 Kas): Sayfalama, Filtreleme, Performans
-- [ ] Sayfalama: Keyset pagination (`cursor`, `limit`) - performans için
-- [ ] Filtreler: `status`, `category`, `assigneeId`, `dateFrom`, `dateTo`
-- [ ] Sıralama: `createdAt` desc/asc, `priority` (varsa)
-- [ ] Response compression: `gzip` middleware
-- [ ] PR: Gelişmiş listeleme + benchmark
+- [ ] Sayfalama: Keyset pagination (`cursor`, `limit`) - performans için — yapılmadı: `page`/`pageSize` sayfalaması var (#116); birkaç yüz kullanıcılık ölçekte keyset'e gerek görülmedi
+- [x] Filtreler: `status`, `category`, `assignee=me` var (#116); `buildingId` #264 ile (Ertuğrul). `dateFrom`/`dateTo` yapılmadı: kullanıcı hikâyelerinde yok
+- [ ] Sıralama: `createdAt` desc/asc, `priority` (varsa) — yapılmadı: liste sabit olarak en yeni önce; `priority` alanı modelde yok
+- [ ] Response compression: `gzip` middleware — yapılmadı: yanıtlar küçük JSON sayfaları
+- [ ] PR: Gelişmiş listeleme + benchmark — yapılmadı (yukarıdaki nedenlerle)
 
 ### Hafta 11 (23 - 29 Kas): Kalan Endpoint'ler ve Loglama
 - [x] `GET /users/me`: Profil bilgisi — #112
-- [ ] `PATCH /users/me`: Profil güncelleme (ad, şifre değiştirme)
-- [ ] Structured logging: `requestId` correlation, latency, DB query log (slow query)
-- [ ] Error tracking: Sentry entegrasyonu (opsiyonel, ücretsiz plan)
-- [ ] PR: Profil + logging
+- [ ] `PATCH /users/me`: Profil güncelleme (ad, şifre değiştirme) — yapılmadı: kullanıcı hikâyelerinde yok; hesaplar `db/hesap/` betiğiyle açılıyor
+- [x] Structured logging: her istek JSON satırı, `requestId` (`X-Request-Id` başlığı) ve `durationMs` ile (#111). Yavaş sorgu günlüğü yapılmadı
+- [ ] Error tracking: Sentry entegrasyonu (opsiyonel, ücretsiz plan) — yapılmadı: dış servis ve paket gerektiriyor; hatalar sunucu günlüğünde
+- [x] PR: logging — #111; profil güncelleme yapılmadı (yukarıda)
 
 ### Hafta 12 (30 Kas - 6 Ara): Özellik Dondurma ve Build
-- [ ] **Özellik dondurma** - Sadece hata
-- [ ] Production build: `dart compile exe` → single binary
-- [ ] Dockerfile: Multi-stage, non-root, distroless/base
-- [ ] Environment config: `.env` → `Platform.environment`
-- [ ] PR: Production Docker image
+- [ ] **Özellik dondurma** - Sadece hata — ekip takviminde 17 Aralık'a kaydı ([#236](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/236))
+- [x] Production build: `dart compile exe` → single binary — kökteki `Dockerfile`'da (#64, Ertuğrul)
+- [x] Dockerfile: Multi-stage, non-root, `scratch` tabanı — #64 ve #203 (Ertuğrul). C# servisinin imajı #126, canlı compose'a eklenmesi #284 (#168)
+- [x] Environment config: `.env` → `Platform.environment` — sunucu bütün ayarları ortam değişkeninden okuyor (`bin/server.dart`)
+- [x] PR: Production Docker image — #64 (Ertuğrul); benim payım C# servisi (#126, #284) ve SIGTERM ile düzgün kapanma (#217)
 
 ### Hafta 13 (7 - 13 Ara): Son Kontroller ve Sunum
-- [ ] End-to-end API test: Postman collection / `dart test` integration
-- [ ] Load test: `hey -n 1000 -c 50` → latency, error rate
-- [ ] **2. Sunum** slaytları: API mimarisi, güvenlik, performans
-- [ ] README: API bölümünü yaz (endpoint listesi, auth, örnekler)
+- [x] End-to-end API test — `test/e2e` (#132, #206, Kerem); sunucu uçlarının kendi testleri `packages/server/test`'te
+- [ ] Load test: `hey -n 1000 -c 50` → latency, error rate — yapılmadı: ölçek birkaç yüz kullanıcı; istek sınırı (#110) IP başına dakikada 100 istek
+- [ ] **2. Sunum** slaytları: API mimarisi, güvenlik, performans — sunum planı #225'te (Müberra); prova 19 Aralık
+- [ ] README: API bölümünü yaz (endpoint listesi, auth, örnekler) — README'de "8. API özeti" bölümü var, ben yazmadım; uçların tamamı `openapi.yaml`'da (#267)
 
 ### Hafta 14 (14 - 20 Ara): Test Haftası
 - [ ] Sadece hata düzeltme
@@ -113,8 +115,8 @@ son-guncelleme: 2026-12-06
 ## Teknik Borç / Öğrenilecekler
 - [x] Shelf middleware zinciri (Pipeline, addMiddleware)
 - [x] JWT implementation Dart'ta (dart_jsonwebtoken)
-- [ ] Multipart form-data parsing (shelf_multipart)
-- [ ] OpenAPI spec generation from code
+- [x] Multipart form-data parsing — `shelf_multipart` yerine `mime` paketiyle kendi yardımcım (#118)
+- [ ] OpenAPI spec generation from code — yapılmadı: bunun yerine elle yazılan `openapi.yaml`'ı koddaki yollarla karşılaştıran test yazıldı (#267)
 
 ## Bağımlılıklar
 - **Hüseyin Emre**: Application UseCase'ler, Contracts DTO'lar, Hata türleri
