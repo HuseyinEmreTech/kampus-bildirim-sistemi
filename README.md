@@ -210,7 +210,7 @@ Alan tabloları ve örnek veri: [domain tasarımı](proje-bilgileri/03-domain-de
 
 ## 8. API özeti
 
-Uçların metot, rol ve hata sözleşmesi tek tabloda [API tasarımında](proje-bilgileri/05-api-design.md#endpointler), makine tarafından okunabilir karşılığı [OpenAPI dosyasında](packages/server/openapi.yaml) tutulur. README ayrı bir endpoint tablosu çoğaltmaz.
+Uçların metot ve rol tablosu ile hata sözleşmesi aynı [API tasarımı belgesinde](proje-bilgileri/05-api-design.md), makine tarafından okunabilir karşılığı [OpenAPI dosyasında](packages/server/openapi.yaml) tutulur. README ayrı bir endpoint tablosu çoğaltmaz.
 
 Bu sözleşme giriş/yenileme/çıkış, kullanıcı, bina, bildirim ve durum geçmişi, öğrenci haberleri ve yetkili fotoğraf okuma uçlarını kapsar. Örnek istekler, yanıtlar ve `{error: {code, message, details}}` hata biçimi de aynı API belgesindedir.
 

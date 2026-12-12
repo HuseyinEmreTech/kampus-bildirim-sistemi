@@ -38,7 +38,7 @@ Görevler, her iş bağımsız ilerleyebilecek ve tek PR'a sığacak büyüklük
 
 ### İlk haftalık planın tarihsel kaydı
 
-Aşağıdaki eski sprint hedefleri tamamlandı iddiası değildir. Kişiye atanmış işin hedefi ve bağımlılığı güncel issue yorumundadır.
+Aşağıdaki eski sprint hedefleri tamamlandı iddiası değildir. Kişiye atanmış işin hedefi ve bağımlılığı güncel issue yorumundadır. **25 Aralık'ta ders olup olmadığı doğrulanmadı.**
 
 | Hafta | Sprint | Ders | Ortak hedef |
 | --- | --- | --- | --- |
@@ -66,7 +66,7 @@ Geliştirme süresi 9 hafta (4-12). Gecikme olursa kesilecek sıra bellidir:
 | --- | --- |
 | **Şart** | Giriş; fotoğraf ve konumla bildirim açma (GPS, izin yoksa bina listesi); görevli listesi; üstlen; çöz ve **sonuç fotoğrafı**; öğrenciye çözüldü bildirimi; Rule 00-07; PostgreSQL; Android demo; testler |
 | **Olmalı** | Bildirimlerim ekranı, sayfalama, EXIF temizleme, rate limit, SonarQube Cloud |
-| **Olursa** | VPS ve HTTPS, `assignee=me` filtresi, 30 gün sonra fotoğraf silme, ekran cilası, Codecov |
+| **Olursa** | 30 gün sonra fotoğraf silme, ekran cilası, Codecov |
 
 Kural ve test hiçbir zaman kesilmez; önce "olursa" satırı kesilir. VPS ve HTTPS kurulumu liderin 11 Aralık duyurusuyla doğrulandı. Kalan sunucu sınırı ve web dağıtımı ilgili issue’larda izlenir; cihaz kabulü ayrıca yapılır.
 
