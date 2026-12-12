@@ -27,6 +27,8 @@ Sunucu adresi `js/config.js` içindeki `API_BASE_URL` değeridir. Web, sunucudan
 
 **Gerçek sunucuda denendi (3 Kasım 2026, yerel PostgreSQL 16.15 + seed):** görevli girişi, liste, durum ve kategori filtresi, boş sonuç, sayfalama, 401'de belirteç yenileme, iki belirteç de geçersizken girişe yönlendirme, yanlış parola ve öğrencinin `403` mesajı.
 
+**Üstlenme ve çözme gerçek sunucuda denendi (12 Aralık 2026, canlı compose, `web/` `localhost:8000`'de):** görevli "Yeni" bildirimi üstlendi ("Bildirimi üstlendin."), fotoğrafsız çözmede istek gitmedi ("Sonuç fotoğrafı zorunlu."), PNG ve notla çözüldü ("Bildirim çözüldü.") ve bildirim "Çözüldü" filtresinde göründü.
+
 ## Testler
 
 Statik sunucu açıkken tarayıcıda `tests/index.html` sayfasını aç. Sonuç sayfada listelenir; `body` öğesinin `data-result` alanı `pass` ya da `fail` olur.
