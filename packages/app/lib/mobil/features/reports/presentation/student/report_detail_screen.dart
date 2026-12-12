@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../../shared/form_padding.dart';
 import '../../../../shared/date_format.dart';
 import '../../data/report_detail.dart';
 import '../../data/report_detail_source.dart';
@@ -75,7 +76,7 @@ class _DetailView extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final resolution = detail.resolution;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: scrollPadding(context),
       children: [
         _Photo(url: detail.photoUrl, headers: detail.photoHeaders),
         const SizedBox(height: 12),

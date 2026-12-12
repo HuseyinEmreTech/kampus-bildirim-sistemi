@@ -84,6 +84,8 @@ services:
       - "443:443/udp"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro,z
+      # Web istemcisi (düz HTML/JS, derleme yok) Caddy'den sunulur.
+      - ./web:/srv/web:ro,z
       # Sertifikalar burada kalır; her açılışta yeniden alınmaz (Let's Encrypt sınırı).
       - caddy_data:/data
       - caddy_config:/config

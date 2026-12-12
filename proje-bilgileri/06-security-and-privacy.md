@@ -73,4 +73,8 @@ Testlerin nasıl çalıştırıldığı: [geliştirme süreci](08-development-pr
 
 ## Giriş denemesi sınırı
 
+Giriş sınırının süreç testleri `PORT=0` ile kendi sunucusunu açar; işletim sisteminin seçtiği port başlangıç günlüğünden okunur. Böylece 8080 başka bir süreçte açıkken de istekler testin kendi sunucusuna gider. `PORT` tanımsızsa 8080 kullanılır; 0-65535 dışındaki veya tam sayı olmayan değer sunucuyu çıkış kodu 1 ile durdurur. Bu ayar doğrudan `dart run` içindir; canlı compose'un port eşlemesi değişmez.
+
+PORT sınırları saf yapılandırma fonksiyonunda sınanır; geçersiz ayarla gerçek sunucunun dinlemeye başlamadan çıkması da ayrı bir süreç testiyle doğrulanır. Hazır olma okuyucusu JSON olmayan ve hazır olmayı bildirmeyen günlük satırlarını atlar. Süreç testleri soğuk derleme için en fazla 45 saniye hazır olma süresi ve test başına 2 dakika üst sınır kullanır; sunucu erken kapanırsa beklemek yerine test hemen başarısız olur.
+
 Sunucu `LOGIN_RATE_LIMIT_PER_MINUTE` değerini başlangıçta okur. Tanımsızsa IP başına dakikada 5 giriş isteği kabul edilir. Başarılı ve başarısız girişler sayılır. Sıfır, negatif, boş veya tam sayı olmayan değerde sunucu açılmaz. Daha yüksek değer yalnızca `dart run` ile doğrudan çalıştırılan test sunucusunda verilebilir; demo için kullanılan `compose.prod.yaml` bu değişkeni sunucuya aktarmıyor. Canlı compose varsayılanı 5 olarak kalır.

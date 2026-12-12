@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../shared/form_padding.dart';
 import '../../../../shared/photo/photo_field.dart';
 import '../../../../shared/photo/photo_picker.dart';
 import '../../data/report_resolver.dart';
@@ -91,7 +92,7 @@ class _ResolveScreenState extends State<ResolveScreen> {
         // Bütün alanlar her zaman oluşturulsun ki ekran dışında kalanların
         // doğrulaması da çalışsın (ListView görünmeyeni oluşturmaz).
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
+          padding: scrollPadding(context),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

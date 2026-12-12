@@ -72,6 +72,7 @@ class ReportCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(8),
       child: Image.network(
         imageUrl,
+        headers: report.imageHeaders,
         width: 48,
         height: 48,
         fit: BoxFit.cover,
