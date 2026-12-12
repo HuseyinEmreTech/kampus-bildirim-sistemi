@@ -11,6 +11,7 @@ import 'package:campus_server/src/service/auth_service.dart';
 import 'package:campus_server/src/service/password_hasher.dart';
 import 'package:campus_server/src/service/token_service.dart';
 import 'package:campus_server/src/config/jwt_config.dart';
+import 'package:campus_server/src/config/port_config.dart';
 import 'package:campus_server/src/endpoint/auth_endpoints.dart';
 import 'package:campus_server/src/endpoint/building_endpoints.dart';
 import 'package:campus_server/src/endpoint/notification_endpoints.dart';
@@ -34,6 +35,14 @@ export 'package:campus_server/src/middleware/cors_middleware.dart'
 
 void main() async {
   final env = Platform.environment;
+  final port = serverPortFromEnvironment(env);
+  if (port == null) {
+    serverLog(
+      'Sunucu açılamadı: PORT 0-$maxServerPort arasında tam sayı olmalı.',
+    );
+    exitCode = 1;
+    return;
+  }
   final jwtConfig = JwtConfig.fromEnvironment(env);
   final databaseUrl = env['DATABASE_URL'];
   final filesDir = env['FILES_DIR'];
@@ -136,7 +145,7 @@ void main() async {
   final server = await io.serve(
     handler,
     InternetAddress.anyIPv4,
-    8080,
+    port,
     poweredByHeader: null,
   );
   serverLog('Server listening on port ${server.port}');

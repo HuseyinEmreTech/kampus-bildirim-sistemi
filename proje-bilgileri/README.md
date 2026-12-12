@@ -1,12 +1,12 @@
 ---
-title: Proje Bilgileri Vault'u
+title: "Campus Report: Proje Bilgileri"
 durum: Güncel
-son-guncelleme: 2026-11-01
+son-guncelleme: 2026-12-12
 ---
 
 # Campus Report: Proje Bilgileri
 
-← [Ana README](../README.md) · [Doküman indeksi](00-index.md)
+← [İndeks](00-index.md) · [Ana README](../README.md)
 
 Bu klasör **Campus Report** projesinin bütün dokümantasyonudur: ne yaptığımız, nasıl yaptığımız, kimin ne yaptığı ve hangi kararı neden aldığımız. Hem GitHub'da okunur hem de [Obsidian](https://obsidian.md) vault'u olarak açılır; bağlantılar standart Markdown olduğu için ikisinde de aynı çalışır.
 
@@ -45,17 +45,9 @@ Kimin ne yaptığı GitHub'da da izlenebilir: her iş bir issue, her issue bir k
 
 ## 2. Kim ne yapıyor? (özet)
 
-| Kişi | Rol | Paketler | İlk iki hafta | Plan |
-| --- | --- | --- | --- | --- |
-| **Hüseyin Emre** | Teknik lider | `domain`, `application`, `contracts`, CI | Repo iskeleti ve korumalar; domain çekirdeği; GitHub düzeni | [Plan](ekip/huseyinemretech.md) |
-| **Ertuğrul Pekdemir** | Backend Infrastructure | `infrastructure`, `db/`, `compose.yaml` | Kurulum; PostgreSQL konteyneri; SQL şeması ve sahte seed verisi | [Plan](ekip/ertrlpkdmr.md) |
-| **Çağdaş Kemal Ağca** | Backend API / Server | `server`, `contracts` yazımı | Kurulum; C#'tan Dart'a geçiş; kampüs sınırı ve bina listesi; API sözleşme sınıfları | [Plan](ekip/cagdas3307.md) |
-| **Yusuf Ekenel** | Flutter Mobil | `app` (mobil ekranlar), test senaryoları | Kurulum ve Git; test senaryoları ve sahte veri listesi | [Plan](ekip/yusufekenel.md) |
-| **Fatma Müberra Yener** | Flutter Web / Test & QA | `app` (web), test stratejisi | Kurulum; test altyapısı; web responsive layout | [Plan](ekip/muberrayener.md) |
-| **Emir Kerem Çakıcı** | Esnek Destek / Test | `test`, dokümantasyon | Kurulum; öğrenme; kabul testleri yeşile çevirme | [Plan](ekip/emirkerem.md) |
-| **Murat Yaman** | Web İstemcisi | Ayrı web istemcisi (HTML/CSS/JS) | Kurulum; web listeleme ve filtreleme | [Dağıtım](ekip/gorev-dagilimi-2026.md) |
+Üyeler, güncel roller, GitHub hesapları ve kişisel planlar tek kaynak olan [ekip tablosunda](10-ekip-ve-yol-haritasi.md#1-ekip) tutulur. Yusuf Android istemcisinden, Murat HTML/JS web istemcisinden sorumludur; Müberra test/kalite, Python servisi ve mobil bildirim işlerini yürütür. Flutter Web dondurulmuştur; yeni web geliştirmesi `web/` içindedir.
 
-Hafta 8'den sonra Ertuğrul yeni bildirim ekranını, Çağdaş görevli ekranlarını yazar; Yusuf her hafta bir öğrenci ekranı yapar. Hafta 14 test haftasıdır, hafta 15'te teslim edilir.
+Güncel iş sırası eski haftalık görev tahminlerinden değil, [teslim takviminden](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/236#issuecomment-7633807257) ve kişiye atanmış issue’lardan izlenir.
 
 ## 3. Klasör haritası
 
@@ -65,6 +57,7 @@ Hafta 8'den sonra Ertuğrul yeni bildirim ekranını, Çağdaş görevli ekranla
 | `01` - `09` | Tasarım dokümanları: kapsam, mimari, domain, hikayeler, API, güvenlik, ortam, süreç, yapay zeka | Davranışı değiştiren PR'ın sahibi, aynı PR'da |
 | `10-ekip-ve-yol-haritasi.md` | Ekip, takvim, öncelik, GitHub kullanımı, çalışma kuralları | Hüseyin Emre |
 | `11-kod-mimarisi-ve-korumalar.md` | Paketler, izinli bağımlılıklar, korumalar, test düzeni | Hüseyin Emre |
+| `12-veritabani-semasi.md` | Tablolar, ilişkiler, kısıtlar, indeksler ve migration’lar | Şemayı değiştiren PR’ın sahibi |
 | `ekip/` | Başlangıç rehberi, kişi başına plan | **Herkes yalnızca kendi dosyasını** |
 | `ekip/raporlar/<kişi>/` | Kişinin günlük raporları, tarih adlı | **Yalnızca o kişi** |
 | `planlar/` | Kodlama işlerinin adım adım uygulama planları | İşi planlayan |
