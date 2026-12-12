@@ -42,9 +42,9 @@ Sorumlu ve yedek `.github/CODEOWNERS` dosyasındaki sahiplerdir; o yolda birleş
 | `campus_app` `lib/mobil/` | **Yusuf** | Hüseyin Emre | Android mobil uygulama |
 | `campus_app` `lib/web/`, `web/` | **Müberra** | Hüseyin Emre | Dondurulmuş Flutter Web ([ADR-04](../adr/04-cok-dilli-web-ve-servisler.md)) |
 | `campus_app` `lib/ortak/` | **Yusuf, Müberra** | Hüseyin Emre | İki platformun paylaştığı kod |
-| `web/` (HTML/JS istemcisi) | **Murat** (CODEOWNERS'ta satırı yok) | - | Ayrı web istemcisi |
-| `services/python-report-service` | **Müberra** (CODEOWNERS'ta satırı yok) | - | Python rapor servisi (FastAPI) |
-| `services/rapor-istatistik` | **Çağdaş** (CODEOWNERS'ta satırı yok) | - | C# istatistik servisi |
+| `web/` (HTML/JS istemcisi) | **Murat** | Hüseyin Emre | Ayrı web istemcisi |
+| `services/python-report-service` | **Müberra** | Hüseyin Emre | Python rapor servisi (FastAPI) |
+| `services/rapor-istatistik` | **Çağdaş** | Hüseyin Emre | C# istatistik servisi |
 | `test/e2e` | **Kerem** (`/test/` sahibi Hüseyin Emre, yedek Ertuğrul) | - | Uçtan uca testler |
 
 ### 2.2 Çapraz Kesit Sorumluluklar
@@ -116,7 +116,7 @@ chore/<issue-no>-<kisa-ad>      ← Ayar, bağımlılık
 
 ### 4.3 CODEOWNERS
 
-Geçerli dosya: `.github/CODEOWNERS`. Tek sahipli alanlarda yazar kendi PR'ını onaylayamadığı için her alana ikinci (yedek) sahip eklendi: domain, application, contracts, `test/` ve `.github/` için Ertuğrul; infrastructure, server, app, `db/` ve `compose.yaml` için Hüseyin Emre. `web/` ve `services/` için satır yok.
+Geçerli dosya: `.github/CODEOWNERS`. Tek sahipli alanlarda yazar kendi PR'ını onaylayamadığı için her alana ikinci (yedek) sahip eklendi: domain, application, contracts, `test/` ve `.github/` için Ertuğrul; infrastructure, server, app, `db/` ve `compose.yaml` için Hüseyin Emre. `web/` (Murat), `services/python-report-service` (Müberra) ve `services/rapor-istatistik` (Çağdaş) için yedek Hüseyin Emre.
 
 ## 5. Issue ve Milestone Şablonları
 

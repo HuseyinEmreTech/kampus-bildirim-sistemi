@@ -1,7 +1,7 @@
 ---
 title: Proje Kapsamı ve Amacı
 durum: Taslak
-son-guncelleme: 2026-09-30
+son-guncelleme: 2026-12-12
 ---
 
 # Proje Kapsamı ve Amacı
@@ -21,7 +21,7 @@ Bu doküman projenin **neden** var olduğunu, **kimin için** yapıldığını, 
 | İstemci | Flutter (Dart) |
 | Sunucu | Dart (Shelf) ve PostgreSQL, öneri: [ADR-01](adr/01-dart-backend-postgresql.md) |
 | Geliştirme yaklaşımı | Feature branch ile küçük iterasyonlar, spec önce ([süreç](08-development-process.md)) |
-| Durum | Onaylandı, altı kişilik ekip kuruldu (hoca dağıttı) |
+| Durum | Onaylandı; hoca altı kişilik ekip dağıttı, Murat Yaman sonradan katıldı (7 kişi) |
 
 ## 2. Problem
 
