@@ -122,3 +122,10 @@ test('bildirim listesi filtreleri sorgu dizgesine çevrilir', async () => {
   await api.listReports({ status: 'Yeni', category: '', buildingId: 'b1', page: 2, pageSize: 20 });
   assertEqual(fetchFn.calls[0].url, `${BASE}/api/reports?status=Yeni&buildingId=b1&page=2&pageSize=20`);
 });
+
+// #253 incelemesi: kategori çıktısı da sınansın (önceki testte kategori boştu).
+test('kategori filtresi sorgu dizgesine yazılır', async () => {
+  const { api, fetchFn } = setup([{ status: 200, body: { items: [], page: 1, pageSize: 20, total: 0 } }]);
+  await api.listReports({ status: '', category: 'Temizlik', buildingId: '', page: 1, pageSize: 20 });
+  assertEqual(fetchFn.calls[0].url, `${BASE}/api/reports?category=Temizlik&page=1&pageSize=20`);
+});

@@ -5,6 +5,13 @@ using RaporIstatistik;
 
 // Rapor istatistik servisi (ADR-04, #92). Çekirdek veritabanını yalnızca
 // okur; giriş Dart çekirdeğinde kalır, burada aynı erişim belirteci doğrulanır.
+// Konteynerin HEALTHCHECK'i: sunucuyu açmadan kendi /health ucunu sorar ve çıkar.
+if (args.Contains(Healthcheck.Argument))
+{
+    using var healthClient = new HttpClient { Timeout = Healthcheck.Timeout };
+    return await Healthcheck.RunAsync(healthClient, Healthcheck.DefaultUri);
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services
@@ -51,6 +58,7 @@ app.MapGet(
     .RequireAuthorization(Auth.StaffPolicy);
 
 app.Run();
+return 0;
 
 /// <summary>Testlerin (WebApplicationFactory) uygulamayı bulabilmesi için.</summary>
 public partial class Program
