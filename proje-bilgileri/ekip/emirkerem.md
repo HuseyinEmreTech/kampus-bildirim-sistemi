@@ -8,7 +8,7 @@ son-guncelleme: 2026-12-12
 
 ← [İndeks](../00-index.md)
 
-> **Güncel durum (12 Aralık 2026):** #277 ve #288 main’e birleşti; #232 ve #233 kapandı. #226’nın #273 ile tamamlandığı ve kapanış özeti kaydedildi. #289’da güncel main çakışmaları çözüldü, PORT ve başlangıç günlüğü inceleme düzeltmeleri yerelde doğrulandı; uzak kontrol ve kod sahibi kararı PR’da izlenir. #298 belge tutarlılığı ayrı docs dalında hazırlanıyor. #204 teknik yanıtları kayıtlı; kişisel anlatım/prova ayrı. #224 ve #181 bu oturumun kapsamı dışında; #222’nin devri korunuyor.
+> **Güncel durum (12 Aralık 2026):** #277 ve #288 main’e birleşti; #232 ve #233 kapandı. #226’nın #273 ile tamamlandığı ve kapanış özeti kaydedildi. #289’daki PORT/günlük inceleme düzeltmesi ve #298’in belge PR’ı #328 hazır; ilk tam CI, Sonar, Görev ve PostgreSQL kontrolleri geçti. Son SHA’nın durumu PR açıklamasında, kanıtlar 12 Aralık raporunda; insan/kod sahibi onayı bekleniyor. #204 teknik yanıtları kayıtlı, kişisel anlatım/prova ayrı. #224 ve #181 bu oturumun kapsamı dışında; #222’nin devri korunuyor.
 
 
 **Rol:** Esnek Destek / Test & Kalite / Yardımcı Geliştirici
