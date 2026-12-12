@@ -6,8 +6,8 @@ import 'report_creator.dart';
 import 'report_json.dart';
 
 /// Sunucunun kullanıcıya gösterilecek mesajla reddettiği durumlar
-/// (doğrulama, kural, fotoğraf boyutu); üstlenme ve çözme de kullanır.
-const rejectedStatuses = {400, 403, 404, 409, 413, 422};
+/// (doğrulama, kural, fotoğraf boyutu, yükleme zaman aşımı); çözme de kullanır.
+const rejectedStatuses = {400, 403, 404, 408, 409, 413, 422};
 
 /// Yeni bildirim: `POST /api/reports`, `multipart/form-data` (Çağdaş #121):
 /// `photo`, `category`, `description`, `locationSource` (`Gps` ya da

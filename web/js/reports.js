@@ -1,6 +1,6 @@
 // Bildirim listesinin saf yardımcıları ve DOM çizimi. Metinler her zaman textContent ile yazılır (XSS yok).
 
-import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from './config.js';
+import { DEFAULT_PAGE_SIZE, MAX_NOTE_CHARS, MAX_PAGE_SIZE, MAX_PHOTO_BYTES, MAX_PHOTO_MB, PHOTO_TYPES } from './config.js';
 
 /** API değeri -> ekranda görünen etiket (05-api-design parametreleri). */
 export const STATUS_LABELS = { Yeni: 'Yeni', Ustlenildi: 'Üstlenildi', Cozuldu: 'Çözüldü' };
@@ -58,7 +58,108 @@ function placeOf(report) {
   return report.place || report.buildingName || 'Konum belirtilmemiş';
 }
 
-function reportCard(report) {
+/** Üstlenme 409 dönünce (başkası önce üstlendi, Rule 02) gösterilen mesaj. */
+export const TAKEN_MESSAGE = 'Bu bildirimi başka bir görevli üstlendi; liste yenilendi.';
+
+/** Çözme bu durumlarla reddedilince liste güncel değildir (Rule 03, geçersiz geçiş). */
+const REFRESH_ON_RESOLVE_ERROR = new Set([403, 409]);
+
+/** Sonuç mesajı; hata ekran okuyucuya hemen okunsun diye role="alert". */
+export function showNotice(element, text, kind) {
+  element.textContent = text;
+  element.className = `notice notice--${kind}`;
+  element.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+}
+
+/** Çözüm fotoğrafının istemci denetimi; sorun yoksa null. Sunucu yine kendisi denetler. */
+export function photoProblem(file) {
+  if (!file) return 'Sonuç fotoğrafı zorunlu.';
+  if (!PHOTO_TYPES.includes(file.type)) return 'Fotoğraf JPEG ya da PNG olmalı.';
+  if (file.size > MAX_PHOTO_BYTES) return `Fotoğraf en fazla ${MAX_PHOTO_MB} MB olabilir.`;
+  return null;
+}
+
+/** Üstlen: başarıda ve 409'da liste yenilenir; diğer hatada liste olduğu gibi kalır. */
+export async function assignAndRefresh(api, reportId, { notify, refresh }) {
+  const result = await api.assignReport(reportId);
+  if (result.ok) {
+    notify('Bildirimi üstlendin.', 'success');
+  } else if (result.error.status === 409) {
+    notify(TAKEN_MESSAGE, 'error');
+  } else {
+    notify(result.error.message, 'error');
+    return result;
+  }
+  await refresh();
+  return result;
+}
+
+/** Çöz: fotoğraf istemcide denetlenir, geçmezse istek atılmaz. */
+export async function resolveAndRefresh(api, reportId, { photo, note }, { notify, refresh }) {
+  const problem = photoProblem(photo);
+  if (problem) {
+    notify(problem, 'error');
+    return { ok: false, error: { status: 0, code: 'VALIDATION_ERROR', message: problem } };
+  }
+  const result = await api.resolveReport(reportId, photo, note.trim());
+  if (!result.ok) {
+    notify(result.error.message, 'error');
+    // 403/409: bildirim başkasına geçmiş ya da durumu değişmiş; güncel listeyi göster.
+    if (REFRESH_ON_RESOLVE_ERROR.has(result.error.status)) await refresh();
+    return result;
+  }
+  notify('Bildirim çözüldü.', 'success');
+  await refresh();
+  return result;
+}
+
+function assignButton(report, actions) {
+  const button = element('button', 'button button--primary', 'Üstlen');
+  button.type = 'button';
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    const result = await actions.onAssign(report.reportId);
+    // Başarıda ve 409'da liste yeniden çizilir; diğer hatada düğme yeniden denenebilsin.
+    if (!result?.ok) button.disabled = false;
+  });
+  return button;
+}
+
+function resolveForm(report, actions) {
+  const form = element('form', 'resolve-form');
+  const photoLabel = element('label', '', `Sonuç fotoğrafı (JPEG/PNG, en fazla ${MAX_PHOTO_MB} MB)`);
+  const photo = element('input');
+  photo.type = 'file';
+  photo.name = 'resolutionPhoto';
+  photo.accept = PHOTO_TYPES.join(',');
+  photoLabel.append(photo);
+  const noteLabel = element('label', '', 'Not (isteğe bağlı)');
+  const note = element('textarea');
+  note.name = 'note';
+  note.maxLength = MAX_NOTE_CHARS;
+  noteLabel.append(note);
+  const submit = element('button', 'button button--primary', 'Çöz');
+  submit.type = 'submit';
+  form.append(photoLabel, noteLabel, submit);
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    // Çift tıklamada iki istek gitmesin; sonuç gelene kadar düğme kilitli.
+    submit.disabled = true;
+    const result = await actions.onResolve(report.reportId, { photo: photo.files[0] ?? null, note: note.value });
+    if (!result?.ok) submit.disabled = false;
+  });
+  return form;
+}
+
+/** Duruma ve üstlenene göre kartın işlemi: Yeni -> Üstlen, kendi üstlendiği -> Çöz formu. */
+function actionFor(report, actions) {
+  if (!actions) return null;
+  if (report.status === 'Yeni') return assignButton(report, actions);
+  if (report.status === 'Ustlenildi' && report.assigneeId === actions.userId) return resolveForm(report, actions);
+  return null;
+}
+
+function reportCard(report, actions) {
   const card = element('article', 'report-card');
   const header = element('header', 'report-card__header');
   header.append(
@@ -68,16 +169,21 @@ function reportCard(report) {
   const meta = element('p', 'report-card__meta');
   meta.textContent = `${placeOf(report)} · ${DATE_FORMAT.format(new Date(report.createdAt))}`;
   card.append(header, element('p', 'report-card__text', report.description), meta);
+  const action = actionFor(report, actions);
+  if (action) card.append(action);
   return card;
 }
 
-/** Bildirim kartlarını çizer; liste boşsa boş durum mesajı gösterir. */
-export function renderReportList(container, reports) {
+/**
+ * Bildirim kartlarını çizer; liste boşsa boş durum mesajı gösterir.
+ * `actions` verilirse ({ userId, onAssign, onResolve }) kartlara görevli işlemleri eklenir.
+ */
+export function renderReportList(container, reports, actions) {
   if (reports.length === 0) {
     renderState(container, 'empty', 'Bu filtrelere uyan bildirim yok.');
     return;
   }
-  container.replaceChildren(...reports.map(reportCard));
+  container.replaceChildren(...reports.map((r) => reportCard(r, actions)));
 }
 
 /** Yükleniyor, boş ve hata durumları için tek mesaj kutusu. */

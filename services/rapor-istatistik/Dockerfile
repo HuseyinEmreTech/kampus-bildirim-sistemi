@@ -13,4 +13,8 @@ COPY --from=build /app .
 # İmajın hazır, yetkisiz kullanıcısı; servis root olarak çalışmaz.
 USER $APP_UID
 EXPOSE 8080
+# ADR-04: her servis health check ile gelir. İmajda curl yok; aynı ikili kendi
+# /health ucunu sorar (Healthcheck.cs), sağlıklıysa 0 ile çıkar.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD ["dotnet", "RaporIstatistik.dll", "--healthcheck"]
 ENTRYPOINT ["dotnet", "RaporIstatistik.dll"]

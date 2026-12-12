@@ -222,6 +222,48 @@ select {
   border-style: solid;
 }
 
+/* Üstlen ve Çöz (#177) */
+.report-card .button {
+  align-self: flex-start;
+  margin-top: 8px;
+}
+
+.resolve-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+textarea {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  min-height: 72px;
+}
+
+.notice {
+  display: block;
+  margin: 1em 0;
+}
+
+.notice:empty {
+  display: none;
+}
+
+.notice--success {
+  color: var(--done);
+}
+
+.notice--error {
+  color: var(--danger);
+}
+
 .pagination {
   display: flex;
   justify-content: center;
