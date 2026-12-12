@@ -9,12 +9,12 @@ Bağımlılık, derleme adımı veya paket yöneticisi yok: düz HTML, CSS ve ES
 | Dosya | Ne yapar |
 | --- | --- |
 | `index.html`, `js/login-page.js` | Giriş ekranı; başarılı girişte `next` ile gelinen sayfaya döner |
-| `reports.html`, `js/reports-page.js` | Bildirim listesi: durum ve kategori filtresi, sayfalama; bina filtresi şimdilik kapalı (#160) |
+| `reports.html`, `js/reports-page.js` | Bildirim listesi: durum ve kategori filtresi, sayfalama; bina filtresi şimdilik kapalı (#160). Görevli kartta "Yeni" bildirimi üstlenir, kendi üstlendiğini sonuç fotoğrafı ve notla çözer (#177) |
 | `js/api.js` | API istemcisi; Bearer belirteci ekler, 401'de bir kez yeniler, olmazsa girişe yönlendirir |
 | `js/token-store.js` | Belirteçleri `sessionStorage`'da tutar (sekme kapanınca oturum biter) |
-| `js/reports.js` | Filtre okuma, kart, boş/hata durumu ve sayfalama çizimi |
+| `js/reports.js` | Filtre okuma, kart, boş/hata durumu ve sayfalama çizimi; Üstlen düğmesi, Çöz formu ve fotoğrafın istemci denetimi |
 | `js/session.js` | Sayfaların paylaştığı depo, istemci ve yönlendirme |
-| `js/config.js` | Sunucu adresi, sayfa boyutu sabitleri |
+| `js/config.js` | Sunucu adresi, sayfa boyutu, fotoğraf (5 MB, JPEG/PNG) ve not (500 karakter) sınırları |
 | `tests/` | Tarayıcıda çalışan bağımlılıksız DOM ve API testleri |
 
 ## Çalıştırma
@@ -27,6 +27,8 @@ Sunucu adresi `js/config.js` içindeki `API_BASE_URL` değeridir. Web, sunucudan
 
 **Gerçek sunucuda denendi (3 Kasım 2026, yerel PostgreSQL 16.15 + seed):** görevli girişi, liste, durum ve kategori filtresi, boş sonuç, sayfalama, 401'de belirteç yenileme, iki belirteç de geçersizken girişe yönlendirme, yanlış parola ve öğrencinin `403` mesajı.
 
+**Üstlenme ve çözme gerçek sunucuda denendi (12 Aralık 2026, canlı compose, `web/` `localhost:8000`'de):** görevli "Yeni" bildirimi üstlendi ("Bildirimi üstlendin."), fotoğrafsız çözmede istek gitmedi ("Sonuç fotoğrafı zorunlu."), PNG ve notla çözüldü ("Bildirim çözüldü.") ve bildirim "Çözüldü" filtresinde göründü.
+
 ## Testler
 
 Statik sunucu açıkken tarayıcıda `tests/index.html` sayfasını aç. Sonuç sayfada listelenir; `body` öğesinin `data-result` alanı `pass` ya da `fail` olur.
@@ -36,4 +38,6 @@ Statik sunucu açıkken tarayıcıda `tests/index.html` sayfasını aç. Sonuç 
 - `GET /api/reports` yanıtı `{ items, page, pageSize, total }`; her bildirimde konum düz `place` ve `buildingName` alanlarıyla gelir (`packages/server/lib/src/mapper/report_mapper.dart`). Kartta önce `place`, yoksa bina adı gösterilir.
 - `GET /api/buildings` yanıtı `{ items: [{ buildingId, name, ... }] }`.
 - Liste yalnızca görevli rolüne açıktır; öğrenci girerse `403` için "yalnızca görevliler" mesajı gösterilir.
+- `PUT /api/reports/{id}/assignment` gövdesizdir. Başka görevli önce üstlendiyse `409 CONFLICT` döner (Rule 02); kartta "başka bir görevli üstlendi" yazar ve liste yenilenir.
+- `PUT /api/reports/{id}/resolution` `multipart/form-data`: `resolutionPhoto` (zorunlu, Rule 04) ve `note` (isteğe bağlı). Fotoğraf yoksa, JPEG/PNG değilse ya da 5 MB'ı aşıyorsa istek hiç gönderilmez; sunucu aynı denetimi yine kendisi yapar. `Content-Type` elle verilmez, sınırı (boundary) tarayıcı yazar.
 - **Bina filtresi sunucuda yok:** çekirdek `buildingId` parametresini henüz tanımıyor (sunucu tarafı #160'ta). Bina seçimi bu yüzden kapalı ve yanında "(yakında)" yazar; #160 birleşince `reports-page.js`'teki `markBuildingFilterPending` çağrısı kaldırılır.

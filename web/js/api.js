@@ -22,14 +22,16 @@ async function toResult({ response, networkError }) {
 
 export function createApiClient({ baseUrl, store, fetchFn = window.fetch.bind(window), onUnauthorized }) {
   async function send(path, { method = 'GET', body, auth = true } = {}) {
+    // FormData'nın Content-Type'ını (sınırıyla birlikte) tarayıcı yazar; elle verilmez.
+    const isForm = body instanceof FormData;
     const headers = {};
-    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json';
     if (auth) headers.Authorization = `Bearer ${store.accessToken()}`;
     try {
       const response = await fetchFn(`${baseUrl}${path}`, {
         method,
         headers,
-        body: body === undefined ? undefined : JSON.stringify(body),
+        body: body === undefined || isForm ? body : JSON.stringify(body),
       });
       return { response };
     } catch {
@@ -87,6 +89,17 @@ export function createApiClient({ baseUrl, store, fetchFn = window.fetch.bind(wi
     },
     listBuildings() {
       return authorized('/api/buildings');
+    },
+    /** USR 05: görevli bildirimi üstlenir; başkası önce üstlendiyse 409 (Rule 02). */
+    assignReport(reportId) {
+      return authorized(`/api/reports/${encodeURIComponent(reportId)}/assignment`, { method: 'PUT' });
+    },
+    /** USR 06: sonuç fotoğrafı (zorunlu, Rule 04) ve isteğe bağlı notla çözer. */
+    resolveReport(reportId, photo, note) {
+      const form = new FormData();
+      form.append('resolutionPhoto', photo);
+      if (note) form.append('note', note);
+      return authorized(`/api/reports/${encodeURIComponent(reportId)}/resolution`, { method: 'PUT', body: form });
     },
   };
 }
