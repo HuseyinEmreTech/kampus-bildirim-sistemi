@@ -18,13 +18,19 @@ Tek repo, Dart **pub workspace** (tüm paketler tek `pub get` ile çözülür, t
 kampus-bildirim-sistemi/
 ├── pubspec.yaml                 # workspace kökü: paket listesi, ortak geliştirme bağımlılıkları
 ├── analysis_options.yaml        # ortak analiz kuralları
-├── test/architecture_test.dart  # mimari koruma testi (import ve bağımlılık kontrolü)
 ├── AGENTS.md                    # yapay zeka araçlarına verilen proje kuralları (herkes için)
 ├── CLAUDE.md                    # yalnızca AGENTS.md'yi içeri alır
 ├── .github/                     # CI, CODEOWNERS, PR ve issue şablonları
+├── .githooks/                   # görev kontrolü kancaları (scripts/hook-kur.sh ile kurulur)
 ├── db/migrations/               # elle yazılan SQL dosyaları (sıra numaralı)
 ├── db/seed/                     # sahte örnek veri
+├── db/prod/                     # canlı veritabanının ilk kurulumu (migration + kısıtlı hesap)
+├── db/hesap/                    # canlıda tek hesap ekleme betiği
 ├── compose.yaml                 # PostgreSQL (yerel geliştirme ve entegrasyon testi)
+├── compose.prod.yaml            # canlı ortam: db, sunucu; https ve servisler profilleri
+├── Dockerfile                   # çekirdek sunucunun imajı
+├── Caddyfile                    # HTTPS ve istek sınırı (compose.prod.yaml, https profili)
+├── scripts/                     # görev, doküman, ADR, compose ve kapsam kontrolleri
 ├── packages/
 │   ├── domain/                  # campus_domain
 │   ├── application/             # campus_application
@@ -32,9 +38,14 @@ kampus-bildirim-sistemi/
 │   ├── infrastructure/          # campus_infrastructure
 │   ├── server/                  # campus_server
 │   └── app/                     # campus_app (Flutter, Android)
-├── services/                    # Dart dışı yan servisler (ADR-04); çekirdeğe yalnızca HTTP ile bağlanır
-│   ├── rapor-istatistik/        # C# .NET 10: salt okunur istatistik + CSV dışa aktarma
-│   └── python-report-service/   # Python FastAPI: rapor dışa aktarma (incelemede)
+├── services/                    # Dart dışı yan servisler (ADR-04)
+│   ├── rapor-istatistik/        # C# .NET 10: istatistik ve CSV; veritabanını salt okunur okur
+│   └── python-report-service/   # Python FastAPI: CSV dışa aktarma; çekirdeğe HTTP ile bağlanır
+├── web/                         # HTML/JS web istemcisi (görevli listesi, üstlenme, çözme)
+├── test/
+│   ├── architecture_test.dart   # mimari koruma testi (import ve bağımlılık kontrolü)
+│   ├── e2e/                     # gerçek sunucuya karşı HTTP kabul testleri (Python, pytest)
+│   └── security/                # gerçek HTTP güvenlik kabulü
 └── proje-bilgileri/             # dokümantasyon
 ```
 
@@ -44,25 +55,31 @@ kampus-bildirim-sistemi/
 | --- | --- | --- | --- | --- |
 | `campus_domain` | `packages/domain` | Varlıklar, değer nesneleri, enum'lar, kurallar (Rule 00-07), domain hataları | **Hiçbiri** (yalnızca Dart çekirdeği; `dart:io` yasak) | Hüseyin Emre |
 | `campus_application` | `packages/application` | Kullanım senaryosu servisleri, repository ve depolama arayüzleri, `Result` ve uygulama hataları | `campus_domain` (`dart:io` yasak) | Hüseyin Emre |
-| `campus_contracts` | `packages/contracts` | İstemcinin okuduğu API yanıt sınıfları (JSON) | **Hiçbiri** (`dart:io` yasak) | Hüseyin Emre |
-| `campus_infrastructure` | `packages/infrastructure` | PostgreSQL repository'leri, dosya depolama, EXIF temizleme, parola hash | `campus_domain`, `campus_application`, dış paketler | Ertuğrul Pekdemir |
-| `campus_server` | `packages/server` | Shelf endpoint'leri, kimlik doğrulama ara katmanı, hata eşleme, `bin/main.dart` (tek bağlama noktası) | Hepsi | Çağdaş Kemal Ağca |
+| `campus_contracts` | `packages/contracts` | API istek ve yanıt DTO'ları (JSON) ve testleri; teslimde uygulama ve sunucu bunları kullanmaz ([ADR-09](adr/09-campus-contracts-teslim-sonrasi.md)) | **Hiçbiri** (`dart:io` yasak) | Hüseyin Emre |
+| `campus_infrastructure` | `packages/infrastructure` | PostgreSQL repository'leri, dosya depolama, EXIF temizleme | `campus_domain`, `campus_application`, dış paketler | Ertuğrul Pekdemir |
+| `campus_server` | `packages/server` | Shelf endpoint'leri, kimlik doğrulama ara katmanı, parola hash (`password_hasher.dart`), hata eşleme, `bin/server.dart` (tek bağlama noktası) | Hepsi | Çağdaş Kemal Ağca |
 | `campus_app` | `packages/app` | Flutter ekranları, API istemcisi | **Yalnızca** `campus_contracts` ve Flutter paketleri | Yusuf Ekenel (mobil), Fatma Müberra Yener (web) |
 
-> Dart dışı yan servisler `packages/` altına girmez; `services/` altında kendi diliyle durur ve çekirdeğe **yalnızca HTTP** ile bağlanır (ADR-04). Bu servislerde Dart paket kuralları geçerli değildir; kural: veritabanına yalnızca okuma, giriş doğrulaması çekirdekte (`JWT_ACCESS_SECRET`), kişisel veri taşımama.
+> Dart dışı yan servisler `packages/` altına girmez; `services/` altında kendi diliyle durur (ADR-04). Bu servislerde Dart paket kuralları geçerli değildir; kural: veritabanına yalnızca okuma, çekirdeğin belirteci dışında giriş yolu olmaması, kişisel veri taşımama. İki servis çekirdeğe farklı bağlanır:
+>
+> - **Python** (`python-report-service`): veritabanına dokunmaz; çekirdeğe HTTP ile bağlanır ve gelen `Authorization` başlığını olduğu gibi iletir, yetkiyi çekirdek denetler.
+> - **C#** (`rapor-istatistik`): veritabanını doğrudan okur (Npgsql, `services/rapor-istatistik/src/RaporIstatistik/StatsSource.cs`); bağlantı sunucunun kısıtlı hesabıyla ve `default_transaction_read_only=on` ile açılır (`DatabaseUrl.cs`). JWT'yi çekirdekle aynı `JWT_ACCESS_SECRET` ile kendisi doğrular (`Program.cs`).
 
 ```mermaid
 flowchart LR
     server --> application
     server --> infrastructure
-    server --> contracts
+    server --> domain
     infrastructure --> application
     infrastructure --> domain
     application --> domain
-    app --> contracts
+    server -. "pubspec'te, kullanılmıyor (ADR-09)" .-> contracts
+    app -. "pubspec'te, kullanılmıyor (ADR-09)" .-> contracts
 ```
 
-Neden `contracts` ayrı: uygulamayı yazanlar domain sınıflarına hiç erişemez, iş kuralını ekranda yeniden yazamaz. İstemcinin okuduğu JSON biçimi tek yerde tanımlıdır. Sunucu yanıtı kendi mapper'larıyla üretir; iki tarafın alan adı uyumunu derleyici değil E2E testleri (`test/e2e`) korur.
+Düz ok, kodda kullanılan bağımlılıktır. Kesik ok: bağımlılık `pubspec.yaml`'da var ve mimari test buna izin veriyor, ama hiçbir dosya `package:campus_contracts` içe aktarmıyor.
+
+Neden `contracts` ayrı: uygulamayı yazanlar domain sınıflarına hiç erişemez, iş kuralını ekranda yeniden yazamaz. Uygulama yalnız `campus_contracts`'a bağlanabildiği için bu koruma bugün de geçerli. Ancak JSON biçimi teslimde tek yerde tanımlı **değildir**: uygulama kendi `lib/mobil/features/reports/data/report_json.dart` dosyasıyla, sunucu kendi `lib/src/mapper/report_mapper.dart` dosyasıyla çevirir. Sözleşmenin tek doğruluk kaynağı `packages/server/openapi.yaml`'dır; sunucunun ona uyduğunu `packages/server/test/openapi_test.dart`, uçtan uca akışı HTTP kabul testleri (`test/e2e`) denetler. Uygulama ile sunucunun DTO'lara bağlanması teslim sonrasına bırakıldı ([ADR-09](adr/09-campus-contracts-teslim-sonrasi.md), #305).
 
 ## 3. Koruma katmanları
 
@@ -72,7 +89,7 @@ Her satır bir hata türünü kapatır. Hiçbiri "dikkatli olun" demez; hepsi ya
 | --- | --- | --- | --- |
 | K1 | Paket bağımlılıkları | Katman ihlali | `domain` paketinin `pubspec.yaml`'ında bağımlılık yoktur; başka paketi import eden kod derlenmez |
 | K2 | Mimari test (`test/architecture_test.dart`) | Katman ihlali, yanlış `pubspec` eklemesi | Her paketin `lib/` altındaki import'ları ve `pubspec.yaml` bağımlılıkları bölüm 2'deki tabloyla karşılaştırılır; `domain`, `application`, `contracts` içinde `dart:io` aranır. Uymayan CI'ı kırar |
-| K3 | Hataya kapalı domain | İş kuralı bozulması | Yapıcılar özel; nesne `Report.create(...)` (yeni kayıt) veya `Report.restore(...)` (depodan geri kurma, kural denetlemez) ile oluşur; alanlar `final`, setter yok; durum yalnızca `assign`, `resolve` metotlarıyla değişir ve geçersiz geçişte hata döner |
+| K3 | Hataya kapalı domain | İş kuralı bozulması | Yapıcılar özel; nesne `Report.create(...)` (yeni kayıt) veya `Report.restore(...)` (depodan geri kurma, kural denetlemez) ile oluşur; alanlar `final`, setter yok; bellekteki nesnenin durumu yalnızca `assign`, `resolve` metotlarıyla değişir ve geçersiz geçişte hata döner. Üretimde kalıcı satırın geçişini koşullu SQL `UPDATE` yapar (bkz. bölüm 4 ve [ADR-08](adr/08-durum-gecisi-sql-atomik.md)) |
 | K4 | `sealed` hata tipleri ve `switch` | Unutulan hata eşlemesi | Uygulama hataları `sealed class AppError` altındadır; sunucudaki eşleme `switch` ifadesidir. Yeni hata eklenip HTTP karşılığı yazılmazsa derleme hatası olur |
 | K5 | Önceden yazılmış kabul testleri | Kuralın yanlış anlaşılması | Her kullanıcı hikayesinin testlerini Hüseyin Emre görevden önce yazar ve `@Tags(['bekliyor'])` ile işaretler. CI bu etiketi atlar. Görevi alan kişi testi yeşile çevirir ve etiketi kaldırır |
 | K6 | CI | Bozuk kodun `main`'e girmesi | Her PR'da: biçim, `dart analyze --fatal-infos`, mimari test, tüm paketlerin testleri. Biri kırmızıysa birleştirme düğmesi kapalı. **"Biçim" adımı kaldırılamaz.** |
@@ -121,26 +138,7 @@ Kim hangi yolun sahibi: `.github/CODEOWNERS`, [ekip ve yol haritası](10-ekip-ve
 
 ## 4. Domain'in hataya kapalı biçimi
 
-Örnek, üstlenme kuralı (Rule 00, 02, 05):
-
-```dart
-// packages/domain/lib/src/report/report.dart (kuralın belgesi ve testi; üretimde aynı kural SQL'de uygulanır, ADR-08)
-final class Report {
-  Report._({required this.id, required this.reporterId, required this.status, this.assigneeId});
-
-  final ReportId id;
-  final UserId reporterId;
-  final ReportStatus status;
-  final UserId? assigneeId;
-
-  /// Görevli bildirimi üstlenir. Geçersizse nesne değişmez, hata döner.
-  ReportResult assign(Actor actor) {
-    if (actor.role != Role.staff) return const ReportResult.failure(DomainError.onlyStaff);
-    if (status != ReportStatus.yeni) return const ReportResult.failure(DomainError.invalidTransition);
-    return ReportResult.success(_copy(status: ReportStatus.ustlenildi, assigneeId: actor.userId));
-  }
-}
-```
+Örnek, üstlenme kuralı (Rule 00, 02, 05): `Report.assign`, [`packages/domain/lib/src/report/report.dart:136`](../packages/domain/lib/src/report/report.dart). İmza `Result<Report, DomainError> assign({required UserId assigneeId, required Role role, required DateTime takenAt})`. Rol görevli değilse `Failure(InvalidRole())`, durum `Yeni` değilse `Failure(InvalidTransition())` döner; geçerliyse nesne değişmez, durumu `Ustlenildi` olan yeni bir `Report` ile `Success` döner. Çözme aynı biçimdedir (`resolve`, hemen altında). Bu metotlar kuralın belgesi ve testidir; üretimde aynı kural SQL'de uygulanır ([ADR-08](adr/08-durum-gecisi-sql-atomik.md)).
 
 Kurallar:
 - Domain hiçbir zaman istisna (exception) fırlatarak akış kontrol etmez; sonuç tipi döner.
@@ -165,12 +163,15 @@ GPS ile alınır; konum izni verilmezse **bina listesinden** seçilir.
 | Domain birim testleri | `packages/domain/test/` | - | Her PR |
 | Servis testleri (sahte repository ile) | `packages/application/test/` | - | Her PR |
 | Kabul testleri (önceden yazılmış) | İlgili paketin `test/kabul/` klasörü | `bekliyor` (görev bitince kaldırılır) | Etiketsizler her PR |
-| Entegrasyon testleri (gerçek PostgreSQL) | `packages/infrastructure/test/` | `db` | PostgreSQL servis konteyneriyle (hafta 4'te eklenir) |
+| Entegrasyon testleri (gerçek PostgreSQL) | `packages/infrastructure/test/` | `db` | PostgreSQL servis konteyneriyle (`infrastructure-db.yml` ve `ci.yml`) |
 | Sunucu testleri (HTTP) | `packages/server/test/` | - | Her PR |
 | Widget testleri | `packages/app/test/` | - | Her PR |
 | Mimari test | `test/architecture_test.dart` | - | Her PR |
+| HTTP kabul testleri (gerçek sunucu ve PostgreSQL) | `test/e2e/` (Python, pytest) | - | Her PR |
+| Web istemcisi testleri | `web/tests/` (başsız Chrome) | - | Her PR |
+| Yan servis testleri | `services/rapor-istatistik/tests/` (C#), `services/python-report-service/tests/` (Python) | - | Her PR |
 
-Adlandırma: `metot_senaryo_beklenenSonuc` biçiminde açıklama, gövde Arrange / Act / Assert. Kapsam hedefi: `domain` ve `application` için %90, genel %70 (hafta 12'de ölçülür).
+Adlandırma: `metot_senaryo_beklenenSonuc` biçiminde açıklama, gövde Arrange / Act / Assert. Kapsam hedefi: `domain` ve `application` için %90, genel %70. SonarCloud kapısı ayrıca yeni kodda %80 ister (bölüm 3.1). Kapsam `scripts/kapsam.sh` ile ölçülür; SonarCloud işi de aynı betiği kullanır.
 
 ## 7. Bilinçli olarak eklenmeyenler
 
@@ -179,12 +180,12 @@ Adlandırma: `metot_senaryo_beklenenSonuc` biçiminde açıklama, gövde Arrange
 | Durum yönetimi paketi (Riverpod, Bloc) | Ekranlar az ve basit; Flutter'ın kendi `ChangeNotifier` ve `ListenableBuilder`'ı yeter, öğrenme yükü azalır |
 | Kod üretimi (`json_serializable`, `freezed`) | `fromJson`/`toJson` elle yazılır; üretilen kod yeni üyelerin anlatamayacağı satırlar demektir |
 | ORM | Parametreli SQL okunur ve hocaya anlatılır; Rule 02 koşullu güncellemesi açıkça görünür |
-| Bağımlılık enjeksiyonu paketi | Bağlama tek dosyada (`bin/main.dart`) elle yapılır |
+| Bağımlılık enjeksiyonu paketi | Bağlama tek dosyada (`packages/server/bin/server.dart`) elle yapılır |
 
 ## 8. Doğrulanmayanlar
 
-Hafta 3-4'te küçük denemeyle doğrulanıp sonuç [teknoloji değişiklikleri](kayitlar/teknoloji-degisiklikleri.md) dosyasına yazılır:
+Doğrulananlar ve kalanlar ([teknoloji değişiklikleri](kayitlar/teknoloji-degisiklikleri.md)):
 
-- Flutter paketinin pub workspace içinde sorunsuz çalıştığı (Flutter 3.27 ve sonrası destekliyor, bizde denenmedi).
-- `postgres`, `shelf`, `shelf_router`, parola hash ve EXIF temizleme için seçilecek paketlerin güncelliği ve bakım durumu (pub.dev'de kontrol edilecek).
-- Konum ve kamera için seçilecek Flutter paketlerinin Android 36 SDK ile uyumu.
+- Flutter paketinin pub workspace içinde çalıştığı: **doğrulandı** (2 Ekim 2026, Flutter 3.47.0; CI her PR'da `flutter test` koşuyor).
+- Seçilen paketler `pubspec.yaml`'larda: sunucuda `shelf`, `shelf_router`, `bcrypt`, `dart_jsonwebtoken`; altyapıda `postgres`, `image` (EXIF temizleme). Güncellik ve bakım durumlarının pub.dev'de toplu kontrolü kayıtlı değil (doğrulanmadı).
+- Konum ve kamera paketlerinin (`geolocator`, `image_picker`) Android 36 SDK ile uyumu: doğrulanmadı. Uygulama SDK sürümlerini Flutter'ın varsayılanından alır (`compileSdk = flutter.compileSdkVersion`).
