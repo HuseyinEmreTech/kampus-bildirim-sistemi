@@ -1,7 +1,7 @@
 ---
 title: Geliştirme Ortamı
 durum: Güncel
-son-guncelleme: 2026-10-12
+son-guncelleme: 2026-12-12
 ---
 
 # Geliştirme Ortamı
@@ -18,6 +18,9 @@ Proje için **zorunlu tek bir makine veya araç yoktur.** Her geliştirici kendi
 | Flutter | 3.47.0 (stable) | |
 | Git | 2.55.0 | |
 | Konteyner | Podman + podman-compose **veya** Docker + Docker Compose | Hangisi kuruluysa; komutlar benzer |
+| Python | 3.12 | HTTP kabul testleri (`test/e2e`), Python rapor servisi (`services/python-report-service`), `scripts/compose-prod-test.sh`; CI'daki sürüm. Yalnız bu işlere dokunan kurar |
+| .NET SDK | 10.0 | C# istatistik servisi (`services/rapor-istatistik`). Kurulu değilse testler Docker'daki SDK imajıyla koşar: `docker run --rm -v "$PWD/services/rapor-istatistik:/src" -w /src mcr.microsoft.com/dotnet/sdk:10.0 dotnet test RaporIstatistik.slnx` |
+| Tarayıcı | Chrome ya da Edge | Web istemcisi ve testleri (`web/tests/index.html`); CI başsız Chrome kullanır |
 
 ## Geliştirici ortamları
 
@@ -25,7 +28,7 @@ Proje için **zorunlu tek bir makine veya araç yoktur.** Her geliştirici kendi
 | --- | --- | --- | --- |
 | Hüseyin Emre (@HuseyinEmreTech) | Fedora Linux 44 | Podman | [aşağıda](#örnek-hüseyin-emre-huseyinemretech) |
 | Ertuğrul Pekdemir (@ertrlpkdmr) | Windows 11 Pro | Docker | [aşağıda](#ertuğrul-pekdemir-ertrlpkdmr) |
-| Çağdaş Kemal Ağca (@Cagdas3307) | (doldurulacak) | (doldurulacak) | |
+| Çağdaş Kemal Ağca (@Cagdas3307) | Windows 11 Home | Docker | [aşağıda](#çağdaş-kemal-ağca-cagdas3307) |
 | Yusuf Ekenel (@yusufekenel) | (doldurulacak) | (doldurulacak) | |
 | Fatma Müberra Yener (@muberrayener) | (doldurulacak) | (doldurulacak) | |
 | Emir Kerem Çakıcı (@KeremC23) | (doldurulacak) | (doldurulacak) | |
@@ -93,6 +96,16 @@ Değerler **12 Ekim 2026'da makineden komutlarla okundu** (`flutter --version`, 
 - Editör: VS Code (Dart eklentisiyle; altyapı ve SQL işleri için), Android Studio da kurulu (Android SDK ve emülatör için)
 - Bilinen farklar / notlar: Kabuk PowerShell; README komutlarında `podman` yerine `docker` yazılır. PowerShell `<` yönlendirmesini desteklemediği için `psql ... < dosya.sql` komutları `cmd /c "..."` içinde çalıştırılır (12 Ekim 2026'da bu makinede kurulum, migration ve seed bu yolla doğrulandı). Flutter 3.41.2 (Dart 3.11.0) projenin `sdk: ^3.13.0` şartını karşılamadığı için `flutter upgrade --force` ile güncellendi; `--force`, Windows git'in Flutter klasöründeki `.sh` dosyalarının satır sonlarını değiştirmesi yüzünden gerekti.
 
+## Çağdaş Kemal Ağca (@Cagdas3307)
+
+Değerler **12 Aralık 2026'da makineden komutlarla okundu** (PowerShell `Get-CimInstance`, `docker --version`, `git --version`, `code --version`, `$PSVersionTable`).
+
+- İşletim sistemi: Microsoft Windows 11 Home Single Language
+- Konteyner: Docker 29.8.2 (Docker Desktop)
+- Dart / Flutter sürümü: kurulu değil. Dart testleri CI'da koşar; C# testleri Docker'daki .NET 10 SDK imajıyla (yukarıdaki komut), canlı ortam denemeleri `compose.prod.yaml` ile yapılır
+- Editör: VS Code 1.150.0; Git 2.56.0 (Git for Windows)
+- Bilinen farklar / notlar: Kabuk Windows PowerShell 5.1; `Invoke-WebRequest -SkipHttpErrorCheck` bu sürümde yok, 4xx yanıtları `try/catch` ile okunur. PowerShell'de düz `bash` WSL'i açtığı için betikler Git Bash ile çalıştırılır: `& "C:\Program Files\Git\bin\bash.exe" scripts/<betik>.sh`. Python kurulu değil; bu yüzden `scripts/compose-prod-test.sh`'taki Python ile çalışan kontrol bu makinede `✗` verir, CI'da geçer. `psql ... < dosya.sql` komutları Ertuğrul'un notundaki gibi `cmd /c "..."` içinde çalıştırılır
+
 ## Geliştirici ortamı şablonu
 
 Yeni katılan, aşağıdaki bloğu kopyalayıp kendine göre doldurur; sonucu **yukarıdaki "Geliştirici ortamları" tablosuna** ekler (ve isterse kişisel planına yazar).
@@ -109,6 +122,8 @@ Yeni katılan, aşağıdaki bloğu kopyalayıp kendine göre doldurur; sonucu **
 
 ## Servisler (compose)
 
+### Geliştirme: `compose.yaml`
+
 ```bash
 cp .env.example .env        # önce bu: değişkenleri doldur, şifreyi değiştir
 podman compose up -d        # Docker kullanan: docker compose up -d
@@ -118,6 +133,30 @@ podman compose up -d        # Docker kullanan: docker compose up -d
 - PostgreSQL 16 `localhost:5440` adresinde açılır (5432 başka konteynerlarla çakışmasın diye). `db/migrations/` içindeki dosyalar ilk açılışta sırayla çalışır.
 - Örnek veri ve sonradan eklenen migration'ı elle uygulama komutları: [README §10](../README.md#10-kurulum-ve-çalıştırma).
 - Docker kullanan, komutlarda `podman` yerine `docker` yazar.
+
+### Canlı ortam: `compose.prod.yaml`
+
+Canlı ortam (VPS ya da demo bilgisayarı) için ayrı dosya. Proje adı `campus-canli`; geliştirme veritabanıyla (`compose.yaml`) konteyner ve disk paylaşmaz. Değişkenler yine `.env`'den okunur; `POSTGRES_PASSWORD`, `APP_DB_PASSWORD`, `JWT_ACCESS_SECRET` ve `JWT_REFRESH_SECRET` yoksa compose açılmaz (örnekleri `.env.example`'da).
+
+```bash
+docker compose -f compose.prod.yaml up -d --build                        # veritabanı + sunucu
+docker compose -f compose.prod.yaml --profile https up -d                # + Caddy (HTTPS)
+docker compose -f compose.prod.yaml --profile servisler up -d --build    # + Python ve C# servisleri
+```
+
+| Servis | Profil | Port (bu bilgisayarda) | Ağ | Not |
+| --- | --- | --- | --- | --- |
+| `db` (PostgreSQL 16) | her zaman | açılmaz | yalnız `database` | İlk açılışta `db/prod/ilk-kurulum.sh` migration'ları uygular ve sunucunun kısıtlı hesabını (`APP_DB_USER`, varsayılan `campus_app`) açar |
+| `server` (Dart çekirdek) | her zaman | `127.0.0.1:8080` (`SUNUCU_ADRESI`, `SERVER_PORT`) | `default`, `database` | Kökteki `Dockerfile` ile derlenir; veritabanına kısıtlı hesapla bağlanır; fotoğraflar `files` diskinde |
+| `caddy` | `https` | 80, 443 | `default` (sabit `172.29.77.2`) | TLS ve 6 MB istek sınırı (`Caddyfile`); `/api/reports/export*` Python servisine, gerisi sunucuya gider. Alan adı `ALAN_ADI` |
+| `python-report-service` | `servisler` | açılmaz (içeride 8001) | `default` | Çekirdeğe `http://server:8080` üzerinden HTTP ile bağlanır; dışarıya yalnız `https` profilinde Caddy üzerinden açılır |
+| `rapor-istatistik` (C#) | `servisler` | `127.0.0.1:8090` (`ISTATISTIK_PORT`) | `default`, `database` | Veritabanını sunucunun kısıtlı hesabıyla, salt okunur bağlantıyla okur; JWT'yi çekirdekle aynı `JWT_ACCESS_SECRET` ile doğrular. Compose'a #284 ile eklenir |
+
+- `database` ağı iç ağdır (`internal: true`): veritabanına dışarıdan ulaşılamaz, yalnız bu ağdaki konteynerler ulaşır (#290).
+- `default` ağının aralığı sabittir (`172.29.77.0/24`); otomatik adresler `.128-.255`'ten verilir, `.2-.127` Caddy'nin sabit adresine kalır (#295). Sunucu `X-Forwarded-For`'a yalnız `TRUSTED_PROXIES` adresinden (Caddy) gelen istekte güvenir.
+- Profil verilmeyen servis açılmaz; servisler durunca çekirdek çalışmaya devam eder.
+- Ayarları `scripts/compose-prod-test.sh` denetler (CI'da koşar); C# servisininkini `scripts/compose-servisler-test.sh` (#284).
+- Web istemcisi (`web/`) compose'da yoktur; çalıştırma: [web/README.md](../web/README.md).
 
 ## Ortamı doğrulama
 
@@ -133,5 +172,5 @@ podman images               # Docker kullanan: docker images
 ## Bilinen eksikler
 
 - Yerel SonarQube Community Dart'ı taramıyor; Dart taraması SonarQube Cloud'da yapılıyor ([ADR-02](adr/02-kalite-araci-sonarqube-cloud.md)). Yerelde kalite kanıtı `flutter analyze`, `dart analyze` ve kapsam raporu.
-- Paket sürümleri (pub.dev) henüz kontrol edilmedi; kod eklenince `pubspec.yaml` ile birlikte yazılır.
+- Paket sürümleri her paketin `pubspec.yaml`'ında alt sınırla (`^`) yazılı, çözülen sürümler kökteki tek `pubspec.lock`'ta. pub.dev'de güncellik ve bakım durumunun (`dart pub outdated`) toplu kontrolü kayıtlı değil (doğrulanmadı).
 - `flutter doctor` yalnızca `eglinfo` (Linux masaüstü sürücü bilgisi) uyarısı verdi; masaüstü hedefini etkilemez, çözüm gerekirse `mesa-utils` paketi.
