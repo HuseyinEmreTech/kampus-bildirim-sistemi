@@ -48,6 +48,7 @@ Kampüs sorun bildirim sistemi. Öğrenci kampüste gördüğü sorunu fotoğraf
 | - | [ADR-07: Yalnızca squash ve yığın PR](adr/07-squash-ve-yigin-pr.md) | `main`'e yalnızca squash; yığın PR'da retarget ve rebase kuralları | Önerildi |
 | - | [ADR-08: Durum geçişi SQL'de atomik](adr/08-durum-gecisi-sql-atomik.md) | Rule 02/03 yarış koruması koşullu UPDATE'te; domain metotları belge ve test | Önerildi |
 | - | [ADR-09: campus_contracts teslim sonrasına bırakıldı](adr/09-campus-contracts-teslim-sonrasi.md) | DTO paketi var ama bağlı değil; sözleşme teslimde openapi.yaml ve testinde | Kabul edildi |
+| - | [ADR-10: Canlıya otomatik dağıtım](adr/10-canliya-otomatik-dagitim.md) | CI yeşil bitince GitHub Actions SSH ile canlıyı günceller; anahtar sunucuda yalnız `canli-guncelle.sh`'ı çalıştırır | Önerildi |
 | - | [ADR şablonu](adr/00-adr-template.md) | ADR yazma kuralı | Şablon |
 | - | [Demo senaryosu ve elle kabul turu](ekip/demo-senaryosu.md) | 10 dakikalık akış ve USR 01–07 doğrulaması | Taslak |
 

@@ -195,6 +195,8 @@ jobs:
       # Canlı compose ayarları: Caddy adresi otomatik aralığın dışında mı (#295) ve diğer güvenlik ayarları.
       - name: compose.prod.yaml güvenlik ayarları
         run: bash scripts/compose-prod-test.sh
+      - name: Canlı güncelleme betiği (#325)
+        run: bash scripts/canli-guncelle-test.sh
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
