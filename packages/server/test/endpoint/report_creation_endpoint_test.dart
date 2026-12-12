@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:campus_application/campus_application.dart';
 import 'package:campus_domain/campus_domain.dart';
+import 'package:campus_server/src/endpoint/file_endpoints.dart';
 import 'package:campus_server/src/endpoint/report_creation_endpoint.dart';
 import 'package:campus_server/src/middleware/auth_middleware.dart';
 import 'package:campus_server/src/service/token_service.dart';
@@ -23,6 +24,7 @@ final studentToken = tokens.createAccessToken(studentId, 'Student');
 late FakeReportRepository reports;
 late FakePhotos photos;
 late Handler app;
+late Handler files;
 
 void main() {
   setUp(() {
@@ -47,6 +49,35 @@ void main() {
             buildings: buildings,
           ).router.call,
         );
+    files = const Pipeline()
+        .addMiddleware(authMiddleware(tokens))
+        .addHandler(
+          FileEndpoints(
+            getReport: GetReportUseCase(reports),
+            photos: photos,
+          ).router.call,
+        );
+  });
+
+  // #304: oluşturulan bildirimin kendi photoUrl'i GET /files ile okunabilmeli;
+  // fotoğraf bildirimin kimliğiyle klasörlenir.
+  test('create_thenGetPhotoUrl_returns200Jpeg', () async {
+    final res = await app(_create(_gpsFields()));
+    expect(res.statusCode, 201);
+    final created = reports.lastCreated!;
+    reports.stored = created;
+
+    expect(created.photo.url, startsWith('/files/${created.id.value}/'));
+    final photo = await files(
+      Request(
+        'GET',
+        Uri.parse('http://localhost${created.photo.url}'),
+        headers: {'authorization': 'Bearer $studentToken'},
+      ),
+    );
+    expect(photo.statusCode, 200);
+    expect(photo.headers['content-type'], 'image/jpeg');
+    expect(await photo.read().expand((chunk) => chunk).toList(), jpeg);
   });
 
   test('create_gpsWithPhoto_returns201AndSavesReport', () async {
@@ -150,6 +181,36 @@ void main() {
 
     expect(res.statusCode, 400);
     expect((await _errorOf(res))['details'], 'latitude');
+  });
+
+  // #182: Sonar sadeleştirmesinde parça döngüsü değişirken bu iki kenar
+  // durum aynı kalmalı: uzun alan kaydedilen fotoğrafı sildirir, ikinci
+  // fotoğraf parçası yok sayılır.
+  test('create_fieldOverMaxBytes_returns400AndDeletesPhoto', () async {
+    final res = await app(
+      _create([
+        filePart('photo', 'image/jpeg', jpeg),
+        textPart(
+          'description',
+          'a' * (ReportCreationEndpoint.maxFieldBytes + 1),
+        ),
+      ]),
+    );
+
+    expect(res.statusCode, 400);
+    expect((await _errorOf(res))['details'], 'description');
+    expect(photos.deleted, photos.saved);
+    expect(reports.lastCreated, isNull);
+  });
+
+  test('create_secondPhotoPart_isIgnored', () async {
+    final res = await app(
+      _create([..._gpsFields(), filePart('photo', 'image/jpeg', jpeg)]),
+    );
+
+    expect(res.statusCode, 201);
+    expect(photos.saved, hasLength(1));
+    expect(reports.lastCreated!.photo.url, photos.saved.single);
   });
 
   test('create_byStaff_returns403', () async {

@@ -132,4 +132,29 @@ void main() {
 
     expect(find.text('B Blok 2. kat'), findsOneWidget);
   });
+
+  testWidgets('photo_sendsSourceHeaders', (tester) async {
+    // Sunucudaki fotoğraflar `Authorization: Bearer` ister (`/files/...`).
+    const headers = {'Authorization': 'Bearer belirtec'};
+    final base = detail();
+    final withHeaders = ReportDetail(
+      id: base.id,
+      category: base.category,
+      status: base.status,
+      description: base.description,
+      place: base.place,
+      createdAt: base.createdAt,
+      photoUrl: base.photoUrl,
+      history: base.history,
+      photoHeaders: headers,
+    );
+
+    await pumpScreen(
+      tester,
+      FakeReportDetailSource([ReportDetailLoaded(withHeaders)]),
+    );
+
+    final image = tester.widget<Image>(find.byType(Image).first);
+    expect((image.image as NetworkImage).headers, headers);
+  });
 }

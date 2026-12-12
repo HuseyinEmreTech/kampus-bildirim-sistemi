@@ -118,9 +118,12 @@ son-guncelleme: 2026-11-01
 ## Raporlar
 - [2026-10-15](raporlar/yusufekenel/2026-10-15.md): Kurulum, öğrenci bildirim listesi ve oluşturma ekranları (#21)
 - [2026-10-16](raporlar/yusufekenel/2026-10-16.md): Giriş ekranı ve oturum durumu, gh kurulumu
+- [2026-10-17](raporlar/yusufekenel/2026-10-17.md): #70 açıldı, "Bildirim oluştur" düğmesi, görevli listesi, Üstlen, çözüldü bildirimleri, bildirim detayı
+- [2026-10-18](raporlar/yusufekenel/2026-10-18.md): Uygulama emülatörde açıldı, öğrenci listesinde sayfalama
 - [2026-10-21](raporlar/yusufekenel/2026-10-21.md): #84-86 ve #89 birleşti; oturum durumu ve Üstlen + filtre PR'ları hazırlandı
 - [2026-10-22](raporlar/yusufekenel/2026-10-22.md): Haftalık görev durumu tablosu, plandaki kutular işaretlendi
 - [2026-11-25](raporlar/yusufekenel/2026-11-25.md): #195/#199/#200 güncellendi, görev adımları, #170 kabuk zinciri hazırlandı
 - [2026-12-08](raporlar/yusufekenel/2026-12-08.md): #244/#245 birleşti; #246, #256, #272 inceleme maddeleri ve kabuk zinciri
 - [2026-11-29](raporlar/yusufekenel/2026-11-29.md): #244/#245/#246 inceleme düzeltmeleri, 400/413 testleri
 - [2026-12-04](raporlar/yusufekenel/2026-12-04.md): Cihazda deneme turu 1 (#238), dört bulgu (#268-#271), oturum düşünce form korunuyor
+- [2026-12-10](raporlar/yusufekenel/2026-12-10.md): #246/#256/#272 birleşti; görevli sunucu kaynakları (#172)
