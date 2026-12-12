@@ -1,7 +1,7 @@
 ---
 title: "ADR-10: Canlıya Otomatik Dağıtım"
 durum: Önerildi
-son-guncelleme: 2026-12-12
+son-guncelleme: 2026-12-13
 ---
 
 # ADR-10: Canlıya Otomatik Dağıtım
@@ -33,7 +33,8 @@ son-guncelleme: 2026-12-12
 
 - `.github/workflows/canli.yml`, `CI` iş akışı `main`'e push sonrası **başarılı** bitince çalışır. PR'ların CI'ı ve kırmızı CI dağıtmaz. Elle yeniden dağıtım için `workflow_dispatch` da açık (yazma yetkisi gerekir). `workflow_run` her zaman `main`'deki iş akışı dosyasıyla çalıştığı için bir PR bu dosyayı değiştirerek dağıtım tetikleyemez.
 - İş, `CANLI_SSH_KEY` sırrındaki anahtarla sunucuya bağlanır. Sunucunun `authorized_keys` satırı `command=` ile yalnız `scripts/canli-guncelle.sh`'ı çalıştırır; `no-pty` ve yönlendirme yasakları kabuk açmayı engeller. Sunucu kimliği iş akışında sabit (host anahtarı parmak izi).
-- `scripts/canli-guncelle.sh`: kilit (aynı anda tek dağıtım), `git merge --ff-only` (yerel commit varsa durur), `docker compose ... up -d --build`, `/health` denetimi. Davranışı `scripts/canli-guncelle-test.sh` sınar ve CI'ın `kontrol` işinde koşar.
+- İş akışı sunucuya yalnız CI'ı geçen commit'in SHA'sını gönderir (`workflow_run.head_sha`; elle tetiklemede `main`'in ucu). Betik o anki `origin/main`'i değil bu commit'i kurar; aksi hâlde CI koşarken birleşen, henüz sınanmamış bir sonraki commit canlıya gidebilirdi.
+- `scripts/canli-guncelle.sh`: SHA'nın 40 karakterlik commit olduğunu ve `main`'de bulunduğunu denetler (değilse hiçbir şeye dokunmaz), kilit alır (aynı anda tek dağıtım), `git merge --ff-only <sha>` (yerel commit varsa durur; daha yeni sürüm kuruluysa geri dönmez), `docker compose ... up -d --build`, `Caddyfile` değiştiyse `restart caddy` (dosya tek başına bağlı olduğu için konteyner yeni hâlini kendiliğinden görmez), `/health` denetimi. Davranışı `scripts/canli-guncelle-test.sh` sınar ve CI'ın `kontrol` işinde koşar.
 
 ## Sonuçlar
 

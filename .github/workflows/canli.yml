@@ -40,7 +40,11 @@ jobs:
 
       - name: Canlıyı güncelle
         # Sunucu bu anahtarla yalnız scripts/canli-guncelle.sh'ı çalıştırır (authorized_keys command=).
-        run: ssh -i ~/.ssh/canli -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes root@194.62.52.90
+        # Gönderilen tek şey CI'ı geçen commit'in SHA'sı; betik onu SSH_ORIGINAL_COMMAND'dan okur
+        # ve yalnız o commit'e ileri sarar. Elle tetiklemede main'in o anki ucu kullanılır.
+        env:
+          SURUM: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: ssh -i ~/.ssh/canli -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes root@194.62.52.90 "$SURUM"
 
       - name: Anahtarı sil
         if: always()

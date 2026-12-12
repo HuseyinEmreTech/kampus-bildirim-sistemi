@@ -555,7 +555,7 @@ flowchart LR
 **4. CD (canlıya otomatik dağıtım).** `main`'deki CI koşusu başarıyla bitince `.github/workflows/canli.yml` başlar ([ADR-10](proje-bilgileri/adr/10-canliya-otomatik-dagitim.md)):
 
 - **Güvenlik:** GitHub sunucuya `CANLI_SSH_KEY` sırrındaki anahtarla bağlanır. Sunucunun parmak izi workflow dosyasına sabitlenmiştir. Anahtar sunucuda `command=` ile kısıtlıdır: yalnızca `scripts/canli-guncelle.sh` çalıştırabilir, kabuk açamaz.
-- **Betiğin işi:** kilit alır (iki dağıtım aynı anda koşmaz), `git pull --ff-only` ile kodu çeker, `docker compose ... up -d --build` ile kurar, `/health` 200 dönene kadar bekler. Sağlık denetimi geçmezse iş kırmızı biter.
+- **Betiğin işi:** GitHub yalnızca CI'ı geçen commit'in SHA'sını gönderir. Betik bu SHA'nın `main`'de olduğunu denetler, kilit alır (iki dağıtım aynı anda koşmaz), sunucudaki kodu tam o commit'e ileri sarar (`git merge --ff-only <sha>`), `docker compose ... up -d --build` ile kurar, `Caddyfile` değiştiyse Caddy'yi yeniden başlatır, `/health` 200 dönene kadar bekler. Sağlık denetimi geçmezse iş kırmızı biter.
 - **Elle tetikleme:** Actions sekmesinden "Canlıya dağıtım" → "Run workflow" (ör. sunucudaki `.env` değişince). Yalnızca `main`'den çalışır.
 - **Sınırlar:** migration otomatik uygulanmaz; geri alma elle yapılır (önceki commit'e dönüp yeniden kurmak).
 
