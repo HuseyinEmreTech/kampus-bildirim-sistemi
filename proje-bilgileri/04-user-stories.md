@@ -1,7 +1,7 @@
 ---
 title: Kullanıcı Hikayeleri
 durum: Taslak
-son-guncelleme: 2026-10-02
+son-guncelleme: 2026-12-12
 ---
 
 # Kullanıcı Hikayeleri
@@ -72,7 +72,7 @@ Görevli olarak sorunu çözünce kapatmak istiyorum.
 Kullanıcı olarak giriş yapıp rolüme uygun ekranları görmek istiyorum.
 
 - Yanlış parola hata verir; rolü olmayan işlem `403` döner.
-- İlk sürümde hesaplar örnek veriden (seed) yüklenir; kayıt ekranı yoktur.
+- Kayıt ekranı yoktur. Yerel test/demo hesapları seed’den yüklenir; canlı hesaplar [hesap betiğiyle](../db/hesap/hesap-ekle.sql) açılır. Demo seed canlıya yüklenmez ([ADR-06](adr/06-demo-ve-canli-ortam.md)).
 
 ## Ekranlar
 

@@ -8,7 +8,7 @@ son-guncelleme: 2026-12-13
 
 ← [İndeks](../00-index.md)
 
-> **Güncel durum (13 Aralık 2026):** #277 ve #288 main’e birleşti; #232 ve #233 kapandı. #226’nın #273 ile tamamlandığı ve kapanış özeti kaydedildi. #289’daki PORT/günlük inceleme düzeltmesi ve #298’in belge PR’ı #328 hazır; ilk tam CI, Sonar, Görev ve PostgreSQL kontrolleri geçti. Son SHA’nın durumu PR açıklamasında, kanıtlar 12 Aralık raporunda; insan/kod sahibi onayı bekleniyor. #204 teknik yanıtları kayıtlı, kişisel anlatım/prova ayrı. #224 kişisel katkı raporu docs/224-katki-kerem dalında kanıtlarıyla hazırlandı; teslim durumu ilgili PR’da izlenir. #181 kapsam dışında; #222’nin devri korunuyor.
+> **Güncel durum (13 Aralık 2026):** #277 ve #288 main’e birleşti; #232 ve #233 kapandı. #226’nın #273 ile tamamlandığı ve kapanış özeti kaydedildi. #289 (9a37719) ve #328 (97f96dc) de main’e birleşti; #298 kapandı. Güncel main 87ec893 üzerinden 11 birleşen PR / 11 main commit’i ve kişisel katkı PR’ı #334 hariç 0 açık PR doğrulandı. #334’teki eski sayım ve açık PR ifadeleri liderin incelemesine göre güncellendi; son kontroller ve yeniden inceleme PR’da izlenir. #204 teknik yanıtları kayıtlı, kişisel anlatım/prova ayrı. #181 gerçek cihaz kabulü bu PR’ın kapsamı dışında; #299’un LCOV/Sonar kısmı #336 sonrasında ilerleyecek. #222’nin devri korunuyor.
 
 
 **Rol:** Esnek Destek / Test & Kalite / Yardımcı Geliştirici
