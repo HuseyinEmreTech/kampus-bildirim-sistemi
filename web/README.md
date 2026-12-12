@@ -23,9 +23,19 @@ Bağımlılık, derleme adımı veya paket yöneticisi yok: düz HTML, CSS ve ES
 2. `web/` klasörünü herhangi bir statik sunucuyla aç (ör. VS Code "Live Server" eklentisi veya `web/` içinde `python -m http.server 8000`). ES modülleri `file://` üzerinden yüklenmez.
 3. Seed hesaplarıyla giriş yap (parolalar `db/seed/001_ornek.sql` başında). Liste yalnızca görevli rolüne açıktır.
 
-Sunucu adresi `js/config.js` içindeki `API_BASE_URL` değeridir. Web, sunucudan farklı bir porttan açıldığı için tarayıcı CORS kuralı uygular: çekirdek yalnızca `.env` içindeki `CORS_ORIGINS` listesindeki adreslere izin verir (`.env.example`'da `http://localhost:8000`). Web'i başka bir portta açarsan o adresi `CORS_ORIGINS`'e ekleyip sunucuyu yeniden başlat; yoksa istekler tarayıcıda engellenir.
+Sunucu adresi `js/config.js` içinde seçilir: sayfa `localhost:8000`'den açıldıysa `http://localhost:8080`, diğer her durumda boş (aynı adres). Yerelde web, sunucudan farklı bir porttan açıldığı için tarayıcı CORS kuralı uygular: çekirdek yalnızca `.env` içindeki `CORS_ORIGINS` listesindeki adreslere izin verir (`.env.example`'da `http://localhost:8000`). Web'i başka bir portta açarsan o adresi `CORS_ORIGINS`'e ekleyip sunucuyu yeniden başlat; yoksa istekler tarayıcıda engellenir.
 
 **Gerçek sunucuda denendi (3 Kasım 2026, yerel PostgreSQL 16.15 + seed):** görevli girişi, liste, durum ve kategori filtresi, boş sonuç, sayfalama, 401'de belirteç yenileme, iki belirteç de geçersizken girişe yönlendirme, yanlış parola ve öğrencinin `403` mesajı.
+
+## Canlıda (aynı adresten)
+
+`compose.prod.yaml`'ın `https` profilinde Caddy web'i ve API'yi aynı adresten sunar (`Caddyfile`): `/` → `web/`, `/api/*`, `/files/*` ve `/health` → sunucu, `/api/reports/export*` → Python servisi, `/api/stats/*` → C# servisi. CORS ayarı gerekmez.
+
+Elle doğrulama (`git pull` sonrası `docker compose -f compose.prod.yaml --profile https --profile servisler up -d --build`, sonra `docker compose -f compose.prod.yaml restart caddy`):
+
+1. `https://<alan-adı>/` giriş ekranını açmalı; görevli hesabıyla giriş yapınca liste gelmeli.
+2. Tarayıcı konsolunda karışık içerik ya da CORS hatası olmamalı.
+3. `https://<alan-adı>/health` `200` dönmeli; `https://<alan-adı>/README.md` `404` dönmeli.
 
 ## Testler
 
