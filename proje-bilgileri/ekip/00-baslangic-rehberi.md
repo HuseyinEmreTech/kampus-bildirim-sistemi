@@ -1,7 +1,7 @@
 ---
 title: Başlangıç Rehberi
 durum: Güncel
-son-guncelleme: 2026-12-12
+son-guncelleme: 2026-12-13
 ---
 
 # Başlangıç Rehberi
@@ -129,7 +129,7 @@ Adımlar:
 4. **Özeti ve varsayımları oku.** Anlamadığın her satırı sor: "Bu satır ne yapıyor, neden gerekli?"
 5. **Testleri sen çalıştır.** Araç "testler geçiyor" dese de kendin çalıştır.
 6. **Commit'ten önce denetlet.** `bash scripts/gorev-kontrol.sh staged`. Claude Code'da repodaki `gorev-kontrol` skill'i (`.claude/skills/gorev-kontrol/`) aynı işi yapar; Codex, Copilot, OpenCode ve Gemini için aynı komutlar AGENTS.md 8. maddede.
-7. **PR şablonundaki yapay zeka bölümünü doldur:** araç ve model adı (örn. "Claude Opus 5.5"; yalnızca "Claude" yetmez), neden o araç, kullanılan skill, ne sordun, çıktıda neyi değiştirdin, token, neyi anlamadın, geliştirme ortamı, çalıştırılan araçlar ve sürümleri. "Yok" yazılmaz; `gorev-kontrol.sh pr` boş ya da "yok" alanı hata sayar. Ayrıntı: [Yapay zeka kullanımı](../09-ai-usage.md).
+7. **PR şablonundaki yapay zeka bölümünü doldur:** araç ve model adı (örn. "Claude Opus 5.5"; yalnızca "Claude" yetmez), neden o araç, kullanılan skill, ne sordun, çıktıda neyi değiştirdin, token, neyi anlamadın, geliştirme ortamı, çalıştırılan araçlar ve sürümleri. `gorev-kontrol.sh pr` altı alana bakar: "Araç ve model", "Kullanılan skill", "Çıktıda neyi değiştirdim", "Geliştirme ortamı", "Çalıştırılan araçlar", "Anlamadığım". Bunlardan biri yoksa ya da boşsa hata verir; "Kullanılan skill" dışındakilerde "yok" ya da "-" da hatadır (skill kullanmadıysan "yok" yazabilirsin). Betik "(… dolduracak)" gibi yer tutucuları dolu sayar, ama incelemede kabul edilmez; gerçek bilgiyi yaz. Ayrıntı: [Yapay zeka kullanımı](../09-ai-usage.md).
 
 Yasaklar:
 

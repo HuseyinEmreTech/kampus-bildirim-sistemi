@@ -1,7 +1,7 @@
 ---
 title: Başlangıç Kuralları - Her Üye İçin
 durum: Onaylandı
-son-guncelleme: 2026-12-12
+son-guncelleme: 2026-12-13
 ---
 
 # Başlangıç Kuralları - Her Üye İçin
@@ -126,7 +126,7 @@ Bu doküman hocaya ve ekibe **kim ne yapar, hangi kurallara uyar, nasıl çalı�
 ---
 
 ### ⚪ Murat Yaman (@yamanmurat761) - Web İstemcisi
-**Alan:** `web/` (HTML/CSS/JS istemcisi; CODEOWNERS'ta bu yol için satır yok), SQL incelemesi
+**Alan:** `web/` (HTML/CSS/JS istemcisi; CODEOWNERS'ta sahibi Murat, yedek Hüseyin Emre), SQL incelemesi
 **Sorumluluk:** Ayrı web istemcisi (çekirdeğin REST API'sini tüketir), filtre/sayfalama, SQL inceleme, README mimari bölümü
 
 | Kurallar | Detay |

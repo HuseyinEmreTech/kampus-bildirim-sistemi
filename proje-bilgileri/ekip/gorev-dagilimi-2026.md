@@ -1,7 +1,7 @@
 ---
 title: Bordo Takım - Görev Dağılımı ve Rol Tanımları
 durum: Taslak
-son-guncelleme: 2026-12-12
+son-guncelleme: 2026-12-13
 ---
 
 # Bordo Takım - Görev Dağılımı ve Rol Tanımları
@@ -40,9 +40,9 @@ Sorumlu ve yedek `.github/CODEOWNERS` dosyasındaki sahiplerdir; o yolda birleş
 | `campus_infrastructure`, `db/`, `compose.yaml` | **Ertuğrul** | Hüseyin Emre | PostgreSQL repository'leri, dosya depolama, migration |
 | `campus_server` | **Çağdaş** | Hüseyin Emre | Shelf router, endpoint'ler, auth middleware, hata eşleme, `openapi.yaml` |
 | `campus_app` `lib/mobil/` | **Yusuf** | Hüseyin Emre | Android mobil uygulama |
-| `campus_app` `lib/web/`, `web/` | **Müberra** | Hüseyin Emre | Dondurulmuş Flutter Web ([ADR-04](../adr/04-cok-dilli-web-ve-servisler.md)) |
+| `campus_app` `packages/app/lib/web/`, `packages/app/web/` | **Müberra** | Hüseyin Emre | Dondurulmuş Flutter Web ([ADR-04](../adr/04-cok-dilli-web-ve-servisler.md)) |
 | `campus_app` `lib/ortak/` | **Yusuf, Müberra** | Hüseyin Emre | İki platformun paylaştığı kod |
-| `web/` (HTML/JS istemcisi) | **Murat** | Hüseyin Emre | Ayrı web istemcisi |
+| Kökteki `web/` (HTML/JS istemcisi) | **Murat** | Hüseyin Emre | Ayrı web istemcisi |
 | `services/python-report-service` | **Müberra** | Hüseyin Emre | Python rapor servisi (FastAPI) |
 | `services/rapor-istatistik` | **Çağdaş** | Hüseyin Emre | C# istatistik servisi |
 | `test/e2e` | **Kerem** (`/test/` sahibi Hüseyin Emre, yedek Ertuğrul) | - | Uçtan uca testler |
