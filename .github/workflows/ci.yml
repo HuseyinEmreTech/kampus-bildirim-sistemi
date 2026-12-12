@@ -130,6 +130,10 @@ jobs:
       JWT_REFRESH_SECRET: ci-security-refresh-secret-at-least-32-characters
       FILES_DIR: /tmp/campus-security-photos
       CORS_ORIGINS: http://localhost:8000
+      CAMPUS_SW_LAT: "36.5840"
+      CAMPUS_SW_LNG: "36.1715"
+      CAMPUS_NE_LAT: "36.5900"
+      CAMPUS_NE_LNG: "36.1770"
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
