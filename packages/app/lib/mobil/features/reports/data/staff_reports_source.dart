@@ -13,7 +13,7 @@ enum StaffReportsView {
 /// Görevlinin bildirim listesini getiren kaynak.
 ///
 /// Sayfalar öğrenci listesindeki gibi `offset`/`limit` ile istenir. Gerçek
-/// hali sunucu ve `campus_contracts` hazır olunca yazılacak.
+/// hali `HttpStaffReportsSource`.
 abstract interface class StaffReportsSource {
   /// [category] verilirse yalnızca o kategori (`category=` parametresi);
   /// `null` ise tüm kategoriler.

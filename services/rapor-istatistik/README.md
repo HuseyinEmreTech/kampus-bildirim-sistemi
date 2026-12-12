@@ -45,6 +45,45 @@ docker build -t rapor-istatistik services/rapor-istatistik
 docker run --rm -p 8090:8080 -e DATABASE_URL=... -e JWT_ACCESS_SECRET=... rapor-istatistik
 ```
 
+## Canlı ortamda (compose)
+
+Servis `compose.prod.yaml`'da `servisler` profiliyle gelir (#168). Profil verilmezse açılmaz; sunucu bu servise bağlı değildir, servis kapalıyken çekirdek çalışmaya devam eder. Değişkenler kökteki `.env` dosyasından okunur (`APP_DB_PASSWORD`, `JWT_ACCESS_SECRET`); servis sunucuyla aynı kısıtlı veritabanı hesabını kullanır ve bağlantıyı salt okunur açar.
+
+Repo kökünden:
+
+```powershell
+docker compose -f compose.prod.yaml --profile servisler up -d --build
+```
+
+Port yalnızca bu bilgisayara açılır: `http://127.0.0.1:8090` (değiştirmek için `.env`'de `ISTATISTIK_PORT`). Servis veritabanına `database` iç ağından ulaşır (`db` yalnız o ağda). İmajın `HEALTHCHECK`'i aynı ikiliyi `--healthcheck` ile çalıştırıp `/health`'i sorar; durum `docker ps`'te `(healthy)` olarak görünür. Ayarları denetleyen test: `bash scripts/compose-servisler-test.sh`.
+
+### Elle doğrulama (200 ve 403)
+
+Yalnızca kendi bilgisayarında, demo hesaplarıyla. Demo verisini canlı sunucuya yükleme (kök README, "Demo verisi").
+
+```powershell
+cmd /c "docker exec -i campus-canli-db-1 psql -q -v ON_ERROR_STOP=1 -U campus -d campus < db\seed\001_ornek.sql"
+cmd /c "docker exec -i campus-canli-db-1 psql -q -v ON_ERROR_STOP=1 -U campus -d campus < db\seed\002_demo.sql"
+
+$g = (Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8080/api/auth/login -ContentType "application/json" -Body '{"email":"hakan@ornek.edu","password":"Demo.1234"}').accessToken
+$o = (Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8080/api/auth/login -ContentType "application/json" -Body '{"email":"elif@ornek.edu","password":"Demo.1234"}').accessToken
+
+"gorevli: " + (Invoke-WebRequest http://127.0.0.1:8090/api/stats/summary -Headers @{Authorization="Bearer $g"} -UseBasicParsing).StatusCode
+try { Invoke-WebRequest http://127.0.0.1:8090/api/stats/summary -Headers @{Authorization="Bearer $o"} -UseBasicParsing | Out-Null; "ogrenci: 200 (beklenmedik)" } catch { "ogrenci: " + [int]$_.Exception.Response.StatusCode }
+```
+
+Beklenen: `gorevli: 200`, `ogrenci: 403`. Komutlar Windows PowerShell 5.1 ve PowerShell 7'de aynı çalışır. Konteyner adı `campus-canli-db-1` compose proje adından gelir (`name: campus-canli`).
+
+Servis kapalıyken çekirdeğin etkilenmediğini görmek için:
+
+```powershell
+docker stop campus-canli-rapor-istatistik-1
+(Invoke-WebRequest http://127.0.0.1:8080/health -UseBasicParsing).StatusCode   # 200
+docker start campus-canli-rapor-istatistik-1
+```
+
+Kapatmak: `docker compose -f compose.prod.yaml --profile servisler down` (veri diskte kalır).
+
 ## Ortam değişkenleri
 
 | Ad | Açıklama |
@@ -54,4 +93,4 @@ docker run --rm -p 8090:8080 -e DATABASE_URL=... -e JWT_ACCESS_SECRET=... rapor-
 
 ## Sonra
 
-- CI işi ve `compose.yaml`'a ekleme: entegrasyon sahibi Hüseyin (ADR-04).
+- CI işi #250 ile, `compose.prod.yaml`'a ekleme #168 ile yapıldı.

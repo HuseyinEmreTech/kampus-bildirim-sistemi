@@ -112,6 +112,17 @@ void main() {
     );
   });
 
+  test('fromJson_nullPlace_usesBuildingName', () {
+    // Arrange: yer tarifi isteğe bağlı; sunucu alanı null gönderebilir (#254).
+    final json = {...summary(buildingName: 'Kütüphane'), 'place': null};
+
+    // Act
+    final item = reportListItemFromJson(json, photoUrlOf: (path) => path);
+
+    // Assert
+    expect(item?.place, 'Kütüphane');
+  });
+
   test('fromJson_nonStringDescription_returnsNull', () {
     // Arrange: açıklama metin değil (sunucu hatası ya da bozuk yanıt).
     final json = {...summary(), 'description': 42};
@@ -170,5 +181,18 @@ void main() {
       'pageSize': '20',
       'assignee': 'me',
     });
+  });
+
+  test('fetchPage_addsAuthorizationHeaderToPhotos', () async {
+    // Arrange
+    final fake = apiWith(() => json(page([summary()]), 200));
+
+    // Act
+    final result = await HttpReportsSource(fake.api)
+        .fetchPage(offset: 0, limit: 20);
+
+    // Assert: küçük resim `/files/...` Bearer istediğinden başlık da gelir.
+    final items = (result as ReportsPageLoaded).items;
+    expect(items.single.imageHeaders, {'Authorization': 'Bearer belirtec'});
   });
 }
