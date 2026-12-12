@@ -9,6 +9,7 @@ import 'package:test/test.dart';
 // Soğuk derleme ve paralel paket koşusunda da gerçek hazır olma satırını bekle.
 const _startupTimeout = Duration(seconds: 45);
 const _processTestTimeout = Timeout(Duration(minutes: 2));
+const _addressInUseErrorCodes = [48, 98, 10048];
 
 int? _listeningPortFromLogLine(String line) {
   final Object? decoded;
@@ -77,7 +78,7 @@ Future<void> _expectLoginLimit(Map<String, String> config, int limit) async {
     }),
   );
   final port = await ready.future.timeout(_startupTimeout);
-  expect(port, inInclusiveRange(1, 65535));
+  expect(port, inInclusiveRange(1, maxServerPort));
   final loginUrl = Uri(
     scheme: 'http',
     host: '127.0.0.1',
@@ -130,7 +131,7 @@ void main() {
       addTearDown(occupied.close);
     } on SocketException catch (error) {
       // Başka bir süreç zaten dinliyorsa onu kapatmadan aynı koşulu sınarız.
-      expect(error.osError?.errorCode, isIn([48, 98, 10048]));
+      expect(error.osError?.errorCode, isIn(_addressInUseErrorCodes));
     }
     await _expectLoginLimit({'LOGIN_RATE_LIMIT_PER_MINUTE': '2'}, 2);
   }, timeout: _processTestTimeout);
