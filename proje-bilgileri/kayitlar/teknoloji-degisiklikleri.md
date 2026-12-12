@@ -1,7 +1,7 @@
 ---
 title: Teknoloji Değişiklikleri
 durum: Güncel
-son-guncelleme: 2026-12-06
+son-guncelleme: 2026-12-13
 ---
 
 # Teknoloji Değişiklikleri
