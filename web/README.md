@@ -23,7 +23,7 @@ Bağımlılık, derleme adımı veya paket yöneticisi yok: düz HTML, CSS ve ES
 2. `web/` klasörünü herhangi bir statik sunucuyla aç (ör. VS Code "Live Server" eklentisi veya `web/` içinde `python -m http.server 8000`). ES modülleri `file://` üzerinden yüklenmez.
 3. Seed hesaplarıyla giriş yap (parolalar `db/seed/001_ornek.sql` başında). Liste yalnızca görevli rolüne açıktır.
 
-Sunucu adresi `js/config.js` içinde seçilir: sayfa `localhost:8000`'den açıldıysa `http://localhost:8080`, diğer her durumda boş (aynı adres). Yerelde web, sunucudan farklı bir porttan açıldığı için tarayıcı CORS kuralı uygular: çekirdek yalnızca `.env` içindeki `CORS_ORIGINS` listesindeki adreslere izin verir (`.env.example`'da `http://localhost:8000`). Web'i başka bir portta açarsan o adresi `CORS_ORIGINS`'e ekleyip sunucuyu yeniden başlat; yoksa istekler tarayıcıda engellenir.
+Sunucu adresi `js/config.js` içinde seçilir: sayfa düz HTTP ile bir porttan açıldıysa (yerel geliştirme: `localhost:8000`, `127.0.0.1:8000`, Live Server `5500`) aynı bilgisayarın `8080` portu, HTTPS altında (canlı) boş yani aynı adres. Yerelde web, sunucudan farklı bir porttan açıldığı için tarayıcı CORS kuralı uygular: çekirdek yalnızca `.env` içindeki `CORS_ORIGINS` listesindeki adreslere izin verir (`.env.example`'da `http://localhost:8000`). Web'i başka bir portta açarsan o adresi `CORS_ORIGINS`'e ekleyip sunucuyu yeniden başlat; yoksa istekler tarayıcıda engellenir.
 
 **Gerçek sunucuda denendi (3 Kasım 2026, yerel PostgreSQL 16.15 + seed):** görevli girişi, liste, durum ve kategori filtresi, boş sonuç, sayfalama, 401'de belirteç yenileme, iki belirteç de geçersizken girişe yönlendirme, yanlış parola ve öğrencinin `403` mesajı.
 

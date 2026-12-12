@@ -33,7 +33,7 @@ Makinenin okuyabileceği tanım: `packages/server/openapi.yaml` (OpenAPI 3). Gö
 | `/files/{id}/{name}` | GET | İlgili öğrenci veya görevli | Bildirimin fotoğrafı (`photoUrl`, `resolutionPhotoUrl`); yetkisizse `404` (aşağıda "Fotoğraf sunumu") |
 | `/health` | GET | Herkes | Sağlık kontrolü |
 
-**Aynı köken (#221).** Canlıda Caddy web istemcisini ve API'yi aynı adresten sunar, bu yüzden CORS gerekmez ve `CORS_ORIGINS` boş bırakılır. Yerel geliştirmede web ayrı portta (`localhost:8000`) açıldığı için sunucu yalnız bu listedeki adreslere CORS başlığı verir (`cors_preflight_returnsAllowHeaders`).
+**Aynı köken (#221).** Canlıda Caddy web istemcisini ve API'yi aynı adresten sunar, bu yüzden CORS gerekmez. `.env.example` kopyalandığında `CORS_ORIGINS` localhost değerleriyle gelir; canlıdaki `.env`'de bu satırı boşaltın. Yerel geliştirmede web ayrı portta (`localhost:8000`) açıldığı için sunucu yalnız bu listedeki adreslere CORS başlığı verir (`cors_preflight_returnsAllowHeaders`).
 
 ## Parametreler
 
