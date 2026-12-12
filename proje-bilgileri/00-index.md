@@ -1,5 +1,5 @@
 ---
-title: Campus Report - Proje Dokümantasyonu
+title: "Campus Report: Proje Dokümantasyonu"
 durum: Taslak
 son-guncelleme: 2026-12-12
 ---
