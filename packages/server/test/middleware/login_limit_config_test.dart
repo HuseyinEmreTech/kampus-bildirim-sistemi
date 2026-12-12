@@ -7,6 +7,13 @@ import 'package:test/test.dart';
 
 const _startupTimeout = Duration(seconds: 15);
 
+int? _listeningPortFromLogLine(String line) {
+  final message = (jsonDecode(line) as Map<String, dynamic>)['message'];
+  if (message is! String) return null;
+  final match = RegExp(r'^Server listening on port (\d+)$').firstMatch(message);
+  return match == null ? null : int.parse(match.group(1)!);
+}
+
 Future<Process> _startServer(Map<String, String> config) async {
   final files = await Directory.systemTemp.createTemp('campus-login-limit-');
   addTearDown(() => files.delete(recursive: true));
@@ -44,12 +51,9 @@ Future<void> _expectLoginLimit(Map<String, String> config, int limit) async {
       .transform(utf8.decoder)
       .transform(const LineSplitter())
       .listen((line) {
-        final message = (jsonDecode(line) as Map<String, dynamic>)['message'];
-        if (message is! String) return;
-        final match = RegExp(r'^Server listening on port (\d+)$')
-            .firstMatch(message);
-        if (match != null && !ready.isCompleted) {
-          ready.complete(int.parse(match.group(1)!));
+        final port = _listeningPortFromLogLine(line);
+        if (port != null && !ready.isCompleted) {
+          ready.complete(port);
         }
       });
   final errors = server.stderr.listen((_) {});

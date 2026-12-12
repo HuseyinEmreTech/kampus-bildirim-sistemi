@@ -11,6 +11,7 @@ import 'package:campus_server/src/service/auth_service.dart';
 import 'package:campus_server/src/service/password_hasher.dart';
 import 'package:campus_server/src/service/token_service.dart';
 import 'package:campus_server/src/config/jwt_config.dart';
+import 'package:campus_server/src/config/port_config.dart';
 import 'package:campus_server/src/endpoint/auth_endpoints.dart';
 import 'package:campus_server/src/endpoint/building_endpoints.dart';
 import 'package:campus_server/src/endpoint/notification_endpoints.dart';
@@ -32,14 +33,13 @@ import 'package:shelf_router/shelf_router.dart';
 export 'package:campus_server/src/middleware/cors_middleware.dart'
     show corsHeaders;
 
-const _defaultPort = 8080;
-const _maxPort = 65535;
-
 void main() async {
   final env = Platform.environment;
-  final port = int.tryParse(env['PORT'] ?? '$_defaultPort');
-  if (port == null || port < 0 || port > _maxPort) {
-    serverLog('Sunucu açılamadı: PORT 0-$_maxPort arasında tam sayı olmalı.');
+  final port = serverPortFromEnvironment(env);
+  if (port == null) {
+    serverLog(
+      'Sunucu açılamadı: PORT 0-$maxServerPort arasında tam sayı olmalı.',
+    );
     exitCode = 1;
     return;
   }
