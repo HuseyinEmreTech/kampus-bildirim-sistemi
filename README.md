@@ -474,11 +474,12 @@ Sunucu ortam değişkenleri; örnek değerler `.env.example`'da.
 | --- | --- | --- |
 | `DATABASE_URL` | (yok) | PostgreSQL bağlantı adresi; havuz boyutu ve zaman aşımları adresin sonundaki ayarlarla verilir. Tanımlı değilse sunucu açılmaz |
 | `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` | (yok) | Belirteç sırları; en az 32 karakter ve birbirinden farklı. Tanımlı değilse sunucu açılmaz |
+| `PORT` | `8080` | Doğrudan `dart run` ile açılan sunucunun portu (0-65535). Testte `0`, işletim sisteminin boş port seçmesini sağlar; gerçek port başlangıç günlüğünde yazılır. Compose varsayılan 8080'i kullanır. |
 | `FILES_DIR` | (yok) | Fotoğrafların saklanacağı klasör; tanımlı değilse sunucu açılmaz (canlıda `/data/files`) |
 | `CAMPUS_SW_LAT`, `CAMPUS_SW_LNG`, `CAMPUS_NE_LAT`, `CAMPUS_NE_LNG` | (yok) | Kampüs sınırı dikdörtgeninin güneybatı ve kuzeydoğu köşeleri (Rule 06). Okuyan kod `packages/infrastructure` içinde hazır, main’de sunucu bu değişkenleri henüz okumuyor; bağlama işi #292’de izleniyor. Gerçek kampüs sınırı doğrulanmadı |
 | `TRUSTED_PROXIES` | boş | Sunucu bir ters proxy arkasındaysa proxy IP'leri, virgülle; istek sınırı gerçek istemci IP'sini buradan okur |
 
-Sunucu portu kodda sabittir (`8080`); canlı ortamda dışarı açılan port `compose.prod.yaml`'daki `SERVER_PORT` ile değişir. Demo verisinin örnek fotoğrafları için yukarıdaki demo verisi adımına bak (`db/seed/demo-fotolar/`).
+Doğrudan başlatılan sunucuda `PORT` tanımsızsa 8080 kullanılır. `compose.prod.yaml` konteyner içinde varsayılan 8080'i korur; bilgisayardan erişilen port `SERVER_PORT` ile değişir. Demo verisinin örnek fotoğrafları için yukarıdaki demo verisi adımına bak (`db/seed/demo-fotolar/`).
 
 Ortam ayrıntısı: [geliştirme ortamı](proje-bilgileri/07-development-environment.md).
 
