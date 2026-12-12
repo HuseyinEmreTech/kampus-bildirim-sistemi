@@ -140,7 +140,10 @@ Canlı Compose kurulumunda servis ve Caddy profillerini birlikte başlatın:
 docker compose -f compose.prod.yaml --profile https --profile servisler up -d --build
 ```
 
-8001 portu hosta yayınlanmaz. HTTPS profilindeki Caddy, `/api/reports/export*`
-yolunu bu servise, diğer istekleri çekirdeğe (`server:8080`) iletir. Servis
+8001 portu hosta yayınlanmaz. HTTPS profilindeki Caddy (kökteki `Caddyfile`)
+`/api/reports/export*` yolunu bu servise, `/api/stats/*` yolunu C# istatistik
+servisine (`rapor-istatistik:8080`), `/api/*`, `/files/*` ve `/health`
+isteklerini çekirdeğe (`server:8080`) iletir; geri kalan istekler statik web
+dosyalarından (`/srv/web`) sunulur. Servis
 çekirdeğe `CORE_API_BASE_URL=http://server:8080` ile ulaşır. PostgreSQL ayrı
 bir iç ağdadır (`database`) ve Python servisi bu ağa bağlı değildir.

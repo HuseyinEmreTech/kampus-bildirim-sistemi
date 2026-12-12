@@ -57,7 +57,7 @@ Repo kökünden:
 docker compose -f compose.prod.yaml --profile servisler up -d --build
 ```
 
-Port yalnızca bu bilgisayara açılır: `http://127.0.0.1:8090` (değiştirmek için `.env`'de `ISTATISTIK_PORT`). `main`'deki `Caddyfile`'da `/api/stats` yönlendirmesi henüz yoktur; HTTPS profili açıkken de bu servise dışarıdan ulaşılmaz. Yönlendirmeyi açık PR #324 ekliyor; birleşince `/api/stats/*` Caddy üzerinden bu servise gider. Servis veritabanına `database` iç ağından ulaşır (`db` yalnız o ağda). İmajın `HEALTHCHECK`'i aynı ikiliyi `--healthcheck` ile çalıştırıp `/health`'i sorar; durum `docker ps`'te `(healthy)` olarak görünür. Ayarları denetleyen test: `bash scripts/compose-servisler-test.sh`.
+Port yalnızca bu bilgisayara açılır: `http://127.0.0.1:8090` (değiştirmek için `.env`'de `ISTATISTIK_PORT`). HTTPS profili açıkken kökteki `Caddyfile` `/api/stats/*` isteğini Caddy üzerinden bu servise (`rapor-istatistik:8080`) yönlendirir (#324); servis kapalıysa yalnız bu yol 502 döner. Servis veritabanına `database` iç ağından ulaşır (`db` yalnız o ağda). İmajın `HEALTHCHECK`'i aynı ikiliyi `--healthcheck` ile çalıştırıp `/health`'i sorar; durum `docker ps`'te `(healthy)` olarak görünür. Ayarları denetleyen test: `bash scripts/compose-servisler-test.sh`.
 
 ### Elle doğrulama (200 ve 403)
 
