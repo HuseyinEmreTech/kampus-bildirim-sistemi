@@ -71,7 +71,7 @@ son-guncelleme: 2026-12-12
 - [ ] **1. Sunum** (varsayım): API demo — doğrulanmadı: sunum tarihi hocadan gelmedi ([yol haritası](../10-ekip-ve-yol-haritasi.md))
 - [x] OpenAPI/Swagger spec: `package:shelf_openapi` veya manuel YAML — manuel YAML (health, login, refresh, users/me), #114 (taban dalı silinince kapandı, aynı içerik #154 ile birleşti); çalışan bütün uçlar #267
 - [ ] API dokümantasyonu: `/docs` endpoint (Scalar/Swagger UI) — yapılmadı: arayüz için paket ya da dışarıdan betik gerekiyordu; belge `packages/server/openapi.yaml`'da kaldı
-- [x] Request/Response: `openapi.yaml`'da 14 operasyonun hepsi istek ve yanıt şemalarıyla (#267)
+- [x] Request/Response: #267 anında `openapi.yaml`'daki 14 operasyonun hepsi istek ve yanıt şemalarıyla (sonra #260, #291, #308 ile 16 oldu)
 - [x] PR: API docs + contract testleri — #267; `openapi_listsEveryRoute` testi belgelenmemiş bir yol eklenince kırılıyor
 
 ### Hafta 10 (16 - 22 Kas): Sayfalama, Filtreleme, Performans

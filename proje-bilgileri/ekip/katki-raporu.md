@@ -1,7 +1,7 @@
 ---
 title: Katkı Raporu
 durum: Taslak
-son-guncelleme: 2026-12-12
+son-guncelleme: 2026-12-13
 ---
 
 # Katkı Raporu
@@ -69,8 +69,8 @@ Depo squash-merge kullandığı için `main`'deki her commit bir PR'a karşılı
 ### Çağdaş Kemal Ağca (`Cagdas3307`), backend API
 
 1. **Sorumlu olduğu modüller:** `packages/server` (uçlar, kimlik doğrulama, hata eşleme), `services/rapor-istatistik` (C#), API dokümanı.
-2. **PR, commit ve aktif haftalar:** 31 birleşen PR; aktif haftalar 5, 6, 7, 8, 11, 12.
-3. **Yapay zeka araçları ve modeller:** Claude Code, 31 PR'ın hepsinde; model adı #216, #217 ve #218'den itibaren yazılı (Claude Opus 5.5, claude.ai uygulaması). VS Code Copilot otomatik tamamlama (#113).
+2. **PR, commit ve aktif haftalar:** 39 birleşen PR (12 Aralık; tablodaki 31, 6 Aralık sayısı); aktif haftalar 5, 6, 7, 8, 11, 12.
+3. **Yapay zeka araçları ve modeller:** Claude Code, 38 PR'da; #33'ün beyanında yalnız "Claude" yazıyor; model adı #216, #217 ve #218'den itibaren yazılı (Claude Opus 5.5, claude.ai uygulaması). VS Code Copilot otomatik tamamlama (#113).
 4. **Yapay zeka çıktısına müdahale:**
    - README'deki komut PowerShell 7'ye göre yazıldığı için benim bilgisayarımdaki PowerShell 5.1'de çalışmayacaktı, iki sürümde de çalışan try/catch'li haliyle güncelleyip denemeyi öyle yaptık ([#284](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/284)).
    - Hüseyin testlerin sadece durum koduna baktığını, düzeltme kaldırılsa da yeşil kaldığını fark etti; ben hata mesajını da kontrol eden assertion'ları ekletip düzeltmeyi geçici olarak geri alarak kırmızıyı gördüm ([#252](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/252)).
