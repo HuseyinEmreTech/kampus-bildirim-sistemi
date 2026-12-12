@@ -141,6 +141,28 @@ def test_baska_ogrencinin_bildirimi_404():
     assert yanit.json()["error"]["code"] == "NOT_FOUND"
 
 
+def test_ogrenci_kendi_bildirim_fotografini_gorur():
+    # #304: fotoğraf bildirimin kendi kimliğiyle klasörlenir; detaydaki
+    # photoUrl /files ile okunabilmeli.
+    ogrenci = giris_yap(OGRENCI)
+    rapor_id = bildirim_ac(ogrenci, "E2E testi: bildirim fotoğrafı")["reportId"]
+    detay = requests.get(
+        f"{BASE_URL}/api/reports/{rapor_id}",
+        headers=yetki_basligi(ogrenci),
+        timeout=10,
+    )
+    assert detay.status_code == 200, detay.text
+    foto_adresi = detay.json()["photoUrl"]
+    assert foto_adresi.startswith(f"/files/{rapor_id}/")
+
+    yanit = requests.get(
+        f"{BASE_URL}{foto_adresi}", headers=yetki_basligi(ogrenci), timeout=10
+    )
+    assert yanit.status_code == 200, yanit.text
+    assert yanit.headers["Content-Type"] == "image/png"
+    assert yanit.content.startswith(b"\x89PNG")
+
+
 def test_cift_cozme_409():
     rapor_id, gorevli = _ustlenilmis_bildirim()
     adres = f"{BASE_URL}/api/reports/{rapor_id}/resolution"

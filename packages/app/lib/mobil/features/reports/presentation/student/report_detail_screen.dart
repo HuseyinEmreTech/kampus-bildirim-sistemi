@@ -77,7 +77,7 @@ class _DetailView extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        _Photo(url: detail.photoUrl),
+        _Photo(url: detail.photoUrl, headers: detail.photoHeaders),
         const SizedBox(height: 12),
         Wrap(
           spacing: 8,
@@ -93,7 +93,7 @@ class _DetailView extends StatelessWidget {
         if (resolution != null) ...[
           const SizedBox(height: 16),
           Text('Sonuç', style: textTheme.titleMedium),
-          _Photo(url: resolution.photoUrl),
+          _Photo(url: resolution.photoUrl, headers: detail.photoHeaders),
           if (resolution.note case final note?) Text(note),
         ],
         if (detail.history.isNotEmpty) ...[
@@ -117,14 +117,16 @@ class _DetailView extends StatelessWidget {
 
 /// Fotoğraf; yüklenemezse yerinde kırık resim simgesi.
 class _Photo extends StatelessWidget {
-  const _Photo({required this.url});
+  const _Photo({required this.url, required this.headers});
 
   final String url;
+  final Map<String, String> headers;
 
   @override
   Widget build(BuildContext context) {
     return Image.network(
       url,
+      headers: headers,
       height: _photoHeight,
       fit: BoxFit.cover,
       errorBuilder: (_, _, _) => const SizedBox(

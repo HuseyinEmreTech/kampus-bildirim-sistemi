@@ -5,7 +5,9 @@
 /packages/application/   @HuseyinEmreTech @ertrlpkdmr
 /packages/contracts/     @HuseyinEmreTech @ertrlpkdmr
 /test/                   @HuseyinEmreTech @ertrlpkdmr
-/.github/                @HuseyinEmreTech
+# .github/ için yedek Ertuğrul: lead CI değişikliği yapınca kendi PR'ını onaylayamıyor,
+# tek sahipli bu klasör her CI PR'ını --admin'e zorluyordu (#302).
+/.github/                @HuseyinEmreTech @ertrlpkdmr
 /AGENTS.md               @HuseyinEmreTech
 /CLAUDE.md               @HuseyinEmreTech
 # Her klasördeki bağımlılık ve analiz ayarı: yeni paket eklemek veya kuralı gevşetmek onay ister.

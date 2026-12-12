@@ -37,7 +37,17 @@ echo "compose.prod.yaml güvenlik ayarları"
 caddy_ip="$(printf '%s\n' "$yapilandirma_metni" | sed -n '/^  caddy:/,/^  [a-z]*:$/p' | sed -n 's/^ *ipv4_address: *//p' | head -1)"
 guvenilen="$(printf '%s\n' "$yapilandirma_metni" | sed -n 's/^ *TRUSTED_PROXIES: *//p' | head -1 | tr -d '"')"
 
+# default ağının otomatik adres aralığı (ip_range:). Verilmezse Docker tüm alt ağı dağıtır ve
+# Caddy'den önce açılan bir konteyner Caddy'nin sabit adresini alabilir (#295).
+# Yalnız default ağının bloğundan okunur; başka ağdaki ip_range yanlış aralık verir.
+otomatik_aralik="$(printf '%s\n' "$yapilandirma_metni" | sed -n '/^  default:/,/^[a-z]/p' | sed -n 's/^ *ip_range: *//p' | head -1)"
+
 caddy_sabit_ip_var() { [ -n "$caddy_ip" ]; }
+caddy_ip_otomatik_araligin_disinda() {
+  [ -n "$caddy_ip" ] && [ -n "$otomatik_aralik" ] &&
+    python3 -c 'import ipaddress, sys; sys.exit(ipaddress.ip_address(sys.argv[1]) in ipaddress.ip_network(sys.argv[2]))' \
+      "$caddy_ip" "$otomatik_aralik"
+}
 sunucu_caddyye_guveniyor() { [ -n "$guvenilen" ] && [ "$guvenilen" = "$caddy_ip" ]; }
 sunucu_portu_yerel() {
   printf '%s\n' "$yapilandirma_metni" | sed -n '/^  server:/,/^  [a-z]*:$/p' | grep -Eq 'host_ip: *(127\.0\.0\.1|"127\.0\.0\.1")'
@@ -78,6 +88,7 @@ servisler_services_altinda() {
 }
 
 kontrol "Caddy ağda sabit bir IP alıyor (ipv4_address)" caddy_sabit_ip_var
+kontrol "Caddy'nin sabit IP'si otomatik dağıtılan aralığın (ip_range) dışında" caddy_ip_otomatik_araligin_disinda
 kontrol "Sunucunun TRUSTED_PROXIES değeri Caddy'nin IP'si (herkes tek IP görünmez)" sunucu_caddyye_guveniyor
 kontrol "8080 varsayılan olarak yalnızca 127.0.0.1'e açık (SUNUCU_ADRESI verilmese de)" sunucu_portu_yerel
 kontrol "Veritabanı portu dışarıya açık değil" veritabani_portu_kapali

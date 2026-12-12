@@ -67,6 +67,9 @@ class ReportCreationEndpoint {
       );
     }
 
+    // Kimlik önce üretilir: fotoğraf bu kimlikle klasörlenir ve bildirim de
+    // aynı kimlikle kaydedilir; /files/<reportId>/<ad> bildirimi bulur (#304).
+    final reportId = ReportId.generate();
     final fields = <String, String>{};
     StoredPhoto? photo;
     Response? rejected;
@@ -79,26 +82,9 @@ class ReportCreationEndpoint {
         if (rejected != null) {
           await part.body.drain<void>();
         } else if (textFields.contains(part.name)) {
-          final value = await readTextField(part.body, maxFieldBytes);
-          if (value == null) {
-            rejected = validationError('${part.name} çok uzun.', part.name);
-          } else {
-            fields[part.name] = value;
-          }
+          rejected = await _readText(part, fields);
         } else if (part.name == photoField && photo == null) {
-          // Bildirimin kimliği kayıtta üretildiği için fotoğraf ayrı bir
-          // yükleme kimliğiyle klasörlenir.
-          final saved = await _photos.save(
-            ReportId.generate().value,
-            part.body,
-            part.contentType ?? '',
-          );
-          switch (saved) {
-            case PhotoSaved(photo: final stored):
-              photo = stored;
-            case PhotoRejected(:final reason):
-              rejected = photoRejected(reason, photoField);
-          }
+          (photo, rejected) = await _savePhoto(part, reportId);
         } else {
           await part.body.drain<void>();
         }
@@ -109,15 +95,42 @@ class ReportCreationEndpoint {
       rejected = bodyTimedOut();
     }
 
-    final response = rejected ?? await _save(request, fields, photo);
+    final response = rejected ?? await _save(request, fields, photo, reportId);
     if (response.statusCode != 201) await _discard(photo);
     return response;
+  }
+
+  /// Metin alanını [fields]'a yazar; [maxFieldBytes]'ı aşarsa 400 döner.
+  Future<Response?> _readText(FormPart part, Map<String, String> fields) async {
+    final value = await readTextField(part.body, maxFieldBytes);
+    if (value == null) {
+      return validationError('${part.name} çok uzun.', part.name);
+    }
+    fields[part.name] = value;
+    return null;
+  }
+
+  /// Fotoğrafı kaydeder; depo reddederse kayıt yerine 400 yanıtı döner.
+  Future<(StoredPhoto?, Response?)> _savePhoto(
+    FormPart part,
+    ReportId reportId,
+  ) async {
+    final saved = await _photos.save(
+      reportId.value,
+      part.body,
+      part.contentType ?? '',
+    );
+    return switch (saved) {
+      PhotoSaved(photo: final stored) => (stored, null),
+      PhotoRejected(:final reason) => (null, photoRejected(reason, photoField)),
+    };
   }
 
   Future<Response> _save(
     Request request,
     Map<String, String> fields,
     StoredPhoto? photo,
+    ReportId reportId,
   ) async {
     for (final name in const ['category', 'description', 'locationSource']) {
       if ((fields[name] ?? '').trim().isEmpty) {
@@ -145,6 +158,7 @@ class ReportCreationEndpoint {
         locationSource: fields['locationSource']!,
         place: fields['place'],
         buildingId: fields['buildingId'],
+        reportId: reportId,
       ),
     );
     return switch (result) {
