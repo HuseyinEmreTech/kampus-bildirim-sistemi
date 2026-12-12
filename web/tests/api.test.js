@@ -125,7 +125,7 @@ test('bildirim listesi filtreleri sorgu dizgesine çevrilir', async () => {
 });
 
 test('api_usesSameOriginWhenBaseUrlEmpty', async () => {
-  const baseUrl = config.apiBaseUrlFor({ hostname: 'kampus.example', port: '' });
+  const baseUrl = config.apiBaseUrlFor({ protocol: 'https:', hostname: 'kampus.example', port: '' });
   assertEqual(baseUrl, '');
   const fetchFn = fakeFetch([{ status: 200, body: SESSION }]);
   const api = createApiClient({ baseUrl, store: createTokenStore(memoryStorage()), fetchFn });
@@ -133,8 +133,14 @@ test('api_usesSameOriginWhenBaseUrlEmpty', async () => {
   assertEqual(fetchFn.calls[0].url, '/api/auth/login');
 });
 
-test('yerel geliştirmede (localhost:8000) istek 8080 portundaki sunucuya gider', () => {
-  assertEqual(config.apiBaseUrlFor({ hostname: 'localhost', port: '8000' }), 'http://localhost:8080');
+test('yerel geliştirmede istek aynı bilgisayarın 8080 portundaki sunucuya gider', () => {
+  for (const [hostname, port] of [['localhost', '8000'], ['127.0.0.1', '8000'], ['127.0.0.1', '5500']]) {
+    assertEqual(config.apiBaseUrlFor({ protocol: 'http:', hostname, port }), `http://${hostname}:8080`);
+  }
+});
+
+test('HTTPS altında port yazılı olsa da aynı köken kullanılır', () => {
+  assertEqual(config.apiBaseUrlFor({ protocol: 'https:', hostname: 'localhost', port: '8443' }), '');
 });
 
 // #253 incelemesi: kategori çıktısı da sınansın (önceki testte kategori boştu).
