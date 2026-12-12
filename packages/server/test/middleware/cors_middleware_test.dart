@@ -82,4 +82,22 @@ void main() {
     expect(await response.readAsString(), 'ok');
     expect(response.headers['access-control-allow-origin'], isNull);
   });
+  test('cors_preflight_returnsAllowHeaders', () async {
+    final app = const Pipeline()
+        .addMiddleware(corsHeaders(allowedOrigins: {'https://web.test'}))
+        .addHandler((_) => fail('preflight uygulamaya ulaşmamalı'));
+    final response = await app(
+      Request(
+        'OPTIONS',
+        Uri.parse('https://api.test/'),
+        headers: {'origin': 'https://web.test'},
+      ),
+    );
+    expect(response.statusCode, 204);
+    expect(
+      response.headers['access-control-allow-headers'],
+      allOf(contains('Authorization'), contains('Content-Type')),
+    );
+    expect(response.headers['access-control-allow-methods'], contains('PUT'));
+  });
 }
