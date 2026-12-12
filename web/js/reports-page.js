@@ -2,18 +2,22 @@ import { reportQuery } from './api.js';
 import {
   CATEGORY_LABELS,
   STATUS_LABELS,
+  assignAndRefresh,
   markBuildingFilterPending,
   normalizeBuildings,
   readFilters,
   renderPagination,
   renderReportList,
   renderState,
+  resolveAndRefresh,
+  showNotice,
 } from './reports.js';
 import { api, redirectToLogin, store } from './session.js';
 
 const form = document.getElementById('filtreler');
 const list = document.getElementById('liste');
 const pagination = document.getElementById('sayfalama');
+const message = document.getElementById('mesaj');
 
 let filters = readFilters(location.search);
 
@@ -27,6 +31,23 @@ function errorMessage(error) {
   return error.message;
 }
 
+/** Üstlen/Çöz sonucunu listenin üstündeki mesaj kutusunda gösterir. */
+function notify(text, kind) {
+  showNotice(message, text, kind);
+}
+
+/** Görevli işlemleri; yalnızca görevli oturumunda kartlara eklenir. */
+function staffActions() {
+  const user = store.user();
+  if (user?.role !== 'Staff') return undefined;
+  const ui = { notify, refresh: loadReports };
+  return {
+    userId: user.userId,
+    onAssign: (reportId) => assignAndRefresh(api, reportId, ui),
+    onResolve: (reportId, form) => resolveAndRefresh(api, reportId, form, ui),
+  };
+}
+
 async function loadReports() {
   history.replaceState(null, '', `?${reportQuery(filters)}`);
   renderState(list, 'loading', 'Yükleniyor…');
@@ -37,7 +58,7 @@ async function loadReports() {
     return;
   }
   const { items = [], page = filters.page, pageSize = filters.pageSize, total = 0 } = result.data ?? {};
-  renderReportList(list, items);
+  renderReportList(list, items, staffActions());
   if (total > 0) renderPagination(pagination, { page, pageSize, total }, goToPage);
 }
 
