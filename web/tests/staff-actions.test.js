@@ -184,3 +184,20 @@ test('errorNoticeIsAnnouncedAsAlert', () => {
   reports.showNotice(notice, 'Bildirim çözüldü.', 'success');
   assertEqual(notice.getAttribute('role'), 'status');
 });
+
+test('resolveServerErrorKeepsList', async () => {
+  const { api, ui, messages, refreshCount } = setup([
+    { status: 500, body: { error: { code: 'INTERNAL', message: 'Sunucu hatası.', details: '' } } },
+  ]);
+  await reports.resolveAndRefresh(api, 'r1', { photo: jpeg(), note: '' }, ui);
+  assertEqual(messages, [{ text: 'Sunucu hatası.', kind: 'error' }]);
+  assertEqual(refreshCount(), 0);
+});
+
+test('reportsPageNoticeIsOutputElement', async () => {
+  const response = await fetch('../reports.html');
+  const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+  const notice = page.getElementById('mesaj');
+  assertEqual(notice?.tagName, 'OUTPUT');
+  assertEqual(notice.getAttribute('role'), null);
+});
