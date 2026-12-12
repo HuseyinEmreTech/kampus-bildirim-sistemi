@@ -17,6 +17,10 @@ def production_compose_config():
         "APP_DB_PASSWORD": "compose-test-app-password",
         "JWT_ACCESS_SECRET": "compose-test-access-secret-0123456789",
         "JWT_REFRESH_SECRET": "compose-test-refresh-secret-0123456789",
+        "CAMPUS_SW_LAT": "36.5840",
+        "CAMPUS_SW_LNG": "36.1715",
+        "CAMPUS_NE_LAT": "36.5900",
+        "CAMPUS_NE_LNG": "36.1770",
     }
     result = subprocess.run(
         [
