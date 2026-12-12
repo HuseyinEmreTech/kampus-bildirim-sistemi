@@ -80,7 +80,7 @@ Hepsi `pull_request`'te çalışır; `Görev adımları` dışındakiler `main`'
 | `infrastructure-db.yml` | `Infrastructure PostgreSQL (3 paralel koşu)` | `packages/infrastructure` tam paketi gerçek PostgreSQL'de üç kez koşar; atlanan test varsa hata |
 | `gorev-adimlari.yml` | `Görev adımları` | `gorev-kontrol-test.sh` ve `gorev-kontrol.sh pr <no>`: dal adı, commit mesajları, önce test, kod kuralları, PR başlığı, yapay zeka beyanı, adım kanıtı. PR açıklaması düzenlenince de çalışır |
 
-**Canlıya otomatik dağıtım (CD) yok.** CI yalnızca doğrular; hiçbir workflow canlı sunucuya bağlanmaz (kullanılan tek sır `SONAR_TOKEN`). Canlı ortam: [ADR-06](adr/06-demo-ve-canli-ortam.md).
+**Canlıya otomatik dağıtım (CD) henüz yok.** Bugün CI yalnızca doğrular; hiçbir workflow canlı sunucuya bağlanmaz (kullanılan tek sır `SONAR_TOKEN`), canlı elle güncellenir. Otomatik dağıtım açık PR #326'da (#325, ADR-10 taslağı): `main`'de CI yeşil bitince `canli.yml` sunucuya yalnız `scripts/canli-guncelle.sh` çalıştırabilen bir anahtarla bağlanır. Canlı ortam: [ADR-06](adr/06-demo-ve-canli-ortam.md).
 
 ## Kalite
 
