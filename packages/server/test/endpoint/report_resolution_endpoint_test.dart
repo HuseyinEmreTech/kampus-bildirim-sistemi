@@ -119,6 +119,36 @@ void main() {
     expect(photos.saved, isEmpty);
   });
 
+  // #182: Sonar sadeleştirmesinde parça döngüsü değişirken bu iki kenar
+  // durum aynı kalmalı: fotoğraftan sonra gelen uzun not fotoğrafı sildirir,
+  // ikinci fotoğraf parçası yok sayılır.
+  test('resolve_noteTooLongAfterPhoto_returns400AndDeletesPhoto', () async {
+    final res = await app(
+      _resolve(staffToken, [
+        filePart('resolutionPhoto', 'image/jpeg', jpeg),
+        textPart('note', 'a' * (ReportResolutionEndpoint.maxNoteBytes + 1)),
+      ]),
+    );
+
+    expect(res.statusCode, 400);
+    expect((await _errorOf(res))['details'], 'note');
+    expect(photos.deleted, photos.saved);
+    expect(reports.lastResolve, isNull);
+  });
+
+  test('resolve_secondPhotoPart_isIgnored', () async {
+    final res = await app(
+      _resolve(staffToken, [
+        filePart('resolutionPhoto', 'image/jpeg', jpeg),
+        filePart('resolutionPhoto', 'image/jpeg', jpeg),
+      ]),
+    );
+
+    expect(res.statusCode, 200);
+    expect(photos.saved, hasLength(1));
+    expect(reports.lastResolve!.photoUrl, photos.saved.single);
+  });
+
   test('resolve_notMultipart_returns400', () async {
     final res = await app(
       Request(

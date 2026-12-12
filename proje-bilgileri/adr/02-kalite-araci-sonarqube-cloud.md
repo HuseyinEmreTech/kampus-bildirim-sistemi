@@ -1,7 +1,7 @@
 ---
 title: "ADR-02: Kod Kalitesi Aracı, SonarQube Cloud ve Yerel Analiz"
-durum: Önerildi
-son-guncelleme: 2026-09-30
+durum: Kabul edildi
+son-guncelleme: 2026-12-12
 ---
 
 # ADR-02: Kod Kalitesi Aracı, SonarQube Cloud ve Yerel Analiz
@@ -10,7 +10,7 @@ son-guncelleme: 2026-09-30
 
 ## Durum
 
-**Önerildi.** Hocanın "SonarQube Cloud kabul mü, yoksa yerel SonarQube mi bekleniyor?" cevabı bekleniyor.
+**Kabul edildi ve uygulanıyor.** SonarQube Cloud 12 Ekim 2026'da CI'a bağlandı (`.github/workflows/sonar.yml`, commit `89c3659`); PR'larda Dart taraması ve kalite kapısı çalışıyor, `SonarCloud Code Analysis` birleşme için zorunlu kontrol. Hocanın "Cloud mu, yerel SonarQube mi" sorusuna yazılı cevabı kayıtlarda yok (doğrulanmadı).
 
 ## Bağlam
 
@@ -83,7 +83,7 @@ Her ölçüt 0 ile 5 arasında puanlandı; ağırlıklar benim yargımdır. Kan�
 
 A ve J her senaryoda ilk ikidedir; hocanın beklentisini tamamen yok sayarsak J, A'nın çok az önüne geçer. Yani **iki seçeneğin birlikte kullanılması** her durumda mantıklıdır.
 
-## Karar (öneri)
+## Karar
 
 **A ve J birlikte:**
 
@@ -111,16 +111,18 @@ A ve J her senaryoda ilk ikidedir; hocanın beklentisini tamamen yok sayarsak J,
 
 ## Doğrulanmayanlar
 
-- Cloud'un ücretsiz planı bu repo için kurulup Dart taramasının çalıştığı (kod olmadığı için denenemedi).
+- ~~Cloud'un ücretsiz planında bu repo için Dart taramasının çalıştığı.~~ Çalışıyor (12 Ekim'den beri PR analizleri).
 - Codecov, CodeScene ve Codacy'nin Dart kapsam desteği.
 - `.edu` e-postasının GitHub Student Developer Pack doğrulamasını geçeceği.
 
 ## Açık sorular
 
-- Hoca: SonarQube Cloud (ücretsiz plan) kabul mü, yoksa yerel SonarQube mi bekleniyor?
+- Hocanın yazılı görüşü (SonarQube Cloud yeterli mi) doğrulanmadı.
 
 ## Değişiklik geçmişi
 
 | Tarih | Değişiklik |
 | --- | --- |
 | 2026-09-30 | İlk taslak, durum: Önerildi |
+| 2026-12-11 | Durum: Kabul edildi; Cloud 12 Ekim'den beri çalışıyor (#229) |
+| 2026-12-12 | "Karar (öneri)" başlığı şablona uygun "Karar" yapıldı (#229, #300) |

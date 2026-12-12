@@ -14,6 +14,7 @@ void main() {
     final res = await call(Response.ok('ok'));
     expect(res.headers['x-content-type-options'], 'nosniff');
     expect(res.headers['x-frame-options'], 'DENY');
+    expect(res.headers['x-xss-protection'], '0');
     expect(
       res.headers['content-security-policy'],
       contains("default-src 'none'"),

@@ -50,6 +50,7 @@ final class Report {
     String? place,
     String? buildingId,
     required DateTime createdAt,
+    ReportId? id,
   }) {
     final reporterResult = UserId.create(reporterId);
     final photoResult = Photo.create(
@@ -77,10 +78,9 @@ final class Report {
       (reporter) => photoResult.map(
         (photo) => locationResult.map(
           (location) => categoryResult.map((categoryValue) {
-            final id = ReportId.generate();
             return Success<Report, DomainError>(
               Report._(
-                id: id,
+                id: id ?? ReportId.generate(),
                 reporterId: reporter,
                 category: categoryValue,
                 description: trimmedDescription,

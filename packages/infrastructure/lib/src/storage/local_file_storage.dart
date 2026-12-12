@@ -20,7 +20,12 @@ const maxPhotoPixels = 25 * 1000 * 1000;
 const maxConcurrentPhotoDecodes = 2;
 
 /// Fotoğrafın neden kabul edilmediği. `AppError` (#15) gelince ona çevrilecek.
-enum PhotoError { invalidFormat, sizeExceeded, invalidReportId }
+enum PhotoError {
+  invalidFormat,
+  sizeExceeded,
+  pixelLimitExceeded,
+  invalidReportId,
+}
 
 /// Kaydedilen fotoğraf. Domain'deki `Photo` (#15) gelince onunla değişecek.
 typedef StoredPhoto = ({String url, String contentType, int sizeBytes});
@@ -58,6 +63,11 @@ class LocalFileStorage {
   final int maxSizeBytes;
   final int maxPixels;
   final ConcurrencyLimit _decodes;
+  // Windows'ta eşzamanlı File.delete çağrıları ikisi de başarılı dönebilir.
+  // Aynı deponun silmelerini sıraya alıp tek başarılı sonucu koruruz.
+  final _deletes = ConcurrencyLimit(_maxConcurrentDeletes);
+
+  static const _maxConcurrentDeletes = 1;
 
   static const _urlPrefix = '/files';
   static const _headerLength = 8;
@@ -150,7 +160,7 @@ class LocalFileStorage {
   }
 
   /// Kaydedilmiş fotoğrafı siler; silindiyse `true`.
-  Future<bool> delete(String url) async {
+  Future<bool> delete(String url) => _deletes.run(() async {
     final file = _fileFor(url);
     if (file == null) return false;
     // Önce "var mı" diye bakmak yerine doğrudan silinir: aynı anda iki silme
@@ -161,7 +171,7 @@ class LocalFileStorage {
     } on PathNotFoundException {
       return false;
     }
-  }
+  });
 
   /// Geçici dosyadaki fotoğrafı EXIF'ten temizleyip asıl adıyla yazar.
   Future<SavePhotoResult> _cleanAndStore(
@@ -212,7 +222,7 @@ class LocalFileStorage {
       final info = decoder.startDecode(data);
       if (info == null) return const PhotoRejected(PhotoError.invalidFormat);
       if (info.width * info.height > maxPixels) {
-        return const PhotoRejected(PhotoError.sizeExceeded);
+        return const PhotoRejected(PhotoError.pixelLimitExceeded);
       }
       // Yalnızca ilk kare: hareketli PNG'nin diğer kareleri belleği şişirmesin.
       final decoded = decoder.decodeFrame(0);

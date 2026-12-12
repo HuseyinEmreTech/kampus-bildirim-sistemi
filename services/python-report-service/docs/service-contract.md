@@ -108,7 +108,7 @@ yukarıdaki tüm ayarları `--env` ile sağlayın. Örnek:
 
 ```powershell
 docker build -t campus-python-report-service .
-docker run --rm -p 8001:8001 `
+docker run --rm -p 127.0.0.1:8001:8001 `
   -e CORE_API_BASE_URL=http://host.docker.internal:8080 `
   -e CORE_API_TIMEOUT_SECONDS=10 `
   -e CORE_API_PAGE_SIZE=100 `
@@ -123,4 +123,15 @@ docker run --rm -p 8001:8001 `
 Konteyner içindeki health check, yapılandırılmış host ve portta TCP bağlantısı
 kurar. Docker ağı çekirdek API'ye erişemiyorsa `CORE_API_BASE_URL` değerini o
 ağda erişilebilir çekirdek API adresine göre ayarlayın. Host port eşlemesinde
-sağdaki port, `SERVICE_PORT` ile aynı olmalıdır.
+sağdaki port, `SERVICE_PORT` ile aynı olmalıdır. Örnek port eşlemesi yalnızca
+host makineden erişilebilir.
+
+Canlı Compose kurulumunda servis ve Caddy profillerini birlikte başlatın:
+
+```powershell
+docker compose -f compose.prod.yaml --profile https --profile servisler up -d --build
+```
+
+8001 portu hosta yayınlanmaz. HTTPS profilindeki Caddy,
+`/api/reports/export` isteğini bu servise iletir; PostgreSQL ayrı bir iç
+ağdadır ve Python servisi bu ağa bağlı değildir.

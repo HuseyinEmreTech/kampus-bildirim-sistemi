@@ -74,8 +74,8 @@ def test_export_rejects_unknown_status_and_category():
             headers={"Authorization": "Bearer staff-token"},
         )
 
-    assert status_response.status_code == 422
-    assert category_response.status_code == 422
+    assert status_response.status_code == 400
+    assert category_response.status_code == 400
 
 
 def test_export_forwards_token_filters_and_returns_csv():

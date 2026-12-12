@@ -32,11 +32,13 @@ ApiClient apiClient(
   FakeServer server, {
   String? token,
   void Function()? onUnauthorized,
+  Future<bool> Function()? refresh,
 }) => ApiClient(
   baseUrl: baseUrl,
   client: server.client,
   token: () => token,
   onUnauthorized: onUnauthorized,
+  refresh: refresh,
 );
 
 void main() {
@@ -236,5 +238,74 @@ void main() {
 
     // Assert
     expect(signedOut, 0);
+  });
+
+  test('unauthorized_refreshesOnceAndRetries_whenRefreshSucceeds', () async {
+    // Arrange: ilk istek süresi dolmuş belirteçle 401, yenilemeden sonra 200.
+    var token = 'eski';
+    var refreshed = 0;
+    var signedOut = 0;
+    final server = FakeServer(
+      (request) async => request.headers['Authorization'] == 'Bearer yeni'
+          ? jsonResponse({'ok': true}, 200)
+          : jsonResponse({
+              'error': {'code': 'UNAUTHORIZED', 'message': 'Süresi doldu'},
+            }, 401),
+    );
+    final api = ApiClient(
+      baseUrl: baseUrl,
+      client: server.client,
+      token: () => token,
+      onUnauthorized: () => signedOut++,
+      refresh: () async {
+        refreshed++;
+        token = 'yeni';
+        return true;
+      },
+    );
+
+    // Act
+    final response = await api.postJson('/api/reports/r1/x', {'a': 1});
+
+    // Assert: aynı istek gövdesiyle yeniden gönderildi, oturum kapanmadı.
+    expect((response as ApiSuccess).body, {'ok': true});
+    expect(refreshed, 1);
+    expect(signedOut, 0);
+    expect(server.requests, hasLength(2));
+    expect(jsonDecode(server.requests.last.body), {'a': 1});
+  });
+
+  test('unauthorized_signsOut_whenRefreshFails', () async {
+    var refreshed = 0;
+    var signedOut = 0;
+    final server = FakeServer(
+      (_) async => jsonResponse({
+        'error': {'code': 'UNAUTHORIZED', 'message': 'Süresi doldu'},
+      }, 401),
+    );
+
+    final response = await apiClient(
+      server,
+      token: 'eski',
+      onUnauthorized: () => signedOut++,
+      refresh: () async {
+        refreshed++;
+        return false;
+      },
+    ).get('/api/me/reports');
+
+    expect((response as ApiError).status, 401);
+    expect(refreshed, 1);
+    expect(signedOut, 1);
+    expect(server.requests, hasLength(1));
+  });
+
+  test('authHeaders_carryBearerToken_forPhotos', () {
+    final server = FakeServer((_) async => jsonResponse({}, 200));
+
+    expect(apiClient(server, token: 'belirtec').authHeaders, {
+      'Authorization': 'Bearer belirtec',
+    });
+    expect(apiClient(server).authHeaders, isEmpty);
   });
 }

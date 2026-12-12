@@ -91,6 +91,10 @@ class AuthService {
     return _success(user, newRefreshToken);
   }
 
+  /// Belirteç gövdede taşınır, yalnızca özeti depoya gider. İdempotent çıkış.
+  Future<void> logout(String refreshToken) =>
+      _sessions.revoke(_tokens.hashRefreshToken(refreshToken));
+
   AuthSuccess _success(UserRecord user, String refreshToken) => AuthSuccess(
     accessToken: _tokens.createAccessToken(user.userId, user.role),
     refreshToken: refreshToken,

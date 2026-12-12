@@ -27,6 +27,7 @@ final class ReportCreateUseCase {
       place: command.place,
       buildingId: command.buildingId,
       createdAt: _clock.now(),
+      id: command.reportId,
     );
 
     return switch (reportResult) {

@@ -1,3 +1,4 @@
+import 'report_detail.dart';
 import 'report_list_item.dart';
 
 /// Kategorinin API'deki yazılışı (05-api-design: `Ariza, Temizlik, Guvenlik,
@@ -82,4 +83,81 @@ List<ReportListItem>? reportItemsFromJson(
     return reports;
   }
   return null;
+}
+
+/// Detay yanıtını okur (sunucu `reportDetailToJson`): liste alanları,
+/// `history` (`status, changedAt, note`) ve çözüldüyse `resolutionPhotoUrl`,
+/// `resolutionNote`. Biçim beklenenden farklıysa `null`.
+ReportDetail? reportDetailFromJson(
+  Object? body, {
+  required String Function(String path) photoUrlOf,
+  required Map<String, String> photoHeaders,
+}) {
+  if (body is! Map<String, Object?>) return null;
+  if (body case {
+    'reportId': final String id,
+    'category': final String categoryValue,
+    'status': final String statusValue,
+    'description': final String description,
+    'photoUrl': final String photoUrl,
+    'createdAt': final String createdAtValue,
+    'history': final List<Object?> historyJson,
+  }) {
+    final category = _categoryFrom(categoryValue);
+    final status = _statusFrom(statusValue);
+    final createdAt = DateTime.tryParse(createdAtValue);
+    final history = _historyFrom(historyJson);
+    if (category == null ||
+        status == null ||
+        createdAt == null ||
+        history == null) {
+      return null;
+    }
+    final resolutionPhoto = body['resolutionPhotoUrl'];
+    final resolutionNote = body['resolutionNote'];
+    return ReportDetail(
+      id: id,
+      category: category,
+      status: status,
+      description: description,
+      place: _placeOf(body),
+      createdAt: createdAt,
+      photoUrl: photoUrlOf(photoUrl),
+      history: history,
+      resolution: resolutionPhoto is String
+          ? Resolution(
+              photoUrl: photoUrlOf(resolutionPhoto),
+              note: resolutionNote is String ? resolutionNote : null,
+            )
+          : null,
+      photoHeaders: photoHeaders,
+    );
+  }
+  return null;
+}
+
+/// Durum geçmişini okur; bir öğe okunamazsa `null`.
+List<StatusChange>? _historyFrom(List<Object?> items) {
+  final history = <StatusChange>[];
+  for (final item in items) {
+    if (item case {
+      'status': final String statusValue,
+      'changedAt': final String changedAtValue,
+    }) {
+      final status = _statusFrom(statusValue);
+      final changedAt = DateTime.tryParse(changedAtValue);
+      if (status == null || changedAt == null) return null;
+      final note = item['note'];
+      history.add(
+        StatusChange(
+          to: status,
+          changedAt: changedAt,
+          note: note is String ? note : null,
+        ),
+      );
+    } else {
+      return null;
+    }
+  }
+  return history;
 }
