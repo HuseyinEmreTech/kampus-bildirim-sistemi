@@ -2,6 +2,7 @@ import 'package:campus_app/mobil/app/mobil_app.dart';
 import 'package:campus_app/mobil/demo/demo_backend.dart';
 import 'package:campus_app/mobil/demo/memory_session_store.dart';
 import 'package:campus_app/mobil/features/auth/state/auth_controller.dart';
+import 'package:campus_app/ortak/features/reports/presentation/report_card.dart';
 import 'package:campus_app/ortak/features/reports/presentation/status_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -48,6 +49,19 @@ int _lineCount(WidgetTester tester, Finder text) {
   return boxes.map((box) => box.top.round()).toSet().length;
 }
 
+/// [text] içindeki son satır (tarih) kaç satıra yayılarak çizildi.
+int _lastLineRowCount(WidgetTester tester, Finder text) {
+  final paragraph = tester.renderObject<RenderParagraph>(text);
+  final plain = paragraph.text.toPlainText();
+  final boxes = paragraph.getBoxesForSelection(
+    TextSelection(
+      baseOffset: plain.lastIndexOf('\n') + 1,
+      extentOffset: plain.length,
+    ),
+  );
+  return boxes.map((box) => box.top.round()).toSet().length;
+}
+
 void main() {
   testWidgets('largeText_keepsCategoryNamesWhole', (tester) async {
     // Arrange
@@ -67,14 +81,15 @@ void main() {
     // Arrange / Act
     await _pumpLargeTextApp(tester);
 
-    // Assert: durum etiketi sağda yer kaplamaz (yer ve tarih bölünür), altta.
-    final tile = tester.widget<ListTile>(find.byType(ListTile).first);
-    expect(tile.trailing, isNull);
+    // Assert: tarih tek satırda (ortadan bölünmüyor), durum etiketi kartta.
+    final card = find.byType(ReportCard).first;
+    final details = find.descendant(
+      of: card,
+      matching: find.textContaining('\n'),
+    );
+    expect(_lastLineRowCount(tester, details), 1);
     expect(
-      find.descendant(
-        of: find.byType(ListTile).first,
-        matching: find.byType(StatusBadge),
-      ),
+      find.descendant(of: card, matching: find.byType(StatusBadge)),
       findsOneWidget,
     );
   });
