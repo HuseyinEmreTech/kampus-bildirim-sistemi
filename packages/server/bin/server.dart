@@ -186,6 +186,7 @@ CampusArea? _campusArea(Map<String, String> environment) {
         northEastLongitude: bounds.northEastLongitude,
       )) {
         Success(:final value) => value,
+        // Erişilemez: loadCampusBounds köşe sırasını yukarıda zaten denetledi.
         Failure() => null,
       };
   }
