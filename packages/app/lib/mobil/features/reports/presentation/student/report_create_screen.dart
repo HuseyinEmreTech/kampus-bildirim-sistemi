@@ -7,9 +7,7 @@ import '../../../../shared/photo/photo_picker.dart';
 import '../../data/new_report.dart';
 import '../../data/report_creator.dart';
 import '../../data/report_list_item.dart';
-
-/// Kategori adlarının yan yana sığdığı en büyük yazı büyütmesi.
-const _horizontalCategoryMaxScale = 1.3;
+import 'widgets/report_card.dart';
 
 /// Dikey dizilişte kategori düğmelerinin köşe yarıçapı.
 const _stackedCategoryRadius = 12.0;
@@ -178,7 +176,7 @@ class _ReportCreateScreenState extends State<ReportCreateScreen> {
   Widget _buildCategoryField() {
     // Büyük yazıda yan yana sığmaz, adlar ortadan bölünür.
     final stacked =
-        MediaQuery.textScalerOf(context).scale(1) > _horizontalCategoryMaxScale;
+        MediaQuery.textScalerOf(context).scale(1) > largeTextScaleThreshold;
     return FormField<ReportCategory>(
       validator: (_) => _category == null ? 'Kategori seçin' : null,
       builder: (field) => Column(

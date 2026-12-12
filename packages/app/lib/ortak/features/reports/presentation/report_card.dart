@@ -3,9 +3,10 @@ import 'package:flutter/material.dart';
 import '../data/report_list_item.dart';
 import 'status_badge.dart';
 
-/// Bu yazı büyütmesinden sonra durum etiketi sağda sığmaz, alt satıra iner
-/// (telefonda erişilebilirlik ayarı "en büyük yazı").
-const _largeTextScale = 1.3;
+/// Bu yazı büyütmesinden sonra yan yana dizilim sığmaz (telefonda
+/// erişilebilirlik ayarı "en büyük yazı"): kartta yer, tarih ve durum alta
+/// iner, formda kategori seçimi dikey dizilir.
+const largeTextScaleThreshold = 1.3;
 
 class ReportCard extends StatelessWidget {
   const ReportCard({
@@ -29,7 +30,7 @@ class ReportCard extends StatelessWidget {
     final color = _categoryColor(report.category);
     final action = this.action;
     final largeText =
-        MediaQuery.textScalerOf(context).scale(1) > _largeTextScale;
+        MediaQuery.textScalerOf(context).scale(1) > largeTextScaleThreshold;
     final details = Text('${report.place}\n${_formatDate(report.createdAt)}');
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -48,19 +49,27 @@ class ReportCard extends StatelessWidget {
             ListTile(
               leading: _thumbnail(color),
               title: Text(_categoryLabel(report.category)),
-              subtitle: largeText
-                  ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        details,
-                        const SizedBox(height: 4),
-                        StatusBadge(status: report.status),
-                      ],
-                    )
-                  : details,
-              isThreeLine: true,
+              subtitle: largeText ? null : details,
+              isThreeLine: !largeText,
               trailing: largeText ? null : StatusBadge(status: report.status),
             ),
+            // Büyük yazıda küçük resmin yanı tarihe dar gelir; kartın
+            // tam genişliği kullanılır.
+            if (largeText)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      details,
+                      const SizedBox(height: 4),
+                      StatusBadge(status: report.status),
+                    ],
+                  ),
+                ),
+              ),
             if (action != null)
               Padding(
                 padding: const EdgeInsets.only(right: 8, bottom: 8),
