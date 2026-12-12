@@ -64,8 +64,10 @@ Depo squash-merge kullandığı için `main`'deki her commit bir PR'a karşılı
 1. **Sorumlu olduğu modüller:** `packages/app/lib/mobil` (öğrenci ve görevli ekranları, demo verisi), Android yapılandırması.
 2. **PR, commit ve aktif haftalar:** 34 birleşen PR; aktif haftalar 5, 6, 7, 8, 9, 11, 12.
 3. **Yapay zeka araçları ve modeller:** Claude Code; 25 PR'da model adı yazılı (Claude Opus 5).
-4. **Yapay zeka çıktısına müdahale:** *(kendisi dolduracak)*
-5. **Zorluklar ve çözümleri:** *(kendisi dolduracak)*
+4. **Yapay zeka çıktısına müdahale:**
+   - Testler geçiyordu ama gerçek kullanımı görmek için uygulamanın telefonda da denenmesini istedim. Gönder düğmesinin telefonun gezinme tuşlarının altında kaldığını gördüm ve düzelttirdim ([#313](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/313)).
+5. **Zorluklar ve çözümleri:**
+   - PR'lar uzun süre inceleme beklediği için dallar üst üste birikti ve alttakiler birleştikçe çakışmalar çıktı. Çözüm olarak dalları güncel `main`'den yeniden kurup çakışmaları çözdük; iki tarafın testini de tuttuk ([#195](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/195)).
 6. **Yazdığı testler:** `main`'e 20 test dosyası.
 
 ### Çağdaş Kemal Ağca (`Cagdas3307`), backend API
