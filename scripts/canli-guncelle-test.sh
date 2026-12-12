@@ -59,9 +59,21 @@ hazirla() {
 calistir() { # calistir dizin [ortam...]
   local dizin="$1"
   shift
+  # sshd, istemcinin gönderdiği komutu (dağıtılacak SHA) SSH_ORIGINAL_COMMAND'a koyar.
+  # Varsayılan: uzaktaki main'in ucu; senaryolar ortamla ezer.
   env PATH="$sahte:$PATH" CAGRILAR="$dizin/cagrilar" CANLI_DIZIN="$dizin/sunucu" \
     CANLI_KILIT="$dizin/kilit" CANLI_SAGLIK_URL=https://sinama.test/health \
-    CANLI_SAGLIK_DENEME=2 CANLI_SAGLIK_BEKLEME=0 "$@" bash "$betik" > "$dizin/cikti" 2>&1
+    CANLI_SAGLIK_DENEME=2 CANLI_SAGLIK_BEKLEME=0 \
+    SSH_ORIGINAL_COMMAND="$(git -C "$dizin/uzak.git" rev-parse main)" "$@" \
+    bash "$betik" > "$dizin/cikti" 2>&1
+}
+
+# Geliştirici kopyasında dosya yazar, commit'ler ve uzaktaki main'e gönderir.
+gonder() { # gonder dizin dosya içerik
+  echo "$3" > "$1/gelistirici/$2"
+  git_sessiz -C "$1/gelistirici" add "$2"
+  git_sessiz -C "$1/gelistirici" commit -m "$2"
+  git_sessiz -C "$1/gelistirici" push origin main
 }
 
 echo "canli-guncelle.sh"
@@ -76,8 +88,50 @@ kontrol "Sunucu klonu uzaktaki main'e ilerledi" \
 kontrol "compose https ve servisler profilleriyle --build ile kuruldu" \
   grep -q -- "compose -p campus-canli -f compose.prod.yaml --profile https --profile servisler up -d --build" "$d/cagrilar"
 kontrol "Sağlık adresi denendi" grep -q "curl .*https://sinama.test/health" "$d/cagrilar"
+kontrol "Caddyfile değişmeyince Caddy yeniden başlatılmadı" bash -c "! grep -q 'restart caddy' '$d/cagrilar'"
 
-# 2. Sunucudaki dal ayrışmış: ileri sarılamaz, compose'a dokunulmaz.
+# 2. CI'ı geçen commit'ten sonra main'e yeni commit girdi: yalnız CI'ı geçen commit kurulur.
+d="$(hazirla sinanan)"
+sinanan="$(git -C "$d/uzak.git" rev-parse main)"
+gonder "$d" dosya uc
+calistir "$d" SSH_ORIGINAL_COMMAND="$sinanan"
+kod=$?
+kontrol "Sınanan SHA verilince çıkış 0" test "$kod" -eq 0
+kontrol "Sunucu sınanan SHA'da durdu, sonraki commit kurulmadı" \
+  test "$(git -C "$d/sunucu" rev-parse HEAD)" = "$sinanan"
+
+# 3. SHA yok ya da biçimi bozuk: hiçbir şeye dokunmaz.
+d="$(hazirla shasiz)"
+calistir "$d" SSH_ORIGINAL_COMMAND=
+kod=$?
+kontrol "SHA verilmeyince çıkış 0 değil" test "$kod" -ne 0
+kontrol "SHA verilmeyince docker çağrılmadı" bash -c "! grep -q '^docker' '$d/cagrilar'"
+d="$(hazirla bozuk)"
+calistir "$d" SSH_ORIGINAL_COMMAND='main; id'
+kod=$?
+kontrol "Biçimi bozuk SHA'da çıkış 0 değil" test "$kod" -ne 0
+kontrol "Biçimi bozuk SHA'da docker çağrılmadı" bash -c "! grep -q '^docker' '$d/cagrilar'"
+
+# 4. SHA main'de değil (başka dal ya da uydurma): kurulmaz.
+d="$(hazirla yabanci)"
+git_sessiz -C "$d/gelistirici" switch -c yan
+echo yan > "$d/gelistirici/dosya"
+git_sessiz -C "$d/gelistirici" commit -am yan
+git_sessiz -C "$d/gelistirici" push origin yan
+calistir "$d" SSH_ORIGINAL_COMMAND="$(git -C "$d/gelistirici" rev-parse HEAD)"
+kod=$?
+kontrol "main'de olmayan SHA'da çıkış 0 değil" test "$kod" -ne 0
+kontrol "main'de olmayan SHA'da docker çağrılmadı" bash -c "! grep -q '^docker' '$d/cagrilar'"
+
+# 5. Caddyfile değişti: tek dosya bağlandığı için Caddy yeniden başlatılır.
+d="$(hazirla caddy)"
+gonder "$d" Caddyfile yeni-ayar
+calistir "$d"
+kod=$?
+kontrol "Caddyfile değişince çıkış 0" test "$kod" -eq 0
+kontrol "Caddyfile değişince Caddy yeniden başlatıldı" grep -q -- "--profile servisler restart caddy" "$d/cagrilar"
+
+# 6. Sunucudaki dal ayrışmış: ileri sarılamaz, compose'a dokunulmaz.
 d="$(hazirla ayrismis)"
 echo yerel > "$d/sunucu/dosya"
 git_sessiz -C "$d/sunucu" commit -am yerel
@@ -86,14 +140,14 @@ kod=$?
 kontrol "İleri sarılamayan dalda çıkış 0 değil" test "$kod" -ne 0
 kontrol "İleri sarılamayan dalda docker çağrılmadı" bash -c "! grep -q '^docker' '$d/cagrilar'"
 
-# 3. Sağlık denetimi geçmiyor: iş kırmızı biter.
+# 7. Sağlık denetimi geçmiyor: iş kırmızı biter.
 d="$(hazirla saglik)"
 calistir "$d" SAHTE_SAGLIK=kotu
 kod=$?
 kontrol "Sağlık geçmeyince çıkış 0 değil" test "$kod" -ne 0
 kontrol "Sağlık iki kez denendi" test "$(grep -c '^curl' "$d/cagrilar")" -eq 2
 
-# 4. Başka bir güncelleme sürüyor (kilit tutuluyor): hemen çıkar, hiçbir şeye dokunmaz.
+# 8. Başka bir güncelleme sürüyor (kilit tutuluyor): hemen çıkar, hiçbir şeye dokunmaz.
 d="$(hazirla kilit)"
 exec 8>"$d/kilit"
 flock -n 8
