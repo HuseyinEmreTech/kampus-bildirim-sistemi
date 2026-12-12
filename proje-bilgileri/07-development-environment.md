@@ -1,7 +1,7 @@
 ---
 title: Geliştirme Ortamı
 durum: Güncel
-son-guncelleme: 2026-10-12
+son-guncelleme: 2026-12-12
 ---
 
 # Geliştirme Ortamı
@@ -93,6 +93,10 @@ Değerler **12 Ekim 2026'da makineden komutlarla okundu** (`flutter --version`, 
 - Editör: VS Code (Dart eklentisiyle; altyapı ve SQL işleri için), Android Studio da kurulu (Android SDK ve emülatör için)
 - Bilinen farklar / notlar: Kabuk PowerShell; README komutlarında `podman` yerine `docker` yazılır. PowerShell `<` yönlendirmesini desteklemediği için `psql ... < dosya.sql` komutları `cmd /c "..."` içinde çalıştırılır (12 Ekim 2026'da bu makinede kurulum, migration ve seed bu yolla doğrulandı). Flutter 3.41.2 (Dart 3.11.0) projenin `sdk: ^3.13.0` şartını karşılamadığı için `flutter upgrade --force` ile güncellendi; `--force`, Windows git'in Flutter klasöründeki `.sh` dosyalarının satır sonlarını değiştirmesi yüzünden gerekti.
 
+## Çağdaş Kemal Ağca (@Cagdas3307)
+
+(#297 ile yazılıyor)
+
 ## Geliştirici ortamı şablonu
 
 Yeni katılan, aşağıdaki bloğu kopyalayıp kendine göre doldurur; sonucu **yukarıdaki "Geliştirici ortamları" tablosuna** ekler (ve isterse kişisel planına yazar).
@@ -109,6 +113,8 @@ Yeni katılan, aşağıdaki bloğu kopyalayıp kendine göre doldurur; sonucu **
 
 ## Servisler (compose)
 
+### Geliştirme: `compose.yaml`
+
 ```bash
 cp .env.example .env        # önce bu: değişkenleri doldur, şifreyi değiştir
 podman compose up -d        # Docker kullanan: docker compose up -d
@@ -118,6 +124,10 @@ podman compose up -d        # Docker kullanan: docker compose up -d
 - PostgreSQL 16 `localhost:5440` adresinde açılır (5432 başka konteynerlarla çakışmasın diye). `db/migrations/` içindeki dosyalar ilk açılışta sırayla çalışır.
 - Örnek veri ve sonradan eklenen migration'ı elle uygulama komutları: [README §10](../README.md#10-kurulum-ve-çalıştırma).
 - Docker kullanan, komutlarda `podman` yerine `docker` yazar.
+
+### Canlı ortam: `compose.prod.yaml`
+
+(#297 ile yazılıyor)
 
 ## Ortamı doğrulama
 
