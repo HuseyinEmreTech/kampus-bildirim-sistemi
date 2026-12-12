@@ -50,6 +50,11 @@ WHERE revoked_at IS NULL
     return rows.single.single! as String;
   }
 
+  /// Yalnızca verilen yenileme özetine ait oturumu iptal eder; tekrar çağrı güvenlidir.
+  Future<void> revoke(String refreshTokenHash) async {
+    await _db.execute(_revokeActiveSql, [refreshTokenHash]);
+  }
+
   /// Eski belirteci iptal edip aynı kullanıcıya yeni oturum açar (tek işlemde).
   ///
   /// Eski belirteç yoksa ya da süresi dolmuşsa `null` döner ve hiçbir şey

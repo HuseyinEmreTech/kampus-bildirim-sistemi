@@ -1,26 +1,8 @@
-import 'package:flutter/material.dart';
-
-void main() {
-  runApp(const CampusApp());
-}
-
-/// Geçici kök uygulama.
+/// Uygulamanın kök giriş noktası: mobil kabuğu açar (#170).
 ///
-/// Mobil ekranlar `lib/mobil/` altında geliştiriliyor; bu dosya yalnızca
-/// varsayılan Flutter sayaç şablonunu kaldırmak ve analiz/testlerin
-/// düzgün çalışmasını sağlamak için var. Gerçek giriş noktası
-/// `lib/mobil/main.dart` (mobil) veya `lib/web/main.dart` (web) olacak.
-class CampusApp extends StatelessWidget {
-  const CampusApp({super.key});
+/// `flutter run` ve `flutter build apk` bu dosyayla mobil uygulamayı
+/// başlatır; `-t lib/mobil/main.dart` ile de aynısı olur. Web istemcisi ayrı
+/// (ADR-04).
+library;
 
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Campus Report',
-      home: Scaffold(
-        appBar: AppBar(title: const Text('Campus Report')),
-        body: const Center(child: Text('Uygulama giriş noktası hazırlanıyor')),
-      ),
-    );
-  }
-}
+export 'mobil/main.dart' show main;

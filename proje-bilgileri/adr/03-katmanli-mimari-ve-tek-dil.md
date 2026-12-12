@@ -1,7 +1,7 @@
 ---
 title: "ADR-03: Katmanlı Mimari ve Tek Dilli Ürün"
-durum: Yerini ADR-04 aldı (kısmen)
-son-guncelleme: 2026-10-21
+durum: Yerini ADR-04 aldı
+son-guncelleme: 2026-12-12
 ---
 
 # ADR-03: Katmanlı Mimari ve Tek Dilli Ürün
@@ -10,7 +10,7 @@ son-guncelleme: 2026-10-21
 
 ## Durum
 
-**Yerini kısmen [ADR-04](04-cok-dilli-web-ve-servisler.md) aldı (2026-10-21).** Çekirdek ürün Dart'ta kalıyor; ancak web istemcisi, Python servisi ve C# servisi gibi çok dilli yüzeyler ADR-04 ile ekleniyor. Bu ADR tarihsel kayıt olarak durur; silinmez.
+**Yerini [ADR-04](04-cok-dilli-web-ve-servisler.md) aldı (2026-10-21), ama yalnızca "ürün tek dilli" kararında.** Katmanlı mimari kararı geçerli kalıyor (paket sınırları ve mimari test, [kod mimarisi](../11-kod-mimarisi-ve-korumalar.md)). Çekirdek ürün Dart'ta kalıyor; ancak web istemcisi, Python servisi ve C# servisi gibi çok dilli yüzeyler ADR-04 ile ekleniyor. Bu ADR tarihsel kayıt olarak durur; silinmez.
 
 ## Bağlam
 
@@ -28,6 +28,11 @@ son-guncelleme: 2026-10-21
 | A | Katmanlı monolit, tek dil (Dart/Flutter) | Mevcut durum. Kişi başına dil sabit ama net katman ve sahiplik var. |
 | B | Çok dilli ürün: herkes kendi dilinde, ayrı servisler | Ürün birden çok sürece bölünür → servisler arası sözleşme, dağıtım, auth, hata yönetimi karmaşıklığı (dağıtık). |
 | C | Katmanlı monolit + dağıtıma girmeyen çok dilli araçlar | Ürün tek dil; test/QA, seed, benchmark, doküman gibi yerel araçlar başka dilde olabilir. |
+
+### Değerlendirme
+
+- **B (çok dilli ürün)** reddedildi: dağıtık karmaşıklık (ağ hataları, dağıtık sistem yanılgıları, nihai tutarlılık) bu ölçekte getirisinden fazla; ayrıca Auth/CORS/sözleşme yönetimi çoğalır. Hoca ve spec bunu gereksiz buluyor.
+- **Saf A (araçlarda da tek dil)** reddedildi: dil esnekliği tamamen kaybolur; oysa hoca dili serbest bırakıyor ve ekip içinde farklı ilgi alanları var.
 
 ## Karar
 
@@ -52,11 +57,6 @@ son-guncelleme: 2026-10-21
 - Ürün içinde tek dilden memnun olmayan üye için motivasyon, sahiplik ve araç katkısıyla dengelenir.
 - Araçlar ürünle aynı dilde olmadığı için bakımı ayrı bir beceri gerektirir (küçük script'ler olduğu için kabul edilebilir).
 
-## Alternatiflerin değerlendirmesi
-
-- **B (çok dilli ürün)** reddedildi: dağıtık karmaşıklık (ağ hataları, dağıtık sistem yanılgıları, nihai tutarlılık) bu ölçekte getirisinden fazla; ayrıca Auth/CORS/sözleşme yönetimi çoğalır. Hoca ve spec bunu gereksiz buluyor.
-- **Saf A (araçlarda da tek dil)** reddedildi: dil esnekliği tamamen kaybolur; oysa hoca dili serbest bırakıyor ve ekip içinde farklı ilgi alanları var.
-
 ## Açık sorular
 
 - Ekip: ürün tek dil kalsın mı? "Dağıtıma girmeyen araçlar" ayrımı yeterli mi?
@@ -69,3 +69,4 @@ son-guncelleme: 2026-10-21
 | --- | --- |
 | 2026-10-15 | İlk taslak, durum: Önerildi. Hocanın ders notları (dil serbest; dağıtık = gereksiz karmaşıklık borcu) temel alındı. |
 | 2026-10-21 | Durum "Yerini ADR-04 aldı (kısmen)". Çekirdek Dart; web/Python/C# yüzeyleri ADR-04 ile eklendi. |
+| 2026-12-12 | Durum şablona uygun "Yerini ADR-04 aldı" yapıldı; yalnızca tek dil kararı değişti, katmanlı mimari geçerli. Değerlendirme, Seçenekler altına taşındı (#229, #300) |

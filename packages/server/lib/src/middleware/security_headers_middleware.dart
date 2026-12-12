@@ -7,6 +7,8 @@ const securityHeaderValues = {
   'x-content-type-options': 'nosniff',
   // Yanıt başka bir sitede çerçeve (iframe) içinde açılamasın.
   'x-frame-options': 'DENY',
+  // Dart HTTP sunucusunun eski XSS filtresini yeniden eklemesini önler.
+  'x-xss-protection': '0',
   // Yanıt hiçbir betik, resim, stil yükleyemesin; çerçevelenemesin.
   'content-security-policy': "default-src 'none'; frame-ancestors 'none'",
   // Başka siteye geçerken adres bilgisi gönderilmesin.
@@ -24,7 +26,9 @@ Middleware securityHeaders() {
   return (Handler inner) {
     return (Request request) async {
       final response = await inner(request);
-      return response.change(headers: securityHeaderValues);
+      return response.change(
+        headers: {...securityHeaderValues, 'x-powered-by': null},
+      );
     };
   };
 }

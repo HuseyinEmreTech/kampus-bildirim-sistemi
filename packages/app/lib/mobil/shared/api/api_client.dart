@@ -14,8 +14,8 @@ const _unauthorized = 401;
 /// ucu `INVALID_CREDENTIALS` döner; o oturumu kapatmaz.
 const _unauthorizedCode = 'UNAUTHORIZED';
 
-/// Giriş ve yenileme uçları; buradaki 401 oturumu kapatmaz (yenileme
-/// eklenince döngüye girmesin).
+/// Giriş ve yenileme uçları; buradaki 401 oturumu kapatmaz ve yenileme
+/// denemez (döngüye girmesin).
 const _authPathPrefix = '/api/auth/';
 
 /// Başarılı durum kodları: 200 (dahil) ile 300 (hariç) arası.
@@ -65,14 +65,25 @@ class ApiClient {
     required this._token,
     http.Client? client,
     this._onUnauthorized,
+    this._refresh,
   }) : _client = client ?? http.Client();
 
   final Uri _baseUrl;
   final String? Function() _token;
   final http.Client _client;
 
-  /// 401 gelince çağrılır (ör. oturumu kapatıp giriş ekranına dönmek).
+  /// 401 gelince, yenileme de olmazsa çağrılır (ör. oturumu kapatıp giriş
+  /// ekranına dönmek).
   final void Function()? _onUnauthorized;
+
+  /// 401'de bir kez çağrılır; erişim belirtecini yenilediyse `true` döner ve
+  /// istek yeni belirteçle bir kez daha gönderilir.
+  final Future<bool> Function()? _refresh;
+
+  /// Ağ dışı isteklerin (ör. `Image.network` ile fotoğraf) başlıkları.
+  Map<String, String> get authHeaders => {
+    if (_token() case final token?) 'Authorization': 'Bearer $token',
+  };
 
   Future<ApiResponse> get(String path, {Map<String, String>? query}) =>
       _send(http.Request('GET', _url(path, query)));
@@ -87,7 +98,7 @@ class ApiClient {
   );
 
   /// Hazır bir isteği gönderir (ör. fotoğraflı `multipart` istek).
-  Future<ApiResponse> send(http.BaseRequest request) => _send(request);
+  Future<ApiResponse> send(http.Request request) => _send(request);
 
   /// [path] yolunun tam adresi.
   Uri url(String path) => _url(path, null);
@@ -105,13 +116,33 @@ class ApiClient {
     ..headers['Content-Type'] = 'application/json; charset=utf-8'
     ..body = jsonEncode(body);
 
-  Future<ApiResponse> _send(http.BaseRequest request) async {
+  /// İsteği gönderir; oturum düşmüşse bir kez yenileyip tekrar dener, yine
+  /// olmazsa [_onUnauthorized] çağrılır.
+  Future<ApiResponse> _send(http.Request request) async {
+    final response = await _sendOnce(request);
+    if (!_endsSession(response, request.url.path)) return response;
+    final refresh = _refresh;
+    if (refresh != null && await refresh()) {
+      final retried = await _sendOnce(_copy(request));
+      if (!_endsSession(retried, request.url.path)) return retried;
+    }
+    _onUnauthorized?.call();
+    return response;
+  }
+
+  /// Gönderilen istek ikinci kez gönderilemez; aynısı, belirteç yeniden eklenecek.
+  http.Request _copy(http.Request request) =>
+      http.Request(request.method, request.url)
+        ..headers.addAll(request.headers)
+        ..bodyBytes = request.bodyBytes;
+
+  Future<ApiResponse> _sendOnce(http.BaseRequest request) async {
     final token = _token();
     if (token != null) request.headers['Authorization'] = 'Bearer $token';
     try {
       final streamed = await _client.send(request).timeout(_requestTimeout);
       final response = await http.Response.fromStream(streamed);
-      return _read(response, request.url.path);
+      return _read(response);
     } on http.ClientException {
       return const ApiUnreachable();
     } on TimeoutException {
@@ -125,22 +156,21 @@ class ApiClient {
     }
   }
 
-  ApiResponse _read(http.Response response, String path) {
+  ApiResponse _read(http.Response response) {
     final status = response.statusCode;
     final text = utf8.decode(response.bodyBytes);
     if (status >= _successStart && status < _successEnd) {
       return ApiSuccess(text.isEmpty ? null : jsonDecode(text));
     }
-    final error = _error(status, text);
-    if (_endsSession(error, path)) _onUnauthorized?.call();
-    return error;
+    return _error(status, text);
   }
 
   /// Oturum yalnızca giriş gerektiren bir uç `UNAUTHORIZED` dönünce biter;
   /// giriş ve yenileme uçlarının 401'i (ör. yanlış şifre) bitirmez.
-  bool _endsSession(ApiError error, String path) =>
-      error.status == _unauthorized &&
-      error.code == _unauthorizedCode &&
+  bool _endsSession(ApiResponse response, String path) =>
+      response is ApiError &&
+      response.status == _unauthorized &&
+      response.code == _unauthorizedCode &&
       !path.startsWith(_authPathPrefix);
 }
 

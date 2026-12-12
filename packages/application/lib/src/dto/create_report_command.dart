@@ -1,3 +1,5 @@
+import 'package:campus_domain/campus_domain.dart' show ReportId;
+
 final class CreateReportCommand {
   const CreateReportCommand({
     required this.reporterId,
@@ -11,6 +13,7 @@ final class CreateReportCommand {
     required this.locationSource,
     this.place,
     this.buildingId,
+    this.reportId,
   });
 
   final String reporterId;
@@ -24,4 +27,8 @@ final class CreateReportCommand {
   final String locationSource;
   final String? place;
   final String? buildingId;
+
+  /// Sunucunun önceden ürettiği kimlik; fotoğraf aynı kimlikle klasörlenir
+  /// (#304). Verilmezse domain yeni kimlik üretir.
+  final ReportId? reportId;
 }

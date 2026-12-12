@@ -1,7 +1,7 @@
 ---
 title: Domain Tasarımı
 durum: Taslak
-son-guncelleme: 2026-12-09
+son-guncelleme: 2026-12-10
 ---
 
 # Domain Tasarımı
@@ -9,6 +9,8 @@ son-guncelleme: 2026-12-09
 ← [İndeks](00-index.md)
 
 ## Durum akışı
+
+Örnek veride de her bildirimin ilk geçmiş satırı `from_status = NULL`, `to_status = 'Yeni'`, `changed_by = reporter_id` ve `changed_at = created_at` değerlerini taşır. `db/seed/001_ornek.sql` ile `002_demo.sql`, var olan geçişleri koruyarak yalnız eksikleri ekler; yeniden çalıştırmak satır sayısını artırmaz. Açılış, zaman ve tekrar yükleme kontrolleri `packages/infrastructure/test/seed/demo_seed_test.dart` içindedir (#233).
 
 ```mermaid
 stateDiagram-v2

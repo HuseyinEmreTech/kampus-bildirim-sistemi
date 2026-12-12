@@ -62,27 +62,11 @@ class ReportResolutionEndpoint {
         idleTimeout: bodyTimeout,
       )) {
         if (part.name == noteField && rejected == null) {
-          note = await readTextField(part.body, maxNoteBytes);
-          if (note == null) {
-            rejected = validationError(
-              'Not en fazla $maxNoteBytes bayt olabilir.',
-              'note',
-            );
-          }
+          (note, rejected) = await _readNote(part);
         } else if (part.name == photoField &&
             photo == null &&
             rejected == null) {
-          final saved = await _photos.save(
-            reportId,
-            part.body,
-            part.contentType ?? '',
-          );
-          switch (saved) {
-            case PhotoSaved(photo: final stored):
-              photo = stored;
-            case PhotoRejected(:final reason):
-              rejected = photoRejected(reason, photoField);
-          }
+          (photo, rejected) = await _savePhoto(reportId, part);
         } else {
           await part.body.drain<void>();
         }
@@ -118,6 +102,34 @@ class ReportResolutionEndpoint {
         await _discard(photo);
         return appErrorResponse(error);
     }
+  }
+
+  /// Notu okur; [maxNoteBytes]'ı aşarsa not yerine 400 yanıtı döner.
+  Future<(String?, Response?)> _readNote(FormPart part) async {
+    final note = await readTextField(part.body, maxNoteBytes);
+    if (note == null) {
+      return (
+        null,
+        validationError('Not en fazla $maxNoteBytes bayt olabilir.', 'note'),
+      );
+    }
+    return (note, null);
+  }
+
+  /// Sonuç fotoğrafını kaydeder; depo reddederse kayıt yerine 400 yanıtı döner.
+  Future<(StoredPhoto?, Response?)> _savePhoto(
+    String reportId,
+    FormPart part,
+  ) async {
+    final saved = await _photos.save(
+      reportId,
+      part.body,
+      part.contentType ?? '',
+    );
+    return switch (saved) {
+      PhotoSaved(photo: final stored) => (stored, null),
+      PhotoRejected(:final reason) => (null, photoRejected(reason, photoField)),
+    };
   }
 
   Future<void> _discard(StoredPhoto? photo) async {

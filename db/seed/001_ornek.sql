@@ -15,7 +15,8 @@ INSERT INTO buildings (building_id, name, latitude, longitude) VALUES
   ('b0000000-0000-4000-8000-000000000002', 'B Blok', 36.5871, 36.1742),
   ('b0000000-0000-4000-8000-000000000003', 'Kütüphane', 36.5878, 36.1750),
   ('b0000000-0000-4000-8000-000000000004', 'Yemekhane', 36.5860, 36.1748),
-  ('b0000000-0000-4000-8000-000000000005', 'Spor Salonu', 36.5884, 36.1738);
+  ('b0000000-0000-4000-8000-000000000005', 'Spor Salonu', 36.5884, 36.1738)
+ON CONFLICT DO NOTHING;
 
 INSERT INTO users (user_id, full_name, email, password_hash, role) VALUES
   ('a0000000-0000-4000-8000-000000000001', 'Ayşe Yılmaz', 'ayse@ornek.edu',
@@ -25,7 +26,8 @@ INSERT INTO users (user_id, full_name, email, password_hash, role) VALUES
   ('a0000000-0000-4000-8000-000000000003', 'Zeynep Demir', 'zeynep@ornek.edu',
     crypt('Demo.1234', gen_salt('bf', 12)), 'Staff'),
   ('a0000000-0000-4000-8000-000000000004', 'Ali Çelik', 'ali@ornek.edu',
-    crypt('Demo.1234', gen_salt('bf', 12)), 'Staff');
+    crypt('Demo.1234', gen_salt('bf', 12)), 'Staff')
+ON CONFLICT DO NOTHING;
 
 -- Üç bildirim, her durumdan bir tane: Yeni, Ustlenildi, Cozuldu.
 INSERT INTO reports (
@@ -56,21 +58,38 @@ INSERT INTO reports (
     36.5878, 36.1750, 'Kütüphane arka kapı', 'Gps', NULL,
     'Cozuldu', '2026-10-11 14:00:00+03', '2026-10-11 14:30:00+03', '2026-10-11 16:00:00+03',
     '/files/c0000000-0000-4000-8000-000000000003/sonuc.jpg', 'image/jpeg', 700000,
-    'Kilit değiştirildi.');
+    'Kilit değiştirildi.')
+ON CONFLICT DO NOTHING;
 
--- Durum geçmişi: her geçiş bir satır.
-INSERT INTO status_history (report_id, from_status, to_status, changed_by, changed_at, note) VALUES
-  ('c0000000-0000-4000-8000-000000000002', 'Yeni', 'Ustlenildi',
-    'a0000000-0000-4000-8000-000000000003', '2026-10-12 10:20:00+03', NULL),
-  ('c0000000-0000-4000-8000-000000000003', 'Yeni', 'Ustlenildi',
-    'a0000000-0000-4000-8000-000000000004', '2026-10-11 14:30:00+03', NULL),
-  ('c0000000-0000-4000-8000-000000000003', 'Ustlenildi', 'Cozuldu',
-    'a0000000-0000-4000-8000-000000000004', '2026-10-11 16:00:00+03', 'Kilit değiştirildi.');
+-- Açılış dahil her geçiş bir satır. Yeniden yüklemede yalnızca eksikler eklenir;
+-- daha önce üstlenilmiş/çözülmüş bildirimin açılışı da tamamlanır.
+INSERT INTO status_history (report_id, from_status, to_status, changed_by, changed_at, note)
+SELECT r.report_id, s.from_status, s.to_status, s.changed_by, s.changed_at, s.note
+FROM reports r
+CROSS JOIN LATERAL (VALUES
+  (NULL::varchar, 'Yeni', r.reporter_id, r.created_at, NULL::varchar),
+  ('Yeni', 'Ustlenildi', r.assignee_id, r.taken_at, NULL),
+  ('Ustlenildi', 'Cozuldu', r.assignee_id, r.resolved_at, r.resolution_note)
+) AS s(from_status, to_status, changed_by, changed_at, note)
+WHERE r.report_id IN (
+  'c0000000-0000-4000-8000-000000000001',
+  'c0000000-0000-4000-8000-000000000002',
+  'c0000000-0000-4000-8000-000000000003'
+)
+  AND s.changed_at IS NOT NULL
+  AND NOT EXISTS (
+    SELECT 1 FROM status_history h
+    WHERE h.report_id = r.report_id
+      AND h.from_status IS NOT DISTINCT FROM s.from_status
+      AND h.to_status = s.to_status
+      AND h.changed_by = s.changed_by AND h.changed_at = s.changed_at
+  );
 
 -- Çözülen bildirim için öğrenciye "çözüldü" haberi (okunmamış).
 INSERT INTO notifications (user_id, report_id, type, message, created_at) VALUES
   ('a0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000003',
     'ReportResolved', 'Bildiriminiz çözüldü: Kütüphane arka kapısının kilidi kırık',
-    '2026-10-11 16:00:00+03');
+    '2026-10-11 16:00:00+03')
+ON CONFLICT (report_id, type) DO NOTHING;
 
 COMMIT;
