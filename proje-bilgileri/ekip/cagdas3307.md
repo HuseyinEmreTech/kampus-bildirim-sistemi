@@ -1,7 +1,7 @@
 ---
 title: Çağdaş Kemal Ağca - Kişisel Plan
 durum: Taslak
-son-guncelleme: 2026-12-06
+son-guncelleme: 2026-12-12
 ---
 
 # Çağdaş Kemal Ağca (@Cagdas3307) - Kişisel Plan
