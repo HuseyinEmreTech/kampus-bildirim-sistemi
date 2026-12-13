@@ -22,10 +22,12 @@ import '../features/reports/data/report_assigner.dart';
 import '../features/reports/data/report_creator.dart';
 import '../features/reports/data/report_detail_source.dart';
 import '../features/reports/data/report_resolver.dart';
+import '../features/reports/data/report_list_item.dart';
 import '../features/reports/data/reports_source.dart';
 import '../features/reports/data/staff_reports_source.dart';
 import '../features/reports/presentation/staff/staff_reports_screen.dart';
 import '../features/reports/presentation/student/report_create_screen.dart';
+import '../features/reports/presentation/student/report_detail_screen.dart';
 import '../features/reports/presentation/student/reports_list_screen.dart';
 import '../shared/api/api_client.dart';
 import '../shared/app_theme.dart';
@@ -167,6 +169,21 @@ class MobilApp extends StatelessWidget {
 
   Widget _buildHome(BuildContext context) {
     void signOut() => unawaited(auth.signOut());
+    void openDetail(String reportId) => unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ReportDetailScreen(
+            reportId: reportId,
+            source: sources.reportDetail,
+          ),
+        ),
+      ),
+    );
+    // Kimliği olmayan kartta dokunma bir şey yapmaz.
+    void openReport(ReportListItem report) {
+      final reportId = report.id;
+      if (reportId != null) openDetail(reportId);
+    }
 
     return switch (auth.session?.role) {
       null => LoginScreen(
@@ -187,12 +204,16 @@ class MobilApp extends StatelessWidget {
                 gps: sources.gps,
                 buildings: sources.buildings,
               ),
+              onReportTap: openReport,
             ),
           ),
           (
             'Bildirimler',
             Icons.notifications,
-            NotificationsScreen(source: sources.notifications),
+            NotificationsScreen(
+              source: sources.notifications,
+              onNotificationTap: (item) => openDetail(item.reportId),
+            ),
           ),
         ],
       ),
@@ -207,6 +228,7 @@ class MobilApp extends StatelessWidget {
               assigner: sources.assigner,
               resolver: sources.resolver,
               photoPicker: sources.photoPicker,
+              onReportTap: openReport,
             ),
           ),
         ],
