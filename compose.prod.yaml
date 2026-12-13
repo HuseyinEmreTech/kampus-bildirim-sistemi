@@ -50,6 +50,11 @@ services:
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET .env dosyasinda tanimli olmali}
       # Fotoğraf klasörü; aşağıdaki files diskine bağlı.
       FILES_DIR: /data/files
+      # Kampüs sınırı (Rule 06); eksikse sunucu açılmaz. Örnek değerler .env.example'da.
+      CAMPUS_SW_LAT: ${CAMPUS_SW_LAT:?CAMPUS_SW_LAT .env dosyasinda tanimli olmali}
+      CAMPUS_SW_LNG: ${CAMPUS_SW_LNG:?CAMPUS_SW_LNG .env dosyasinda tanimli olmali}
+      CAMPUS_NE_LAT: ${CAMPUS_NE_LAT:?CAMPUS_NE_LAT .env dosyasinda tanimli olmali}
+      CAMPUS_NE_LNG: ${CAMPUS_NE_LNG:?CAMPUS_NE_LNG .env dosyasinda tanimli olmali}
       # Caddy'nin ağdaki sabit adresi (aşağıda). Sunucu X-Forwarded-For başlığına yalnızca
       # bu adresten gelen istekte güvenir; yoksa HTTPS açıkken bütün kullanıcılar Caddy'nin
       # IP'sinden gelmiş görünür ve istek sınırı hepsi için ortak dolar.
@@ -84,6 +89,8 @@ services:
       - "443:443/udp"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro,z
+      # Web istemcisi (düz HTML/JS, derleme yok) Caddy'den sunulur.
+      - ./web:/srv/web:ro,z
       # Sertifikalar burada kalır; her açılışta yeniden alınmaz (Let's Encrypt sınırı).
       - caddy_data:/data
       - caddy_config:/config

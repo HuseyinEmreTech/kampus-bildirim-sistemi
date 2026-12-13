@@ -4,23 +4,15 @@
 
 **Kampüs sorun bildirim sistemi.** Öğrenci kampüste gördüğü sorunu fotoğraf ve konumla bildirir, görevli "ilgileniyorum" diyerek üstlenir ve çözer, çözülünce öğrenciye sistemde haber gider.
 
-*Yapay Zeka Destekli Yazılım Geliştirme dersi dönem projesi. **Yedi kişilik ekip**: Hüseyin Emre, Yusuf Ekenel, Ertuğrul Pekdemir, Çağdaş Kemal Ağca, Fatma Müberra Yener, Emir Kerem Çakıcı, Murat Yaman.*
+*Yapay Zeka Destekli Yazılım Geliştirme dersi dönem projesi. Üyeler ve güncel roller: [Ekip](proje-bilgileri/10-ekip-ve-yol-haritasi.md#1-ekip).*
 
 ## Ekip ve çalışma düzeni
 
 Proje ekiple, GitHub üzerinde branch ve Pull Request ile yürütülür. Ders cuma günleri; dönem 15 ders haftası, son teslim 23 Aralık 2026 ([teslim planı](proje-bilgileri/planlar/2026-11-24-teslim-plani.md)). Ekibe yeni katılan: [Başlangıç rehberi](proje-bilgileri/ekip/00-baslangic-rehberi.md).
 
-| Kişi | GitHub | Rol | Ana sorumluluk |
-| --- | --- | --- | --- |
-| Hüseyin Emre | `HuseyinEmreTech` | Teknik lider | `domain`, `application`, `contracts`, CI, kabul testleri, PR incelemesi, mimari kararlar |
-| Ertuğrul Pekdemir | `ertrlpkdmr` | Backend Infrastructure | `infrastructure` (PostgreSQL, dosya depolama, EXIF, migration, Docker) |
-| Çağdaş Kemal Ağca | `Cagdas3307` | Backend API / Server | `server` (Shelf endpoint'ler, auth, hata eşleme, middleware, OpenAPI) |
-| Yusuf Ekenel | `yusufekenel` | Flutter Mobil | `campus_app` mobil ekranları (Android, iOS, Web), platform kanalları |
-| Fatma Müberra Yener | `muberrayener` | Flutter Web / Test & QA | `campus_app` web responsive, test stratejisi, SonarQube, otomasyon |
-| Emir Kerem Çakıcı | `KeremC23` | Esnek Destek / Test & Kalite | Kabul testleri, entegrasyon/E2E test, hata takibi, dokümantasyon |
-| Murat Yaman | `yamanmurat761` | Web İstemcisi | Ayrı web istemcisi (HTML/CSS/JS), filtre/sayfalama, SQL inceleme |
+Ekip sayısı, GitHub hesapları, roller ve kişisel planlar [ekip tablosunda](proje-bilgileri/10-ekip-ve-yol-haritasi.md#1-ekip) tutulur. Android istemci Flutter, web istemcisi `web/` içindeki HTML/JS uygulamasıdır; Flutter Web dondurulmuştur.
 
-**Kurallar:** `main`'e doğrudan commit yok; her iş kendi branch'inde küçük PR ile gelir, en az bir kişi inceler. Herkes her hafta en az bir anlamlı commit atar. Commit mesajı önekli ve Türkçe (`feat:`, `fix:`, `docs:`, `test:`). Şifre, token ve gerçek öğrenci verisi repo'ya girmez. Haftalık hedefler, kişi bazlı görevler ve takvim: [Ekip ve 15 haftalık yol haritası](proje-bilgileri/10-ekip-ve-yol-haritasi.md).
+**Kurallar:** `main`'e doğrudan commit yok; her iş kendi branch'inde küçük PR ile gelir, en az bir kişi inceler. Herkesin her hafta en az bir PR’ı main’e birleşir; görev adımları ve güncel issue takvimi izlenir. Commit mesajı önekli ve Türkçe (`feat:`, `fix:`, `docs:`, `test:`). Şifre, token ve gerçek öğrenci verisi repo'ya girmez. Haftalık hedefler, kişi bazlı görevler ve takvim: [Ekip ve 15 haftalık yol haritası](proje-bilgileri/10-ekip-ve-yol-haritasi.md).
 
 ## İçindekiler
 
@@ -186,14 +178,14 @@ Bağımlılıklar arayüzle verilir; bağlama `packages/server/bin/server.dart` 
 | Sunucu | Dart (Shelf) | Kabul, [ADR-01](proje-bilgileri/adr/01-dart-backend-postgresql.md) |
 | Python rapor servisi | FastAPI; çekirdek REST API'sinden raporları CSV dışa aktarır | Eklendi |
 | Veritabanı | PostgreSQL 16 | Kabul |
-| Veritabanı erişimi | `postgres` paketi, parametreli sorgu | Öneri |
+| Veritabanı erişimi | `postgres` paketi, parametreli sorgu | Uygulandı |
 | Şema yönetimi | Elle SQL dosyaları (`db/migrations/`); V1-V5 migration'ları yazıldı | Kabul |
-| Test | Dart `test`, `mocktail`; entegrasyon testi gerçek PostgreSQL konteyneriyle | Öneri |
+| Test | Dart testleri; entegrasyon testi gerçek PostgreSQL ile | CI’da uygulanıyor |
 | Konteyner | Podman + podman-compose **veya** Docker + Docker Compose | Kabul |
 | Kod kalitesi | Yerelde `dart analyze`, `flutter analyze`, kapsam; PR'da SonarQube Cloud (ücretsiz plan) | Kabul, [ADR-02](proje-bilgileri/adr/02-kalite-araci-sonarqube-cloud.md); yerel Community'de Dart yok (doğrulandı); Cloud kuruldu ve tarama yeşil (12 Ekim 2026) |
-| Dağıtım | VPS üzerinde compose, HTTPS | Planlandı |
+| Dağıtım | VPS üzerinde compose, HTTPS | Lider 11 Aralık’ta canlı kurulumu doğruladı; kalan işler #236’da |
 
-Paket sürümleri pub.dev'de kontrol edildikten sonra eklenecek. Değişiklik geçmişi: [teknoloji değişiklikleri](proje-bilgileri/kayitlar/teknoloji-degisiklikleri.md).
+Gerçek paket sürümleri ilgili `pubspec.yaml` ve kökteki `pubspec.lock` dosyasında tutulur. Değişiklik geçmişi: [teknoloji değişiklikleri](proje-bilgileri/kayitlar/teknoloji-degisiklikleri.md).
 
 ### Çok dilli yüzeyler (neden?)
 
@@ -218,20 +210,9 @@ Alan tabloları ve örnek veri: [domain tasarımı](proje-bilgileri/03-domain-de
 
 ## 8. API özeti
 
-| Endpoint | Metot | Rol |
-| --- | --- | --- |
-| `/api/auth/login` | POST | Herkes |
-| `/api/reports` | POST | Öğrenci |
-| `/api/reports` | GET | Görevli |
-| `/api/me/reports` | GET | Öğrenci |
-| `/api/reports/{id}` | GET | İlgili öğrenci veya görevli |
-| `/api/reports/{id}/assignment` | PUT | Görevli |
-| `/api/reports/{id}/resolution` | PUT | Üstlenen görevli |
-| `/api/me/notifications` | GET | Öğrenci |
-| `/api/me/notifications/{id}/read` | PUT | Öğrenci |
-| `/health` | GET | Herkes |
+Uçların metot ve rol tablosu ile hata sözleşmesi aynı [API tasarımı belgesinde](proje-bilgileri/05-api-design.md), makine tarafından okunabilir karşılığı [OpenAPI dosyasında](packages/server/openapi.yaml) tutulur. README ayrı bir endpoint tablosu çoğaltmaz.
 
-Hata biçimi: `{ "error": { "code", "message", "details" } }`. Durum kodları: 400, 401, 403, 404, 409, 422 (öneri). Örnek `curl` istekleri ve yanıtlar: [API tasarımı](proje-bilgileri/05-api-design.md).
+Bu sözleşme giriş/yenileme/çıkış, kullanıcı, bina, bildirim ve durum geçmişi, öğrenci haberleri ve yetkili fotoğraf okuma uçlarını kapsar. Örnek istekler, yanıtlar ve `{error: {code, message, details}}` hata biçimi de aynı API belgesindedir.
 
 ## 9. Güvenlik ve gizlilik kararları
 
@@ -347,7 +328,7 @@ dart run bin/server.dart
 # http://localhost:8080/health
 ```
 
-Sunucu `DATABASE_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` ve `FILES_DIR` tanımlı değilse günlüğe yazıp açılmaz (`.env.example`).
+Sunucu `DATABASE_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `FILES_DIR` ve dört `CAMPUS_*` kampüs sınırı değeri tanımlı değilse günlüğe yazıp açılmaz (`.env.example`).
 
 Web istemcisinin adresini `CORS_ORIGINS` ile açıkça izin listesine ekleyin; örneğin `http://localhost:8000`. Birden fazla adres virgülle ayrılır; yol veya sonda `/` yazılmaz. Boş ayarda tarayıcıdan farklı kaynaktaki API yanıtı okunamaz; `*` kabul edilmez. Üretim compose dosyası bu değişkeni sunucuya aktarır.
 
@@ -403,7 +384,7 @@ python -m http.server 8000
 # tarayıcıda: http://localhost:8000   (testler: http://localhost:8000/tests/index.html)
 ```
 
-- Sunucu adresi `web/js/config.js` içindeki `API_BASE_URL` (varsayılan `http://localhost:8080`). Web farklı porttan açıldığı için çekirdek yalnızca `.env`'deki `CORS_ORIGINS` listesindeki adreslere izin verir (`.env.example`'da `http://localhost:8000`); başka port kullanırsan o adresi `CORS_ORIGINS`'e ekleyip sunucuyu yeniden başlat.
+- Sunucu adresi `web/js/config.js`'te seçilir: yerelde (düz HTTP ve bir port) aynı bilgisayarın `8080` portu, canlıda (HTTPS) web ile aynı adres. Yerelde web farklı porttan açıldığı için çekirdek yalnızca `.env`'deki `CORS_ORIGINS` listesindeki adreslere izin verir (`.env.example`'da `http://localhost:8000`); başka port kullanırsan o adresi `CORS_ORIGINS`'e ekleyip sunucuyu yeniden başlat.
 - Seed'deki görevli hesaplarıyla giriş yapılır (parola `Demo.1234`); liste yalnızca görevliye açıktır.
 - Ayrıntı ve sunucuyla sözleşme: [web README'si](web/README.md).
 
@@ -427,7 +408,7 @@ Fotoğraflar `files` adlı kalıcı diskte (`/data/files`) durur.
 
 **HTTPS (isteğe bağlı, `https` profili)**
 
-Sunucunun önüne Caddy konur: dışarıdan gelen istekleri şifreli (HTTPS) karşılar, içeride sunucuya iletir. Ayarlar `Caddyfile`'dadır.
+Sunucunun önüne Caddy konur: dışarıdan gelen istekleri şifreli (HTTPS) karşılar, `/`'da web istemcisini (`web/`) sunar, `/api/*`, `/files/*` ve `/health` isteklerini sunucuya iletir. Web ve API aynı adresten geldiği için CORS ayarı gerekmez; canlıdaki `.env`'de `CORS_ORIGINS` satırı boşaltılır. Ayarlar `Caddyfile`'dadır.
 
 ```bash
 # .env: ALAN_ADI=kampus.example.com (alan adı bu bilgisayarın IP'sini göstermeli)
@@ -439,7 +420,7 @@ docker compose -f compose.prod.yaml --profile https --profile servisler up -d --
 - Gerçek bir alan adında Caddy, Let's Encrypt sertifikasını kendisi alır ve yeniler; 80 ve 443 portlarının dışarıya açık olması gerekir. `ALAN_ADI=localhost` ise Caddy kendi yerel sertifikasını kullanır; tarayıcı uyarı verir, yalnızca deneme içindir.
 - HTTP'ye gelen istek HTTPS'e yönlendirilir. 6 MB'tan büyük istek (Rule 07: fotoğraf en fazla 5 MB) sunucuya ulaşmadan reddedilir (413).
 - Caddy ağda sabit bir adres alır (`172.29.77.2`) ve sunucuya `TRUSTED_PROXIES` olarak o adres verilir; sunucu `X-Forwarded-For` başlığına yalnızca oradan gelen istekte güvenir. Böylece istek sınırı her kullanıcı için ayrı sayılır (yoksa herkes tek IP görünür ve biri hatalı girişle herkesi kilitleyebilir). Bilgisayarda `172.29.77.0/24` başka bir ağla çakışıyorsa `compose.prod.yaml`'daki subnet, otomatik adres aralığı (`ip_range`), Caddy adresi ve `TRUSTED_PROXIES` birlikte değiştirilir; Caddy adresi `ip_range`'in dışında kalmalıdır (#295).
-- Sunucunun `8080` portu varsayılan olarak yalnızca `127.0.0.1`'e açılır; HTTPS'i atlayıp doğrudan erişilemez. Profil verilmezse Caddy açılmaz ve sunucuya yalnızca o bilgisayardan `http://localhost:8080` ile ulaşılır. HTTPS olmadan yerel ağdan erişmek (demo) için `.env`'de `SUNUCU_ADRESI=0.0.0.0` yazılır; bu durumda trafik şifresiz gider. Hangi yolun kullanılacağı dağıtım kararına bağlı (hafta 11).
+- Sunucunun `8080` portu varsayılan olarak yalnızca `127.0.0.1`'e açılır; HTTPS'i atlayıp doğrudan erişilemez. Profil verilmezse Caddy açılmaz ve sunucuya yalnızca o bilgisayardan `http://localhost:8080` ile ulaşılır. HTTPS olmadan yerel ağdan erişmek (demo) için `.env`'de `SUNUCU_ADRESI=0.0.0.0` yazılır; bu durumda trafik şifresiz gider. Canlı HTTPS kurulumu lider tarafından 11 Aralık’ta doğrulandı ([güncel durum](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/236#issuecomment-7633807257)).
 
 **Canlıda hesap açmak**
 
@@ -456,7 +437,7 @@ PowerShell'de (5.1 dahil): `$p = Read-Host -AsSecureString "Parola"; $env:PAROLA
 
 **VPS'e ilk kurulum (kontrol listesi)**
 
-Yukarıdaki iki bölümün sırayla uygulanışı. Bu liste henüz bir VPS'te baştan sona denenmedi (doğrulanmadı); denerken eksik çıkan adım buraya yazılır.
+Yukarıdaki iki bölümün sırayla uygulanışı. Lider 11 Aralık’ta canlı HTTPS kurulumunu ve uçtan uca akışı doğruladı ([kurulum durumu](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/236#issuecomment-7633870700)); bu belge yeni bir kurulum/cihaz turu yapıldığını iddia etmez. Güncel dağıtım değişiklikleri ilgili issue’da izlenir.
 
 1. **Alan adı.** DNS'te bir `A` kaydı VPS'in IP adresini göstersin. Alan adı yoksa Caddy gerçek sertifika alamaz; `ALAN_ADI=localhost` sertifikasına telefon güvenmez.
 2. **Güvenlik duvarı.** Yalnızca SSH (22), 80 ve 443 açık olsun. 8080 ve veritabanı portu açılmaz.
@@ -466,12 +447,13 @@ Yukarıdaki iki bölümün sırayla uygulanışı. Bu liste henüz bir VPS'te ba
    - `POSTGRES_PASSWORD` ve `APP_DB_PASSWORD`: iki farklı güçlü şifre (`@ : / ? #` yok).
    - `JWT_ACCESS_SECRET` ve `JWT_REFRESH_SECRET`: ayrı ayrı `openssl rand -base64 48`.
    - `ALAN_ADI`: 1. adımdaki alan adı. `SUNUCU_ADRESI` varsayılanda (`127.0.0.1`) kalsın.
-   - `CAMPUS_SW_LAT`, `CAMPUS_SW_LNG`, `CAMPUS_NE_LAT`, `CAMPUS_NE_LNG`: kampüs dikdörtgeni. `.env.example`'daki değerler örnektir; sunumun yapılacağı yer dışarıda kalırsa GPS'li bildirimler reddedilir (Rule 06).
-6. **Başlat:** `docker compose -f compose.prod.yaml --profile https up -d --build`. CSV dışa aktarma da çalışacaksa `--profile servisler` ekle (#290 birleşince `/api/reports/export` Caddy üzerinden Python servisine gider; servis açık değilse yanıt alınamaz).
+   - `CAMPUS_SW_LAT`, `CAMPUS_SW_LNG`, `CAMPUS_NE_LAT`, `CAMPUS_NE_LNG`: kampüs dikdörtgeni. `.env.example`'daki değerler örnektir; gerçek kampüs sınırı doğrulanmadı. Eksikse sunucu açılmaz; canlı ortamın değerlerini lider girer.
+6. **Başlat:** `docker compose -f compose.prod.yaml --profile https up -d --build`. CSV dışa aktarma da çalışacaksa `--profile servisler` ekle (`/api/reports/export` Caddy üzerinden Python servisine gider; servis açık değilse yanıt alınamaz).
 7. **Denetle:** `docker compose -f compose.prod.yaml --profile https ps` (servisler ayakta) ve `curl https://ALAN_ADI/health` (yanıt `OK`). Açılmıyorsa: `docker compose -f compose.prod.yaml logs server caddy`.
 8. **Hesaplar:** yukarıdaki "Canlıda hesap açmak" ile en az bir görevli ve bir öğrenci. Demo seed'i yüklenmez.
-9. **Fotoğraf kalıcılığı:** bir bildirim oluştur, `docker compose -f compose.prod.yaml restart server`, fotoğraf hâlâ açılıyor mu bak.
-10. **Adresi paylaş:** demo adresini #174'e yorum olarak yaz; mobil uygulamanın cihaz turu bu adresle yapılacak.
+9. **Web:** tarayıcıda `https://ALAN_ADI/` giriş ekranını açmalı; görevli hesabıyla girince liste gelmeli. `.env`'de `CORS_ORIGINS` boş olmalı. `Caddyfile` değiştiyse `docker compose -f compose.prod.yaml restart caddy`.
+10. **Fotoğraf kalıcılığı:** bir bildirim oluştur, `docker compose -f compose.prod.yaml restart server`, fotoğraf hâlâ açılıyor mu bak.
+11. **Adresi paylaş:** demo adresini #174'e yorum olarak yaz; mobil uygulamanın cihaz turu bu adresle yapılacak.
 
 **Güncelleme:** `git pull`, ardından 6. adım. Yeni bir migration geldiyse yukarıdaki gibi yönetici hesabıyla elle uygulanır.
 
@@ -493,11 +475,12 @@ Sunucu ortam değişkenleri; örnek değerler `.env.example`'da.
 | --- | --- | --- |
 | `DATABASE_URL` | (yok) | PostgreSQL bağlantı adresi; havuz boyutu ve zaman aşımları adresin sonundaki ayarlarla verilir. Tanımlı değilse sunucu açılmaz |
 | `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` | (yok) | Belirteç sırları; en az 32 karakter ve birbirinden farklı. Tanımlı değilse sunucu açılmaz |
+| `PORT` | `8080` | Doğrudan `dart run` ile açılan sunucunun portu (0-65535). Testte `0`, işletim sisteminin boş port seçmesini sağlar; gerçek port başlangıç günlüğünde yazılır. Compose varsayılan 8080'i kullanır. |
 | `FILES_DIR` | (yok) | Fotoğrafların saklanacağı klasör; tanımlı değilse sunucu açılmaz (canlıda `/data/files`) |
-| `CAMPUS_SW_LAT`, `CAMPUS_SW_LNG`, `CAMPUS_NE_LAT`, `CAMPUS_NE_LNG` | (yok) | Kampüs sınırı dikdörtgeninin güneybatı ve kuzeydoğu köşeleri (Rule 06). Okuyan kod `packages/infrastructure` içinde hazır, sunucuya bağlanması #164'te; şu an sunucu bu değişkenleri okumuyor. Gerçek kampüs sınırı doğrulanmadı |
+| `CAMPUS_SW_LAT`, `CAMPUS_SW_LNG`, `CAMPUS_NE_LAT`, `CAMPUS_NE_LNG` | (yok) | Kampüs sınırı dikdörtgeninin güneybatı ve kuzeydoğu köşeleri (Rule 06). Eksik ya da geçersizse sunucu açılmaz. Gerçek kampüs sınırı doğrulanmadı |
 | `TRUSTED_PROXIES` | boş | Sunucu bir ters proxy arkasındaysa proxy IP'leri, virgülle; istek sınırı gerçek istemci IP'sini buradan okur |
 
-Sunucu portu kodda sabittir (`8080`); canlı ortamda dışarı açılan port `compose.prod.yaml`'daki `SERVER_PORT` ile değişir. Demo verisinin örnek fotoğrafları için yukarıdaki demo verisi adımına bak (`db/seed/demo-fotolar/`).
+Doğrudan başlatılan sunucuda `PORT` tanımsızsa 8080 kullanılır. `compose.prod.yaml` konteyner içinde varsayılan 8080'i korur; bilgisayardan erişilen port `SERVER_PORT` ile değişir. Demo verisinin örnek fotoğrafları için yukarıdaki demo verisi adımına bak (`db/seed/demo-fotolar/`).
 
 Ortam ayrıntısı: [geliştirme ortamı](proje-bilgileri/07-development-environment.md).
 
@@ -586,15 +569,20 @@ Yapılan hatalar ve düzeltmeleri [hata kayıtlarında](proje-bilgileri/kayitlar
 
 ## 16. Proje durumu ve yol haritası
 
-| Hafta | Hedef | Durum |
-| --- | --- | --- |
-| 2 | Proje yaklaşımı, Git akışı, proje adayı | Tamamlandı |
-| 3 | Fikir onayı, dokümantasyon, kayıt sistemi, repo iskeleti, CI | Tamamlandı |
-| 4-5 | Domain ve Application katmanı, PostgreSQL şeması, SonarQube Cloud kurulumu | Devam ediyor |
-| 6-7 | API, entegrasyon testi, Flutter | Planlandı |
-| 8+ | Flutter ekranları, ADR'lar, canlıya alma, sunum | Planlandı |
+**12 Aralık 2026:** 13. haftadayız. Domain/Application, PostgreSQL, API, Android ve HTML/JS istemcileri main’de mevcut; bu ifade bütün kabul satırlarının tamamlandığı anlamına gelmez. Güncel işler ve sahipleri [11 Aralık teslim takviminde](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/236#issuecomment-7633807257), ayrıntılı durumlar ilgili issue/PR’da izlenir.
 
-Gerçek ilerleme: [haftalık kayıtlar](proje-bilgileri/haftalik/00-haftalik-index.md). Takvim, dönem süresi ve takım büyüklüğü netleşince güncellenir.
+| Tarih | Hedef / durum |
+| --- | --- |
+| 6 Aralık | Özellik dondurma; bundan sonra fix, test ve docs |
+| 11 Aralık | Lider canlı HTTPS sunucusunu uçtan uca doğruladı; web’in aynı adresten sunulması #324, kampüs sınırının sunucuya bağlanması #292’de sürüyor |
+| 13–15 Aralık | İnceleme düzeltmeleri ve kalan kod PR’larının açılması |
+| 17 Aralık | Kod PR’larının birleşmesi ve demo senaryosunun hazırlanması hedefi |
+| 18 Aralık | VPS üzerinde ortak prova ve gerçek cihaz kabul turu hedefi |
+| 20 Aralık | Teslim adayı |
+| 21–22 Aralık | Son kontrol, v1.0.0 etiketi ve GitHub adresinin gönderilmesi |
+| 23 Aralık 00:00 | Son teslim |
+
+Ekip ve ilk haftaların tarihsel planı: [yol haritası](proje-bilgileri/10-ekip-ve-yol-haritasi.md). Gerçek ilerleme: [haftalık kayıtlar](proje-bilgileri/haftalik/00-haftalik-index.md). Sunumun ikinci tarihi ve biçimi doğrulanmadı; yazılı ölçütte en fazla 25 dakika esas alınır ([teslim planı](proje-bilgileri/planlar/2026-11-24-teslim-plani.md)).
 
 ## 17. Dokümantasyon haritası
 

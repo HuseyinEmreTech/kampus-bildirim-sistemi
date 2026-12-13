@@ -1,14 +1,16 @@
 ---
-title: Campus Report - Proje Dokümantasyonu
+title: "Campus Report: Proje Dokümantasyonu"
 durum: Taslak
 son-guncelleme: 2026-12-12
 ---
 
 # Campus Report: Proje Dokümantasyonu
 
+← [Ana README](../README.md) · [Vault rehberi](README.md)
+
 Kampüs sorun bildirim sistemi. Öğrenci kampüste gördüğü sorunu fotoğraf ve konumla bildirir, görevli üstlenir ve çözer, çözülünce öğrenciye sistemde haber gider.
 
-> **Durum (21 Ekim 2026):** Proje onaylandı, **yedi kişilik ekip** (Hüseyin Emre, Yusuf Ekenel, Ertuğrul Pekdemir, Çağdaş Kemal Ağca, Fatma Müberra Yener, Emir Kerem Çakıcı, Murat Yaman). Dil/iş dağılımı ve çok dilli yüzeyler: [ADR-04](adr/04-cok-dilli-web-ve-servisler.md).
+> **Durum (12 Aralık 2026):** Özellikler dondu; teslim öncesi hata, test ve belge düzeltmeleri sürüyor. Ekip sayısı ve roller [ekip tablosunda](10-ekip-ve-yol-haritasi.md#1-ekip), güncel tarihler [teslim takviminde](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/236#issuecomment-7633807257). Dil/iş dağılımı ve çok dilli yüzeyler: [ADR-04](adr/04-cok-dilli-web-ve-servisler.md).
 
 ## Buradan başla
 
@@ -31,12 +33,12 @@ Kampüs sorun bildirim sistemi. Öğrenci kampüste gördüğü sorunu fotoğraf
 | 07 | [Geliştirme ortamı](07-development-environment.md) | Makine, araçlar, kurulum | Güncel |
 | 08 | [Geliştirme süreci](08-development-process.md) | Yöntem, feature branch akışı, kalite, test | Taslak |
 | 09 | [Yapay zeka kullanımı](09-ai-usage.md) | Çalışma ilkeleri, review süresi, prompt'lar | Güncel |
-| 10 | [Ekip ve yol haritası](10-ekip-ve-yol-haritasi.md) | Ekip, roller, GitHub kullanımı, 15 haftalık plan | Onaylandı (12.10.2026: 6 kişiye güncellendi) |
+| 10 | [Ekip ve yol haritası](10-ekip-ve-yol-haritasi.md) | Ekip, roller, GitHub kullanımı, 15 haftalık plan | Onaylandı; güncel ekip ve teslim takvimi |
 | 11 | [Kod mimarisi ve korumalar](11-kod-mimarisi-ve-korumalar.md) | Paketler, izinli bağımlılıklar, hatayı önleyen korumalar | Onaylandı |
 | 12 | [Veritabanı şeması](12-veritabani-semasi.md) | ER diyagramı 03'te; 6 tablo, ilişkiler, veritabanının denetlediği kurallar, indeksler, migration'lar | Taslak |
 | - | [Görev adımları](ekip/gorev-adimlari.md) | Issue'dan birleşmeye her adım; kurulum, kanıt, kontrol betiği ve kancalar (harfiyen uygulanır) | Güncel |
 | - | [Başlangıç kuralları](ekip/BASLANGIC_KURALLARI.md) | Her üye için roller, kurallar, onay tablosu | Onaylandı |
-| - | [Uygulama planı: kalan işler](planlar/2026-11-01-kalan-isler.md) | Durum tespiti, kim ne yapıyor, bağımlılık sırası; son tarih yok; 24 Kasım güncellemesi | Güncel |
+| - | [Uygulama planı: kalan işler](planlar/2026-11-01-kalan-isler.md) | İlk kalan işler planı ve bağımlılıklar; güncel tarihler #236 teslim takviminde | Güncel |
 | - | [Uygulama planı: teslime kadar](planlar/2026-11-24-teslim-plani.md) | 24 Kasım taramasında bulunan yeni işler (T1-T13), kritik yol, "bitti" tanımı, katkı dengesine göre dağılım, takvim | Güncel |
 | - | [Uygulama planı: repo iskeleti](planlar/2026-10-02-repo-iskeleti.md) | Hafta 4'ün ilk işi, adım adım | Onay bekliyor |
 | - | [ADR-01: Dart backend ve PostgreSQL](adr/01-dart-backend-postgresql.md) | Geri dönülmesi zor karar | Kabul edildi |
@@ -101,20 +103,20 @@ Bu dokümanların güncel kalması projenin bir parçasıdır.
 | Karar | Öneri | Durum |
 | --- | --- | --- |
 | Backend dili ve veritabanı | Dart (Shelf) ve PostgreSQL | Kabul ([ADR-01](adr/01-dart-backend-postgresql.md)) |
-| Takım büyüklüğü ve süre | 7 kişi, 15 ders haftası | Kabul ([ekip](10-ekip-ve-yol-haritasi.md)) |
+| Takım büyüklüğü ve süre | Güncel üye listesi ve dönem takvimi | Kabul ([ekip](10-ekip-ve-yol-haritasi.md)) |
 | Konum alma | GPS; izin yoksa bina listesi | Kabul ([mimari](11-kod-mimarisi-ve-korumalar.md#5-konum)) |
 | Çözümde sonuç fotoğrafı | Zorunlu | Kabul |
 | Teslim tarihi | 23 Aralık 2026 00:00; erişilebilir GitHub adresi paylaşılır. Teslim adayı 20 Aralık, gönderim 22 Aralık ([teslim planı](planlar/2026-11-24-teslim-plani.md)) | Kabul (hoca duyurusu, 24 Kasım) |
 | Sunum tarihleri | 2. sunum tarihi ve biçimi | Hoca'ya sorulacak |
-| Kampüs sınırı koordinatları | Yapılandırma dosyasında dikdörtgen | Açık |
-| `OUTSIDE_CAMPUS` HTTP durumu | `422` | Öneri |
-| Görevlinin üstlendikleri listesi | `assignee=me` filtresi | Öneri |
-| Fotoğraf saklama | Sunucu diski, veritabanında yol | Öneri |
-| Hesap oluşturma | İlk sürümde seed veri, kayıt ekranı yok | Öneri |
+| Kampüs sınırı koordinatları | `CAMPUS_*` ortam değişkenleri; şu an `.env.example` örneği: güneybatı 36.5840, 36.1715, kuzeydoğu 36.5900, 36.1770 | Açık: gerçek sınır ve sunum yeri doğrulanmadı |
+| `OUTSIDE_CAMPUS` HTTP durumu | `422` | Uygulandı (#164) |
+| Görevlinin üstlendikleri listesi | `GET /api/reports?assignee=me` | Uygulandı; [API](05-api-design.md) |
+| Fotoğraf saklama | Sunucu diski, veritabanında yol; okuma uçta yetki denetimli | Uygulandı; [fotoğraf sunumu](05-api-design.md#fotoğraf-sunumu) |
+| Hesap oluşturma | Kayıt ekranı yok; yerel test/demo seed kullanır, canlı hesaplar [hesap betiğiyle](../db/hesap/hesap-ekle.sql) açılır. Canlıya demo seed yüklenmez | Uygulandı; [ADR-06](adr/06-demo-ve-canli-ortam.md) |
 | Dart için kalite aracı | SonarQube Cloud Free ve yerel `dart analyze` ([ADR-02](adr/02-kalite-araci-sonarqube-cloud.md)) | Kabul; uygulanıyor (hoca görüşü doğrulanmadı) |
 | Web yüzeyi | HTML/JS istemcisi (`web/`); `lib/web/` Flutter Web dondurulur | Kabul ([ADR-04](adr/04-cok-dilli-web-ve-servisler.md)) |
 | Demo verisi canlı ortamda | Yüklenmez. Demo yerel ağda ve seed verisiyle yapılır; canlıda hesaplar `db/hesap/hesap-ekle.sql` ile açılır. Neden: seed parolası açık repoda yazılı, herkese açık sunucuda bu parolayla görevli hesabı olması herkesin görevli olarak girebilmesi demek | Kabul (24 Kasım, #202/#203 yorumları); gerekçe: [ADR-06](adr/06-demo-ve-canli-ortam.md) |
-| Canlı ortamda HTTPS | VPS ve alan adı varsa Caddy ile HTTPS; yoksa yerel ağda HTTPS'siz demo | Öneri ([ADR-06](adr/06-demo-ve-canli-ortam.md)); VPS alındı (10 Aralık, #236); alan adı ve canlı kurulum doğrulanmadı |
+| Canlı ortamda HTTPS | Caddy ile HTTPS | Lider 11 Aralık’ta canlı kurulum ve uçtan uca akışı doğruladı ([durum](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/236#issuecomment-7633807257)); bu belge yeni bir canlı test yapıldığını iddia etmez |
 | Web JS için Sonar kapsamı | `web/js/**` kapsam ölçümünden çıkarıldı; kod kokusu ve güvenlik taraması sürüyor. Neden: web testleri tarayıcıda koşuyor, LCOV üretmiyor; kapsam hep %0 görünüyor ve 20 satırı aşan her web PR'ı zorunlu kontrolü kırıyordu | Kabul ([#208](kayitlar/teknoloji-degisiklikleri.md)) |
 | E2E işinin zorunlu kontrol olması | #204 birleşip birkaç kez yeşil koştuktan sonra `E2E (PostgreSQL 16)` zorunlu kontrollere eklenir. Neden: zorunlu değilse kırmızı E2E birleşmeyi durdurmaz | Öneri |
 | Bilgi grafiği aracı (Graphify) | Kod oluşunca ayrı branch'te denenecek | Değerlendiriliyor |

@@ -1,7 +1,7 @@
 ---
 title: Katkı Raporu
 durum: Taslak
-son-guncelleme: 2026-12-06
+son-guncelleme: 2026-12-13
 ---
 
 # Katkı Raporu
@@ -22,7 +22,9 @@ Sayılar 6 Aralık 2026 gecesi itibarıyladır; teslimden önce bir kez daha gü
 | Çağdaş Kemal Ağca (`Cagdas3307`) | 31 | 4 | 5, 6, 7, 8, 11, 12 | 24 |
 | Murat Yaman (`yamanmurat761`) | 4 | 2 | 6, 7, 8, 11, 12 | 2 |
 | Fatma Müberra Yener (`muberrayener`) | 2 | 2 | 5, 6, 7, 10, 11 | 6 |
-| Emir Kerem Çakıcı (`KeremC23`) | 2 | 5 | 6, 7, 9, 11, 12 | 2 |
+| Emir Kerem Çakıcı (`KeremC23`) | 11 | 0 | 7, 9, 11, 12, 13 | 7 |
+
+**KeremC23 sayım notu (13 Aralık 2026):** Yalnız bu satır ve aşağıdaki kişisel bölüm yeniden kontrol edildi. Diğer üyelerin satırları ve denge yorumu 6 Aralık kaydıyla korunur. #289 ve #328 main’e birleşti; güncel sonuç 11 birleşen PR / 11 main commit’i ve bu raporu taşıyan #334 hariç 0 açık PR’dır. #334 henüz birleşmedi; bu yüzden birleşmiş katkıya eklenmedi. Git/PR tarihleri aktif hafta hesabının kaynağıdır; 25 Ekim tarihli günlükteki hafta 6 için aynı tarihe ait commit doğrulanmadığından Git aktivitesine eklenmedi.
 
 Depo squash-merge kullandığı için `main`'deki her commit bir PR'a karşılık gelir; kişi başı `main` commit sayısı birleşen PR sayısına eşittir. Hüseyin Emre'nin 9 commit'i, `main` koruması açılmadan önce PR'sız atıldı.
 
@@ -62,17 +64,23 @@ Depo squash-merge kullandığı için `main`'deki her commit bir PR'a karşılı
 1. **Sorumlu olduğu modüller:** `packages/app/lib/mobil` (öğrenci ve görevli ekranları, demo verisi), Android yapılandırması.
 2. **PR, commit ve aktif haftalar:** 34 birleşen PR; aktif haftalar 5, 6, 7, 8, 9, 11, 12.
 3. **Yapay zeka araçları ve modeller:** Claude Code; 25 PR'da model adı yazılı (Claude Opus 5).
-4. **Yapay zeka çıktısına müdahale:** *(kendisi dolduracak)*
-5. **Zorluklar ve çözümleri:** *(kendisi dolduracak)*
+4. **Yapay zeka çıktısına müdahale:**
+   - Testler geçiyordu ama gerçek kullanımı görmek için uygulamanın telefonda da denenmesini istedim. Gönder düğmesinin telefonun gezinme tuşlarının altında kaldığını gördüm ve düzelttirdim ([#313](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/313)).
+5. **Zorluklar ve çözümleri:**
+   - PR'lar uzun süre inceleme beklediği için dallar üst üste birikti ve alttakiler birleştikçe çakışmalar çıktı. Çözüm olarak dalları güncel `main`'den yeniden kurup çakışmaları çözdük; iki tarafın testini de tuttuk ([#195](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/195)).
 6. **Yazdığı testler:** `main`'e 20 test dosyası.
 
 ### Çağdaş Kemal Ağca (`Cagdas3307`), backend API
 
 1. **Sorumlu olduğu modüller:** `packages/server` (uçlar, kimlik doğrulama, hata eşleme), `services/rapor-istatistik` (C#), API dokümanı.
-2. **PR, commit ve aktif haftalar:** 31 birleşen PR; aktif haftalar 5, 6, 7, 8, 11, 12.
-3. **Yapay zeka araçları ve modeller:** Claude Code (3 PR'da Claude Opus 5.5 ve claude.ai uygulaması), VS Code Copilot otomatik tamamlama (#113).
-4. **Yapay zeka çıktısına müdahale:** *(kendisi dolduracak)*
-5. **Zorluklar ve çözümleri:** *(kendisi dolduracak)*
+2. **PR, commit ve aktif haftalar:** 39 birleşen PR (12 Aralık; tablodaki 31, 6 Aralık sayısı); aktif haftalar 5, 6, 7, 8, 11, 12.
+3. **Yapay zeka araçları ve modeller:** Claude Code, 38 PR'da; #33'ün beyanında yalnız "Claude" yazıyor; model adı #216, #217 ve #218'den itibaren yazılı (Claude Opus 5.5, claude.ai uygulaması). VS Code Copilot otomatik tamamlama (#113).
+4. **Yapay zeka çıktısına müdahale:**
+   - README'deki komut PowerShell 7'ye göre yazıldığı için benim bilgisayarımdaki PowerShell 5.1'de çalışmayacaktı, iki sürümde de çalışan try/catch'li haliyle güncelleyip denemeyi öyle yaptık ([#284](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/284)).
+   - Hüseyin testlerin sadece durum koduna baktığını, düzeltme kaldırılsa da yeşil kaldığını fark etti; ben hata mesajını da kontrol eden assertion'ları ekletip düzeltmeyi geçici olarak geri alarak kırmızıyı gördüm ([#252](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/252)).
+5. **Zorluklar ve çözümleri:**
+   - İki test bilgisayarımda sunucu 15 saniyede açılamadığı için zaman aşımıyla patlıyordu, git stash ile değişikliklerimi kenara alıp testleri eski kodla çalıştırarak orada da düştüğünü gösterdim ([#285](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/285)).
+   - 404'ler beklediğimiz JSON yapısı yerine düz metin dönüyordu çünkü Shelf'teki Cascade, bir uç 404 dönünce isteği sonraki router'a geçiriyordu; shouldCascade ile yalnızca 'yol bulunamadı' durumunda geçmesini sağlayarak düzelttim ([#252](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/252)).
 6. **Yazdığı testler:** `main`'e 24 test dosyası.
 
 ### Murat Yaman (`yamanmurat761`), web istemcisi
@@ -95,12 +103,17 @@ Depo squash-merge kullandığı için `main`'deki her commit bir PR'a karşılı
 
 ### Emir Kerem Çakıcı (`KeremC23`), test ve kalite
 
-1. **Sorumlu olduğu modüller:** `test/e2e` (uçtan uca HTTP testleri), veritabanı test izolasyonu (#258), yapay zeka kayıtları (#273, açık).
-2. **PR, commit ve aktif haftalar:** 2 birleşen PR, 5 açık PR; aktif haftalar 6, 7, 9, 11, 12.
-3. **Yapay zeka araçları ve modeller:** OpenAI Codex, GPT-6 (#258); Claude, model yazılmamış (#132).
-4. **Yapay zeka çıktısına müdahale:** *(kendisi dolduracak)*
-5. **Zorluklar ve çözümleri:** *(kendisi dolduracak)*
-6. **Yazdığı testler:** `main`'e 2 test dosyası.
+**Güncelleme: 13 Aralık 2026.** Sayım tabanı `main` @ `87ec893`; #289 ve #328’in birleşmesi sayımlara işlendi. Bu raporu taşıyan #334 ayrı tutuldu. Metin, PR ve günlük kayıtlarından Codex yardımıyla derlendi.
+
+1. **Sorumlu olduğu modüller:** `test/e2e` HTTP kabul testleri ([#132](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/132), [#206](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/206)), PostgreSQL/sunucu ile CI ([#204](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/204)), paralel veritabanı testlerinin izolasyonu ([#258](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/258)), giriş sınırı ayarı ([#257](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/257)), güvenlik/çıkış/CORS ve Python hata biçimi ([#277](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/277)), seed açılış geçmişi ([#288](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/288)) ve AI kayıtları ([#273](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/273)). Demo/kabul belgesi taslağı [#205](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/205) ile birleşti; gerçek cihaz kabulü ayrı görevdir. Dinamik port [#289](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/289) ve belge tutarlılığı [#328](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/328) main’e birleşti.
+2. **PR, commit ve aktif haftalar:** Sayım tabanında **11 birleşen PR / 11 main commit’i**: #132, #204, #205, #206, #257, #258, #273, #277, #288, #289, #328. **0 açık PR** (bu katkı raporu PR’ı #334 hariç). Git/PR tarihlerine göre aktif haftalar **7, 9, 11, 12, 13**. Hafta 6, 25 Ekim tarihli günlükte yazılı; o tarihe ait commit doğrulanmadığı için bu Git sayımına katılmadı. Dal commit’leri squash ile birleşen PR sayısına eklenmedi.
+3. **Yapay zeka araçları ve modeller:** E2E iskeleti için Claude / Sonnet 5.5 kaydı [25 Ekim günlüğünde](raporlar/KeremC23/2026-10-25.md) ve [#132](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/132)’de var; Claude arayüzünün adı kaydedilmemiş. Sonraki test, CI, güvenlik ve belge çalışmalarında **OpenAI Codex / GPT-6** kullandım ([#258](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/258), [#277](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/277), [#289](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/289)). AI geliştirme/test/belge hazırlama aracı olarak kullanıldı; ürünün içine AI özelliği eklenmedi. 29–30 Kasım ve sonraki düzeltmelerde `gorev-kontrol` iş akışı, GitHub yazımında Computer Use kullanıldı. Ayrı token ve aktif insan inceleme süreleri ölçülmedi.
+4. **Yapay zeka çıktısına müdahale:** Kod ve belgeleri hazırlarken Codex desteği aldım. Örnekleri PR geçmişindeki gerçek revizyonlardan veriyorum:
+   - [#258](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/258)’de şema ve repository testlerinin ortak UUID kullanması paralel koşuda çakışıyordu. Fixture kimlikleri ayrıldı ve aynı kimliğin tekrar kullanılmasını yakalayan regresyon testi eklendi. CI’daki geçici seri çalışma sınırı da [#204’ün devamında](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/204#issuecomment-7463540823) kaldırıldı.
+   - [#289](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/289)’da beş ayrı sunucu açan PORT kontrolü inceleme sonrası saf yapılandırma fonksiyonuna taşındı; tek gerçek hatalı başlangıç testi korundu. JSON olmayan günlük satırı için önce kırmızı test eklendi, ardından okuyucu düzeltildi. İlk çözümle son çözüm arasındaki fark [inceleme yanıtında](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/289#issuecomment-7658709244) kayıtlı.
+   Bu değişiklikler AI desteğiyle üretildi. Kişisel olarak elle yaptığım kod müdahalesini veya bağımsız insan incelemesini ayrıca ölçen bir kayıt tutmadım; böyle bir kayıt varmış gibi anlatmıyorum.
+5. **Zorluklar ve çözümleri:** Bu bölümde E2E/CI çalışmasını öne çıkarıyorum; birkaç sorun birbirine bağlanmıştı. İlk iskelette sunucu yokken testler atlanabiliyor, eksik uçlar için `xfail` bulunuyordu. [#204](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/204) PostgreSQL, sıralı migration, seed, Docker sunucusu ve `/health` bekleme adımlarını CI’a ekledi. `E2E_ZORUNLU=1` ile kapalı sunucu hata oluyor; kapalı port kontrolü bunu ayrıca doğruluyor. [#206](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/206) eski `xfail` işaretlerini kaldırdı. Bir aşamada sonuç 7 geçti/1 kaldı: sahip için beklenen 200 yerine 404 geliyordu. Bu, [30 Kasım kaydında](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/204#issuecomment-7263009641) açık; #216/#252 bağımlılıkları birleşince aynı kabul 8/8 geçti. Başka yazara ait eksik endpoint, kendi CI düzeltmemmiş gibi gösterilmedi. Sonraki sabit 8080 çakışması da #289’da `PORT=0` ve bağlı gerçek portu okuyarak çözüldü; bu takip #289 ile main’e birleşti. Geçen takvim süresi için ölçülmüş kişisel çalışma saati vermiyorum.
+6. **Yazdığı testler:** Açtığım birleşmiş PR’larla, sayım tabanındaki main’e **7 yeni test dosyası** eklendi; kaynakları: [fixture_isolation_test.dart](../../packages/infrastructure/test/database/fixture_isolation_test.dart), [session_logout_test.dart](../../packages/infrastructure/test/repository/session_logout_test.dart), [cors_middleware_test.dart](../../packages/server/test/middleware/cors_middleware_test.dart), [login_limit_config_test.dart](../../packages/server/test/middleware/login_limit_config_test.dart), [security_hardening_test.dart](../../packages/server/test/security_hardening_test.dart), [test_error_envelope.py](../../services/python-report-service/tests/test_error_envelope.py), [test_bildirim_akisi.py](../../test/e2e/test_bildirim_akisi.py). Sayım PR yazarlığı ve main’de kalan eklenmiş dosyalar üzerindendir. Mevcut dosyalara eklenen senaryolar bu dosya sayısını artırmaz. #289, mevcut login_limit_config_test.dart dosyasına senaryo eklediği için yeni test dosyası sayısını artırmadı; #334 henüz birleşmediğinden birleşmiş katkı sayımına katılmadı.
 
 ## Genel değerlendirme
 

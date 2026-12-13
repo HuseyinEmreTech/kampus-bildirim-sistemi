@@ -37,6 +37,11 @@ final class MissingResolutionPhotoError extends AppError {
   const MissingResolutionPhotoError();
 }
 
+/// Konum kampüs sınırının dışında (Rule 06).
+final class OutsideCampusError extends AppError {
+  const OutsideCampusError();
+}
+
 final class UnknownError extends AppError {
   const UnknownError(this.message);
 

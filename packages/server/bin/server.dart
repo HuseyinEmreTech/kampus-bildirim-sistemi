@@ -2,7 +2,8 @@ import 'dart:io';
 
 import 'package:campus_infrastructure/campus_infrastructure.dart';
 import 'package:campus_application/campus_application.dart';
-import 'package:campus_domain/campus_domain.dart' show Clock;
+import 'package:campus_domain/campus_domain.dart'
+    show CampusArea, Clock, Failure, Success;
 import 'package:campus_server/src/endpoint/file_endpoints.dart';
 import 'package:campus_server/src/endpoint/report_creation_endpoint.dart';
 import 'package:campus_server/src/endpoint/report_endpoints.dart';
@@ -11,6 +12,7 @@ import 'package:campus_server/src/service/auth_service.dart';
 import 'package:campus_server/src/service/password_hasher.dart';
 import 'package:campus_server/src/service/token_service.dart';
 import 'package:campus_server/src/config/jwt_config.dart';
+import 'package:campus_server/src/config/port_config.dart';
 import 'package:campus_server/src/endpoint/auth_endpoints.dart';
 import 'package:campus_server/src/endpoint/building_endpoints.dart';
 import 'package:campus_server/src/endpoint/notification_endpoints.dart';
@@ -34,6 +36,14 @@ export 'package:campus_server/src/middleware/cors_middleware.dart'
 
 void main() async {
   final env = Platform.environment;
+  final port = serverPortFromEnvironment(env);
+  if (port == null) {
+    serverLog(
+      'Sunucu açılamadı: PORT 0-$maxServerPort arasında tam sayı olmalı.',
+    );
+    exitCode = 1;
+    return;
+  }
   final jwtConfig = JwtConfig.fromEnvironment(env);
   final databaseUrl = env['DATABASE_URL'];
   final filesDir = env['FILES_DIR'];
@@ -68,6 +78,12 @@ void main() async {
     return;
   }
 
+  final campus = _campusArea(env);
+  if (campus == null) {
+    exitCode = 1;
+    return;
+  }
+
   final db = Database.fromUrl(databaseUrl);
   final tokens = TokenService(jwtConfig);
   final auth = AuthEndpoints(
@@ -93,7 +109,7 @@ void main() async {
     photos: photos,
   );
   final reportCreation = ReportCreationEndpoint(
-    createReport: ReportCreateUseCase(reports, const SystemClock()),
+    createReport: ReportCreateUseCase(reports, const SystemClock(), campus),
     photos: photos,
     buildings: BuildingRepositoryImpl(db),
   );
@@ -136,7 +152,7 @@ void main() async {
   final server = await io.serve(
     handler,
     InternetAddress.anyIPv4,
-    8080,
+    port,
     poweredByHeader: null,
   );
   serverLog('Server listening on port ${server.port}');
@@ -162,4 +178,25 @@ class SystemClock implements Clock {
 
   @override
   DateTime now() => DateTime.now().toUtc();
+}
+
+/// `CAMPUS_*` değerlerinden kampüs dikdörtgeni (Rule 06). Eksik ya da hatalıysa
+/// hangi değişkenin düzeltileceğini günlüğe yazar ve `null` döner.
+CampusArea? _campusArea(Map<String, String> environment) {
+  switch (loadCampusBounds(environment)) {
+    case CampusBoundsInvalid(:final key, :final reason):
+      serverLog('Sunucu açılamadı: $key geçersiz (${reason.name}).');
+      return null;
+    case CampusBoundsLoaded(:final bounds):
+      return switch (CampusArea.create(
+        southWestLatitude: bounds.southWestLatitude,
+        southWestLongitude: bounds.southWestLongitude,
+        northEastLatitude: bounds.northEastLatitude,
+        northEastLongitude: bounds.northEastLongitude,
+      )) {
+        Success(:final value) => value,
+        // Erişilemez: loadCampusBounds köşe sırasını yukarıda zaten denetledi.
+        Failure() => null,
+      };
+  }
 }
