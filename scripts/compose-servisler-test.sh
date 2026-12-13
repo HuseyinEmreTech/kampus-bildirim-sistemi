@@ -28,6 +28,7 @@ yapilandirma() { # yapilandirma [compose seçenekleri...]
     POSTGRES_PASSWORD=sinama-yonetici APP_DB_PASSWORD=sinama-uygulama \
     JWT_ACCESS_SECRET=sinama-erisim-sirri-en-az-otuz-iki-karakter \
     JWT_REFRESH_SECRET=sinama-yenileme-sirri-en-az-otuz-iki-karakter \
+    CAMPUS_SW_LAT=36.5840 CAMPUS_SW_LNG=36.1715 CAMPUS_NE_LAT=36.5900 CAMPUS_NE_LNG=36.1770 \
     docker compose -f compose.prod.yaml "$@" config 2>&1
 }
 
