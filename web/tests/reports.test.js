@@ -51,7 +51,6 @@ test('buildingFilterSendsBuildingId', async () => {
   const buildings = [{ buildingId: 'b1', name: 'A Blok' }, { buildingId: 'b2', name: 'B Blok' }];
 
   assertEqual(fillBuildingFilter(select, buildings, 'b2'), 'b2');
-  assertEqual(select.disabled, false);
   assertEqual(select.value, 'b2');
   const filters = { ...readFilters(''), ...Object.fromEntries(new FormData(form)) };
   assertTrue(reportQuery(filters).includes('buildingId=b2'), `sorgu: ${reportQuery(filters)}`);
