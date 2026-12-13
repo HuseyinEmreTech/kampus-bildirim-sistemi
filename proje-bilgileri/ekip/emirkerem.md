@@ -130,4 +130,4 @@ son-guncelleme: 2026-12-13
 - [2026-12-06](raporlar/KeremC23/2026-12-06.md) — Belge ve güvenlik çalışması, 6 Aralık incelemeleri, main güncellemesi ve doğrulama.
 - [2026-12-10](raporlar/KeremC23/2026-12-10.md) — Seed açılış geçmişi, dinamik port takibi ve güncel PR inceleme kayıtları.
 - [2026-12-12](raporlar/KeremC23/2026-12-12.md) — Port incelemesi, belge tutarlılığı ve birleşme sonrası kapanış kayıtları.
-- [2026-12-13](raporlar/KeremC23/2026-12-13.md) — Kişisel katkı raporu, Git/PR sayımı ve AI destekli revizyonların kanıtları (#224).
+- [2026-12-13](raporlar/KeremC23/2026-12-13.md) — Kişisel katkı raporu, Git/PR sayımı ve AI destekli revizyonların kanıtları (#224); compose/Caddy CI kontrolü ve bozuk kopya test kanıtları (#340).

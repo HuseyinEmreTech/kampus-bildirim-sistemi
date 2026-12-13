@@ -55,6 +55,20 @@ void main() {
     expect((result as PhotoPicked).photo.contentType, 'image/png');
   });
 
+  test('pick_returnsJpeg_whenResizedPngIsReallyJpeg', () async {
+    // Android eklentisi saydamlığı olmayan PNG'yi küçültürken JPEG yazar,
+    // dosyanın adı .png kalır (#333).
+    final jpeg = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xD9]);
+    final fake = FakePickImage(
+      file: XFile.fromData(jpeg, path: 'scaled_ekran.png'),
+    );
+
+    final result = await ImagePickerPhotoPicker(pickImage: fake.call)
+        .pick(PhotoSource.gallery);
+
+    expect((result as PhotoPicked).photo.contentType, 'image/jpeg');
+  });
+
   test('pick_prefersMimeType_whenPlatformGivesIt', () async {
     final file = XFile.fromData(bytes, path: 'adsiz', mimeType: 'image/png');
     final fake = FakePickImage(file: file);
