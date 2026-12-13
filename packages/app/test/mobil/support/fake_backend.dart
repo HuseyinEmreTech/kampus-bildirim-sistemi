@@ -1,20 +1,22 @@
 import 'dart:convert';
 
-import '../features/auth/data/auth_source.dart';
-import '../features/auth/data/session.dart';
-import '../features/notifications/data/notification_item.dart';
-import '../features/notifications/data/notifications_source.dart';
-import '../features/reports/data/new_report.dart';
-import '../features/reports/data/report_assigner.dart';
-import '../features/reports/data/report_creator.dart';
-import '../features/reports/data/report_detail.dart';
-import '../features/reports/data/report_detail_source.dart';
-import '../features/reports/data/report_list_item.dart';
-import '../features/reports/data/report_resolver.dart';
-import '../features/reports/data/reports_source.dart';
-import '../features/reports/data/staff_reports_source.dart';
-import '../shared/location/location_source.dart';
-import '../shared/photo/photo_picker.dart';
+import 'package:campus_app/mobil/app/mobil_app.dart';
+
+import 'package:campus_app/mobil/features/auth/data/auth_source.dart';
+import 'package:campus_app/mobil/features/auth/data/session.dart';
+import 'package:campus_app/mobil/features/notifications/data/notification_item.dart';
+import 'package:campus_app/mobil/features/notifications/data/notifications_source.dart';
+import 'package:campus_app/mobil/features/reports/data/new_report.dart';
+import 'package:campus_app/mobil/features/reports/data/report_assigner.dart';
+import 'package:campus_app/mobil/features/reports/data/report_creator.dart';
+import 'package:campus_app/mobil/features/reports/data/report_detail.dart';
+import 'package:campus_app/mobil/features/reports/data/report_detail_source.dart';
+import 'package:campus_app/mobil/features/reports/data/report_list_item.dart';
+import 'package:campus_app/mobil/features/reports/data/report_resolver.dart';
+import 'package:campus_app/mobil/features/reports/data/reports_source.dart';
+import 'package:campus_app/mobil/features/reports/data/staff_reports_source.dart';
+import 'package:campus_app/mobil/shared/location/location_source.dart';
+import 'package:campus_app/mobil/shared/photo/photo_picker.dart';
 
 /// Görevli çözünce öğrenciye giden bildirimin metni; sunucudakiyle aynı
 /// (`report_repository_impl.dart`), demodan sunucuya geçince değişmesin.
@@ -23,31 +25,31 @@ const resolvedNotificationMessage = 'Bildiriminiz çözüldü.';
 /// Sunucu hazır olana kadar uygulamayı telefonda çalıştırmak için bellekte
 /// duran sahte veri. Bütün ekranlar aynı veriyi paylaşır; uygulama kapanınca
 /// sıfırlanır. Gerçek kişi verisi ve şifre yoktur.
-class DemoBackend {
-  DemoBackend() {
+class FakeBackend {
+  FakeBackend() {
     _seed();
   }
 
   static const studentId = 'demo-ogrenci';
   static const staffId = 'demo-gorevli';
 
-  final _reports = <_DemoReport>[];
+  final _reports = <_FakeReport>[];
   final _notifications = <NotificationItem>[];
   var _nextId = 1;
 
-  late final AuthSource auth = _DemoAuth();
-  late final _student = _DemoStudentReports(this);
-  late final _staff = _DemoStaffReports(this);
+  late final AuthSource auth = _FakeAuth();
+  late final _student = _FakeStudentReports(this);
+  late final _staff = _FakeStaffReports(this);
   ReportsSource get myReports => _student;
   ReportCreator get creator => _student;
   StaffReportsSource get staffReports => _staff;
   ReportAssigner get assigner => _staff;
   ReportResolver get resolver => _staff;
-  final PhotoPicker photoPicker = _DemoPhotoPicker();
-  final LocationProvider gps = _DemoGps();
-  final BuildingsSource buildings = _DemoBuildings();
-  late final NotificationsSource notifications = _DemoNotifications(this);
-  late final ReportDetailSource reportDetail = _DemoReportDetail(this);
+  final PhotoPicker photoPicker = _FakePhotoPicker();
+  final LocationProvider gps = _FakeGps();
+  final BuildingsSource buildings = _FakeBuildings();
+  late final NotificationsSource notifications = _FakeNotifications(this);
+  late final ReportDetailSource reportDetail = _FakeReportDetail(this);
 
   /// Demoda gerçek fotoğraf yok; detay ekranı yerinde kırık resim simgesi
   /// gösterir.
@@ -93,13 +95,13 @@ class DemoBackend {
     );
   }
 
-  _DemoReport _add(
+  _FakeReport _add(
     String reporterId,
     ReportCategory category,
     String place,
     DateTime createdAt,
   ) {
-    final report = _DemoReport(
+    final report = _FakeReport(
       id: 'r${_nextId++}',
       reporterId: reporterId,
       category: category,
@@ -113,18 +115,18 @@ class DemoBackend {
     return report;
   }
 
-  _DemoReport? _find(String id) =>
+  _FakeReport? _find(String id) =>
       _reports.where((report) => report.id == id).firstOrNull;
 
   /// En yeni bildirim önde.
-  List<ReportListItem> _list(bool Function(_DemoReport report) where) =>
+  List<ReportListItem> _list(bool Function(_FakeReport report) where) =>
       _reports.where(where).map((r) => r.toItem()).toList()
         ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 }
 
 /// Demo bildirimi; durumu ve üstlenen görevli değişebilir.
-class _DemoReport {
-  _DemoReport({
+class _FakeReport {
+  _FakeReport({
     required this.id,
     required this.reporterId,
     required this.category,
@@ -158,14 +160,14 @@ class _DemoReport {
     description: description,
     place: place,
     createdAt: createdAt,
-    photoUrl: DemoBackend._photoUrl,
+    photoUrl: FakeBackend._photoUrl,
     history: List.of(history),
     resolution: resolution,
   );
 }
 
 /// E-posta "gorevli" ile başlıyorsa görevli, değilse öğrenci olarak girer.
-class _DemoAuth implements AuthSource {
+class _FakeAuth implements AuthSource {
   @override
   Future<LoginResult> login({
     required String email,
@@ -176,7 +178,7 @@ class _DemoAuth implements AuthSource {
       Session(
         accessToken: 'demo-erisim',
         refreshToken: 'demo-yenileme',
-        userId: isStaff ? DemoBackend.staffId : DemoBackend.studentId,
+        userId: isStaff ? FakeBackend.staffId : FakeBackend.studentId,
         fullName: isStaff ? 'Demo Görevli' : 'Demo Öğrenci',
         role: isStaff ? UserRole.staff : UserRole.student,
       ),
@@ -186,17 +188,17 @@ class _DemoAuth implements AuthSource {
 
 /// Öğrencinin bildirimleri ve yeni bildirim. Yer tarifi yazılmadıysa yeni
 /// bildirimin yeri "Yer tarifi yok" görünür.
-class _DemoStudentReports implements ReportsSource, ReportCreator {
-  _DemoStudentReports(this._demo);
+class _FakeStudentReports implements ReportsSource, ReportCreator {
+  _FakeStudentReports(this._demo);
 
-  final DemoBackend _demo;
+  final FakeBackend _demo;
 
   @override
   Future<ReportsPageResult> fetchPage({
     required int offset,
     required int limit,
   }) async {
-    final items = _demo._list((r) => r.reporterId == DemoBackend.studentId);
+    final items = _demo._list((r) => r.reporterId == FakeBackend.studentId);
     return ReportsPageLoaded(items.skip(offset).take(limit).toList());
   }
 
@@ -204,7 +206,7 @@ class _DemoStudentReports implements ReportsSource, ReportCreator {
   Future<ReportCreateResult> create(NewReport report) async {
     _demo
             ._add(
-              DemoBackend.studentId,
+              FakeBackend.studentId,
               report.category,
               report.place ?? 'Yer tarifi yok',
               DateTime.now(),
@@ -218,11 +220,11 @@ class _DemoStudentReports implements ReportsSource, ReportCreator {
 /// Görevli listesi, üstlenme ve çözme; sunucudaki gibi üstlenilmiş bildirim
 /// ikinci kez üstlenilemez (Rule 02), yalnızca üstlenen çözer (Rule 03) ve
 /// çözülünce bildirimi açan öğrenciye "çözüldü" bildirimi düşer (Rule 04).
-class _DemoStaffReports
+class _FakeStaffReports
     implements StaffReportsSource, ReportAssigner, ReportResolver {
-  _DemoStaffReports(this._demo);
+  _FakeStaffReports(this._demo);
 
-  final DemoBackend _demo;
+  final FakeBackend _demo;
 
   @override
   Future<ReportsPageResult> fetchPage(
@@ -231,9 +233,9 @@ class _DemoStaffReports
     required int offset,
     required int limit,
   }) async {
-    bool inView(_DemoReport report) => switch (view) {
+    bool inView(_FakeReport report) => switch (view) {
       StaffReportsView.incoming => report.status == ReportStatus.yeni,
-      StaffReportsView.mine => report.assigneeId == DemoBackend.staffId,
+      StaffReportsView.mine => report.assigneeId == FakeBackend.staffId,
     };
     final items = _demo._list(
       (r) => inView(r) && (category == null || r.category == category),
@@ -247,7 +249,7 @@ class _DemoStaffReports
     if (report == null) return const ReportAssignFailed();
     if (report.assigneeId != null) return const ReportAlreadyTaken();
     report
-      ..assigneeId = DemoBackend.staffId
+      ..assigneeId = FakeBackend.staffId
       ..status = ReportStatus.ustlenildi
       ..history.add(
         StatusChange(to: ReportStatus.ustlenildi, changedAt: DateTime.now()),
@@ -264,13 +266,13 @@ class _DemoStaffReports
   }) async {
     final report = _demo._reports.where((r) => r.id == reportId).firstOrNull;
     if (report == null) return const ReportResolveFailed();
-    if (report.assigneeId != DemoBackend.staffId ||
+    if (report.assigneeId != FakeBackend.staffId ||
         report.status != ReportStatus.ustlenildi) {
       return const ReportResolveRejected('Bu bildirimi siz üstlenmediniz.');
     }
     report
       ..status = ReportStatus.cozuldu
-      ..resolution = Resolution(photoUrl: DemoBackend._photoUrl, note: note)
+      ..resolution = Resolution(photoUrl: FakeBackend._photoUrl, note: note)
       ..history.add(
         StatusChange(to: ReportStatus.cozuldu, changedAt: DateTime.now()),
       );
@@ -288,10 +290,10 @@ class _DemoStaffReports
   }
 }
 
-class _DemoNotifications implements NotificationsSource {
-  _DemoNotifications(this._demo);
+class _FakeNotifications implements NotificationsSource {
+  _FakeNotifications(this._demo);
 
-  final DemoBackend _demo;
+  final FakeBackend _demo;
 
   @override
   Future<NotificationsResult> fetchFirstPage() async {
@@ -311,7 +313,7 @@ class _DemoNotifications implements NotificationsSource {
 }
 
 /// Kamera yerine her seferinde 1x1 piksellik sahte bir PNG verir.
-class _DemoPhotoPicker implements PhotoPicker {
+class _FakePhotoPicker implements PhotoPicker {
   static final _png = base64Decode(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
   );
@@ -321,10 +323,10 @@ class _DemoPhotoPicker implements PhotoPicker {
       PhotoPicked(PickedPhoto(bytes: _png, contentType: 'image/png'));
 }
 
-class _DemoReportDetail implements ReportDetailSource {
-  _DemoReportDetail(this._demo);
+class _FakeReportDetail implements ReportDetailSource {
+  _FakeReportDetail(this._demo);
 
-  final DemoBackend _demo;
+  final FakeBackend _demo;
 
   @override
   Future<ReportDetailResult> fetch(String reportId) async {
@@ -335,14 +337,14 @@ class _DemoReportDetail implements ReportDetailSource {
 }
 
 /// GPS yerine her seferinde örnek bir kampüs noktası verir (gerçek sınır değil).
-class _DemoGps implements LocationProvider {
+class _FakeGps implements LocationProvider {
   @override
   Future<GpsResult> current() async =>
       const GpsFix(latitude: 36.5871, longitude: 36.1742);
 }
 
 /// Sahte bina listesi; gerçeği sunucudaki seed verisinden gelecek.
-class _DemoBuildings implements BuildingsSource {
+class _FakeBuildings implements BuildingsSource {
   @override
   Future<BuildingsResult> fetch() async => const BuildingsLoaded([
     Building(id: 'demo-a', name: 'A Blok'),
@@ -350,3 +352,23 @@ class _DemoBuildings implements BuildingsSource {
     Building(id: 'demo-k', name: 'Kütüphane'),
   ]);
 }
+
+/// Sahte veriyle kaynaklar; verilen [photoPicker], [gps] ve [auth] onun yerine
+/// kullanılır.
+MobilSources fakeSources(
+  FakeBackend demo, {
+  PhotoPicker? photoPicker,
+  LocationProvider? gps,
+}) => MobilSources(
+  auth: demo.auth,
+  myReports: demo.myReports,
+  creator: demo.creator,
+  staffReports: demo.staffReports,
+  assigner: demo.assigner,
+  notifications: demo.notifications,
+  resolver: demo.resolver,
+  photoPicker: photoPicker ?? demo.photoPicker,
+  reportDetail: demo.reportDetail,
+  gps: gps ?? demo.gps,
+  buildings: demo.buildings,
+);

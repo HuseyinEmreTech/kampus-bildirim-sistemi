@@ -1,6 +1,4 @@
 import 'package:campus_app/mobil/app/mobil_app.dart';
-import 'package:campus_app/mobil/demo/demo_backend.dart';
-import 'package:campus_app/mobil/demo/memory_session_store.dart';
 import 'package:campus_app/mobil/features/auth/presentation/login_screen.dart';
 import 'package:campus_app/mobil/features/auth/state/auth_controller.dart';
 import 'package:campus_app/mobil/features/notifications/presentation/notifications_screen.dart';
@@ -13,11 +11,14 @@ import 'package:campus_app/mobil/shared/photo/photo_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/fake_backend.dart';
+import '../support/memory_session_store.dart';
+
 Future<void> pumpApp(WidgetTester tester) async {
   await tester.pumpWidget(
     MobilApp(
       auth: AuthController(MemorySessionStore()),
-      sources: MobilSources.demo(DemoBackend()),
+      sources: fakeSources(FakeBackend()),
     ),
   );
   await tester.pumpAndSettle();
@@ -184,15 +185,11 @@ void main() {
     final picker = _NoPhotoPicker();
     final gps = _NoGps();
 
-    final sources = MobilSources.demo(
-      DemoBackend(),
-      photoPicker: picker,
-      gps: gps,
-    );
+    final sources = fakeSources(FakeBackend(), photoPicker: picker, gps: gps);
 
     expect(sources.photoPicker, same(picker));
     expect(sources.gps, same(gps));
-    final demo = MobilSources.demo(DemoBackend());
+    final demo = fakeSources(FakeBackend());
     expect(demo.photoPicker, isNot(same(picker)));
     expect(demo.gps, isNot(same(gps)));
   });

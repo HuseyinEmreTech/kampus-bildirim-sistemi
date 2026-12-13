@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:http/http.dart' as http;
 
-import '../demo/demo_backend.dart';
 import '../features/auth/data/auth_source.dart';
 import '../features/auth/data/http_auth_source.dart';
 import '../features/auth/data/session.dart';
@@ -37,7 +36,7 @@ import '../shared/location/http_buildings_source.dart';
 import '../shared/location/location_source.dart';
 import '../shared/photo/photo_picker.dart';
 
-/// Ekranların kullandığı kaynaklar: demo ya da sunucu ([MobilSources.http]).
+/// Ekranların kullandığı kaynaklar: uygulamada sunucu, testlerde sahte veri.
 class MobilSources {
   const MobilSources({
     required this.auth,
@@ -52,26 +51,6 @@ class MobilSources {
     required this.gps,
     required this.buildings,
   });
-
-  /// Demo verisi; [photoPicker] ve [gps] verilirse demo yerine onlar
-  /// (telefonda gerçek kamera ve GPS).
-  MobilSources.demo(
-    DemoBackend demo, {
-    PhotoPicker? photoPicker,
-    LocationProvider? gps,
-  }) : this(
-         auth: demo.auth,
-         myReports: demo.myReports,
-         creator: demo.creator,
-         staffReports: demo.staffReports,
-         assigner: demo.assigner,
-         notifications: demo.notifications,
-         resolver: demo.resolver,
-         photoPicker: photoPicker ?? demo.photoPicker,
-         reportDetail: demo.reportDetail,
-         gps: gps ?? demo.gps,
-         buildings: demo.buildings,
-       );
 
   /// Sunucudaki uçlar; hepsi aynı [api] istemcisini (belirteç, yenileme)
   /// kullanır. Fotoğraf ve konum telefondan gelir.
@@ -109,25 +88,16 @@ class MobilSources {
 /// Uygulamanın oturumu ve kaynakları.
 typedef MobilSetup = ({AuthController auth, MobilSources sources});
 
-/// [apiUrl] boşsa demo; doluysa o adresteki sunucu. Sunucu modunda istemci
-/// belirteci oturumdan okur, 401'de bir kez yeniler, olmazsa çıkış yapar.
-MobilSetup mobilSetup({
+/// [apiUrl] boşsa `null`. Doluysa o adresteki sunucu: istemci belirteci
+/// oturumdan okur, 401'de bir kez yeniler, olmazsa çıkış yapar.
+MobilSetup? mobilSetup({
   required String apiUrl,
   required SessionStore store,
   required PhotoPicker photoPicker,
   required LocationProvider gps,
   http.Client? client,
 }) {
-  if (apiUrl.isEmpty) {
-    return (
-      auth: AuthController(store),
-      sources: MobilSources.demo(
-        DemoBackend(),
-        photoPicker: photoPicker,
-        gps: gps,
-      ),
-    );
-  }
+  if (apiUrl.isEmpty) return null;
   late final AuthController auth;
   final api = ApiClient(
     baseUrl: Uri.parse(apiUrl),
