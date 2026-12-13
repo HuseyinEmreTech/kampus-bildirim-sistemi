@@ -42,10 +42,7 @@ class ImagePickerPhotoPicker implements PhotoPicker, LostPhotoRecovery {
     try {
       final file = (await _retrieveLostData()).file;
       if (file == null) return null;
-      return PickedPhoto(
-        bytes: await file.readAsBytes(),
-        contentType: _contentTypeOf(file),
-      );
+      return await _photoFrom(file);
     } on Exception {
       // Eklenti hatası ya da Android geçici dosyayı silmiş
       // (FileSystemException): geri konacak fotoğraf yok.
@@ -65,10 +62,7 @@ class ImagePickerPhotoPicker implements PhotoPicker, LostPhotoRecovery {
         imageQuality: _photoQuality,
       );
       if (file == null) return const PhotoPickCancelled();
-      final bytes = await file.readAsBytes();
-      return PhotoPicked(
-        PickedPhoto(bytes: bytes, contentType: _contentTypeOf(file)),
-      );
+      return PhotoPicked(await _photoFrom(file));
     } on PlatformException catch (error) {
       if (_deniedCodes.contains(error.code)) return const PhotoPickDenied();
       return const PhotoPickFailed();
@@ -85,7 +79,29 @@ Future<LostDataResponse> _androidLostData() async {
   return ImagePicker().retrieveLostData();
 }
 
-/// Platform türü verdiyse o; vermediyse dosya uzantısından. Bilinmeyen tür
+Future<PickedPhoto> _photoFrom(XFile file) async {
+  final bytes = await file.readAsBytes();
+  return PickedPhoto(
+    bytes: bytes,
+    contentType: _signatureTypeOf(bytes) ?? _contentTypeOf(file),
+  );
+}
+
+const _jpegSignature = [0xFF, 0xD8, 0xFF];
+const _pngSignature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+
+/// Dosyanın ilk baytlarından türü; sunucu da buna bakar. Eklenti PNG'yi
+/// küçültürken JPEG yazıp adını .png bıraktığı için ada güvenilmez (#333).
+String? _signatureTypeOf(Uint8List bytes) {
+  bool startsWith(List<int> signature) =>
+      bytes.length >= signature.length &&
+      listEquals(bytes.sublist(0, signature.length), signature);
+  if (startsWith(_jpegSignature)) return 'image/jpeg';
+  if (startsWith(_pngSignature)) return 'image/png';
+  return null;
+}
+
+/// İmza tanınmadıysa: platform türü verdiyse o; vermediyse dosya uzantısından. Bilinmeyen tür
 /// `photoProblem` tarafından reddedilir.
 String _contentTypeOf(XFile file) {
   final mimeType = file.mimeType;
