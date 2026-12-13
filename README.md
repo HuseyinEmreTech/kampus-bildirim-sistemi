@@ -328,7 +328,7 @@ dart run bin/server.dart
 # http://localhost:8080/health
 ```
 
-Sunucu `DATABASE_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` ve `FILES_DIR` tanımlı değilse günlüğe yazıp açılmaz (`.env.example`).
+Sunucu `DATABASE_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `FILES_DIR` ve dört `CAMPUS_*` kampüs sınırı değeri tanımlı değilse günlüğe yazıp açılmaz (`.env.example`).
 
 Web istemcisinin adresini `CORS_ORIGINS` ile açıkça izin listesine ekleyin; örneğin `http://localhost:8000`. Birden fazla adres virgülle ayrılır; yol veya sonda `/` yazılmaz. Boş ayarda tarayıcıdan farklı kaynaktaki API yanıtı okunamaz; `*` kabul edilmez. Üretim compose dosyası bu değişkeni sunucuya aktarır.
 
@@ -447,7 +447,7 @@ Yukarıdaki iki bölümün sırayla uygulanışı. Lider 11 Aralık’ta canlı 
    - `POSTGRES_PASSWORD` ve `APP_DB_PASSWORD`: iki farklı güçlü şifre (`@ : / ? #` yok).
    - `JWT_ACCESS_SECRET` ve `JWT_REFRESH_SECRET`: ayrı ayrı `openssl rand -base64 48`.
    - `ALAN_ADI`: 1. adımdaki alan adı. `SUNUCU_ADRESI` varsayılanda (`127.0.0.1`) kalsın.
-   - `CAMPUS_SW_LAT`, `CAMPUS_SW_LNG`, `CAMPUS_NE_LAT`, `CAMPUS_NE_LNG`: kampüs dikdörtgeni. `.env.example`'daki değerler örnektir; gerçek kampüs sınırı doğrulanmadı. Sunucuya bağlanması #292’de izlenir; birleşmeden önce canlı ayarını lider girecektir.
+   - `CAMPUS_SW_LAT`, `CAMPUS_SW_LNG`, `CAMPUS_NE_LAT`, `CAMPUS_NE_LNG`: kampüs dikdörtgeni. `.env.example`'daki değerler örnektir; gerçek kampüs sınırı doğrulanmadı. Eksikse sunucu açılmaz; canlı ortamın değerlerini lider girer.
 6. **Başlat:** `docker compose -f compose.prod.yaml --profile https up -d --build`. CSV dışa aktarma da çalışacaksa `--profile servisler` ekle (`/api/reports/export` Caddy üzerinden Python servisine gider; servis açık değilse yanıt alınamaz).
 7. **Denetle:** `docker compose -f compose.prod.yaml --profile https ps` (servisler ayakta) ve `curl https://ALAN_ADI/health` (yanıt `OK`). Açılmıyorsa: `docker compose -f compose.prod.yaml logs server caddy`.
 8. **Hesaplar:** yukarıdaki "Canlıda hesap açmak" ile en az bir görevli ve bir öğrenci. Demo seed'i yüklenmez.
@@ -477,7 +477,7 @@ Sunucu ortam değişkenleri; örnek değerler `.env.example`'da.
 | `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` | (yok) | Belirteç sırları; en az 32 karakter ve birbirinden farklı. Tanımlı değilse sunucu açılmaz |
 | `PORT` | `8080` | Doğrudan `dart run` ile açılan sunucunun portu (0-65535). Testte `0`, işletim sisteminin boş port seçmesini sağlar; gerçek port başlangıç günlüğünde yazılır. Compose varsayılan 8080'i kullanır. |
 | `FILES_DIR` | (yok) | Fotoğrafların saklanacağı klasör; tanımlı değilse sunucu açılmaz (canlıda `/data/files`) |
-| `CAMPUS_SW_LAT`, `CAMPUS_SW_LNG`, `CAMPUS_NE_LAT`, `CAMPUS_NE_LNG` | (yok) | Kampüs sınırı dikdörtgeninin güneybatı ve kuzeydoğu köşeleri (Rule 06). Okuyan kod `packages/infrastructure` içinde hazır, main’de sunucu bu değişkenleri henüz okumuyor; bağlama işi #292’de izleniyor. Gerçek kampüs sınırı doğrulanmadı |
+| `CAMPUS_SW_LAT`, `CAMPUS_SW_LNG`, `CAMPUS_NE_LAT`, `CAMPUS_NE_LNG` | (yok) | Kampüs sınırı dikdörtgeninin güneybatı ve kuzeydoğu köşeleri (Rule 06). Eksik ya da geçersizse sunucu açılmaz. Gerçek kampüs sınırı doğrulanmadı |
 | `TRUSTED_PROXIES` | boş | Sunucu bir ters proxy arkasındaysa proxy IP'leri, virgülle; istek sınırı gerçek istemci IP'sini buradan okur |
 
 Doğrudan başlatılan sunucuda `PORT` tanımsızsa 8080 kullanılır. `compose.prod.yaml` konteyner içinde varsayılan 8080'i korur; bilgisayardan erişilen port `SERVER_PORT` ile değişir. Demo verisinin örnek fotoğrafları için yukarıdaki demo verisi adımına bak (`db/seed/demo-fotolar/`).

@@ -24,6 +24,7 @@ kontrol() { # kontrol "ad" komut...
 yapilandirma() {
   env -u SUNUCU_ADRESI -u TRUSTED_PROXIES -u ALAN_ADI \
     POSTGRES_PASSWORD=sinama-yonetici APP_DB_PASSWORD=sinama-uygulama \
+    CAMPUS_SW_LAT=36.5840 CAMPUS_SW_LNG=36.1715 CAMPUS_NE_LAT=36.5900 CAMPUS_NE_LNG=36.1770 \
     JWT_ACCESS_SECRET=sinama-erisim-sirri-en-az-otuz-iki-karakter \
     JWT_REFRESH_SECRET=sinama-yenileme-sirri-en-az-otuz-iki-karakter \
     docker compose -f compose.prod.yaml --profile https config 2>&1
