@@ -58,4 +58,5 @@ test('photoShowsErrorText', async () => {
   await showPhoto(img, PHOTO, client);
   assertEqual(box.textContent, 'Fotoğraf yüklenemedi');
   assertEqual(box.querySelector('img'), null);
+  assertEqual(box.querySelector('p').getAttribute('role'), 'alert');
 });

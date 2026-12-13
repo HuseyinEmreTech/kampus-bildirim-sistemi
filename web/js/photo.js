@@ -17,6 +17,7 @@ export async function showPhoto(img, path, client) {
 
 function showError(img) {
   const message = document.createElement('p');
+  message.setAttribute('role', 'alert');
   message.textContent = LOAD_ERROR_TEXT;
   img.replaceWith(message);
 }
