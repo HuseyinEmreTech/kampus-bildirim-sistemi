@@ -11,7 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-/// `API_URL` verilmeyince demo, verilince bu adresteki sunucu (#170).
+/// `API_URL` verilmeyince kurulum yok, verilince bu adresteki sunucu (#174).
 const serverUrl = 'http://sunucu.test';
 
 http.Response json(Object body, int status) => http.Response(
@@ -75,10 +75,8 @@ Future<void> loginAsStudent(WidgetTester tester, MobilSetup setup) async {
 }
 
 void main() {
-  testWidgets('usesDemo_whenApiUrlEmpty', (tester) async {
-    await loginAsStudent(tester, setupWith(''));
-
-    expect(find.byType(ReportsListScreen), findsOneWidget);
+  test('mobilSetup_withoutApiUrl_returnsNull', () {
+    expect(setupWith(''), isNull);
   });
 
   testWidgets('usesServer_whenApiUrlGiven', (tester) async {
