@@ -54,7 +54,7 @@ Map<String, Object?> detailJson({bool resolved = false}) => {
 };
 
 void main() {
-  test('fetch_readsDetailAndHistory', () async {
+  test('detail_parsesHistoryAndResolution', () async {
     final fake = sourceWith(() => json(detailJson(), 200));
 
     final result = await fake.source.fetch('r1');
@@ -72,6 +72,12 @@ void main() {
     ]);
     expect(detail.history.last.note, 'Yerine gidiliyor');
     expect(detail.resolution, isNull);
+
+    final solved = sourceWith(() => json(detailJson(resolved: true), 200));
+    final closed =
+        (await solved.source.fetch('r1') as ReportDetailLoaded).detail;
+    expect(closed.status, ReportStatus.cozuldu);
+    expect(closed.resolution?.note, 'Lamba değiştirildi.');
   });
 
   test('fetch_photoUrlsAreFull_andCarryBearerHeader', () async {
@@ -88,7 +94,7 @@ void main() {
     expect(detail.photoHeaders, {'Authorization': 'Bearer belirtec'});
   });
 
-  test('fetch_notFound_when404', () async {
+  test('detail_maps404ToNotFound', () async {
     final fake = sourceWith(
       () => json({
         'error': {'code': 'NOT_FOUND', 'message': 'Yok'},

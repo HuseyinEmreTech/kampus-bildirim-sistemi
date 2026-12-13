@@ -58,6 +58,18 @@ Future<void> pumpScreen(WidgetTester tester, ReportDetailSource source) async {
 }
 
 void main() {
+  testWidgets('photo_showsPlaceholder_onError', (tester) async {
+    // Arrange / Act: test ortamında ağ isteği başarısız olur.
+    await pumpScreen(
+      tester,
+      FakeReportDetailSource([ReportDetailLoaded(detail())]),
+    );
+
+    // Assert
+    expect(find.byIcon(Icons.broken_image), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('showsDetail_whenLoaded', (tester) async {
     final source = FakeReportDetailSource([ReportDetailLoaded(detail())]);
 

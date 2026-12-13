@@ -75,6 +75,7 @@ Projede olan biten her şey bu kayıtlarda tutulur.
 | [1 Kasım 2026 - PR inceleme ve birleştirme turu](kayitlar/2026-11-01-pr-inceleme-ve-birlesme.md) | 40+ PR'ın tek tek incelenmesi, zincir rebase'leri, kurtarma PR'ları ve süreç önlemleri |
 | [1 Kasım 2026 - Görev dağılımı ve dokümantasyon denetimi](kayitlar/2026-11-01-gorev-dagilimi-ve-dokumantasyon-denetimi.md) | Durum tespiti, kararlar, ekip genelinde dokümantasyon denetimi ve herkesten istenenler |
 | [Cihazda deneme, tur 1](kayitlar/2026-12-04-cihaz-deneme-tur-1.md) | Mobil uygulamanın gerçek Android telefonda deneme tablosu (#238): 12 satırın sonuçları ve dört bulgu |
+| [Cihazda deneme, tur 2](kayitlar/2026-12-12-cihaz-deneme-tur-2.md) | Canlı sunucuyla telefon denemesi (#238): 10 satır (8 geçti, 2 kaldı); PNG reddi (#333) ve seçilen fotoğraf etiketi (#271) açık |
 
 ## Dokümantasyon kuralları
 
@@ -109,8 +110,8 @@ Bu dokümanların güncel kalması projenin bir parçasıdır.
 | Çözümde sonuç fotoğrafı | Zorunlu | Kabul |
 | Teslim tarihi | 23 Aralık 2026 00:00; erişilebilir GitHub adresi paylaşılır. Teslim adayı 20 Aralık, gönderim 22 Aralık ([teslim planı](planlar/2026-11-24-teslim-plani.md)) | Kabul (hoca duyurusu, 24 Kasım) |
 | Sunum tarihleri | 2. sunum tarihi ve biçimi | Hoca'ya sorulacak |
-| Kampüs sınırı koordinatları | Yapılandırma dosyasında dikdörtgen | Açık |
-| `OUTSIDE_CAMPUS` HTTP durumu | `422`; sunucuya bağlanması #292’de sürüyor | Sözleşme: [API](05-api-design.md); birleşmiş uygulama olarak gösterilmez |
+| Kampüs sınırı koordinatları | `CAMPUS_*` ortam değişkenleri; şu an `.env.example` örneği: güneybatı 36.5840, 36.1715, kuzeydoğu 36.5900, 36.1770 | Açık: gerçek sınır ve sunum yeri doğrulanmadı |
+| `OUTSIDE_CAMPUS` HTTP durumu | `422` | Uygulandı (#164) |
 | Görevlinin üstlendikleri listesi | `GET /api/reports?assignee=me` | Uygulandı; [API](05-api-design.md) |
 | Fotoğraf saklama | Sunucu diski, veritabanında yol; okuma uçta yetki denetimli | Uygulandı; [fotoğraf sunumu](05-api-design.md#fotoğraf-sunumu) |
 | Hesap oluşturma | Kayıt ekranı yok; yerel test/demo seed kullanır, canlı hesaplar [hesap betiğiyle](../db/hesap/hesap-ekle.sql) açılır. Canlıya demo seed yüklenmez | Uygulandı; [ADR-06](adr/06-demo-ve-canli-ortam.md) |
