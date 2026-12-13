@@ -1,7 +1,7 @@
 ---
 title: Geliştirme Süreci
 durum: Taslak
-son-guncelleme: 2026-10-17
+son-guncelleme: 2026-12-13
 ---
 
 # Geliştirme Süreci
@@ -67,6 +67,12 @@ Tarama puanları ve çözülen bulgular [SonarQube puanları](kayitlar/sonarqube
 - **Sıfır veri testi:** sistem boşken listeler boş döner ve ekranlar boş durumu gösterir.
 - **Adlandırma:** `Metot_Senaryo_BeklenenSonuc`; gövde Arrange, Act, Assert.
 - **Geliştirme döngüsü:** Red, Green, Refactor.
+
+## CI işleri
+
+| İş | Adım ve denetlenen davranış |
+| --- | --- |
+| `CI / kontrol` | **Compose servisleri ve Caddy istatistik yönlendirmesi**: `bash scripts/compose-servisler-test.sh`, C# servisinin profil, kısıtlı veritabanı hesabı, ortak ağ/erişim sırrı ve yerel port ayarlarıyla birlikte `Caddyfile` içindeki `/api/stats/*` bloğunun `rapor-istatistik:8080` hedefine yönlendiğini sınar. `docker compose config` kullanır; konteyner açmaz, Docker motoru gerekmez. |
 
 ## Tamamlanma ölçütü (her PR için)
 
