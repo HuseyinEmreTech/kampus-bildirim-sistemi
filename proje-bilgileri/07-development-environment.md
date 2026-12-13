@@ -59,7 +59,7 @@ Değerler **30 Eylül 2026'da makineden komutlarla okundu** (sürüm komutları,
 | Flutter | 3.47.0 (stable) | `flutter doctor`: Flutter, Android toolchain (SDK 36.0.0), Chrome, Linux toolchain ve ağ kaynakları tamam; sorun yok |
 | JDK | 25 (sistem), 17 (Android araç zinciri için ayrı) | Android derlemesi JDK 17 kullanır |
 | Node.js / npm | 24.16.0 / 11.13.0 | Projede kullanılmıyor; yardımcı araçlar için |
-| Python | 3.14.7 (pip 26.2.1) | Projede kullanılmıyor; `podman-compose` için |
+| Python | 3.14.7 (pip 26.2.1) | Bu makinedeki sürüm; `podman-compose` bunu kullanır. Projenin Python işleri (rapor servisi, kabul testleri) CI'da 3.12 ile koşar |
 | Claude Code | 2.1.285 | Yapay zeka aracı, bkz. [Skill kataloğu](kayitlar/skill-katalogu.md) |
 
 **Editörler:** VS Code 1.139.1 (Flatpak; `code` komutu PATH'te yok), Android Studio 2026.1.4.8 (Flatpak), Obsidian 1.13.7 (Flatpak).

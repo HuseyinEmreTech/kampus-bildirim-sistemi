@@ -108,8 +108,8 @@ Bu dokümanların güncel kalması projenin bir parçasıdır.
 | Çözümde sonuç fotoğrafı | Zorunlu | Kabul |
 | Teslim tarihi | 23 Aralık 2026 00:00; erişilebilir GitHub adresi paylaşılır. Teslim adayı 20 Aralık, gönderim 22 Aralık ([teslim planı](planlar/2026-11-24-teslim-plani.md)) | Kabul (hoca duyurusu, 24 Kasım) |
 | Sunum tarihleri | 2. sunum tarihi ve biçimi | Hoca'ya sorulacak |
-| Kampüs sınırı koordinatları | Yapılandırma dosyasında dikdörtgen | Açık |
-| `OUTSIDE_CAMPUS` HTTP durumu | `422`; sunucuya bağlanması #292’de sürüyor | Sözleşme: [API](05-api-design.md); birleşmiş uygulama olarak gösterilmez |
+| Kampüs sınırı koordinatları | `CAMPUS_*` ortam değişkenleri; şu an `.env.example` örneği: güneybatı 36.5840, 36.1715, kuzeydoğu 36.5900, 36.1770 | Açık: gerçek sınır ve sunum yeri doğrulanmadı |
+| `OUTSIDE_CAMPUS` HTTP durumu | `422` | Uygulandı (#164) |
 | Görevlinin üstlendikleri listesi | `GET /api/reports?assignee=me` | Uygulandı; [API](05-api-design.md) |
 | Fotoğraf saklama | Sunucu diski, veritabanında yol; okuma uçta yetki denetimli | Uygulandı; [fotoğraf sunumu](05-api-design.md#fotoğraf-sunumu) |
 | Hesap oluşturma | Kayıt ekranı yok; yerel test/demo seed kullanır, canlı hesaplar [hesap betiğiyle](../db/hesap/hesap-ekle.sql) açılır. Canlıya demo seed yüklenmez | Uygulandı; [ADR-06](adr/06-demo-ve-canli-ortam.md) |
