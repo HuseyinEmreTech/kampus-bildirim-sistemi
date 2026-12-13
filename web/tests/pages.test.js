@@ -29,11 +29,19 @@ async function until(condition, what) {
   throw new Error(`Beklenen olmadı: ${what}`);
 }
 
+/** Betik ya da sayfa yüklenmezse paket asılı kalmasın, test kırmızı olsun. */
+function within(promise, what) {
+  const limit = new Promise((_, reject) =>
+    setTimeout(() => reject(new Error(`Yüklenmedi: ${what}`)), WAIT_STEPS * WAIT_MS),
+  );
+  return Promise.race([promise, limit]);
+}
+
 /** Adrese göre yanıt veren sahte fetch; `answers` anahtarı "METHOD yol" biçimindedir. */
 function routes(answers, calls) {
   return async (url, options = {}) => {
     const { pathname, search } = new URL(url);
-    calls.push({ path: pathname, search, method: options.method ?? 'GET' });
+    calls.push({ path: pathname, search, method: options.method ?? 'GET', body: options.body });
     const answer = answers[`${options.method ?? 'GET'} ${pathname}`];
     if (!answer) throw new TypeError('ağ yok');
     return new Response(answer.body === undefined ? null : JSON.stringify(answer.body), {
@@ -55,7 +63,7 @@ async function open(page, script, { answers = {}, session, query = '' } = {}) {
   const first = loaded();
   frame.src = `frame.html${query}`;
   document.body.append(frame);
-  await first;
+  await within(first, page);
   const win = frame.contentWindow;
   const doc = frame.contentDocument;
   const calls = [];
@@ -70,14 +78,14 @@ async function open(page, script, { answers = {}, session, query = '' } = {}) {
   element.src = script;
   const ran = new Promise((resolve) => element.addEventListener('load', resolve, { once: true }));
   doc.body.append(element);
-  await ran;
+  await within(ran, script);
   return {
     doc,
     win,
     calls,
     /** Çerçeve başka sayfaya gidince gidilen adres. */
     async destination() {
-      await navigation;
+      await within(navigation, 'yönlendirme');
       return new URL(frame.contentWindow.location.href);
     },
     close() {
@@ -130,11 +138,14 @@ test('loginPageGoesToReportsAfterSuccess', async () => {
 });
 
 test('loginPageRedirectsWhenAlreadySignedIn', async () => {
-  const page = await login({ session: STAFF, query: '?next=https://kotu.test' });
-  const target = await page.destination();
-  assertEqual(target.origin, location.origin);
-  assertTrue(target.pathname.endsWith('/reports.html'));
-  page.close();
+  // İkinci adreste "reports.html" geçiyor: yalnızca baştan eşleşme dış siteyi engeller.
+  for (const next of ['https://kotu.test', 'https://kotu.test/reports.html']) {
+    const page = await login({ session: STAFF, query: `?next=${next}` });
+    const target = await page.destination();
+    assertEqual(target.origin, location.origin);
+    assertTrue(target.pathname.endsWith('/reports.html'));
+    page.close();
+  }
 });
 
 test('reportsPageWithoutSessionGoesToLogin', async () => {
@@ -180,12 +191,27 @@ test('reportsPageListsFiltersPagesAndAssigns', async () => {
 test('reportsPageSendsResolvePhoto', async () => {
   const mine = { ...REPORT, status: 'Ustlenildi', assigneeId: 'g1' };
   const page = await reportsPage({
-    answers: { 'GET /api/reports': { status: 200, body: { ...PAGE, items: [mine], total: 1 } } },
+    answers: {
+      'GET /api/reports': { status: 200, body: { ...PAGE, items: [mine], total: 1 } },
+      'PUT /api/reports/r1/resolution': { status: 200, body: {} },
+    },
   });
   await until(() => page.doc.querySelector('.resolve-form'), 'çözme formu');
   page.doc.querySelector('.resolve-form button').click();
   await until(() => page.doc.getElementById('mesaj').textContent !== '', 'uyarı');
-  assertEqual(page.doc.getElementById('mesaj').textContent, 'Sonuç fotoğrafı zorunlu.');
+  const message = () => page.doc.getElementById('mesaj').textContent;
+  assertEqual(message(), 'Sonuç fotoğrafı zorunlu.');
+  const puts = () => page.calls.filter((call) => call.method === 'PUT');
+  assertEqual(puts().length, 0);
+
+  const { win, doc } = page;
+  const files = new win.DataTransfer();
+  files.items.add(new win.File(['x'], 'sonuc.jpg', { type: 'image/jpeg' }));
+  doc.querySelector('.resolve-form input[type="file"]').files = files.files;
+  doc.querySelector('.resolve-form button').click();
+  await until(() => message() === 'Bildirim çözüldü.', 'çözüldü bildirimi');
+  assertEqual(puts()[0].path, '/api/reports/r1/resolution');
+  assertEqual(puts()[0].body.get('resolutionPhoto').name, 'sonuc.jpg');
   page.close();
 });
 
