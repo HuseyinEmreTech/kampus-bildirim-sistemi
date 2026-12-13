@@ -167,6 +167,16 @@ class MobilApp extends StatelessWidget {
     );
   }
 
+  /// Kamera açıkken uygulama kapandıysa bekleyen fotoğraf, yeni giriş
+  /// yapılırken okunup atılır: önceki hesabın fotoğrafı sonraki hesabın
+  /// formuna gelmesin. Açılışta kayıtlı oturum geri yüklenince giriş ekranı
+  /// açılmadığından aynı hesabın fotoğrafı yerinde kalır.
+  void _discardLostPhoto() {
+    if (sources.photoPicker case final LostPhotoRecovery recovery) {
+      unawaited(recovery.recoverLostPhoto());
+    }
+  }
+
   Widget _buildHome(BuildContext context) {
     void signOut() => unawaited(auth.signOut());
     void openDetail(String reportId) => unawaited(
@@ -188,7 +198,10 @@ class MobilApp extends StatelessWidget {
     return switch (auth.session?.role) {
       null => LoginScreen(
         source: sources.auth,
-        onLoggedIn: (session) => unawaited(auth.signIn(session)),
+        onLoggedIn: (session) {
+          _discardLostPhoto();
+          unawaited(auth.signIn(session));
+        },
       ),
       UserRole.student => _RoleHome(
         onSignOut: signOut,
