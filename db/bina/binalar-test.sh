@@ -5,7 +5,7 @@
 #
 # Kullanım:
 #   bash db/bina/binalar-test.sh
-#   HESAP_TEST_PG_BIN="/c/Program Files/PostgreSQL/18/bin" bash db/bina/binalar-test.sh
+#   BINA_TEST_PG_BIN="/c/Program Files/PostgreSQL/18/bin" bash db/bina/binalar-test.sh
 set -u
 
 cd "$(dirname "$0")/../.."
@@ -16,7 +16,7 @@ KONTEYNER="binalar-test-$$"
 YONETICI="campus"
 VERITABANI="campus"
 PORT="${BINA_TEST_PORT:-55433}"
-PG_BIN="${HESAP_TEST_PG_BIN:-}"
+PG_BIN="${BINA_TEST_PG_BIN:-}"
 SQL_DOSYASI="$depo/db/bina/binalar.sql"
 
 gecici=""
@@ -53,7 +53,7 @@ sunucuyu_ac() {
   else
     docker run -d --name "$KONTEYNER" -e POSTGRES_PASSWORD=sinama -e POSTGRES_USER="$YONETICI" \
       -e POSTGRES_DB="$VERITABANI" "$IMAJ" >/dev/null \
-      || { echo "Konteyner açılamadı (Docker çalışıyor mu? ya da HESAP_TEST_PG_BIN ver)"; exit 2; }
+      || { echo "Konteyner açılamadı (Docker çalışıyor mu? ya da BINA_TEST_PG_BIN ver)"; exit 2; }
     for _ in $(seq 1 60); do
       docker exec "$KONTEYNER" pg_isready -h 127.0.0.1 -U "$YONETICI" -d "$VERITABANI" >/dev/null 2>&1 && break
       sleep 1
