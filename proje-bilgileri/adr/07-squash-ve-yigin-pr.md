@@ -28,7 +28,7 @@ son-guncelleme: 2026-12-12
 
 ## Karar
 
-**Yalnızca squash.** `main` koruması yalnızca squash'a izin verir; force-push ve dal silme kapalıdır.
+**Yalnızca squash.** Depo ayarında yalnızca squash açıktır (merge commit ve rebase kapalı); `main` koruması doğrusal geçmiş ister, force-push ve dal silmeyi kapatır.
 
 Yığın PR'lar için iki kural ([ayrıntı](../kayitlar/2026-10-17-yigin-pr-birlesme-sureci.md)):
 
