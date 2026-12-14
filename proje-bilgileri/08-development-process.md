@@ -70,7 +70,7 @@ Hepsi `pull_request`'te çalışır; `Görev adımları` dışındakiler `main`'
 
 | Dosya | İş | Ne yapar |
 | --- | --- | --- |
-| `ci.yml` | `kontrol` | Orphan dal kontrolü; `adr-kontrol` ve `dokuman-kontrol` betiklerinin testleri ve kendileri (ikisi şimdilik yalnız uyarı); `compose-prod-test.sh`; `dart format --set-exit-if-changed`; `dart analyze --fatal-infos`; mimari test (`test/architecture_test.dart`); Dart paket testleri (`dart test -x bekliyor -x db`); `flutter test` (`packages/app`) |
+| `ci.yml` | `kontrol` | Orphan dal kontrolü; `adr-kontrol` ve `dokuman-kontrol` betiklerinin testleri ve kendileri (hata bulunca CI'ı kıran zorunlu kontroller); `compose-prod-test.sh`; `dart format --set-exit-if-changed`; `dart analyze --fatal-infos`; mimari test (`test/architecture_test.dart`); Dart paket testleri (`dart test -x bekliyor -x db`); `flutter test` (`packages/app`) |
 | `ci.yml` | `E2E (PostgreSQL 16)` | Migration ve sahte seed, `dart test -t db`, Docker ile sunucu, `test/e2e` HTTP kabul testleri ([test rehberi](ekip/test-rehberi.md#6-github-actions)) |
 | `ci.yml` | `PostgreSQL ve HTTP güvenlik` | Migration, `packages/infrastructure` tam test, seed, `dart run bin/server.dart` ve `test/security/check_http.py` |
 | `ci.yml` | `Python report service` | `services/python-report-service` içinde `python -m pytest -q` |
