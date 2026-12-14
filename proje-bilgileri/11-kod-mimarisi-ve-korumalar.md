@@ -58,7 +58,7 @@ kampus-bildirim-sistemi/
 | `campus_contracts` | `packages/contracts` | API istek ve yanıt DTO'ları (JSON) ve testleri; teslimde uygulama ve sunucu bunları kullanmaz ([ADR-09](adr/09-campus-contracts-teslim-sonrasi.md)) | **Hiçbiri** (`dart:io` yasak) | Hüseyin Emre |
 | `campus_infrastructure` | `packages/infrastructure` | PostgreSQL repository'leri, dosya depolama, EXIF temizleme | `campus_domain`, `campus_application`, dış paketler | Ertuğrul Pekdemir |
 | `campus_server` | `packages/server` | Shelf endpoint'leri, kimlik doğrulama ara katmanı, parola hash (`password_hasher.dart`), hata eşleme, `bin/server.dart` (tek bağlama noktası) | Hepsi | Çağdaş Kemal Ağca |
-| `campus_app` | `packages/app` | Flutter ekranları, API istemcisi | **Yalnızca** `campus_contracts` ve Flutter paketleri | Yusuf Ekenel (mobil), Fatma Müberra Yener (web) |
+| `campus_app` | `packages/app` | Flutter ekranları, API istemcisi | **Yalnızca** `campus_contracts` ve onaylı Flutter paketleri (`flutter`, `flutter_localizations`, `cupertino_icons`, `geolocator`, `flutter_secure_storage`, `image_picker`, `http`) | Yusuf Ekenel (mobil), Fatma Müberra Yener (web) |
 
 > Dart dışı yan servisler `packages/` altına girmez; `services/` altında kendi diliyle durur (ADR-04). Bu servislerde Dart paket kuralları geçerli değildir; kural: veritabanına yalnızca okuma, çekirdeğin belirteci dışında giriş yolu olmaması, kişisel veri taşımama. İki servis çekirdeğe farklı bağlanır:
 >
@@ -88,7 +88,7 @@ Her satır bir hata türünü kapatır. Hiçbiri "dikkatli olun" demez; hepsi ya
 | # | Koruma | Kapattığı hata | Nasıl çalışır |
 | --- | --- | --- | --- |
 | K1 | Paket bağımlılıkları | Katman ihlali | `domain` paketinin `pubspec.yaml`'ında bağımlılık yoktur; başka paketi import eden kod derlenmez |
-| K2 | Mimari test (`test/architecture_test.dart`) | Katman ihlali, yanlış `pubspec` eklemesi | Her paketin `lib/` altındaki import'ları ve `pubspec.yaml` bağımlılıkları bölüm 2'deki tabloyla karşılaştırılır; `domain`, `application`, `contracts` içinde `dart:io` aranır. Uymayan CI'ı kırar |
+| K2 | Mimari test (`test/architecture_test.dart`) | Katman ihlali, yanlış `pubspec` eklemesi, uygulama klasör ihlali | Her paketin `lib/` altındaki import'ları ve `pubspec.yaml` bağımlılıkları bölüm 2'deki tabloyla karşılaştırılır; `application`'ın dış paketi olamaz, `app` yalnızca bölüm 2'deki onaylı paketlere bağlanabilir, `domain`, `application`, `contracts` içinde `dart:io` aranır. `app/lib/` altında yalnız `mobil`, `web`, `ortak` klasörleri ve `main.dart` bulunabilir. Uymayan CI'ı kırar |
 | K3 | Hataya kapalı domain | İş kuralı bozulması | Yapıcılar özel; nesne `Report.create(...)` (yeni kayıt) veya `Report.restore(...)` (depodan geri kurma, kural denetlemez) ile oluşur; alanlar `final`, setter yok; bellekteki nesnenin durumu yalnızca `assign`, `resolve` metotlarıyla değişir ve geçersiz geçişte hata döner. Üretimde kalıcı satırın geçişini koşullu SQL `UPDATE` yapar (bkz. bölüm 4 ve [ADR-08](adr/08-durum-gecisi-sql-atomik.md)) |
 | K4 | `sealed` hata tipleri ve `switch` | Unutulan hata eşlemesi | Uygulama hataları `sealed class AppError` altındadır; sunucudaki eşleme `switch` ifadesidir. Yeni hata eklenip HTTP karşılığı yazılmazsa derleme hatası olur |
 | K5 | Görev testleri | Kuralın yanlış anlaşılması | Kabul ölçütü için testler görevle birlikte önce kırmızı yazılır; sonra kodla yeşile çevrilir |
