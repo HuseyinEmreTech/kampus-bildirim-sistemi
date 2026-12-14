@@ -41,6 +41,14 @@ final _notification = NotificationItem(
   isRead: false,
 );
 
+final _readNotification = NotificationItem(
+  id: 'n-read',
+  reportId: 'r3',
+  message: resolvedNotificationMessage,
+  createdAt: DateTime(2026, 10, 17),
+  isRead: true,
+);
+
 Future<void> pumpStudentHome(
   WidgetTester tester,
   FakeNotificationsSource source,
@@ -85,6 +93,15 @@ Finder unreadBadge(String count) => find.descendant(
   }),
 );
 
+Finder screenUnreadBadge(String count) => find.descendant(
+  of: find.byType(AppBar),
+  matching: find.byWidgetPredicate((widget) {
+    if (widget is! Badge || !widget.isLabelVisible) return false;
+    final label = widget.label;
+    return label is Text && label.data == count;
+  }),
+);
+
 void main() {
   testWidgets('studentHome_showsUnreadBadge', (tester) async {
     await pumpStudentHome(
@@ -105,6 +122,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(ReportDetailScreen), findsOneWidget);
+    expect(
+      find.textContaining('Okuma salonunda çöp kutuları taşmış'),
+      findsOneWidget,
+    );
     expect(source.markedIds, ['n1']);
   });
 
@@ -135,11 +156,31 @@ void main() {
 
     await tester.tap(find.text('Bildirimler'));
     await tester.pumpAndSettle();
-    await tester.tap(find.textContaining(resolvedNotificationMessage));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(find.text('Okundu'));
     await tester.pumpAndSettle();
 
     expect(unreadBadge('1'), findsNothing);
+    expect(screenUnreadBadge('1'), findsNothing);
+  });
+
+  testWidgets('readNotificationTap_keepsUnreadBadge', (tester) async {
+    final source = FakeNotificationsSource(notification: _readNotification);
+    await pumpStudentHome(tester, source);
+
+    expect(unreadBadge('1'), findsOneWidget);
+
+    await tester.tap(find.text('Bildirimler'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining(resolvedNotificationMessage));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ReportDetailScreen), findsOneWidget);
+    expect(source.markedIds, isEmpty);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+
+    expect(unreadBadge('1'), findsOneWidget);
+    expect(screenUnreadBadge('1'), findsOneWidget);
   });
 }

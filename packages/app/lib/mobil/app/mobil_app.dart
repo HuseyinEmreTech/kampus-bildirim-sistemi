@@ -271,16 +271,9 @@ class _RoleHomeState extends State<_RoleHome> {
     }
   }
 
-  Future<void> _openNotification(NotificationItem item) async {
-    final source = widget.notificationSource;
-    if (source == null) return;
+  void _openNotification(NotificationItem item) {
     final detail = widget.onNotificationTap?.call(item.reportId);
     if (detail != null) unawaited(detail);
-    final marked = await source.markRead(item.id);
-    if (!mounted || !marked) return;
-    setState(() {
-      _unreadCount = _unreadCount > 0 ? _unreadCount - 1 : 0;
-    });
   }
 
   List<(String label, IconData icon, Widget page)> _buildPages() {
@@ -293,7 +286,8 @@ class _RoleHomeState extends State<_RoleHome> {
         Icons.notifications,
         NotificationsScreen(
           source: source,
-          onNotificationTap: (item) => unawaited(_openNotification(item)),
+          onNotificationTap: _openNotification,
+          onUnreadCountChanged: (count) => setState(() => _unreadCount = count),
         ),
       ),
     ];
@@ -315,16 +309,17 @@ class _RoleHomeState extends State<_RoleHome> {
         selectedIndex: _index,
         onDestinationSelected: _select,
         destinations: [
-          for (final (label, icon, _) in pages)
+          for (final (index, page) in pages.indexed)
             NavigationDestination(
-              icon: label == 'Bildirimler'
+              icon:
+                  widget.notificationSource != null && index == pages.length - 1
                   ? Badge(
                       isLabelVisible: _unreadCount > 0,
                       label: Text('$_unreadCount'),
-                      child: Icon(icon),
+                      child: Icon(page.$2),
                     )
-                  : Icon(icon),
-              label: label,
+                  : Icon(page.$2),
+              label: page.$1,
             ),
           const NavigationDestination(icon: Icon(Icons.logout), label: 'Çıkış'),
         ],
