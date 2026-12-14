@@ -137,7 +137,7 @@ services:
       # Çekirdeğin ürettiği erişim belirtecini doğrulamak için aynı sır.
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET .env dosyasinda tanimli olmali}
     ports:
-      # Yalnızca bu bilgisayardan erişilir; Caddy bu servise /api/stats/* isteklerini yönlendirir.
+      # Yalnızca bu bilgisayardan erişilir; Caddy bu servise istek yönlendirmez.
       - "127.0.0.1:${ISTATISTIK_PORT:-8090}:8080"
 
 # Ağ aralığı sabit: Caddy'ye sabit adres verebilmek için. Bilgisayarda bu aralık başka bir
