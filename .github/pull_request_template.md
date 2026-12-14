@@ -9,7 +9,7 @@ Closes #
 ## Nasıl test ettim
 
 - [ ] `dart format .` ve `dart analyze --fatal-infos` temiz
-- [ ] İlgili testler yazıldı / `bekliyor` etiketi kaldırıldı ve geçiyor
+- [ ] İlgili testler önce kırmızı yazıldı ve şimdi geçiyor
 - [ ] Uygulamada elle denedim (ekran işiyse ekran görüntüsü ekle)
 
 ## Yapay zeka kullanımı
