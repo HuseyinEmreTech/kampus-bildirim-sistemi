@@ -10,6 +10,7 @@ Bağımlılık, derleme adımı veya paket yöneticisi yok: düz HTML, CSS ve ES
 | --- | --- |
 | `index.html`, `js/login-page.js` | Giriş ekranı; başarılı girişte `next` ile gelinen sayfaya döner |
 | `reports.html`, `js/reports-page.js` | Bildirim listesi: durum, kategori ve bina filtresi (#160, #338), sayfalama. Görevli kartta "Yeni" bildirimi üstlenir, kendi üstlendiğini sonuç fotoğrafı ve notla çözer (#177) |
+| `detail.html`, `js/detail-page.js` | Bildirim detayı: açıklama, kategori, durum, durum geçmişi, çözüm notu; bulunamayan bildirim için mesaj. Fotoğraf alanları şimdilik boş: bağlama #332'de, #178 birleşince. Listedeki karttan "Ayrıntı" ile açılır |
 | `js/api.js` | API istemcisi; Bearer belirteci ekler, 401'de bir kez yeniler, olmazsa girişe yönlendirir |
 | `js/token-store.js` | Belirteçleri `sessionStorage`'da tutar (sekme kapanınca oturum biter) |
 | `js/reports.js` | Filtre okuma, kart, boş/hata durumu ve sayfalama çizimi; Üstlen düğmesi, Çöz formu ve fotoğrafın istemci denetimi |

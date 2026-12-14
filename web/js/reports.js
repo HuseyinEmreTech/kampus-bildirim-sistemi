@@ -8,6 +8,10 @@ export const CATEGORY_LABELS = { Ariza: 'Arıza', Temizlik: 'Temizlik', Guvenlik
 
 const DATE_FORMAT = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'medium', timeStyle: 'short' });
 
+export function formatDate(value) {
+  return DATE_FORMAT.format(new Date(value));
+}
+
 function positiveInt(value, fallback, max = Number.MAX_SAFE_INTEGER) {
   const number = Number(value);
   if (!Number.isInteger(number) || number < 1 || number > max) return fallback;
@@ -171,8 +175,10 @@ function reportCard(report, actions) {
     element('span', `badge badge--status badge--${report.status}`, STATUS_LABELS[report.status] ?? report.status),
   );
   const meta = element('p', 'report-card__meta');
-  meta.textContent = `${placeOf(report)} · ${DATE_FORMAT.format(new Date(report.createdAt))}`;
-  card.append(header, element('p', 'report-card__text', report.description), meta);
+  meta.textContent = `${placeOf(report)} · ${formatDate(report.createdAt)}`;
+  const link = element('a', '', 'Ayrıntı');
+  link.href = `detail.html?id=${encodeURIComponent(report.reportId)}`;
+  card.append(header, element('p', 'report-card__text', report.description), meta, link);
   const action = actionFor(report, actions);
   if (action) card.append(action);
   return card;

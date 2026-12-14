@@ -1,8 +1,8 @@
-import '../features/auth/data/session.dart';
-import '../features/auth/data/session_store.dart';
+import 'package:campus_app/mobil/features/auth/data/session.dart';
+import 'package:campus_app/mobil/features/auth/data/session_store.dart';
 
 /// Oturumu yalnızca bellekte tutan depo; uygulama kapanınca oturum düşer.
-/// Testlerde kullanılır; uygulama şifreli `SecureSessionStore` kullanır.
+/// Yalnız testlerde; uygulama şifreli `SecureSessionStore` kullanır.
 class MemorySessionStore implements SessionStore {
   Session? _session;
 

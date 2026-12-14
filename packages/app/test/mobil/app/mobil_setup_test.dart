@@ -1,8 +1,7 @@
 import 'dart:convert';
 
+import 'package:campus_app/mobil/app/missing_server_app.dart';
 import 'package:campus_app/mobil/app/mobil_app.dart';
-import 'package:campus_app/mobil/demo/demo_backend.dart';
-import 'package:campus_app/mobil/demo/memory_session_store.dart';
 import 'package:campus_app/mobil/features/auth/data/session.dart';
 import 'package:campus_app/mobil/features/reports/data/reports_source.dart';
 import 'package:campus_app/mobil/features/reports/presentation/student/reports_list_screen.dart';
@@ -11,7 +10,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-/// `API_URL` verilmeyince demo, verilince bu adresteki sunucu (#170).
+import '../support/fake_backend.dart';
+import '../support/memory_session_store.dart';
+
+/// `API_URL` verilmeyince kurulum yok, verilince bu adresteki sunucu (#174).
 const serverUrl = 'http://sunucu.test';
 
 http.Response json(Object body, int status) => http.Response(
@@ -44,12 +46,12 @@ const storedSession = Session(
   role: UserRole.student,
 );
 
-MobilSetup setupWith(
+MobilSetup? setupWith(
   String apiUrl, {
   http.Client? client,
   MemorySessionStore? store,
 }) {
-  final demo = DemoBackend();
+  final demo = FakeBackend();
   return mobilSetup(
     apiUrl: apiUrl,
     store: store ?? MemorySessionStore(),
@@ -75,10 +77,14 @@ Future<void> loginAsStudent(WidgetTester tester, MobilSetup setup) async {
 }
 
 void main() {
-  testWidgets('usesDemo_whenApiUrlEmpty', (tester) async {
-    await loginAsStudent(tester, setupWith(''));
+  testWidgets('missingServerApp_saysWhatIsMissing', (tester) async {
+    await tester.pumpWidget(const MissingServerApp());
 
-    expect(find.byType(ReportsListScreen), findsOneWidget);
+    expect(find.text('Sunucu adresi verilmedi'), findsOneWidget);
+  });
+
+  test('mobilSetup_withoutApiUrl_returnsNull', () {
+    expect(setupWith(''), isNull);
   });
 
   testWidgets('usesServer_whenApiUrlGiven', (tester) async {
@@ -91,7 +97,7 @@ void main() {
       };
     });
 
-    await loginAsStudent(tester, setupWith(serverUrl, client: client));
+    await loginAsStudent(tester, setupWith(serverUrl, client: client)!);
 
     expect(find.byType(ReportsListScreen), findsOneWidget);
     expect(requests.first.url.toString(), '$serverUrl/api/auth/login');
@@ -112,7 +118,7 @@ void main() {
             _ => unauthorized,
           },
     );
-    final setup = setupWith(serverUrl, client: client, store: store);
+    final setup = setupWith(serverUrl, client: client, store: store)!;
     await setup.auth.restore();
 
     final result = await setup.sources.myReports.fetchPage(
@@ -133,7 +139,7 @@ void main() {
           ? http.Response('', 204)
           : unauthorized,
     );
-    final setup = setupWith(serverUrl, client: client, store: store);
+    final setup = setupWith(serverUrl, client: client, store: store)!;
     await setup.auth.restore();
 
     await setup.sources.myReports.fetchPage(offset: 0, limit: 20);
