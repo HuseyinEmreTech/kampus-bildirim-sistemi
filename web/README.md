@@ -13,6 +13,7 @@ Bağımlılık, derleme adımı veya paket yöneticisi yok: düz HTML, CSS ve ES
 | `js/api.js` | API istemcisi; Bearer belirteci ekler, 401'de bir kez yeniler, olmazsa girişe yönlendirir |
 | `js/token-store.js` | Belirteçleri `sessionStorage`'da tutar (sekme kapanınca oturum biter) |
 | `js/reports.js` | Filtre okuma, kart, boş/hata durumu ve sayfalama çizimi; Üstlen düğmesi, Çöz formu ve fotoğrafın istemci denetimi |
+| `js/photo.js` | Fotoğrafı `getBlob` ile Bearer belirteciyle indirip `img` içinde gösterir (`<img src>` başlık gönderemez); sayfadan çıkınca bellekten bırakır. Detay sayfasına bağlanması #178'den sonra |
 | `js/session.js` | Sayfaların paylaştığı depo, istemci ve yönlendirme |
 | `js/config.js` | Sunucu adresi, sayfa boyutu, fotoğraf (5 MB, JPEG/PNG) ve not (500 karakter) sınırları |
 | `tests/` | Tarayıcıda çalışan bağımlılıksız DOM ve API testleri |
