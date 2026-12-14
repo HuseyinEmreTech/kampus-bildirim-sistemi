@@ -1,12 +1,13 @@
 import 'package:campus_app/mobil/app/mobil_app.dart';
-import 'package:campus_app/mobil/demo/demo_backend.dart';
-import 'package:campus_app/mobil/demo/memory_session_store.dart';
 import 'package:campus_app/mobil/features/auth/state/auth_controller.dart';
 import 'package:campus_app/mobil/features/notifications/data/notification_item.dart';
 import 'package:campus_app/mobil/features/notifications/data/notifications_source.dart';
 import 'package:campus_app/mobil/features/reports/presentation/student/report_detail_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/fake_backend.dart';
+import '../../support/memory_session_store.dart';
 
 class FakeNotificationsSource implements NotificationsSource {
   FakeNotificationsSource({
@@ -44,7 +45,7 @@ Future<void> pumpStudentHome(
   WidgetTester tester,
   FakeNotificationsSource source,
 ) async {
-  final demo = DemoBackend();
+  final demo = FakeBackend();
   final sources = MobilSources(
     auth: demo.auth,
     myReports: demo.myReports,
