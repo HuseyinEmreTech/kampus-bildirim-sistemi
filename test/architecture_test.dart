@@ -26,6 +26,18 @@ const disPaketYasak = {'domain', 'contracts'};
 /// `dart:io` kullanamayan paketler.
 const dartIoYasak = {'domain', 'application', 'contracts'};
 
+/// `campus_app`'in kullanabileceği onaylı dış paketler.
+const appOnayliDisPaketleri = {
+  'flutter',
+  'flutter_localizations',
+  'cupertino_icons',
+  'geolocator',
+  'flutter_secure_storage',
+  'image_picker',
+  'http',
+  'campus_contracts',
+};
+
 final _paketImport = RegExp(
   r'''^\s*(?:import|export)\s+['"]package:(\w+)/''',
   multiLine: true,
@@ -104,4 +116,48 @@ void main() {
       }
     });
   }
+
+  test('application_disPaketBagimliligi_olmamali', () {
+    final bagimliliklar =
+        ((_pubspec('application')['dependencies'] as Map?) ?? const {}).keys
+            .cast<String>()
+            .toSet();
+    final disPaketler = bagimliliklar
+        .where((b) => !b.startsWith('campus_'))
+        .toSet();
+
+    expect(
+      disPaketler,
+      isEmpty,
+      reason: 'application yalnızca campus_domain paketine bağlanabilir',
+    );
+  });
+
+  test('app_disPaketleri_onayliListedeOlmali', () {
+    final bagimliliklar =
+        ((_pubspec('app')['dependencies'] as Map?) ?? const {}).keys
+            .cast<String>()
+            .toSet();
+
+    expect(
+      bagimliliklar.difference(appOnayliDisPaketleri),
+      isEmpty,
+      reason: 'app izinsiz dış pakete bağlı',
+    );
+  });
+
+  test('app_lib_yalnizMobilWebOrtak', () {
+    final lib = Directory('packages/app/lib');
+    final izinli = const {'mobil', 'web', 'ortak', 'main.dart'};
+    final ustDuzey = lib
+        .listSync()
+        .map((e) => e.uri.pathSegments.where((p) => p.isNotEmpty).last)
+        .toSet();
+
+    expect(
+      ustDuzey.difference(izinli),
+      isEmpty,
+      reason: 'app/lib altında yalnız mobil, web, ortak ve main.dart olabilir',
+    );
+  });
 }
