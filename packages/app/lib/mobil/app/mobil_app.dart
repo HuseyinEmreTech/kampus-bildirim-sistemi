@@ -12,6 +12,7 @@ import '../features/auth/data/session_store.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/state/auth_controller.dart';
 import '../features/notifications/data/http_notifications_source.dart';
+import '../features/notifications/data/notification_item.dart';
 import '../features/notifications/data/notifications_source.dart';
 import '../features/notifications/presentation/notifications_screen.dart';
 import '../features/reports/data/http_report_actions.dart';
@@ -234,15 +235,9 @@ class MobilApp extends StatelessWidget {
               onReportTap: openReport,
             ),
           ),
-          (
-            'Bildirimler',
-            Icons.notifications,
-            NotificationsScreen(
-              source: sources.notifications,
-              onNotificationTap: (item) => unawaited(openDetail(item.reportId)),
-            ),
-          ),
         ],
+        notificationSource: sources.notifications,
+        onNotificationTap: openDetail,
       ),
       UserRole.staff => _RoleHome(
         onSignOut: signOut,
@@ -267,10 +262,17 @@ class MobilApp extends StatelessWidget {
 
 /// Rolün sayfaları alt menüde; menünün sonunda "Çıkış".
 class _RoleHome extends StatefulWidget {
-  const _RoleHome({required this.pages, required this.onSignOut});
+  const _RoleHome({
+    required this.pages,
+    required this.onSignOut,
+    this.notificationSource,
+    this.onNotificationTap,
+  });
 
   final List<(String label, IconData icon, Widget page)> pages;
   final VoidCallback onSignOut;
+  final NotificationsSource? notificationSource;
+  final Future<void> Function(String reportId)? onNotificationTap;
 
   @override
   State<_RoleHome> createState() => _RoleHomeState();
@@ -278,23 +280,82 @@ class _RoleHome extends StatefulWidget {
 
 class _RoleHomeState extends State<_RoleHome> {
   int _index = 0;
+  int _unreadCount = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_loadUnreadCount());
+  }
+
+  Future<void> _loadUnreadCount() async {
+    final source = widget.notificationSource;
+    if (source == null) return;
+    final result = await source.fetchFirstPage();
+    if (!mounted) return;
+    switch (result) {
+      case NotificationsLoaded(:final unreadCount):
+        setState(() => _unreadCount = unreadCount);
+      case NotificationsFailed():
+        break;
+    }
+  }
+
+  Future<void> _openNotification(NotificationItem item) async {
+    final source = widget.notificationSource;
+    if (source == null) return;
+    final detail = widget.onNotificationTap?.call(item.reportId);
+    if (detail != null) unawaited(detail);
+    final marked = await source.markRead(item.id);
+    if (!mounted || !marked) return;
+    setState(() {
+      _unreadCount = _unreadCount > 0 ? _unreadCount - 1 : 0;
+    });
+  }
+
+  List<(String label, IconData icon, Widget page)> _buildPages() {
+    final source = widget.notificationSource;
+    if (source == null) return widget.pages;
+    return [
+      ...widget.pages,
+      (
+        'Bildirimler',
+        Icons.notifications,
+        NotificationsScreen(
+          source: source,
+          onNotificationTap: (item) => unawaited(_openNotification(item)),
+        ),
+      ),
+    ];
+  }
 
   void _select(int index) {
+    final pages = _buildPages();
     // Son düğme "Çıkış"; sayfa değil.
-    if (index == widget.pages.length) return widget.onSignOut();
+    if (index == pages.length) return widget.onSignOut();
     setState(() => _index = index);
   }
 
   @override
   Widget build(BuildContext context) {
+    final pages = _buildPages();
     return Scaffold(
-      body: widget.pages[_index].$3,
+      body: pages[_index].$3,
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: _select,
         destinations: [
-          for (final (label, icon, _) in widget.pages)
-            NavigationDestination(icon: Icon(icon), label: label),
+          for (final (label, icon, _) in pages)
+            NavigationDestination(
+              icon: label == 'Bildirimler'
+                  ? Badge(
+                      isLabelVisible: _unreadCount > 0,
+                      label: Text('$_unreadCount'),
+                      child: Icon(icon),
+                    )
+                  : Icon(icon),
+              label: label,
+            ),
           const NavigationDestination(icon: Icon(Icons.logout), label: 'Çıkış'),
         ],
       ),

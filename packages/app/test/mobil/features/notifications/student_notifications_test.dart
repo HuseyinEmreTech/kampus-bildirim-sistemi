@@ -75,11 +75,14 @@ Future<void> pumpStudentHome(
   await tester.pumpAndSettle();
 }
 
-Finder unreadBadge(String count) => find.byWidgetPredicate((widget) {
-  if (widget is! Badge || !widget.isLabelVisible) return false;
-  final label = widget.label;
-  return label is Text && label.data == count;
-});
+Finder unreadBadge(String count) => find.descendant(
+  of: find.byType(NavigationBar),
+  matching: find.byWidgetPredicate((widget) {
+    if (widget is! Badge || !widget.isLabelVisible) return false;
+    final label = widget.label;
+    return label is Text && label.data == count;
+  }),
+);
 
 void main() {
   testWidgets('studentHome_showsUnreadBadge', (tester) async {
