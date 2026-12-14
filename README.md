@@ -450,10 +450,11 @@ Yukarıdaki iki bölümün sırayla uygulanışı. Lider 11 Aralık’ta canlı 
    - `CAMPUS_SW_LAT`, `CAMPUS_SW_LNG`, `CAMPUS_NE_LAT`, `CAMPUS_NE_LNG`: kampüs dikdörtgeni. `.env.example`'daki değerler örnektir; gerçek kampüs sınırı doğrulanmadı. Eksikse sunucu açılmaz; canlı ortamın değerlerini lider girer.
 6. **Başlat:** `docker compose -f compose.prod.yaml --profile https up -d --build`. CSV dışa aktarma da çalışacaksa `--profile servisler` ekle (`/api/reports/export` Caddy üzerinden Python servisine gider; servis açık değilse yanıt alınamaz).
 7. **Denetle:** `docker compose -f compose.prod.yaml --profile https ps` (servisler ayakta) ve `curl https://ALAN_ADI/health` (yanıt `OK`). Açılmıyorsa: `docker compose -f compose.prod.yaml logs server caddy`.
-8. **Hesaplar:** yukarıdaki "Canlıda hesap açmak" ile en az bir görevli ve bir öğrenci. Demo seed'i yüklenmez.
-9. **Web:** tarayıcıda `https://ALAN_ADI/` giriş ekranını açmalı; görevli hesabıyla girince liste gelmeli. `.env`'de `CORS_ORIGINS` boş olmalı. `Caddyfile` değiştiyse `docker compose -f compose.prod.yaml restart caddy`.
-10. **Fotoğraf kalıcılığı:** bir bildirim oluştur, `docker compose -f compose.prod.yaml restart server`, fotoğraf hâlâ açılıyor mu bak.
-11. **Adresi paylaş:** demo adresini #174'e yorum olarak yaz; mobil uygulamanın cihaz turu bu adresle yapılacak.
+8. **Binalar:** `docker compose -f compose.prod.yaml exec -T db psql -v ON_ERROR_STOP=1 -U campus -d campus < db/bina/binalar.sql`. Dosya yalnızca 5 binayı yükler; hesap veya bildirim eklemez. İki kez çalıştırmak güvenlidir. Koordinatlar örnek değeridir; gerçek kampüs doğrulanmamıştır.
+9. **Hesaplar:** yukarıdaki "Canlıda hesap açmak" ile en az bir görevli ve bir öğrenci. Demo seed'i yüklenmez.
+10. **Web:** tarayıcıda `https://ALAN_ADI/` giriş ekranını açmalı; görevli hesabıyla girince liste gelmeli. `.env`'de `CORS_ORIGINS` boş olmalı. `Caddyfile` değiştiyse `docker compose -f compose.prod.yaml restart caddy`.
+11. **Fotoğraf kalıcılığı:** bir bildirim oluştur, `docker compose -f compose.prod.yaml restart server`, fotoğraf hâlâ açılıyor mu bak.
+12. **Adresi paylaş:** demo adresini #174'e yorum olarak yaz; mobil uygulamanın cihaz turu bu adresle yapılacak.
 
 **Güncelleme:** otomatiktir. `main`'e giren her sürüm CI yeşil bitince canlıya kurulur (aşağıda [CI/CD hattı](#cicd-hattı)). Elle güncellemek gerekirse `git pull`, ardından 6. adım. Yeni bir migration geldiyse yukarıdaki gibi yönetici hesabıyla elle uygulanır; otomatik dağıtım migration çalıştırmaz.
 
