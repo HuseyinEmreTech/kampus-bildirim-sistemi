@@ -348,22 +348,26 @@ void main() {
       MaterialApp(
         home: StaffReportsScreen(
           source: FakeStaffReportsSource({
+            // İkinci yükleme: detay kapanınca liste yenilenir.
             StaffReportsView.incoming: [
               ReportsPageLoaded([report('A Blok', id: 'r7')]),
+              const ReportsPageLoaded([]),
             ],
           }),
           assigner: FakeReportAssigner(),
           resolver: UnusedResolver(),
           photoPicker: UnusedPicker(),
-          onReportTap: (item) => tapped = item,
+          onReportTap: (item) async => tapped = item,
         ),
       ),
     );
     await tester.pumpAndSettle();
 
     await tester.tap(find.textContaining('A Blok'));
+    await tester.pumpAndSettle();
 
     expect(tapped?.id, 'r7');
+    expect(find.textContaining('A Blok'), findsNothing);
   });
 
   testWidgets('resolve_reloadsMine_whenResolved', (tester) async {

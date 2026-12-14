@@ -11,6 +11,7 @@ import '../../state/report_pager.dart';
 import '../student/widgets/report_card.dart';
 import '../widgets/report_list_body.dart';
 import 'resolve_screen.dart';
+import 'staff_report_actions.dart';
 
 /// Görevlinin bildirim listesi: "Gelen" ve "Benimkiler" sekmeleri ve kategori
 /// filtresi (USR 04); "Gelen"deki bildirimler buradan üstlenilir (USR 05),
@@ -33,8 +34,9 @@ class StaffReportsScreen extends StatefulWidget {
   final ReportResolver resolver;
   final PhotoPicker photoPicker;
 
-  /// Karta dokununca (ör. detayı açmak için).
-  final ValueChanged<ReportListItem>? onReportTap;
+  /// Karta dokununca (ör. detayı açmak için); ekran kapanınca liste yenilenir
+  /// (detayda Üstlen / Çöz yapılmış olabilir).
+  final Future<void> Function(ReportListItem report)? onReportTap;
 
   @override
   State<StaffReportsScreen> createState() => _StaffReportsScreenState();
@@ -88,14 +90,18 @@ class _StaffReportsScreenState extends State<StaffReportsScreen> {
     if (!mounted) return;
 
     setState(() => _assigningId = null);
-    final message = switch (result) {
-      ReportAssigned() => 'Bildirim üstlenildi',
-      ReportAlreadyTaken() => 'Bu bildirimi başka bir görevli üstlendi',
-      ReportAssignFailed() => 'Üstlenilemedi, tekrar deneyin',
-    };
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+        .showSnackBar(SnackBar(content: Text(assignResultMessage(result))));
     if (result is ReportAssignFailed) return;
+    await _pager.reload();
+  }
+
+  /// Detay açıksa bekler, dönünce listeyi yeniler.
+  Future<void> _openDetail(ReportListItem report) async {
+    final onTap = widget.onReportTap;
+    if (onTap == null) return;
+    await onTap(report);
+    if (!mounted) return;
     await _pager.reload();
   }
 
@@ -201,7 +207,7 @@ class _StaffReportsScreenState extends State<StaffReportsScreen> {
                   StaffReportsView.incoming => _buildAssignButton,
                   StaffReportsView.mine => _buildResolveButton,
                 },
-                onTap: widget.onReportTap,
+                onTap: _openDetail,
                 controller: _scroll,
                 isLoadingMore: _pager.isLoadingMore,
                 loadMoreFailed: _pager.loadMoreFailed,

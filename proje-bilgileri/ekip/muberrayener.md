@@ -144,3 +144,4 @@ son-guncelleme: 2026-11-26
 - [2026-11-19](raporlar/muberrayener/2026-11-19.md) — #207 Python rapor servisi canlı compose doğrulaması
 - [2026-11-26 — Issue #94: Contracts DTO ve API yanıt dokümantasyonu](raporlar/muberrayener/2026-11-26.md)
 - [2026-12-11 — Issue #213: Python rapor servisi ağ ayrımı](raporlar/muberrayener/2026-12-11.md)
+- [2026-12-14 — Issue #339: Ölü kod taraması dokümanları](raporlar/muberrayener/2026-12-14.md)

@@ -8,6 +8,12 @@ import '../../data/report_detail.dart';
 import '../../data/report_detail_source.dart';
 import 'widgets/report_card.dart';
 
+/// Detayın altındaki işlem düğmelerini kurar; [reload] detayı yeniden yükler.
+typedef ReportActionBuilder = Widget Function(
+  ReportDetail detail,
+  Future<void> Function() reload,
+);
+
 /// Fotoğrafların ekrandaki yüksekliği.
 const _photoHeight = 200.0;
 
@@ -18,10 +24,14 @@ class ReportDetailScreen extends StatefulWidget {
     super.key,
     required this.reportId,
     required this.source,
+    this.actionBuilder,
   });
 
   final String reportId;
   final ReportDetailSource source;
+
+  /// Görevlinin Üstlen / Çöz düğmeleri; öğrencide `null`.
+  final ReportActionBuilder? actionBuilder;
 
   @override
   State<ReportDetailScreen> createState() => _ReportDetailScreenState();
@@ -50,7 +60,10 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
       appBar: AppBar(title: const Text('Bildirim detayı')),
       body: switch (_result) {
         null => const Center(child: CircularProgressIndicator()),
-        ReportDetailLoaded(:final detail) => _DetailView(detail: detail),
+        ReportDetailLoaded(:final detail) => _DetailView(
+          detail: detail,
+          actions: widget.actionBuilder?.call(detail, _load),
+        ),
         ReportDetailNotFound() => const Center(
           child: Text('Bildirim bulunamadı'),
         ),
@@ -67,9 +80,10 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
 }
 
 class _DetailView extends StatelessWidget {
-  const _DetailView({required this.detail});
+  const _DetailView({required this.detail, this.actions});
 
   final ReportDetail detail;
+  final Widget? actions;
 
   @override
   Widget build(BuildContext context) {
@@ -91,6 +105,10 @@ class _DetailView extends StatelessWidget {
         Text(formatDate(detail.createdAt)),
         const SizedBox(height: 8),
         Text(detail.description),
+        if (actions case final actions?) ...[
+          const SizedBox(height: 16),
+          actions,
+        ],
         if (resolution != null) ...[
           const SizedBox(height: 16),
           Text('Sonuç', style: textTheme.titleMedium),

@@ -14,28 +14,30 @@ Issue #92, [ADR-04](../../proje-bilgileri/adr/04-cok-dilli-web-ve-servisler.md).
 | --- | --- | --- |
 | `GET /health` | Herkes | `200 { "status": "ok" }` |
 | `GET /api/stats/summary` | Görevli (`Staff`) | `200 { "total", "byStatus": { "Yeni", "Ustlenildi", "Cozuldu" }, "byCategory": { "Ariza", "Temizlik", "Guvenlik", "Diger" }, "averageResolutionHours" }` |
-| `GET /api/stats/export.csv` | Görevli (`Staff`) | `200 text/csv`: `reportId,category,status,place,buildingId,createdAt,takenAt,resolvedAt` (UTC, ISO 8601). Açıklama ve kişi kimlikleri yok |
+| `GET /api/stats/export.csv` | Görevli (`Staff`) | `200 text/csv`, dosya adı `bildirimler.csv`: `reportId,category,status,place,buildingId,createdAt,takenAt,resolvedAt` (UTC, ISO 8601). Açıklama ve kişi kimlikleri yok |
 
 - Her durum ve kategori, bildirim olmasa da `0` ile döner.
 - `averageResolutionHours`: çözülen bildirimlerin oluşturulmadan çözülmeye ortalama süresi (saat, 1 ondalık); çözülen yoksa `null`.
-- CSV: RFC 4180 (virgül, CRLF), UTF-8 BOM'lu (Excel Türkçe karakterleri doğru göstersin). `=`, `+`, `-`, `@` ile başlayan metnin önüne `'` eklenir; dosyayı açan görevlinin Excel'inde formül çalışmasın (CSV injection). Satırlar veritabanından geldikçe yazılır, bellekte toplanmaz.
-- Hata biçimi çekirdekle aynı: belirteç yok/geçersiz `401 UNAUTHORIZED`, öğrenci `403 FORBIDDEN`; gövde `{ "error": { "code", "message", "details" } }`.
+- CSV: RFC 4180 (virgül, CRLF), UTF-8 BOM'lu (Excel Türkçe karakterleri doğru göstersin). `=`, `+`, `-`, `@`, sekme ya da satır başı (CR) ile başlayan metnin önüne `'` eklenir; dosyayı açan görevlinin Excel'inde formül çalışmasın (CSV injection). Satırlar veritabanından geldikçe yazılır, bellekte toplanmaz.
+- Hata biçimi çekirdekle aynı: belirteç yok, geçersiz, süresi dolmuş ya da başka sırla imzalı `401 UNAUTHORIZED`, öğrenci `403 FORBIDDEN`; gövde `{ "error": { "code", "message", "details" } }`.
 
 ## Çalıştırma
 
-Gerekenler: .NET SDK 10 ve çalışan çekirdek veritabanı (`docker compose up -d`).
+Gerekenler: .NET SDK 10 ve çalışan çekirdek veritabanı (repo kökünde `docker compose up -d`; geliştirme veritabanı `localhost:5440`'ta açılır, `.env`'de `POSTGRES_PORT` ile değişir).
 
 ```powershell
 cd services/rapor-istatistik
-$env:DATABASE_URL = "postgres://<kullanici>:<parola>@localhost:5432/campus?sslmode=disable"
+$env:DATABASE_URL = "postgres://<kullanici>:<parola>@localhost:5440/campus?sslmode=disable"
 $env:JWT_ACCESS_SECRET = "<.env'deki JWT_ACCESS_SECRET>"
 dotnet run --project src/RaporIstatistik
 ```
 
-Testler (veritabanı gerekmez):
+`dotnet run` adresi `Properties/launchSettings.json`'dan alır: `http://localhost:5259`.
+
+Testler (veritabanı gerekmez; CI'daki `C# rapor-istatistik` işi de aynı komutu çalıştırır):
 
 ```powershell
-dotnet test
+dotnet test RaporIstatistik.slnx
 ```
 
 Docker:
@@ -55,7 +57,7 @@ Repo kökünden:
 docker compose -f compose.prod.yaml --profile servisler up -d --build
 ```
 
-Port yalnızca bu bilgisayara açılır: `http://127.0.0.1:8090` (değiştirmek için `.env`'de `ISTATISTIK_PORT`). Servis veritabanına `database` iç ağından ulaşır (`db` yalnız o ağda). İmajın `HEALTHCHECK`'i aynı ikiliyi `--healthcheck` ile çalıştırıp `/health`'i sorar; durum `docker ps`'te `(healthy)` olarak görünür. Ayarları denetleyen test: `bash scripts/compose-servisler-test.sh`.
+Port yalnızca bu bilgisayara açılır: `http://127.0.0.1:8090` (değiştirmek için `.env`'de `ISTATISTIK_PORT`). HTTPS profili açıkken kökteki `Caddyfile` `/api/stats/*` isteğini Caddy üzerinden bu servise (`rapor-istatistik:8080`) yönlendirir (#324); servis kapalıysa yalnız bu yol 502 döner. Servis veritabanına `database` iç ağından ulaşır (`db` yalnız o ağda). İmajın `HEALTHCHECK`'i aynı ikiliyi `--healthcheck` ile çalıştırıp `/health`'i sorar; durum `docker ps`'te `(healthy)` olarak görünür. Ayarları denetleyen test: `bash scripts/compose-servisler-test.sh`.
 
 ### Elle doğrulama (200 ve 403)
 

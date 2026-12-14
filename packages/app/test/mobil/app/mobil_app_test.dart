@@ -196,6 +196,66 @@ void main() {
     expect(demo.photoPicker, isNot(same(picker)));
     expect(demo.gps, isNot(same(gps)));
   });
+
+  testWidgets('studentDetail_hasNoStaffActions', (tester) async {
+    await pumpApp(tester);
+    await login(tester, 'ogrenci@ornek.edu');
+
+    await tester.tap(find.textContaining('B Blok 2. kat'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ReportDetailScreen), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Üstlen'), findsNothing);
+    expect(find.widgetWithText(FilledButton, 'Çöz'), findsNothing);
+  });
+
+  testWidgets('staffReportTap_opensDetailWithActions', (tester) async {
+    await pumpApp(tester);
+    await login(tester, 'gorevli@ornek.edu');
+
+    await tester.tap(find.textContaining('B Blok 2. kat'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ReportDetailScreen), findsOneWidget);
+
+    final assign = find.descendant(
+      of: find.byType(ReportDetailScreen),
+      matching: find.widgetWithText(FilledButton, 'Üstlen'),
+    );
+    await tester.ensureVisible(assign);
+    await tester.tap(assign);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bildirim üstlenildi'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(ReportDetailScreen),
+        matching: find.widgetWithText(FilledButton, 'Çöz'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('staffDetailAssign_removesReportFromIncomingOnReturn', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await login(tester, 'gorevli@ornek.edu');
+    await tester.tap(find.textContaining('B Blok 2. kat'));
+    await tester.pumpAndSettle();
+    final assign = find.descendant(
+      of: find.byType(ReportDetailScreen),
+      matching: find.widgetWithText(FilledButton, 'Üstlen'),
+    );
+    await tester.ensureVisible(assign);
+    await tester.tap(assign);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ReportDetailScreen), findsNothing);
+    expect(find.textContaining('B Blok 2. kat'), findsNothing);
+  });
 }
 
 /// Gerçek kameranın yerine geçen boş seçici (yalnızca kimliği karşılaştırılır).

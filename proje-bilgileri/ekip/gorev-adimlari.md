@@ -1,7 +1,7 @@
 ---
 title: "Görev Adımları (harfiyen uygulanır)"
 durum: Güncel
-son-guncelleme: 2026-11-26
+son-guncelleme: 2026-12-12
 ---
 
 # Görev Adımları
@@ -47,14 +47,14 @@ Kancalar `git commit --no-verify` ile atlanabilir, ama **atlanmaz**. CI aynı ko
 | 1 | **Issue'yu baştan sona oku** | Amaç, Kabul ölçütü, Dokunulacak, Dokunulmayacak ve Bağımlı bölümlerini oku, ayrıca issue'nun güncelleme ve yorumlarını | "Okudum" yerine kabul ölçütünü kendi cümlenle tek satırda yaz |
 | 2 | **Bağımlılıkları kontrol et** | "Bağımlı" satırındaki her issue/PR kapanmış ya da birleşmiş mi, `gh issue view <no>` ile bak. Birleşmediyse başlama, issue'ya `Bekliyorum: #<no>` yaz | Bağımlılıkların durumu |
 | 3 | **Başladığını yaz** | Issue'ya `Başlıyorum, tahmini bitiş: <tarih>` yorumu. Issue sana atanmış olmalı | Yorumun bağlantısı |
-| 4 | **Güncel `main`'den dal aç** | `git switch main && git pull --ff-only && git switch -c <önek>/<issue-no>-<kisa-ad>`. Önek: `feature/`, `fix/`, `test/`, `docs/` | Dal adı |
+| 4 | **Güncel `main`'den dal aç** | `git switch main && git pull --ff-only && git switch -c <önek>/<issue-no>-<kisa-ad>`. Önek: `feature/`, `fix/`, `test/`, `docs/`, `chore/` | Dal adı |
 | 5 | **Önce testi yaz, kırmızı olduğunu gör** | Kabul ölçütündeki test adlarını **aynen** kullan. Testi çalıştır; doğru nedenle kırmızı olduğunu gör (derleme hatası değil, beklenen davranışın yokluğu). Commit: `test: <ne sınanıyor> (#<no>)`. Doküman işinde bu adım "iskeleti yaz", commit önekiyse `docs:` | Kırmızı test commit'inin hash'i ve çıktının son satırı |
 | 6 | **En küçük kodu yaz, testi yeşile çevir** | Yalnızca testin istediği kadar kod. `@Tags(['bekliyor'])` ile işaretli kabul testlerinin içeriği **değiştirilmez**, yalnızca etiketi kaldırılır. Commit: `feat:` ya da `fix:` | Yeşil commit'in hash'i |
 | 7 | **Yerel kontrolleri çalıştır** | Aşağıdaki "Kontrol komutları" tablosundan, dokunduğun her paketin satırı | Her komutun son satırı (ör. `All tests passed!`, `No issues found!`) |
 | 8 | **Dokunulacak dosyalar listesine uy** | `git diff --stat origin/main` çıktısını issue'daki "Dokunulacak" listesiyle karşılaştır. Listede olmayan bir dosyaya dokunmak zorundaysan gerekçesini PR'a yaz | `git diff --stat` çıktısı |
 | 9 | **Kod kurallarına göre kendini incele** | Aşağıdaki "Kod kuralları öz-kontrolü" listesi | Listenin işaretlenmiş hali |
 | 10 | **Davranış değiştiyse dokümanı güncelle** | `proje-bilgileri/` içindeki ilgili doküman aynı dalda güncellenir. Front matter `son-guncelleme` alanı da | Güncellenen dosya ya da "gerekmedi çünkü …" |
-| 11 | **Günlük raporunu yaz** | `proje-bilgileri/ekip/raporlar/<kullanıcı-adı>/YYYY-MM-DD.md` ([şablon](../Templates/gunluk-rapor.md)). Kişi dosyandaki `## Raporlar` listesine bir satır ekle | Rapor dosyasının yolu |
+| 11 | **Günlük raporunu yaz** | `proje-bilgileri/ekip/raporlar/<klasörün>/YYYY-MM-DD.md` (klasör adı çoğunlukla GitHub kullanıcı adı; Hüseyin Emre `huseyin-emre/`, Murat `yamanmurat/`) ([şablon](../Templates/gunluk-rapor.md)). Kişi dosyandaki `## Raporlar` listesine bir satır ekle | Rapor dosyasının yolu |
 | 12 | **PR'ı aç** | Başlık: `<önek>: <Türkçe kısa özet> (#<issue-no>)`. Repo squash-only olduğu için **başlık `main`'deki commit mesajı olur**; dal adı başlık olmaz. İş bitiyorsa `Closes #<no>`, bitmiyorsa `Refs #<no>`. Şablonun her alanını doldur | PR bağlantısı |
 | 13 | **Yapay zeka beyanını eksiksiz yaz** | Şablondaki "Yapay zeka kullanımı" alanlarının hepsi dolar: araç ve model adı (örn. "Claude Opus 5.5", yalnızca "Claude" yazmak yetmez), neden o araç, skill'ler, ne sorduğun, **çıktıda neyi değiştirdiğin**, token, emin olmadığın yer, **geliştirme ortamı** ve **çalıştırılan araçlar ile sürümleri**. "Neyi değiştirdim: yok" ve "Anlamadığım yer: yok" yazılmaz; gerçek bir müdahaleyi ya da öğrendiğin bir noktayı yaz | Şablonun dolu hali |
 | 14 | **CI ve Sonar'ın yeşil olmasını bekle** | `gh pr checks <PR>`. Kırmızıysa nedenini bul, düzelt ya da PR'a yaz | Kontrol sonuçları |

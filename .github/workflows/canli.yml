@@ -1,0 +1,51 @@
+name: Canlıya dağıtım
+
+# main'e giren her sürüm, CI yeşil bitince canlı sunucuya dağıtılır (#325, ADR-10).
+# workflow_run iş akışı her zaman varsayılan daldaki (main) bu dosyayla çalışır; PR'lar
+# bu dosyayı değiştirse bile birleşmeden dağıtımı tetikleyemez.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  # Elle yeniden dağıtım (ör. sunucudaki .env'e yeni değer girildikten sonra); yazma yetkisi gerekir.
+  workflow_dispatch:
+
+# Sıradaki dağıtım bir öncekini kesmez, bekler.
+concurrency:
+  group: canli
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  dagit:
+    name: Canlıya dağıt
+    # Elle tetikleme ya da main'e push sonrası başarılı CI; PR'ların CI'ı dağıtmaz.
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: SSH anahtarı ve sunucu kimliği
+        env:
+          CANLI_SSH_KEY: ${{ secrets.CANLI_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$CANLI_SSH_KEY" > ~/.ssh/canli
+          chmod 600 ~/.ssh/canli
+          # Sunucunun host anahtarı (ED25519, SHA256:L6dim/WwzHkQinyoqVn/ysLrNis/Z6NpMIJ80e4CaM4).
+          echo '194.62.52.90 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJZhDLXNdZ3NaMLSAwbmGiqsbmzANjlCZ7obV3RZfD11' > ~/.ssh/known_hosts
+
+      - name: Canlıyı güncelle
+        # Sunucu bu anahtarla yalnız scripts/canli-guncelle.sh'ı çalıştırır (authorized_keys command=).
+        # Gönderilen tek şey CI'ı geçen commit'in SHA'sı; betik onu SSH_ORIGINAL_COMMAND'dan okur
+        # ve yalnız o commit'e ileri sarar. Elle tetiklemede main'in o anki ucu kullanılır.
+        env:
+          SURUM: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: ssh -i ~/.ssh/canli -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes root@194.62.52.90 "$SURUM"
+
+      - name: Anahtarı sil
+        if: always()
+        run: rm -f ~/.ssh/canli

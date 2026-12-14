@@ -193,7 +193,7 @@ Hoca farklı bir mimari deneyip **nerede zorlandığımızı** görmek istiyor; 
 
 ## 7. Domain modeli ve kurallar
 
-Varlıklar: **User**, **Report** (aggregate root; **Photo** ve **Location** değer nesneleri), **Notification**, **StatusHistory**.
+Varlıklar: **User**, **Report** (aggregate root; **Photo** ve **Location** değer nesneleri), **Notification**, **StatusHistory**. Kodda domain sınıfı yalnızca `Report` ve değer nesneleridir; diğerleri tablo ve depo olarak durur.
 
 | Kural | Özet |
 | --- | --- |
@@ -203,7 +203,7 @@ Varlıklar: **User**, **Report** (aggregate root; **Photo** ve **Location** değ
 | Rule 03 | Çözüldü işaretini yalnızca üstlenen görevli yapar |
 | Rule 04 | Çözülünce öğrenciye bir kez bildirim; durum ve bildirim aynı işlemde yazılır |
 | Rule 05 | Yalnızca diyagramdaki durum geçişleri geçerli |
-| Rule 06 | Kampüs dışı konumda bildirim oluşturulmaz |
+| Rule 06 | Kampüs dışı konumda bildirim oluşturulmaz. Bina yarısı uygulandı (`422 BUILDING_NOT_FOUND`); kampüs sınırı denetimi henüz yok (açık PR #292) |
 | Rule 07 | Fotoğraf jpeg/png, en fazla 5 MB; dosya adını sunucu üretir; EXIF temizlenir |
 
 Alan tabloları ve örnek veri: [domain tasarımı](proje-bilgileri/03-domain-design.md). Hikayeler ve kabul ölçütleri: [kullanıcı hikayeleri](proje-bilgileri/04-user-stories.md).
@@ -218,14 +218,14 @@ Bu sözleşme giriş/yenileme/çıkış, kullanıcı, bina, bildirim ve durum ge
 
 | Risk | Karar |
 | --- | --- |
-| Fotoğrafta kişi görünebilir | Ekranda uyarı |
+| Fotoğrafta kişi görünebilir | Ekranda uyarı (karar; istemcilerde henüz uygulanmadı) |
 | Fotoğraf dosyasında konum (EXIF) | Yüklemede temizlenir |
-| Konum kişisel veridir | Yalnızca bildirim anında ve kampüs içindeyse alınır |
+| Konum kişisel veridir | Yalnızca bildirim anında alınır; kampüs dışı konumu reddetme henüz uygulanmadı (#292) |
 | Yetkisiz erişim | Rol tabanlı yetki, sunucu tarafında her endpoint'te |
-| Spam | İstek hız sınırı |
+| Spam | IP başına dakikada 100 istek, girişte dakikada 5 deneme |
 | Zararlı dosya | Yalnızca jpeg/png, en fazla 5 MB, sunucu adı üretir |
 | Gizli bilgi sızması | Sırlar yalnızca `.env`; repo'ya girmez |
-| Parola | Güvenli hash (bcrypt veya argon2) |
+| Parola | bcrypt, iş yükü 12 |
 | SQL Injection | Yalnızca parametreli sorgu |
 
 Tümü: [güvenlik ve gizlilik](proje-bilgileri/06-security-and-privacy.md). Demo ve testte yalnızca sahte veri kullanılır. Güvenlik açığı bildirimi ve politika: [SECURITY.md](SECURITY.md).
@@ -372,7 +372,7 @@ dotnet run --project src/RaporIstatistik
 dotnet test   # veritabanı gerekmez
 ```
 
-Yerel compose'daki PostgreSQL `5440` portunda açılır; servis README'sindeki örnek `5432` başka bir kurulum içindir. Servis `GET /health` ile `200 { "status": "ok" }` döner. Testleri CI'da çalışıyor; compose'a eklenmesi #168'de.
+Yerel compose'daki PostgreSQL `5440` portunda açılır; servis README'sindeki örnek `5432` başka bir kurulum içindir. Servis `GET /health` ile `200 { "status": "ok" }` döner. Testleri CI'da çalışıyor; C# servisi compose'a eklenmiştir ve `compose.prod.yaml`'da `servisler` profiliyle çalışır.
 
 **Web istemcisi (HTML/CSS/JS)**
 
@@ -455,7 +455,7 @@ Yukarıdaki iki bölümün sırayla uygulanışı. Lider 11 Aralık’ta canlı 
 10. **Fotoğraf kalıcılığı:** bir bildirim oluştur, `docker compose -f compose.prod.yaml restart server`, fotoğraf hâlâ açılıyor mu bak.
 11. **Adresi paylaş:** demo adresini #174'e yorum olarak yaz; mobil uygulamanın cihaz turu bu adresle yapılacak.
 
-**Güncelleme:** `git pull`, ardından 6. adım. Yeni bir migration geldiyse yukarıdaki gibi yönetici hesabıyla elle uygulanır.
+**Güncelleme:** otomatiktir. `main`'e giren her sürüm CI yeşil bitince canlıya kurulur (aşağıda [CI/CD hattı](#cicd-hattı)). Elle güncellemek gerekirse `git pull`, ardından 6. adım. Yeni bir migration geldiyse yukarıdaki gibi yönetici hesabıyla elle uygulanır; otomatik dağıtım migration çalıştırmaz.
 
 **Mobil istemci**
 
@@ -521,6 +521,44 @@ Puanlar ve bulgu günlüğü: [SonarQube puanları](proje-bilgileri/kayitlar/son
 - **Her PR açıklaması bir kayıttır** (şablon: ne yapıldı, nasıl test edildi, yapay zeka kullanımı, doküman). Herkes kendi haftalık günlüğünü kendi plan dosyasına yazar: [kayıt sistemi](proje-bilgileri/10-ekip-ve-yol-haritasi.md#6-kayıt-sistemi).
 - Haftalık düzenli commit; toplu son gece push'u yoktur.
 
+### CI/CD hattı
+
+Her değişiklik aynı yoldan geçer: dal, PR, otomatik kontroller, inceleme, `main`, canlı.
+
+```mermaid
+flowchart LR
+    dal["Dal + commit<br/>(yerel kancalar)"] --> pr["Pull Request"]
+    pr --> ci["CI işleri<br/>(paralel)"]
+    ci --> onay["İnceleme + onay"]
+    onay --> main["main<br/>(squash)"]
+    main --> ci2["CI yeniden<br/>(main'de)"]
+    ci2 -- "hepsi yeşil" --> cd["Canlıya dağıtım"]
+    cd --> vps["VPS: git pull,<br/>compose up, /health"]
+```
+
+**1. Yerelde (commit ve push öncesi).** `bash scripts/hook-kur.sh` ile kurulan kancalar her commit'te `gorev-kontrol.sh` çalıştırır: dal adı, commit mesajı, önce test kuralı, `print` ve `default` yasağı, sır taraması. Hata varsa commit olmaz; `--no-verify` kullanılmaz.
+
+**2. CI (her PR'da ve `main`'e her push'ta).** İşler GitHub Actions'ta paralel koşar:
+
+| İş | Ne doğrular |
+| --- | --- |
+| `kontrol` | `dart format`, `dart analyze --fatal-infos`, mimari test, Dart ve Flutter testleri, ADR/doküman betikleri, compose ve canlı güncelleme betiği testleri |
+| `E2E (PostgreSQL 16)` | Gerçek veritabanı ve Docker'daki sunucuyla HTTP kabul testleri (pytest) |
+| `PostgreSQL ve HTTP güvenlik` | Gerçek sunucuya karşı güvenlik başlıkları, CORS izin listesi, çıkıştan sonra yenileme belirtecinin geçersiz olması; ayrıca infrastructure paketinin tam testi |
+| `Infrastructure PostgreSQL (3 paralel koşu)` | Veritabanı testleri üç kez; atlanan test varsa hata |
+| `Python report service`, `C# rapor-istatistik`, `Web testleri` | Yan servisler ve web istemcisi (pytest, `dotnet test`, başsız Chrome) |
+| `sonar` | Kapsamla testler ve SonarQube Cloud taraması; sonuç `SonarCloud Code Analysis` olarak gelir |
+| `Görev adımları` | Yalnız PR'da: PR başlığı, yapay zeka beyanı, adım kanıtı, önce test commit'i |
+
+**3. Birleştirme.** `main` korumalıdır: doğrudan push yok, en az bir onay ve kod sahibi onayı, yalnızca squash. Birleşme için zorunlu kontroller `SonarCloud Code Analysis`, `C# rapor-istatistik` ve `Web testleri`dir. Kurallar: [geliştirme süreci](proje-bilgileri/08-development-process.md).
+
+**4. CD (canlıya otomatik dağıtım).** `main`'deki CI koşusu başarıyla bitince `.github/workflows/canli.yml` başlar ([ADR-10](proje-bilgileri/adr/10-canliya-otomatik-dagitim.md)):
+
+- **Güvenlik:** GitHub sunucuya `CANLI_SSH_KEY` sırrındaki anahtarla bağlanır. Sunucunun parmak izi workflow dosyasına sabitlenmiştir. Anahtar sunucuda `command=` ile kısıtlıdır: yalnızca `scripts/canli-guncelle.sh` çalıştırabilir, kabuk açamaz.
+- **Betiğin işi:** GitHub yalnızca CI'ı geçen commit'in SHA'sını gönderir. Betik bu SHA'nın `main`'de olduğunu denetler, kilit alır (iki dağıtım aynı anda koşmaz), sunucudaki kodu tam o commit'e ileri sarar (`git merge --ff-only <sha>`), `docker compose ... up -d --build` ile kurar, `Caddyfile` değiştiyse Caddy'yi yeniden başlatır, `/health` 200 dönene kadar bekler. Sağlık denetimi geçmezse iş kırmızı biter.
+- **Elle tetikleme:** Actions sekmesinden "Canlıya dağıtım" → "Run workflow" (ör. sunucudaki `.env` değişince). Yalnızca `main`'den çalışır.
+- **Sınırlar:** migration otomatik uygulanmaz; geri alma elle yapılır (önceki commit'e dönüp yeniden kurmak).
+
 ## 14. Yapay zeka kullanımı
 
 Yapay zeka geliştirme, test ve inceleme sırasında araç olarak kullanıldı. Aşağıdaki kayıtlar PR beyanlarından derlendi. Model ve skill adı kaydedilmemişse doğrulanmadı olarak gösterildi.
@@ -528,15 +566,15 @@ Yapay zeka geliştirme, test ve inceleme sırasında araç olarak kullanıldı. 
 | Araç ve model | Kim, ne için | Skill ve kanıt |
 | --- | --- | --- |
 | Claude Code, Sonnet 5.5 ve Opus 5.5 | Hüseyin Emre, proje dokümanı ve mimari plan | Skill PR'da belirtilmemiş. [PR #14](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/14) |
-| Claude Code, önceki PR’larda model adı belirtilmemiş; güncel #202’de Sonnet 5.5 | Ertuğrul, atomik üstlenme, EXIF temizleme ve demo verisi | #202’de skill yok; eski PR’larda doğrulanmadı. [PR #202](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/202). [PR #43](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/43), [PR #53](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/53) |
+| Claude Code; Opus 5.5 (68 PR), Sonnet 5.5 (20 PR), 76 PR'da yalnızca "Claude" | Ertuğrul 50, Yusuf 40, Çağdaş 39, Hüseyin Emre 23, Murat 6 birleşmiş PR'da beyan etti: kod, test, doküman, inceleme | En sık skill `gorev-kontrol`. Kişi başı sayım ve yöntem: [araç kullanımı](proje-bilgileri/kayitlar/skill-ve-arac-kullanimi.md) |
 | OpenCode, DeepSeek V4 Pro / V4.1 Flash ve GLM-5.3 Flash | Hüseyin Emre, Sonar kapsamı, PR inceleme ve süreç | Araç günlüğünde systematic-debugging ve github-code-review. [PR #104](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/104), [PR #158](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/158), [PR #251](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/251) |
 | OpenCode, Kimi K2.7 Code (`kimi-k2.7-code`) | Hüseyin Emre, application use case ve kabul testleri | Skill adı belirtilmemiş. [PR #72](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/72), [PR #73](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/73) |
 | GitHub Copilot / Copilot SDK, gpt-6-luna ve mai-code-2-flash | Müberra, web listesi ve Python CSV servisi | #129 ve #207'de skill yok. [PR #74](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/74), [PR #129](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/129), [PR #207](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/207) |
 | Claude, Sonnet 5.5 (25 Ekim raporu); OpenAI Codex, GPT-6 | Kerem, E2E testleri, CI ve demo belgesi | Claude kullanımı [PR #132](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/132) ve [25 Ekim raporunda](proje-bilgileri/ekip/raporlar/KeremC23/2026-10-25.md) kayıtlı; model adı Sonnet 5.5 rapordan alınmıştır, Claude arayüzü kaydedilmemiştir. İlk teslimde skill yok; 29–30 Kasım düzeltmelerinde gorev-kontrol. [PR #257](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/257), [PR #258](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/258), [PR #204](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/204), [PR #206](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/206) |
-| Gemini, model adı doğrulanmadı | Çağdaş, sunucu iskeleti ve Sonar kurulumu | [15 Ekim raporu](proje-bilgileri/ekip/raporlar/cagdas3307/2026-10-15.md); skill adı kaydedilmemiş |
+| Gemini, model adı doğrulanmadı | Çağdaş, ilk sunucu iskeleti ve Sonar kurulumu | Hiçbir PR beyanında yok; tek kaynak [15 Ekim raporu](proje-bilgileri/ekip/raporlar/cagdas3307/2026-10-15.md) |
 | Claude Code, Opus 5.5; OpenCode GO, DeepSeek V4.1 Flash | Hüseyin Emre, teslim denetimi | gorev-kontrol. [PR #251](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/251) |
 
-Kaynaklar 6 Aralık 2026’da yeniden kontrol edildi. Kimi beyanı #72/#73 ile doğrulandı. Cursor araç kullanımı için kişi/model/iş beyanı bulunamadı; aramadaki “cursor” sayfalama terimi araç kullanımı sayılmadı. Gemini’nin model sürümü eski kayıtta yoktur. Kayıtlı olmayan sürüm ve skill adları tahmin edilmedi.
+Kaynaklar 12 Aralık 2026'da birleşmiş 206 PR'ın beyanından yeniden sayıldı; 14 PR'da (hepsi Hüseyin Emre'nin) beyan yok. Kimi beyanı #72/#73 ile doğrulandı. Cursor araç kullanımı için kişi/model/iş beyanı bulunamadı; aramadaki “cursor” sayfalama terimi araç kullanımı sayılmadı. Gemini’nin model sürümü eski kayıtta yoktur. Kayıtlı olmayan sürüm ve skill adları tahmin edilmedi.
 
 Çalışma ilkeleri: yapay zekaya proje bağlamı verilir (gereksiz karmaşıklık üretmesin); küçük parçalar istenir; çıktının özeti ve varsayımları önce okunur; sır ve kişisel veri prompt'lara girmez; anlaşılmayan kod projeye alınmaz; yapay zekanın yazdığı test ve ADR taslak sayılır.
 

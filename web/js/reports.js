@@ -43,11 +43,15 @@ export function normalizeBuildings(data) {
   return Array.isArray(data?.items) ? data.items : [];
 }
 
-/** Sunucu bina süzgecini destekleyene dek (#160) seçimi kapatır; liste değişmeyince hata sanılmasın. */
-export function markBuildingFilterPending(select) {
-  select.value = '';
-  select.disabled = true;
-  select.closest('label')?.append(element('span', 'muted', ' (yakında)'));
+/**
+ * Bina seçeneklerini ekler ve adresten gelen binayı seçili gösterir (#338).
+ * Bina listede yoksa "Tümü" kalır; dönen değer isteğe gidecek `buildingId`'dir.
+ */
+export function fillBuildingFilter(select, buildings, selectedId) {
+  for (const building of buildings) select.add(new Option(building.name, building.buildingId));
+  select.value = selectedId;
+  if (select.value !== selectedId) select.value = '';
+  return select.value;
 }
 
 function element(tag, className, text) {
