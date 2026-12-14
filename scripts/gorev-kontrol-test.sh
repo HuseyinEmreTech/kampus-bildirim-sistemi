@@ -62,6 +62,20 @@ d=$(depo); git -C "$d" switch -qc docs/12-not
 ekle "$d" proje-bilgileri/a.md "# a" "docs: not (#12)"
 bekle "yalniz_dokuman_gecer" 0 calistir "$d" dal
 
+# 5b. Yalnız yorum satırı değişen yapılandırma kod sayılmaz (#349).
+d=$(depo); printf 'servis:\n  # eski yorum\n  port: 1\n' > "$d/compose.prod.yaml"
+git -C "$d" add -A; git -C "$d" commit -qm "chore: compose (#349)"; git -C "$d" update-ref refs/remotes/origin/main HEAD
+git -C "$d" switch -qc docs/12-not
+ekle "$d" compose.prod.yaml "$(printf 'servis:\n  # yeni yorum\n  port: 1')" "docs: compose yorumu (#12)"
+bekle "yalniz_yorum_degisen_yaml_gecer" 0 calistir "$d" dal
+
+# 5c. Değer değişen yapılandırma hâlâ kod sayılır (#349).
+d=$(depo); printf 'servis:\n  # yorum\n  port: 1\n' > "$d/compose.prod.yaml"
+git -C "$d" add -A; git -C "$d" commit -qm "chore: compose (#349)"; git -C "$d" update-ref refs/remotes/origin/main HEAD
+git -C "$d" switch -qc fix/12-port
+ekle "$d" compose.prod.yaml "$(printf 'servis:\n  # yorum\n  port: 2')" "fix: port (#12)"
+bekle "deger_degisen_yaml_kalir" 1 calistir "$d" dal
+
 # 6. Kurala uymayan commit mesajı.
 d=$(depo); git -C "$d" switch -qc docs/12-not
 ekle "$d" proje-bilgileri/a.md "# a" "güncelleme yapıldı"
