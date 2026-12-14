@@ -1,7 +1,7 @@
 ---
 title: Ertuğrul Pekdemir - Kişisel Plan
 durum: Taslak
-son-guncelleme: 2026-12-13
+son-guncelleme: 2026-12-14
 ---
 
 # Ertuğrul Pekdemir (@ertrlpkdmr) - Kişisel Plan
@@ -126,3 +126,4 @@ son-guncelleme: 2026-12-13
 - [2026-11-09](raporlar/ertrlpkdmr/2026-11-09.md): demo verisi, canlı ortam (HTTPS, hesap açma betiği, imaj düzeltmesi)
 - [2026-12-01](raporlar/ertrlpkdmr/2026-12-01.md): #203 inceleme düzeltmeleri (parola günlüğü, TRUSTED_PROXIES, 8080)
 - [2026-12-13](raporlar/ertrlpkdmr/2026-12-13.md): ADR'ler (#229), kampüs sınırı (#164) ve web'i aynı adresten sunma (#221); inceleme düzeltmeleri
+- [2026-12-14](raporlar/ertrlpkdmr/2026-12-14.md): web bildirim detayı (#178), inceleme düzeltmeleri, liderin PR incelemeleri

@@ -94,6 +94,9 @@ export function createApiClient({ baseUrl, store, fetchFn = window.fetch.bind(wi
     listReports(filters) {
       return authorized(`/api/reports?${reportQuery(filters)}`);
     },
+    getReport(reportId) {
+      return authorized(`/api/reports/${encodeURIComponent(reportId)}`);
+    },
     listBuildings() {
       return authorized('/api/buildings');
     },
