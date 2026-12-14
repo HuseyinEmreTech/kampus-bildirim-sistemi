@@ -25,32 +25,40 @@ belirteci olmalıdır; rol ve erişim doğrulamasını çekirdek API yapar.
 | --- | --- | --- |
 | `status` | Hayır | `Yeni`, `Ustlenildi`, `Cozuldu` |
 | `category` | Hayır | `Ariza`, `Temizlik`, `Guvenlik`, `Diger` |
-| `assignee` | Hayır | Çekirdek API'nin rapor listesi filtresi |
-| `buildingId` | Hayır | Bina kimliği filtresi; çekirdek desteği gelene kadar sonuçlara uygulanmaz |
+| `assignee` | Hayır | Çekirdek API yalnızca `me` kabul eder (isteği yapan görevlinin üstlendikleri); başka değerde çekirdek `400` döner |
+| `buildingId` | Hayır | Bina kimliği (UUID) filtresi; UUID değilse çekirdek `400` döner |
 
 Servis `status`, `category`, `assignee` ve `buildingId` filtrelerini çekirdek
 API'ye iletir ve yapılandırılmış sayfa boyutuyla
 (çekirdek API'nin kabul ettiği üst sınır 100) tüm sayfaları alır. CSV UTF-8
 biçimindedir; sütunlar `reportId`, `category`, `description`,
-`status`, `createdAt`, `place` sırasındadır. Kullanıcı girdilerindeki e-tablo
-formülleri CSV dışa aktarımında etkisizleştirilir.
+`status`, `createdAt`, `place` sırasındadır ve ilk satır başlıktır. Kullanıcı
+girdilerindeki e-tablo formülleri etkisizleştirilir: baştaki boşluklar atıldıktan
+sonra `=`, `+`, `-` ya da `@` ile başlayan değerin önüne `'` eklenir. Tüm sayfalar
+alınıp CSV bellekte kurulduktan sonra yanıt döner.
 
-Çekirdek API şu anda `buildingId` filtresini uygulamaz. Bu parametre Issue
-[#160](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/160)
-tamamlanana kadar iletilse de dışa aktarılan sonuçları daraltmaz.
+`buildingId` filtresini çekirdek API uygular (#160).
+
+Hata gövdesi çekirdekle aynı biçimdedir:
+`{ "error": { "code", "message", "details" } }`. Geçersiz filtrede `details`
+yalnızca alan adlarını içerir; belirteç ve gönderilen değer yanıta yazılmaz.
 
 | Durum | Anlam |
 | --- | --- |
 | `200` | CSV dosyası (`REPORT_EXPORT_FILENAME` ile yapılandırılır) |
-| `401` | Bearer erişim belirteci yok/geçersiz veya çekirdek API isteği reddetti |
-| `400` / `403` / `404` | Çekirdek API isteği reddetti |
-| `422` | Filtre değerleri geçersiz |
-| `502` | Çekirdek API erişilemiyor veya sözleşmeye uymayan yanıt döndürdü |
+| `400` `VALIDATION_ERROR` | `status` ya da `category` değeri geçersiz (FastAPI'nin varsayılan `422`'si kullanılmaz) |
+| `401` `UNAUTHORIZED` | `Authorization` başlığı `Bearer <belirteç>` biçiminde değil |
+| Çekirdeğin `4xx` kodu | Çekirdek API isteği reddetti; durum kodu aynen döner (ör. belirteç geçersizse `401`, öğrenci belirtecinde `403`, geçersiz `assignee` ya da `buildingId` için `400`) |
+| `500` `INTERNAL_ERROR` | Beklenmeyen hata |
+| `502` `BAD_GATEWAY` | Çekirdek API erişilemiyor, `5xx` döndü veya sözleşmeye uymayan yanıt döndürdü |
 
 ## Yapılandırma
 
 Servis çalışma ayarlarını yalnızca ortam değişkenlerinden alır; eksik veya
-geçersiz değer varsa başlamaz. Varsayılan değer kullanılmaz.
+geçersiz değer varsa başlamaz. Servisin kendisi varsayılan değer kullanmaz;
+`compose.prod.yaml` bu değişkenleri doldurur: port `8001` sabittir; zaman aşımı
+`10`, sayfa boyutu `100` ve dosya adı `reports.csv`, `.env`'de başka değer
+verilmezse kullanılır.
 
 | Değişken | Açıklama |
 | --- | --- |
@@ -132,6 +140,10 @@ Canlı Compose kurulumunda servis ve Caddy profillerini birlikte başlatın:
 docker compose -f compose.prod.yaml --profile https --profile servisler up -d --build
 ```
 
-8001 portu hosta yayınlanmaz. HTTPS profilindeki Caddy,
-`/api/reports/export` isteğini bu servise iletir; PostgreSQL ayrı bir iç
-ağdadır ve Python servisi bu ağa bağlı değildir.
+8001 portu hosta yayınlanmaz. HTTPS profilindeki Caddy (kökteki `Caddyfile`)
+`/api/reports/export*` yolunu bu servise, `/api/stats/*` yolunu C# istatistik
+servisine (`rapor-istatistik:8080`), `/api/*`, `/files/*` ve `/health`
+isteklerini çekirdeğe (`server:8080`) iletir; geri kalan istekler statik web
+dosyalarından (`/srv/web`) sunulur. Servis
+çekirdeğe `CORE_API_BASE_URL=http://server:8080` ile ulaşır. PostgreSQL ayrı
+bir iç ağdadır (`database`) ve Python servisi bu ağa bağlı değildir.
