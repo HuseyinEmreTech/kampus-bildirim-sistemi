@@ -1,12 +1,13 @@
 import 'package:campus_app/mobil/app/mobil_app.dart';
-import 'package:campus_app/mobil/demo/demo_backend.dart';
-import 'package:campus_app/mobil/demo/memory_session_store.dart';
 import 'package:campus_app/mobil/features/auth/state/auth_controller.dart';
 import 'package:campus_app/ortak/features/reports/presentation/report_card.dart';
 import 'package:campus_app/ortak/features/reports/presentation/status_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/fake_backend.dart';
+import '../support/memory_session_store.dart';
 
 /// Telefondaki "en büyük yazı" ayarına yakın büyütme.
 const _largestTextScale = 2.0;
@@ -21,7 +22,7 @@ Future<void> _pumpLargeTextApp(WidgetTester tester) async {
   await tester.pumpWidget(
     MobilApp(
       auth: AuthController(MemorySessionStore()),
-      sources: MobilSources.demo(DemoBackend()),
+      sources: fakeSources(FakeBackend()),
     ),
   );
   await tester.pumpAndSettle();

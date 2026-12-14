@@ -1,7 +1,7 @@
 ---
 title: Yusuf Ekenel - Kişisel Plan
 durum: Taslak
-son-guncelleme: 2026-11-01
+son-guncelleme: 2026-12-14
 ---
 
 # Yusuf Ekenel (@yusufekenel) - Kişisel Plan
@@ -129,3 +129,4 @@ son-guncelleme: 2026-11-01
 - [2026-12-04](raporlar/yusufekenel/2026-12-04.md): Cihazda deneme turu 1 (#238), dört bulgu (#268-#271), oturum düşünce form korunuyor
 - [2026-12-10](raporlar/yusufekenel/2026-12-10.md): #246/#256/#272 birleşti; görevli sunucu kaynakları (#172)
 - [2026-12-13](raporlar/yusufekenel/2026-12-13.md): İnceleme düzeltmeleri, web'de fotoğraf yetki başlığı (#332)
+- [2026-12-14](raporlar/yusufekenel/2026-12-14.md): #346 birleşti; uygulamadan demo verisi kaldırıldı (#174)

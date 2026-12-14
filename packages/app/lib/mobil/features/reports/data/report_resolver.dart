@@ -25,7 +25,7 @@ final class ReportResolveFailed extends ReportResolveResult {
 /// Bildirimi sonuç fotoğrafı ve isteğe bağlı notla çözüldü işaretleyen kaynak
 /// (`PUT /api/reports/{id}/resolution`, `multipart/form-data`).
 ///
-/// Gerçek hali `HttpReportResolver`; testlerde ve demoda sahte kaynak
+/// Gerçek hali `HttpReportResolver`; testlerde sahte kaynak
 /// kullanılır.
 abstract interface class ReportResolver {
   Future<ReportResolveResult> resolve({
