@@ -150,7 +150,7 @@ docker compose -f compose.prod.yaml --profile servisler up -d --build    # + Pyt
 | `server` (Dart çekirdek) | her zaman | `127.0.0.1:8080` (`SUNUCU_ADRESI`, `SERVER_PORT`) | `default`, `database` | Kökteki `Dockerfile` ile derlenir; veritabanına kısıtlı hesapla bağlanır; fotoğraflar `files` diskinde |
 | `caddy` | `https` | 80, 443 | `default` (sabit `172.29.77.2`) | TLS ve 6 MB istek sınırı (`Caddyfile`); `/api/reports/export*` Python servisine, `/api/stats/*` C# servisine, gerisi sunucuya gider. Alan adı `ALAN_ADI` |
 | `python-report-service` | `servisler` | açılmaz (içeride 8001) | `default` | Çekirdeğe `http://server:8080` üzerinden HTTP ile bağlanır; dışarıya yalnız `https` profilinde Caddy üzerinden açılır |
-| `rapor-istatistik` (C#) | `servisler` | `127.0.0.1:8090` (`ISTATISTIK_PORT`) | `default`, `database` | Veritabanını sunucunun kısıtlı hesabıyla, salt okunur bağlantıyla okur; JWT'yi çekirdekle aynı `JWT_ACCESS_SECRET` ile doğrular. Compose'a #284 ile eklenir |
+| `rapor-istatistik` (C#) | `servisler` | `127.0.0.1:8090` (`ISTATISTIK_PORT`) | `default`, `database` | Veritabanını sunucunun kısıtlı hesabıyla, salt okunur bağlantıyla okur; JWT'yi çekirdekle aynı `JWT_ACCESS_SECRET` ile doğrular. Compose'a #284 ile eklendi |
 
 - `database` ağı iç ağdır (`internal: true`): veritabanına dışarıdan ulaşılamaz, yalnız bu ağdaki konteynerler ulaşır (#290).
 - `default` ağının aralığı sabittir (`172.29.77.0/24`); otomatik adresler `.128-.255`'ten verilir, `.2-.127` Caddy'nin sabit adresine kalır (#295). Sunucu `X-Forwarded-For`'a yalnız `TRUSTED_PROXIES` adresinden (Caddy) gelen istekte güvenir.

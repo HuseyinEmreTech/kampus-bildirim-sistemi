@@ -162,7 +162,7 @@ GPS ile alınır; konum izni verilmezse **bina listesinden** seçilir.
 | --- | --- | --- | --- |
 | Domain birim testleri | `packages/domain/test/` | - | Her PR |
 | Servis testleri (sahte repository ile) | `packages/application/test/` | - | Her PR |
-| Kabul testleri (görevle birlikte) | İlgili paketin `test/` klasörü | - | Her PR |
+| Kabul testleri (görevle birlikte) | İlgili paketin `test/kabul/` klasörü | - | Her PR |
 | Entegrasyon testleri (gerçek PostgreSQL) | `packages/infrastructure/test/` | `db` | PostgreSQL servis konteyneriyle (`infrastructure-db.yml` ve `ci.yml`) |
 | Sunucu testleri (HTTP) | `packages/server/test/` | - | Her PR |
 | Widget testleri | `packages/app/test/` | - | Her PR |
