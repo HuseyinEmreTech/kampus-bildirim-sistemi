@@ -193,7 +193,7 @@ Hoca farklı bir mimari deneyip **nerede zorlandığımızı** görmek istiyor; 
 
 ## 7. Domain modeli ve kurallar
 
-Varlıklar: **User**, **Report** (aggregate root; **Photo** ve **Location** değer nesneleri), **Notification**, **StatusHistory**.
+Varlıklar: **User**, **Report** (aggregate root; **Photo** ve **Location** değer nesneleri), **Notification**, **StatusHistory**. Kodda domain sınıfı yalnızca `Report` ve değer nesneleridir; diğerleri tablo ve depo olarak durur.
 
 | Kural | Özet |
 | --- | --- |
@@ -203,7 +203,7 @@ Varlıklar: **User**, **Report** (aggregate root; **Photo** ve **Location** değ
 | Rule 03 | Çözüldü işaretini yalnızca üstlenen görevli yapar |
 | Rule 04 | Çözülünce öğrenciye bir kez bildirim; durum ve bildirim aynı işlemde yazılır |
 | Rule 05 | Yalnızca diyagramdaki durum geçişleri geçerli |
-| Rule 06 | Kampüs dışı konumda bildirim oluşturulmaz |
+| Rule 06 | Kampüs dışı konumda bildirim oluşturulmaz. Bina yarısı uygulandı (`422 BUILDING_NOT_FOUND`); kampüs sınırı denetimi henüz yok (açık PR #292) |
 | Rule 07 | Fotoğraf jpeg/png, en fazla 5 MB; dosya adını sunucu üretir; EXIF temizlenir |
 
 Alan tabloları ve örnek veri: [domain tasarımı](proje-bilgileri/03-domain-design.md). Hikayeler ve kabul ölçütleri: [kullanıcı hikayeleri](proje-bilgileri/04-user-stories.md).
@@ -218,14 +218,14 @@ Bu sözleşme giriş/yenileme/çıkış, kullanıcı, bina, bildirim ve durum ge
 
 | Risk | Karar |
 | --- | --- |
-| Fotoğrafta kişi görünebilir | Ekranda uyarı |
+| Fotoğrafta kişi görünebilir | Ekranda uyarı (karar; istemcilerde henüz uygulanmadı) |
 | Fotoğraf dosyasında konum (EXIF) | Yüklemede temizlenir |
-| Konum kişisel veridir | Yalnızca bildirim anında ve kampüs içindeyse alınır |
+| Konum kişisel veridir | Yalnızca bildirim anında alınır; kampüs dışı konumu reddetme henüz uygulanmadı (#292) |
 | Yetkisiz erişim | Rol tabanlı yetki, sunucu tarafında her endpoint'te |
-| Spam | İstek hız sınırı |
+| Spam | IP başına dakikada 100 istek, girişte dakikada 5 deneme |
 | Zararlı dosya | Yalnızca jpeg/png, en fazla 5 MB, sunucu adı üretir |
 | Gizli bilgi sızması | Sırlar yalnızca `.env`; repo'ya girmez |
-| Parola | Güvenli hash (bcrypt veya argon2) |
+| Parola | bcrypt, iş yükü 12 |
 | SQL Injection | Yalnızca parametreli sorgu |
 
 Tümü: [güvenlik ve gizlilik](proje-bilgileri/06-security-and-privacy.md). Demo ve testte yalnızca sahte veri kullanılır. Güvenlik açığı bildirimi ve politika: [SECURITY.md](SECURITY.md).
@@ -566,15 +566,15 @@ Yapay zeka geliştirme, test ve inceleme sırasında araç olarak kullanıldı. 
 | Araç ve model | Kim, ne için | Skill ve kanıt |
 | --- | --- | --- |
 | Claude Code, Sonnet 5.5 ve Opus 5.5 | Hüseyin Emre, proje dokümanı ve mimari plan | Skill PR'da belirtilmemiş. [PR #14](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/14) |
-| Claude Code, önceki PR’larda model adı belirtilmemiş; güncel #202’de Sonnet 5.5 | Ertuğrul, atomik üstlenme, EXIF temizleme ve demo verisi | #202’de skill yok; eski PR’larda doğrulanmadı. [PR #202](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/202). [PR #43](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/43), [PR #53](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/53) |
+| Claude Code; Opus 5.5 (68 PR), Sonnet 5.5 (20 PR), 76 PR'da yalnızca "Claude" | Ertuğrul 50, Yusuf 40, Çağdaş 39, Hüseyin Emre 23, Murat 6 birleşmiş PR'da beyan etti: kod, test, doküman, inceleme | En sık skill `gorev-kontrol`. Kişi başı sayım ve yöntem: [araç kullanımı](proje-bilgileri/kayitlar/skill-ve-arac-kullanimi.md) |
 | OpenCode, DeepSeek V4 Pro / V4.1 Flash ve GLM-5.3 Flash | Hüseyin Emre, Sonar kapsamı, PR inceleme ve süreç | Araç günlüğünde systematic-debugging ve github-code-review. [PR #104](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/104), [PR #158](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/158), [PR #251](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/251) |
 | OpenCode, Kimi K2.7 Code (`kimi-k2.7-code`) | Hüseyin Emre, application use case ve kabul testleri | Skill adı belirtilmemiş. [PR #72](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/72), [PR #73](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/73) |
 | GitHub Copilot / Copilot SDK, gpt-6-luna ve mai-code-2-flash | Müberra, web listesi ve Python CSV servisi | #129 ve #207'de skill yok. [PR #74](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/74), [PR #129](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/129), [PR #207](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/207) |
 | Claude, Sonnet 5.5 (25 Ekim raporu); OpenAI Codex, GPT-6 | Kerem, E2E testleri, CI ve demo belgesi | Claude kullanımı [PR #132](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/132) ve [25 Ekim raporunda](proje-bilgileri/ekip/raporlar/KeremC23/2026-10-25.md) kayıtlı; model adı Sonnet 5.5 rapordan alınmıştır, Claude arayüzü kaydedilmemiştir. İlk teslimde skill yok; 29–30 Kasım düzeltmelerinde gorev-kontrol. [PR #257](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/257), [PR #258](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/258), [PR #204](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/204), [PR #206](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/206) |
-| Gemini, model adı doğrulanmadı | Çağdaş, sunucu iskeleti ve Sonar kurulumu | [15 Ekim raporu](proje-bilgileri/ekip/raporlar/cagdas3307/2026-10-15.md); skill adı kaydedilmemiş |
+| Gemini, model adı doğrulanmadı | Çağdaş, ilk sunucu iskeleti ve Sonar kurulumu | Hiçbir PR beyanında yok; tek kaynak [15 Ekim raporu](proje-bilgileri/ekip/raporlar/cagdas3307/2026-10-15.md) |
 | Claude Code, Opus 5.5; OpenCode GO, DeepSeek V4.1 Flash | Hüseyin Emre, teslim denetimi | gorev-kontrol. [PR #251](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/251) |
 
-Kaynaklar 6 Aralık 2026’da yeniden kontrol edildi. Kimi beyanı #72/#73 ile doğrulandı. Cursor araç kullanımı için kişi/model/iş beyanı bulunamadı; aramadaki “cursor” sayfalama terimi araç kullanımı sayılmadı. Gemini’nin model sürümü eski kayıtta yoktur. Kayıtlı olmayan sürüm ve skill adları tahmin edilmedi.
+Kaynaklar 12 Aralık 2026'da birleşmiş 206 PR'ın beyanından yeniden sayıldı; 14 PR'da (hepsi Hüseyin Emre'nin) beyan yok. Kimi beyanı #72/#73 ile doğrulandı. Cursor araç kullanımı için kişi/model/iş beyanı bulunamadı; aramadaki “cursor” sayfalama terimi araç kullanımı sayılmadı. Gemini’nin model sürümü eski kayıtta yoktur. Kayıtlı olmayan sürüm ve skill adları tahmin edilmedi.
 
 Çalışma ilkeleri: yapay zekaya proje bağlamı verilir (gereksiz karmaşıklık üretmesin); küçük parçalar istenir; çıktının özeti ve varsayımları önce okunur; sır ve kişisel veri prompt'lara girmez; anlaşılmayan kod projeye alınmaz; yapay zekanın yazdığı test ve ADR taslak sayılır.
 

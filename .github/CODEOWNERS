@@ -40,3 +40,8 @@ analysis_options.yaml    @HuseyinEmreTech
 /db/                      @ertrlpkdmr @HuseyinEmreTech
 /compose.yaml             @ertrlpkdmr @HuseyinEmreTech
 /.env.example             @ertrlpkdmr @HuseyinEmreTech
+
+# Web istemcisi (HTML/JS) - Murat; yan servisler - Müberra (Python), Çağdaş (C#); yedek: Hüseyin Emre
+/web/                             @yamanmurat761 @HuseyinEmreTech
+/services/python-report-service/  @muberrayener @HuseyinEmreTech
+/services/rapor-istatistik/       @Cagdas3307 @HuseyinEmreTech
