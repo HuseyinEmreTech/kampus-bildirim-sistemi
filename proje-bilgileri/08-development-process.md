@@ -1,7 +1,7 @@
 ---
 title: Geliştirme Süreci
 durum: Taslak
-son-guncelleme: 2026-12-13
+son-guncelleme: 2026-12-14
 ---
 
 # Geliştirme Süreci
@@ -80,7 +80,7 @@ Hepsi `pull_request`'te çalışır; `Görev adımları` dışındakiler `main`'
 | `infrastructure-db.yml` | `Infrastructure PostgreSQL (3 paralel koşu)` | `packages/infrastructure` tam paketi gerçek PostgreSQL'de üç kez koşar; atlanan test varsa hata |
 | `gorev-adimlari.yml` | `Görev adımları` | `gorev-kontrol-test.sh` ve `gorev-kontrol.sh pr <no>`: dal adı, commit mesajları, önce test, kod kuralları, PR başlığı, yapay zeka beyanı, adım kanıtı. PR açıklaması düzenlenince de çalışır |
 
-**Canlıya otomatik dağıtım (CD) henüz yok.** Bugün CI yalnızca doğrular; hiçbir workflow canlı sunucuya bağlanmaz (kullanılan tek sır `SONAR_TOKEN`), canlı elle güncellenir. Otomatik dağıtım açık PR #326'da (#325, ADR-10 taslağı): `main`'de CI yeşil bitince `canli.yml` sunucuya yalnız `scripts/canli-guncelle.sh` çalıştırabilen bir anahtarla bağlanır. Canlı ortam: [ADR-06](adr/06-demo-ve-canli-ortam.md).
+**Canlıya otomatik dağıtım (CD) var** (`.github/workflows/canli.yml`, #326, [ADR-10](adr/10-canliya-otomatik-dagitim.md)). Kullanılan sırlar `SONAR_TOKEN` ve `CANLI_SSH_KEY`. `main`'de CI yeşil bitince `canli.yml` sunucuya yalnız `scripts/canli-guncelle.sh` çalıştırabilen bir anahtarla bağlanır. Canlı ortam: [ADR-06](adr/06-demo-ve-canli-ortam.md).
 
 ## Kalite
 
@@ -102,7 +102,7 @@ Tarama puanları ve çözülen bulgular [SonarQube puanları](kayitlar/sonarqube
 - **Yarış durumu testi:** iki görevli aynı anda üstlenmeye çalışır ([Rule 02](03-domain-design.md#kurallar-rules)).
 - **Sıfır veri testi:** sistem boşken listeler boş döner ve ekranlar boş durumu gösterir.
 - **Adlandırma:** `Metot_Senaryo_BeklenenSonuc`; gövde Arrange, Act, Assert. Bu üç parçalı biçim Dart testlerinin yaklaşık beşte üçünde var (436/721, 13 Aralık 2026, `main` `0e023a7`): 274'ü iki parçalı (`Senaryo_BeklenenSonuc`, metot adı yok), kalan 11'i alt çizgisiz, düz cümle ya da adı değişkenden gelir. Sayım: `git grep -E "(test|testWidgets)\(" -- '*.dart'` ile bütün çağrılar, adı `^[A-Za-z0-9]+(_[A-Za-z0-9]+){2,}$` kalıbına uyanlar üç parçalı sayıldı.
-- **Geliştirme döngüsü:** Red, Green, Refactor. `@Tags(['bekliyor'])` ile işaretli kabul testi değiştirilmez; yalnızca etiketi kaldırılıp yeşile çevrilir.
+- **Geliştirme döngüsü:** Red, Green, Refactor. Testler görevle birlikte önce kırmızı yazılır; sonra kodla yeşile çevrilir (AGENTS.md).
 
 Testlerin çalıştırılması (repo kökünden, `flutter pub get` sonrası):
 

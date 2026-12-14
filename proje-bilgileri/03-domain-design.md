@@ -1,7 +1,7 @@
 ---
 title: Domain Tasarımı
 durum: Taslak
-son-guncelleme: 2026-12-13
+son-guncelleme: 2026-12-14
 ---
 
 # Domain Tasarımı
@@ -45,7 +45,7 @@ Kayıt ucu yoktur. Yerel/demo ortamında kullanıcılar seed verisinden gelir (`
 | category | Category | Sorun türü | `Ariza`, `Temizlik`, `Guvenlik`, `Diger` |
 | description | Text | Açıklama | 5-500 karakter |
 | photo | Photo | Fotoğraf | Zorunlu; jpeg veya png, en fazla 5 MB |
-| location | Location | Konum | Zorunlu; kampüs sınırı denetimi henüz uygulanmadı (#292) |
+| location | Location | Konum | Zorunlu; kampüs sınırı dışındaysa `422 OUTSIDE_CAMPUS` (#292) |
 | status | ReportStatus | Durum | Yalnızca diyagramdaki geçişler |
 | createdAt | DateTime | Oluşma zamanı | Sunucu atar |
 | takenAt | DateTime? | Üstlenme zamanı | Üstlenince dolar |
@@ -73,7 +73,7 @@ Kayıt ucu yoktur. Yerel/demo ortamında kullanıcılar seed verisinden gelir (`
 
 Konum GPS ile alınır; kullanıcı konum iznini vermezse bina listesinden seçer. `Building` kaynağında sunucu istemcinin koordinatını kullanmaz, seçilen binanın kayıtlı koordinatını yazar; bina yoksa `422 BUILDING_NOT_FOUND` (`ReportCreationEndpoint._location`).
 
-Kampüs sınırı bir dikdörtgen olarak ortam değişkenlerinde tutulur (`CAMPUS_SW_LAT`, `CAMPUS_SW_LNG`, `CAMPUS_NE_LAT`, `CAMPUS_NE_LNG`; `.env.example`). Bu değerleri okuyan `loadCampusBounds` (`packages/infrastructure/lib/src/config/campus_bounds_config.dart`) var, ama sunucuya bağlı değildir: kampüs dışındaki koordinat bugün reddedilmez. Reddetme (`422 OUTSIDE_CAMPUS`) açık PR #292'dedir, henüz uygulanmadı.
+Kampüs sınırı bir dikdörtgen olarak ortam değişkenlerinde tutulur (`CAMPUS_SW_LAT`, `CAMPUS_SW_LNG`, `CAMPUS_NE_LAT`, `CAMPUS_NE_LNG`; `.env.example`). Bu değerleri `loadCampusBounds` (`packages/infrastructure/lib/src/config/campus_bounds_config.dart`) okur; sunucu açılışta onu çağırır (`packages/server/bin/server.dart`). Kampüs dışındaki koordinat `422 OUTSIDE_CAMPUS` ile reddedilir (#292).
 
 ## Building (Entity)
 
@@ -214,7 +214,7 @@ erDiagram
 | Rule 03 | Çözüldü işaretini yalnızca üstlenen görevli yapar. | `ReportResolveUseCase` ve `_resolveSql` (`assignee_id = $2` koşulu); başka görevli `403 FORBIDDEN`. |
 | Rule 04 | Çözüldü işaretlemek için **sonuç fotoğrafı zorunludur** (Rule 07 kuralları geçerli). `Cozuldu` olunca sorunu bildiren öğrenciye bir kez "çözüldü" bildirimi oluşur; öğrenci sonuç fotoğrafını bildirim detayında görür. Durum değişimi, durum geçmişi ve bildirim aynı işlemde (transaction) yazılır. | Fotoğraf yoksa `400 VALIDATION_ERROR` (`details: "resolutionPhoto"`). `ReportRepositoryImpl.resolve` üç yazmayı tek transaction'da yapar; detay yanıtı `resolutionPhotoUrl` alanını yalnız `Cozuldu` iken verir (`report_mapper.dart`). Veritabanında CHECK ve `UNIQUE (report_id, type)` ([şema](12-veritabani-semasi.md)). |
 | Rule 05 | Durum geçişleri diyagram dışına çıkamaz; geçersiz geçiş hata döner. | `Yeni` olmayan bildirimi üstlenmek `409 CONFLICT`, `Ustlenildi` olmayanı çözmek `409 INVALID_TRANSITION`. Veritabanında `status_history_valid_transition` (V5). |
-| Rule 06 | Konum kampüs dışındaysa bildirim oluşturulmaz. Bina kaynağında konum, kayıtlı bina koordinatıdır; listede olmayan bina reddedilir. | Bina yarısı uygulandı: `422 BUILDING_NOT_FOUND`, koordinat binadan alınır (`ReportCreationEndpoint`). Kampüs sınırı yarısı **henüz uygulanmadı (#292)**. |
+| Rule 06 | Konum kampüs dışındaysa bildirim oluşturulmaz. Bina kaynağında konum, kayıtlı bina koordinatıdır; listede olmayan bina reddedilir. | Uygulandı: bilinmeyen bina `422 BUILDING_NOT_FOUND`, koordinat binadan alınır (`ReportCreationEndpoint`); kampüs dışı konum `422 OUTSIDE_CAMPUS` (#292). |
 | Rule 07 | Fotoğraf yalnızca jpeg veya png, en fazla 5 MB; dosya adını sunucu üretir; EXIF verisi temizlenir. | `LocalFileStorage`: tür dosyanın ilk baytlarından anlaşılır; 5 MB ve 25 megapiksel sınırı; fotoğraf yeniden kodlanarak EXIF'siz yazılır; adres `/files/<reportId>/<32 hex>.jpg` ya da `.png`. Reddedilen fotoğraf `400 VALIDATION_ERROR`. |
 
 ## Örnek veri (sahte)
@@ -239,6 +239,6 @@ Koordinatlar örnektir; gerçek kampüs sınırı değildir.
 
 ## Test edilecekler
 
-- Her kural için en az bir test (yanlış rol, geçersiz geçiş, kampüs dışı konum, bilinmeyen bina, sonuç fotoğrafı olmadan çözme, ikinci görevli). Kampüs dışı konum testi #292 ile gelecek; main'de yok.
+- Her kural için en az bir test (yanlış rol, geçersiz geçiş, kampüs dışı konum, bilinmeyen bina, sonuç fotoğrafı olmadan çözme, ikinci görevli). Kampüs dışı konum testi #292 ile geldi (`packages/application/test/usecase/report_create_campus_test.dart`).
 - Sıfır veri testi: hiç bildirim yokken listeler boş döner.
 - Yarış durumu testi: iki görevli aynı anda üstlenmeye çalışınca yalnızca biri başarılı olur.
