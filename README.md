@@ -243,7 +243,7 @@ Tümü: [güvenlik ve gizlilik](proje-bilgileri/06-security-and-privacy.md). Dem
 
 ## 10. Kurulum ve çalıştırma
 
-Sırasıyla: veritabanı, Dart sunucusu, ardından istemciler ve yan servisler. Veritabanı, sunucu, web istemcisi ve iki yan servis yerelde çalıştırılabilir; sunucu canlıda da çalışıyor (`https://194-62-52-90.sslip.io`). Mobil uygulama `API_URL` verilince bu sunucuya, verilmezse demo verisine bağlanır.
+Sırasıyla: veritabanı, Dart sunucusu, ardından istemciler ve yan servisler. Veritabanı, sunucu, web istemcisi ve iki yan servis yerelde çalıştırılabilir; sunucu canlıda da çalışıyor (`https://194-62-52-90.sslip.io`). Mobil uygulama bu sunucuya `API_URL` ile bağlanır; adres verilmezse "Sunucu adresi verilmedi" ekranını açar.
 
 **Gereksinimler**
 
@@ -383,7 +383,7 @@ dotnet run --project src/RaporIstatistik
 dotnet test   # veritabanı gerekmez
 ```
 
-Yerel compose'daki PostgreSQL `5440` portunda açılır; servis README'sindeki örnek `5432` başka bir kurulum içindir. Servis `GET /health` ile `200 { "status": "ok" }` döner. Testleri CI'da çalışıyor; compose'a eklenmesi #168'de.
+Yerel compose'daki PostgreSQL `5440` portunda açılır; servis README'sindeki örnek `5432` başka bir kurulum içindir. Servis `GET /health` ile `200 { "status": "ok" }` döner. Testleri CI'da çalışıyor; C# servisi compose'a eklenmiştir ve `compose.prod.yaml`'da `servisler` profiliyle çalışır.
 
 **Web istemcisi (HTML/CSS/JS)**
 
@@ -473,10 +473,9 @@ Yukarıdaki iki bölümün sırayla uygulanışı. Lider 11 Aralık’ta canlı 
 ```bash
 cd packages/app
 flutter run --dart-define=API_URL=https://194-62-52-90.sslip.io   # canlı sunucu
-flutter run                                                     # demo verisi, sunucusuz
 ```
 
-`lib/main.dart` mobil kabuğu (`lib/mobil/main.dart`) açar. `API_URL` verilmezse uygulama demo verisiyle çalışır: e-posta "gorevli" ile başlıyorsa görevli, değilse öğrenci olarak girilir (şifre en az 6 karakter). `API_URL` verilince giriş, bildirimler, fotoğraflar ve bina listesi o sunucudan gelir; hesaplar sunucuda açılmış olmalıdır (bkz. "Canlıda hesap açmak"). Erişim belirteci 15 dakikada dolar; uygulama 401 alınca yenileme belirteciyle bir kez yeniler ve isteği tekrarlar, yenileme de reddedilirse giriş ekranına döner. `lib/web/` altındaki Flutter Web kodu donduruldu (web yüzeyi `web/`); silinmesi teslim sonrasına bırakıldı (#222).
+`lib/main.dart` mobil kabuğu (`lib/mobil/main.dart`) açar. `API_URL` verilmezse uygulama "Sunucu adresi verilmedi" ekranını açar. Giriş, bildirimler, fotoğraflar ve bina listesi sunucudan gelir; hesaplar sunucuda açılmış olmalıdır (bkz. "Canlıda hesap açmak"). Erişim belirteci 15 dakikada dolar; uygulama 401 alınca yenileme belirteciyle bir kez yeniler ve isteği tekrarlar, yenileme de reddedilirse giriş ekranına döner. `lib/web/` altındaki Flutter Web kodu donduruldu (web yüzeyi `web/`); silinmesi teslim sonrasına bırakıldı (#222).
 
 **Yapılandırma**
 

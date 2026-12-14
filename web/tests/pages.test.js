@@ -245,3 +245,69 @@ test('reportsPageLogoutGoesToLogin', async () => {
   assertTrue((await page.destination()).pathname.endsWith('/index.html'));
   page.close();
 });
+
+// #178: bildirim detayı.
+const DETAIL = {
+  reportId: 'r1',
+  category: 'Ariza',
+  status: 'Cozuldu',
+  description: 'Lamba yanmıyor',
+  place: null,
+  buildingName: 'B Blok',
+  photoUrl: '/files/r1/once.jpg',
+  createdAt: '2026-10-15T09:15:00.000Z',
+  history: [
+    { status: 'Yeni', changedAt: '2026-10-15T09:15:00.000Z', note: null },
+    { status: 'Ustlenildi', changedAt: '2026-10-15T10:00:00.000Z', note: null },
+    { status: 'Cozuldu', changedAt: '2026-10-15T11:00:00.000Z', note: 'Ampul değişti' },
+  ],
+  resolutionPhotoUrl: '/files/r1/sonra.jpg',
+  resolutionNote: 'Ampul değişti',
+};
+
+const detailPage = (report, status = 200) =>
+  open('detail.html', 'js/detail-page.js', {
+    session: STAFF,
+    query: '?id=r1',
+    answers: { 'GET /api/reports/r1': { status, body: report } },
+  });
+
+test('detailRendersHistory', async () => {
+  const page = await detailPage(DETAIL);
+  const { doc } = page;
+  await until(() => doc.querySelector('.history li'), 'durum geçmişi');
+  const rows = [...doc.querySelectorAll('.history li')].map((li) => li.textContent);
+  assertEqual(rows.length, 3);
+  assertTrue(rows[0].startsWith('Yeni'), rows[0]);
+  assertTrue(rows[2].startsWith('Çözüldü') && rows[2].includes('Ampul değişti'), rows[2]);
+  const text = doc.getElementById('detay').textContent;
+  for (const expected of ['Lamba yanmıyor', 'Arıza', 'B Blok', 'Çözüm notu: Ampul değişti']) {
+    assertTrue(text.includes(expected), `eksik: ${expected}`);
+  }
+  assertEqual(doc.querySelector('[data-photo]').dataset.photo, '/files/r1/once.jpg');
+  assertEqual(doc.querySelector('[data-resolution-photo]').dataset.resolutionPhoto, '/files/r1/sonra.jpg');
+  page.close();
+});
+
+test('detailEscapesDescription', async () => {
+  const attack = '<img src=x onerror="window.sizdi=1">';
+  const page = await detailPage({ ...DETAIL, description: attack, resolutionNote: attack });
+  await until(() => page.doc.querySelector('.history li'), 'detay');
+  assertEqual(page.doc.querySelector('#detay img'), null);
+  assertTrue(page.doc.getElementById('detay').textContent.includes(attack));
+  page.close();
+});
+
+test('detailShowsNotFound', async () => {
+  const page = await detailPage({ error: { code: 'NOT_FOUND', message: 'yok' } }, 404);
+  await until(() => page.doc.querySelector('.state-error'), 'hata kutusu');
+  assertEqual(page.doc.querySelector('.state-error').textContent, 'Bildirim bulunamadı.');
+  page.close();
+});
+
+test('reportsPageCardLinksToDetail', async () => {
+  const page = await reportsPage({ answers: { 'GET /api/reports': { status: 200, body: PAGE } } });
+  await until(() => page.doc.querySelector('.report-card'), 'liste');
+  assertEqual(page.doc.querySelector('.report-card a')?.getAttribute('href'), 'detail.html?id=r1');
+  page.close();
+});

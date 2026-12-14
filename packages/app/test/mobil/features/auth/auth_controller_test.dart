@@ -127,7 +127,7 @@ void main() {
   });
 
   test('signOut_withoutApi_clearsLocalSessionOnly', () async {
-    // Demo modunda (#170 kabuğu) API istemcisi yok: çıkış yalnız yerel oturumu siler.
+    // API istemcisi verilmeyince (testlerde): çıkış yalnız yerel oturumu siler.
     final store = FakeSessionStore(session);
     final controller = AuthController(store);
     await controller.restore();
@@ -203,7 +203,7 @@ void main() {
     expect(calls, 1);
   });
 
-  test('refresh_returnsFalse_whenLoggedOutOrDemo', () async {
+  test('refresh_returnsFalse_whenLoggedOutOrNoApi', () async {
     expect(await controllerFor(FakeSessionStore()).refresh(), isFalse);
     expect(await AuthController(FakeSessionStore(session)).refresh(), isFalse);
   });

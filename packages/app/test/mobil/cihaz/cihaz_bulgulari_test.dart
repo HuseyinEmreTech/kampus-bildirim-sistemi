@@ -1,10 +1,11 @@
 import 'package:campus_app/mobil/app/mobil_app.dart';
-import 'package:campus_app/mobil/demo/demo_backend.dart';
-import 'package:campus_app/mobil/demo/memory_session_store.dart';
 import 'package:campus_app/mobil/features/auth/state/auth_controller.dart';
 import 'package:campus_app/mobil/shared/photo/photo_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/fake_backend.dart';
+import '../support/memory_session_store.dart';
 
 /// Gerçek telefonda bulunanlar (#238, tur 1). Ekran Galaxy A56'ya yakın:
 /// 384 x 832, altta 48 birimlik sistem gezinme tuşları.
@@ -29,7 +30,7 @@ Future<void> _pumpApp(
   await tester.pumpWidget(
     MobilApp(
       auth: AuthController(MemorySessionStore()),
-      sources: MobilSources.demo(DemoBackend(), photoPicker: picker),
+      sources: fakeSources(FakeBackend(), photoPicker: picker),
     ),
   );
   await tester.pumpAndSettle();
