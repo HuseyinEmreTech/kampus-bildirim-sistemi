@@ -1,6 +1,6 @@
 ---
 title: "ADR-01: Dart Backend ve PostgreSQL"
-durum: Kabul edildi
+durum: Hatali
 son-guncelleme: 2026-12-12
 ---
 
