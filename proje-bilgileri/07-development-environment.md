@@ -1,7 +1,7 @@
 ---
 title: Geliştirme Ortamı
 durum: Güncel
-son-guncelleme: 2026-12-13
+son-guncelleme: 2026-12-14
 ---
 
 # Geliştirme Ortamı
@@ -148,7 +148,7 @@ docker compose -f compose.prod.yaml --profile servisler up -d --build    # + Pyt
 | --- | --- | --- | --- | --- |
 | `db` (PostgreSQL 16) | her zaman | açılmaz | yalnız `database` | İlk açılışta `db/prod/ilk-kurulum.sh` migration'ları uygular ve sunucunun kısıtlı hesabını (`APP_DB_USER`, varsayılan `campus_app`) açar |
 | `server` (Dart çekirdek) | her zaman | `127.0.0.1:8080` (`SUNUCU_ADRESI`, `SERVER_PORT`) | `default`, `database` | Kökteki `Dockerfile` ile derlenir; veritabanına kısıtlı hesapla bağlanır; fotoğraflar `files` diskinde |
-| `caddy` | `https` | 80, 443 | `default` (sabit `172.29.77.2`) | TLS ve 6 MB istek sınırı (`Caddyfile`); `/api/reports/export*` Python servisine, gerisi sunucuya gider. Alan adı `ALAN_ADI` |
+| `caddy` | `https` | 80, 443 | `default` (sabit `172.29.77.2`) | TLS ve 6 MB istek sınırı (`Caddyfile`); `/api/reports/export*` Python servisine, `/api/stats/*` C# servisine, gerisi sunucuya gider. Alan adı `ALAN_ADI` |
 | `python-report-service` | `servisler` | açılmaz (içeride 8001) | `default` | Çekirdeğe `http://server:8080` üzerinden HTTP ile bağlanır; dışarıya yalnız `https` profilinde Caddy üzerinden açılır |
 | `rapor-istatistik` (C#) | `servisler` | `127.0.0.1:8090` (`ISTATISTIK_PORT`) | `default`, `database` | Veritabanını sunucunun kısıtlı hesabıyla, salt okunur bağlantıyla okur; JWT'yi çekirdekle aynı `JWT_ACCESS_SECRET` ile doğrular. Compose'a #284 ile eklenir |
 

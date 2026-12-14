@@ -372,7 +372,7 @@ dotnet run --project src/RaporIstatistik
 dotnet test   # veritabanı gerekmez
 ```
 
-Yerel compose'daki PostgreSQL `5440` portunda açılır; servis README'sindeki örnek `5432` başka bir kurulum içindir. Servis `GET /health` ile `200 { "status": "ok" }` döner. Testleri CI'da çalışıyor; compose'a eklenmesi #168'de.
+Yerel compose'daki PostgreSQL `5440` portunda açılır; servis README'sindeki örnek `5432` başka bir kurulum içindir. Servis `GET /health` ile `200 { "status": "ok" }` döner. Testleri CI'da çalışıyor; C# servisi compose'a eklenmiştir ve `compose.prod.yaml`'da `servisler` profiliyle çalışır.
 
 **Web istemcisi (HTML/CSS/JS)**
 

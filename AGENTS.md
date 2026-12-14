@@ -38,7 +38,7 @@ Bu dosya, ekipteki herkesin yapay zeka aracına (Claude Code, Codex, Gemini, Cop
 
 1. **Önce plan:** kod yazmadan önce ne yapacağını ve hangi dosyalara dokunacağını söyle; issue'daki "dokunulmayacak dosyalar" listesine girme.
 2. **Küçük parça:** tek seferde tek davranış; test ile birlikte.
-3. **Test önce:** davranış için önce başarısız test, sonra kod. `@Tags(['bekliyor'])` ile işaretli kabul testlerini **değiştirme**, yalnızca etiketi kaldırıp yeşile çevir.
+3. **Test önce:** testler görevle birlikte önce kırmızı yazılır; sonra kodla yeşile çevrilir.
 4. **Yeni paket ekleme:** gerekirse dur ve sor.
 5. **Sınama:** bitirmeden önce `dart format .`, `dart analyze --fatal-infos`, ilgili paketin testleri.
 6. **Özet:** sonunda ne yaptığını, hangi varsayımı yaptığını ve neyi doğrulamadığını kısaca yaz; geliştirici bunu PR'a koyacak ve hocaya anlatabilecek olmalı.

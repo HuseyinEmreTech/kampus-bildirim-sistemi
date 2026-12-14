@@ -1,7 +1,7 @@
 ---
 title: Kod Mimarisi ve Korumalar
 durum: Onaylandı
-son-guncelleme: 2026-12-13
+son-guncelleme: 2026-12-14
 ---
 
 # Kod Mimarisi ve Korumalar
@@ -91,7 +91,7 @@ Her satır bir hata türünü kapatır. Hiçbiri "dikkatli olun" demez; hepsi ya
 | K2 | Mimari test (`test/architecture_test.dart`) | Katman ihlali, yanlış `pubspec` eklemesi | Her paketin `lib/` altındaki import'ları ve `pubspec.yaml` bağımlılıkları bölüm 2'deki tabloyla karşılaştırılır; `domain`, `application`, `contracts` içinde `dart:io` aranır. Uymayan CI'ı kırar |
 | K3 | Hataya kapalı domain | İş kuralı bozulması | Yapıcılar özel; nesne `Report.create(...)` (yeni kayıt) veya `Report.restore(...)` (depodan geri kurma, kural denetlemez) ile oluşur; alanlar `final`, setter yok; bellekteki nesnenin durumu yalnızca `assign`, `resolve` metotlarıyla değişir ve geçersiz geçişte hata döner. Üretimde kalıcı satırın geçişini koşullu SQL `UPDATE` yapar (bkz. bölüm 4 ve [ADR-08](adr/08-durum-gecisi-sql-atomik.md)) |
 | K4 | `sealed` hata tipleri ve `switch` | Unutulan hata eşlemesi | Uygulama hataları `sealed class AppError` altındadır; sunucudaki eşleme `switch` ifadesidir. Yeni hata eklenip HTTP karşılığı yazılmazsa derleme hatası olur |
-| K5 | Önceden yazılmış kabul testleri | Kuralın yanlış anlaşılması | Her kullanıcı hikayesinin testlerini Hüseyin Emre görevden önce yazar ve `@Tags(['bekliyor'])` ile işaretler. CI bu etiketi atlar. Görevi alan kişi testi yeşile çevirir ve etiketi kaldırır |
+| K5 | Görev testleri | Kuralın yanlış anlaşılması | Kabul ölçütü için testler görevle birlikte önce kırmızı yazılır; sonra kodla yeşile çevrilir |
 | K6 | CI | Bozuk kodun `main`'e girmesi | Her PR'da: biçim, `dart analyze --fatal-infos`, mimari test, tüm paketlerin testleri. Biri kırmızıysa birleştirme düğmesi kapalı. **"Biçim" adımı kaldırılamaz.** |
 | K7 | `main` koruması | Git kaosu | Doğrudan push yok, PR zorunlu, 1 onay, CODEOWNER onayı, yeni commit gelince onay düşer, açık yorum varken birleşmez, yalnızca squash, force-push ve silme kapalı; **zorunlu statü kontrolü `SonarCloud Code Analysis`** (2 Ekim 2026'da kuruldu) |
 | K8 | `CODEOWNERS` | Çekirdeğe habersiz değişiklik | `.github/`, `sonar-project.properties`, `packages/domain`, `packages/application`, `packages/contracts`, `test/`, `AGENTS.md`, `analysis_options.yaml` değişirse Hüseyin Emre'nin onayı zorunlu; `packages/app/lib/` değişirse @yusufekenel veya @muberrayener'in onayı zorunlu. Her alanda **@HuseyinEmreTech yedek sahiptir** |
@@ -162,7 +162,7 @@ GPS ile alınır; konum izni verilmezse **bina listesinden** seçilir.
 | --- | --- | --- | --- |
 | Domain birim testleri | `packages/domain/test/` | - | Her PR |
 | Servis testleri (sahte repository ile) | `packages/application/test/` | - | Her PR |
-| Kabul testleri (önceden yazılmış) | İlgili paketin `test/kabul/` klasörü | `bekliyor` (görev bitince kaldırılır) | Etiketsizler her PR |
+| Kabul testleri (görevle birlikte) | İlgili paketin `test/` klasörü | - | Her PR |
 | Entegrasyon testleri (gerçek PostgreSQL) | `packages/infrastructure/test/` | `db` | PostgreSQL servis konteyneriyle (`infrastructure-db.yml` ve `ci.yml`) |
 | Sunucu testleri (HTTP) | `packages/server/test/` | - | Her PR |
 | Widget testleri | `packages/app/test/` | - | Her PR |
