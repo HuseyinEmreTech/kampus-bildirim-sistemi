@@ -123,6 +123,7 @@ ReportDetail? reportDetailFromJson(
     }
     final resolutionPhoto = body['resolutionPhotoUrl'];
     final resolutionNote = body['resolutionNote'];
+    final note = resolutionNote is String ? resolutionNote : null;
     return ReportDetail(
       id: id,
       category: category,
@@ -133,10 +134,7 @@ ReportDetail? reportDetailFromJson(
       photoUrl: photoUrlOf(photoUrl),
       history: history,
       resolution: resolutionPhoto is String
-          ? Resolution(
-              photoUrl: photoUrlOf(resolutionPhoto),
-              note: resolutionNote is String ? resolutionNote : null,
-            )
+          ? Resolution(photoUrl: photoUrlOf(resolutionPhoto), note: note)
           : null,
       photoHeaders: photoHeaders,
     );

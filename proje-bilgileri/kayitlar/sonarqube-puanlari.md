@@ -1,7 +1,7 @@
 ---
 title: SonarQube Puanları ve Bulgu Çözüm Günlüğü
 durum: Güncel
-son-guncelleme: 2026-12-12
+son-guncelleme: 2026-12-14
 ---
 
 # SonarQube Puanları ve Bulgu Çözüm Günlüğü
@@ -191,6 +191,15 @@ Bulgular toplu değil tek tek çözülür. Her bulgu için hangi yolun seçildi�
 | `dart:S3776` × 2 (bilişsel karmaşıklık 16 > 15) | `packages/server/lib/src/endpoint/report_creation_endpoint.dart:54`, `report_resolution_endpoint.dart:38` | **Düzeltildi (#182, 10 Aralık).** Döngüdeki metin okuma (`_readText`, `_readNote`) ve fotoğraf kaydetme (`_savePhoto`) yardımcı metotlara taşındı; davranış değişmedi, dört yeni test (`create_fieldOverMaxBytes_returns400AndDeletesPhoto`, `create_secondPhotoPart_isIgnored`, `resolve_noteTooLongAfterPhoto_returns400AndDeletesPhoto`, `resolve_secondPhotoPart_isIgnored`) bunu sabitliyor. PR #285 11 Aralık'ta birleşti. **Doğrulandı (12 Aralık):** SonarCloud'da `main` dalında `dart:S3776` kuralıyla açık bulgu 0 |
 
 `javascript:S7721` (`web/js/api.js`) artık açık listede yok.
+
+**Yeni bulgular (2026-12-14, SonarCloud arayüzü, `main`):** iki kod kokusu, #355 ile düzeltildi:
+
+| Bulgu | Dosya | Çözüm |
+| --- | --- | --- |
+| İç içe üçlü ifade | `packages/app/lib/mobil/features/reports/data/report_json.dart:138` | Not üçlüsü ayrı değişkene alındı; davranışı `detail_resolutionWithoutNote_hasNullNote` testi sabitliyor |
+| Üst düzey `await` tercih edilmeli | `web/js/detail-page.js:79` | `void start();` yerine `await start();` (sayfa ve testler betiği `type="module"` ile yükler) |
+
+Aynı listede görünen 3 × `dart:S107` yukarıdaki gerekçeyle kabul edildi; SonarCloud'da "Accepted" diye işaretlenir.
 
 **Kapsam dışlamaları (2026-12-06, `sonar-project.properties`):**
 - `sonar.coverage.exclusions`: `packages/server/bin/bin.dart`, `packages/server/bin/server.dart`, `web/js/**`. `web/js/**`, tarayıcı testleri LCOV üretmediği için #208 ile eklendi. Web testleri CI'a girince (#250, PR #253) kaldırılması planlanıyor.
