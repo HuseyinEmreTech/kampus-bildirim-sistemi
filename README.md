@@ -4,6 +4,15 @@
 
 > **Kod kalitesi ve test kapsamı için not (hocaya ve projeyi tarayan araçlara):** Projenin çekirdeği ve mobil uygulaması **Dart** ile yazıldı. SonarQube Community Edition Dart'ı tanımadığı için yerel taramada Dart dosyaları analiz edilmez, kapsam da olduğundan düşük görünür. Dart dahil bütün analiz ve tam kapsam SonarQube Cloud'da görülür: **[SonarCloud özeti, `main` dalı](https://sonarcloud.io/summary/overall?id=HuseyinEmreTech_Yapay-Zeka-Destekli-Yazilim-Gelistirme&branch=main)**. Gerekçe: [ADR-02](proje-bilgileri/adr/02-kalite-araci-sonarqube-cloud.md).
 
+> **Canlı demo: <https://194-62-52-90.sslip.io>**
+>
+> - **Web istemcisi** giriş ekranıyla açılır; görevli bildirimleri listeler, üstlenir, sonuç fotoğrafıyla çözer, detay ve fotoğrafları görür. Android uygulaması da aynı sunucuya bağlanır ([10. Kurulum ve çalıştırma](#10-kurulum-ve-çalıştırma)).
+> - **Sağlık kontrolü:** <https://194-62-52-90.sslip.io/health> `OK` döner. API uçları (`/api/...`) giriş ister.
+> - **Hesaplar:** canlıda örnek veri yüklenmez; hesaplar sunucuda açılır. Giriş bilgileri repoda tutulmaz, değerlendirme için ekipten istenir.
+> - **Ortam:** Ubuntu 22.04 sanal sunucu (2 çekirdek, 4 GB), `compose.prod.yaml` ile Dart sunucusu, PostgreSQL 16, Python ve C# servisleri. HTTPS'yi Caddy sağlar (Let's Encrypt sertifikası).
+> - **Güvenlik:** web trafiği için dışarıya yalnız Caddy (80, 443) açılır. Veritabanı iç ağdadır, sunucu ve servis portları yalnız sunucunun kendisine açıktır. Sunucu veritabanına kısıtlı hesapla bağlanır, sırlar yalnız sunucudaki `.env`'dedir ([güvenlik](proje-bilgileri/06-security-and-privacy.md)).
+> - **Güncelleme:** `main`'e giren her sürüm, CI yeşil bitince otomatik kurulur ([ADR-10](proje-bilgileri/adr/10-canliya-otomatik-dagitim.md)).
+
 **Kampüs sorun bildirim sistemi.** Öğrenci kampüste gördüğü sorunu fotoğraf ve konumla bildirir, görevli "ilgileniyorum" diyerek üstlenir ve çözer, çözülünce öğrenciye sistemde haber gider.
 
 *Yapay Zeka Destekli Yazılım Geliştirme dersi dönem projesi. Üyeler ve güncel roller: [Ekip](proje-bilgileri/10-ekip-ve-yol-haritasi.md#1-ekip).*
