@@ -101,7 +101,7 @@ Roller: **Student** (bildirim açar, kendi bildirimlerini görür) ve **Staff** 
 
 ### Bileşenler ve çağrı yönü
 
-Oklar isteği başlatandan karşılayana doğrudur. Bütün yazma işleri ve kimlik doğrulama Dart çekirdeğinde kalır; iki yan servis yalnızca okur ([ADR-04](proje-bilgileri/adr/04-cok-dilli-web-ve-servisler.md)).
+Oklar isteği başlatandan karşılayana doğrudur. Canlıda bütün istekler Caddy'den girer: `Caddyfile` yola bakıp isteği çekirdeğe ya da yan servislere yönlendirir, web dosyalarını da kendisi sunar. Bütün yazma işleri ve kimlik doğrulama Dart çekirdeğinde kalır; iki yan servis yalnızca okur ([ADR-04](proje-bilgileri/adr/04-cok-dilli-web-ve-servisler.md)). Paketler arasındaki oklar koddaki gerçek `import`'lardan çıkarıldı (graphify kod grafiği, 14 Aralık).
 
 ```mermaid
 flowchart LR
@@ -109,23 +109,28 @@ flowchart LR
         mobil["Mobil<br/>Flutter · packages/app"]
         web["Web<br/>HTML/CSS/JS · web/"]
     end
+    caddy["Caddy<br/>HTTPS, 6 MB sınırı, web/ dosyaları"]
     subgraph cekirdek["Dart çekirdeği (Shelf, :8080)"]
         server["server<br/>HTTP uçları, kimlik, hata eşleme"]
         application["application<br/>kullanım senaryoları"]
         domain["domain<br/>varlıklar ve kurallar"]
         infrastructure["infrastructure<br/>PostgreSQL ve dosya"]
-        contracts["contracts<br/>istemcinin okuduğu yanıtlar"]
+        contracts["contracts<br/>yanıt sınıfları (henüz bağlı değil)"]
     end
     python["Python rapor servisi<br/>FastAPI · :8001"]
     csharp["C# istatistik servisi<br/>.NET"]
     db[("PostgreSQL 16")]
     files[("Fotoğraf klasörü<br/>FILES_DIR")]
 
-    mobil -- "REST/JSON + JWT" --> server
-    web -- "REST/JSON + JWT" --> server
-    python -- "REST/JSON, görevli belirteci" --> server
+    mobil -- "HTTPS, REST/JSON + JWT" --> caddy
+    web -- "aynı adres, REST/JSON + JWT" --> caddy
+    caddy -- "/api/*, /files/*, /health" --> server
+    caddy -- "/api/reports/export*" --> python
+    caddy -- "/api/stats/*" --> csharp
+    python -- "GET /api/reports, isteğin JWT'si" --> server
     mobil -.-> contracts
     server --> application
+    server --> domain
     server --> infrastructure
     application --> domain
     infrastructure --> application
@@ -135,10 +140,13 @@ flowchart LR
     csharp -- "salt okunur SQL" --> db
 ```
 
+Kesikli ok: `packages/app`, `campus_contracts`'a `pubspec.yaml`'da bağlı ama henüz import etmiyor ([ADR-09](proje-bilgileri/adr/09-campus-contracts-teslim-sonrasi.md)). Yerel geliştirmede Caddy yoktur; istemci sunucuya doğrudan `:8080`'den bağlanır.
+
 | Bileşen | Klasör | Ne yapar |
 | --- | --- | --- |
 | Mobil istemci | `packages/app` (`lib/mobil/`) | Öğrencinin bildirim açtığı, görevlinin üstlenip çözdüğü Flutter uygulaması |
 | Web istemcisi | `web/` | Görevli için bildirim listesi, filtre ve sayfalama; bağımlılıksız HTML/CSS/JS |
+| Caddy | `Caddyfile` (`compose.prod.yaml`, `https` profili) | HTTPS sertifikası, yola göre yönlendirme, `web/` dosyalarını sunma, 6 MB istek sınırı |
 | Sunucu | `packages/server` | HTTP uçları, JWT doğrulama, rol kontrolü, hata eşleme; iş kuralı yazmaz |
 | Application | `packages/application` | Kullanım senaryoları ve depo arayüzleri |
 | Domain | `packages/domain` | Varlıklar, değer nesneleri, Rule 00-07; hiçbir pakete bağlı değil |
@@ -155,6 +163,7 @@ Katmanlı mimari; bağımlılıklar içe doğru akar. Paket kuralları `test/arc
 ```mermaid
 flowchart LR
     server --> application
+    server --> domain
     server --> infrastructure
     infrastructure --> application
     application --> domain
@@ -168,7 +177,7 @@ flowchart LR
 | Infrastructure | PostgreSQL depoları ve fotoğraf saklama (`LocalFileStorage`) |
 | Server | HTTP endpoint'leri, kimlik doğrulama, hata eşleme |
 
-Bağımlılıklar arayüzle verilir; bağlama `packages/server/bin/server.dart` içinde yapılır. Zengin domain nesnesi: doğrulama `Create` metodunda, geçersiz nesne oluşamaz. İlkeler: SOLID, Clean Code. Ayrıntı: [mimari genel bakış](proje-bilgileri/02-architecture-overview.md).
+Bildirim akışında bağımlılıklar arayüzle verilir (`ReportRepository`); bina, kullanıcı ve okundu bildirimi uçları ile giriş servisi infrastructure'daki depoları doğrudan kullanır (ayrıntı: mimari genel bakışın "Katmanlar" bölümü). Bağlama `packages/server/bin/server.dart` içinde yapılır. Zengin domain nesnesi: doğrulama `create` metodunda, geçersiz nesne oluşamaz. İlkeler: SOLID, Clean Code. Ayrıntı: [mimari genel bakış](proje-bilgileri/02-architecture-overview.md).
 
 ## 6. Teknoloji yığını
 
