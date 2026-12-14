@@ -4,11 +4,14 @@
 const NETWORK_ERROR = { status: 0, code: 'NETWORK_ERROR', message: 'Sunucuya ulaşılamadı.' };
 const UNAUTHORIZED = { status: 401, code: 'UNAUTHORIZED', message: 'Oturumun sona erdi, yeniden giriş yap.' };
 
-/** Gönderim sonucunu { ok, data } ya da { ok: false, error } biçimine çevirir. */
-async function toResult({ response, networkError }) {
+/**
+ * Gönderim sonucunu { ok, data } ya da { ok: false, error } biçimine çevirir.
+ * Başarılı yanıtın gövdesi `read` ile okunur; hata gövdesi her zaman JSON'dur.
+ */
+async function toResult({ response, networkError }, read = (ok) => ok.json()) {
   if (networkError) return { ok: false, error: NETWORK_ERROR };
+  if (response.ok) return { ok: true, data: await read(response).catch(() => null) };
   const json = await response.json().catch(() => null);
-  if (response.ok) return { ok: true, data: json };
   const error = json?.error ?? {};
   return {
     ok: false,
@@ -65,7 +68,7 @@ export function createApiClient({ baseUrl, store, fetchFn = window.fetch.bind(wi
       sent = await send(path, options);
       if (sent.response?.status === 401) return endSession();
     }
-    return toResult(sent);
+    return toResult(sent, options.read);
   }
 
   return {
@@ -83,6 +86,10 @@ export function createApiClient({ baseUrl, store, fetchFn = window.fetch.bind(wi
       return toResult(await send('/api/auth/logout', {
         method: 'POST', body: { refreshToken }, auth: false,
       }));
+    },
+    /** Dosyayı (ör. fotoğraf) Bearer belirteciyle indirir; `data` bir Blob'dur. */
+    getBlob(path) {
+      return authorized(path, { read: (response) => response.blob() });
     },
     listReports(filters) {
       return authorized(`/api/reports?${reportQuery(filters)}`);

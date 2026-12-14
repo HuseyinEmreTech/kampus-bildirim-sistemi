@@ -4,8 +4,8 @@ import {
   renderReportList,
   renderPagination,
   normalizeBuildings,
-  markBuildingFilterPending,
 } from '../js/reports.js';
+import { reportQuery } from '../js/api.js';
 import { test, assertEqual, assertTrue } from './harness.js';
 
 const REPORT = {
@@ -39,19 +39,30 @@ test('bina listesi sunucunun { items } biçiminden okunur', () => {
   assertEqual(normalizeBuildings(null), []);
 });
 
-// Sunucu buildingId süzgecini #160 gelene dek tanımıyor; seçen kişi liste değişmeyince hata sanmasın.
-test('bina süzgeci sunucu desteklemeyene dek devre dışı ve "yakında" yazar', () => {
-  const label = document.createElement('label');
-  label.textContent = 'Bina';
+// #338: sunucu #160'tan beri buildingId süzgecini tanıyor; adresteki bina seçili kalır ve isteğe gider.
+// fillBuildingFilter ayrı yüklenir; yoksa yalnızca bu test kırılır, sayfanın kalanı çalışır.
+test('buildingFilterSendsBuildingId', async () => {
+  const { fillBuildingFilter } = await import('../js/reports.js');
+  const form = document.createElement('form');
+  const select = document.createElement('select');
+  select.name = 'buildingId';
+  select.add(new Option('Tümü', ''));
+  form.append(select);
+  const buildings = [{ buildingId: 'b1', name: 'A Blok' }, { buildingId: 'b2', name: 'B Blok' }];
+
+  assertEqual(fillBuildingFilter(select, buildings, 'b2'), 'b2');
+  assertEqual(select.value, 'b2');
+  const filters = { ...readFilters(''), ...Object.fromEntries(new FormData(form)) };
+  assertTrue(reportQuery(filters).includes('buildingId=b2'), `sorgu: ${reportQuery(filters)}`);
+});
+
+// Adresteki bina listede yoksa süzgeç "Tümü"ye döner; olmayan bir kimlik sunucuya gönderilmez.
+test('unknownBuildingFallsBackToAll', async () => {
+  const { fillBuildingFilter } = await import('../js/reports.js');
   const select = document.createElement('select');
   select.add(new Option('Tümü', ''));
-  select.add(new Option('A Blok', 'b1'));
-  select.value = 'b1';
-  label.append(select);
-  markBuildingFilterPending(select);
-  assertEqual(select.disabled, true);
+  assertEqual(fillBuildingFilter(select, [{ buildingId: 'b1', name: 'A Blok' }], 'yok'), '');
   assertEqual(select.value, '');
-  assertTrue(label.textContent.includes('yakında'), `etiket: ${label.textContent}`);
 });
 
 test('bildirimler kart olarak çizilir, etiketler Türkçedir', () => {

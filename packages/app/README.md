@@ -1,17 +1,33 @@
 # campus_app
 
-A new Flutter project.
+Campus Report'un Flutter (Android) mobil istemcisi. Dart çekirdeğinin REST API'sini kullanır; bağımlılıkları `campus_contracts` ve `pubspec.yaml`'daki onaylı paketlerdir (`http`, `flutter_secure_storage`, `image_picker`, `geolocator`).
 
-## Getting Started
+## Klasörler
 
-This project is a starting point for a Flutter application.
+| Yol | Ne |
+| --- | --- |
+| `lib/main.dart` | Kök giriş noktası; `lib/mobil/main.dart`'ı açar |
+| `lib/mobil/` | Yalnız mobil: giriş, öğrenci bildirimleri (oluşturma, liste, detay), görevli listesi (üstlenme, çözme), bildirimler, demo verisi (`demo/`) |
+| `lib/ortak/` | Mobil ve web'in paylaştığı kod: bildirim kartı, durum rozeti, ekran genişliği kırılımları |
+| `lib/web/` | Flutter Web, **donduruldu** ([ADR-05](../../proje-bilgileri/adr/05-web-yuzeyi-html-js.md)): yeni iş açılmaz, uygulama bu kodu açmaz, yalnızca `test/widget/` testleri kullanır. Web yüzeyi kökteki [`web/`](../../web/README.md) istemcisidir; silinmesi teslim sonrasına bırakıldı (#222) |
 
-A few resources to get you started if this is your first Flutter project:
+## Çalıştırma
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```bash
+cd packages/app
+flutter run --dart-define=API_URL=https://194-62-52-90.sslip.io   # canlı sunucu
+flutter run                                                     # demo verisi, sunucusuz
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- `API_URL` verilince giriş, bildirimler, fotoğraflar ve bina listesi o sunucudan gelir; hesaplar sunucuda açılmış olmalıdır.
+- `API_URL` verilmezse uygulama demo verisiyle çalışır: e-posta "gorevli" ile başlıyorsa görevli, değilse öğrenci olarak girilir (şifre en az 6 karakter).
+- İki modda da fotoğraf telefonun kamerasından ya da galerisinden, konum GPS'ten alınır. Oturum telefonda şifreli saklanır (`flutter_secure_storage`); uygulama yeniden açılınca kayıtlı oturumla devam eder.
+
+## Testler
+
+```bash
+cd packages/app
+flutter test
+```
+
+CI aynı komutu Flutter 3.47.0 ile çalıştırır (`.github/workflows/ci.yml`).
