@@ -1,7 +1,7 @@
 ---
 title: Murat Yaman - Kişisel Plan
 durum: Taslak
-son-guncelleme: 2026-12-05
+son-guncelleme: 2026-12-13
 ---
 
 # Murat Yaman (@yamanmurat761) - Kişisel Plan
@@ -45,3 +45,4 @@ son-guncelleme: 2026-12-05
 - [2026-11-25](raporlar/yamanmurat/2026-11-25.md): Kancalar kuruldu, PR #194 inceleme maddeleri (#176), sunucu doğrulama sınırları (#209, PR #242)
 - [2026-11-26](raporlar/yamanmurat/2026-11-26.md): PR #242 Sonar kapsam düzeltmesi (#209), README mimari diyagram ve çalıştırma (#227)
 - [2026-12-05](raporlar/yamanmurat/2026-12-05.md): Üç PR'da 26 Kasım inceleme maddeleri (#176, #209, #227), adım kutuları, #164 ve #229 durumu
+- [2026-12-13](raporlar/yamanmurat/2026-12-13.md): Web bina süzgeci açıldı (#338), #335 ve #336 inceleme taslağı
