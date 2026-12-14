@@ -18,6 +18,13 @@ DAL_RE='^(feature|fix|test|docs|chore)/[0-9]+-[a-z0-9-]+$'
 # Kod sayılmayan yollar: bunlara dokunan dal için "önce test" aranmaz.
 DOKUMAN_RE='(^proje-bilgileri/|^docs/|\.md$|^\.github/|^db/seed/|^LICENSE)'
 
+# Değişen her satırı yorum (#, //) ya da boş olan dosya kod sayılmaz (#349).
+# shortcut: satır sonu yorumları ve /* */ blokları tanınmaz; öyle bir değişiklik kod sayılır.
+yalniz_yorum() { # yalniz_yorum <aralık> <dosya>
+  ! git diff -U0 "$1" -- "$2" | grep -E '^[+-]' | grep -Ev '^(\+\+\+|---) (a/|b/|/dev/null)' |
+    cut -c2- | grep -Eqv '^[[:space:]]*(#|//|$)'
+}
+
 hata=0
 uyari=0
 tamam() { printf '  ✓ %s\n' "$1"; }
@@ -148,6 +155,9 @@ dal_kontrol() {
   dosyalar=$(git diff --name-only --diff-filter=ACMR "$TABAN...$uc")
   local kod_dosyalari
   kod_dosyalari=$(printf '%s\n' "$dosyalar" | grep -Ev "$DOKUMAN_RE" | grep -v '^$' || true)
+  kod_dosyalari=$(while IFS= read -r f; do
+    [ -n "$f" ] && ! yalniz_yorum "$TABAN...$uc" "$f" && printf '%s\n' "$f"
+  done <<< "$kod_dosyalari")
 
   echo "Önce test (adım 5-6):"
   if [ -z "$kod_dosyalari" ]; then
