@@ -77,10 +77,15 @@ test('bildirimler kart olarak çizilir, etiketler Türkçedir', () => {
 
 test('kart durum sınıfını alır', () => {
   const container = document.createElement('div');
-  renderReportList(container, [REPORT, { ...REPORT, reportId: 'r9', status: 'Cozuldu' }]);
+  renderReportList(container, [
+    REPORT,
+    { ...REPORT, reportId: 'r9', status: 'Cozuldu' },
+    { ...REPORT, reportId: 'r8', status: 'Ustlenildi' },
+  ]);
   const cards = container.querySelectorAll('.report-card');
   assertTrue(cards[0].classList.contains('report-card--Yeni'), cards[0].className);
   assertTrue(cards[1].classList.contains('report-card--Cozuldu'), cards[1].className);
+  assertTrue(cards[2].classList.contains('report-card--Ustlenildi'), cards[2].className);
 });
 
 // Sunucunun gerçek yanıtı (report_mapper.dart): konum düz `place` ve `buildingName` alanlarıyla gelir.
