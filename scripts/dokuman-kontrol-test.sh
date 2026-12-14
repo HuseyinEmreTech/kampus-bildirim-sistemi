@@ -17,6 +17,19 @@ bekle() { # bekle <ad> <beklenen-kod> <depo> [betik argümanları...]
   fi
 }
 
+bekle_uyari() { # bekle_uyari <ad> <depo> [betik argümanları...]
+  local ad="$1" d="$2" cikti kod
+  shift 2
+  cikti=$(cd "$d" && bash "$BETIK" "$@" 2>&1); kod=$?
+  if [ "$kod" -eq 0 ] &&
+    printf '%s\n' "$cikti" | grep -Fq "  ! Sunucu uçları ya da openapi.yaml değişti" &&
+    printf '%s\n' "$cikti" | grep -Fq "Sonuç: hata yok."; then
+    gecen=$((gecen + 1)); printf 'PASS %s\n' "$ad"
+  else
+    kalan=$((kalan + 1)); printf 'FAIL %s (beklenen uyarı, gelen kod %s)\n%s\n' "$ad" "$kod" "$cikti"
+  fi
+}
+
 api_dok() { # api_dok <depo> "<yol>|<METOT>"...
   local d="$1" s; shift
   printf -- '---\ntitle: "API"\ndurum: Güncel\n---\n\n# API\n\n| Endpoint | Metot | Rol | Açıklama |\n| --- | --- | --- | --- |\n' > "$d/proje-bilgileri/05-api-design.md"
@@ -65,7 +78,7 @@ bekle "numaralı dokümanda title ile başlık farklıysa reddedilir" 1 "$d"
 
 d=$(depo); git -C "$d" switch -qc feature/1-uc
 echo "// yeni uç" >> "$d/packages/server/lib/src/endpoint/a.dart"; git -C "$d" commit -qam "feat: uç"
-bekle "uç değişip 05 değişmezse --degisen reddeder" 1 "$d" --degisen origin/main
+bekle_uyari "uç değişip 05 değişmezse --degisen uyarır" "$d" --degisen origin/main
 
 d=$(depo); git -C "$d" switch -qc feature/1-uc
 echo "// yeni uç" >> "$d/packages/server/lib/src/endpoint/a.dart"
