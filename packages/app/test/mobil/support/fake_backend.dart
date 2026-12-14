@@ -19,11 +19,10 @@ import 'package:campus_app/mobil/shared/location/location_source.dart';
 import 'package:campus_app/mobil/shared/photo/photo_picker.dart';
 
 /// Görevli çözünce öğrenciye giden bildirimin metni; sunucudakiyle aynı
-/// (`report_repository_impl.dart`), demodan sunucuya geçince değişmesin.
+/// (`report_repository_impl.dart`), sahte veriyle gerçek veri ayrışmasın.
 const resolvedNotificationMessage = 'Bildiriminiz çözüldü.';
 
-/// Sunucu hazır olana kadar uygulamayı telefonda çalıştırmak için bellekte
-/// duran sahte veri. Bütün ekranlar aynı veriyi paylaşır; uygulama kapanınca
+/// Uçtan uca widget testleri için bellekte duran sahte veri. Bütün ekranlar aynı veriyi paylaşır; uygulama kapanınca
 /// sıfırlanır. Gerçek kişi verisi ve şifre yoktur.
 class FakeBackend {
   FakeBackend() {
@@ -353,7 +352,7 @@ class _FakeBuildings implements BuildingsSource {
   ]);
 }
 
-/// Sahte veriyle kaynaklar; verilen [photoPicker], [gps] ve [auth] onun yerine
+/// Sahte veriyle kaynaklar; verilen [photoPicker] ve [gps] onun yerine
 /// kullanılır.
 MobilSources fakeSources(
   FakeBackend demo, {

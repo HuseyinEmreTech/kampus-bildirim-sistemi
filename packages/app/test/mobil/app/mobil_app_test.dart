@@ -124,7 +124,7 @@ void main() {
     await tester.tap(find.text('Bildirimler'));
     await tester.pumpAndSettle();
 
-    // Demodaki eski çözüm bildirimine bir yenisi eklenir.
+    // Sahte verideki eski çözüm bildirimine bir yenisi eklenir.
     expect(find.text(resolvedNotificationMessage), findsNWidgets(2));
   });
 
@@ -181,7 +181,7 @@ void main() {
     expect(find.textContaining('Kantin'), findsOneWidget);
   });
 
-  test('demoSources_useGivenPhotoPickerAndGps', () {
+  test('fakeSources_useGivenPhotoPickerAndGps', () {
     final picker = _NoPhotoPicker();
     final gps = _NoGps();
 

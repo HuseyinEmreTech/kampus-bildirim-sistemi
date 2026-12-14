@@ -1,7 +1,7 @@
 ---
 title: Yusuf Ekenel - Kişisel Plan
 durum: Taslak
-son-guncelleme: 2026-11-01
+son-guncelleme: 2026-12-14
 ---
 
 # Yusuf Ekenel (@yusufekenel) - Kişisel Plan

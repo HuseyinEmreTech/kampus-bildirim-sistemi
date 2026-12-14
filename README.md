@@ -232,7 +232,7 @@ Tümü: [güvenlik ve gizlilik](proje-bilgileri/06-security-and-privacy.md). Dem
 
 ## 10. Kurulum ve çalıştırma
 
-Sırasıyla: veritabanı, Dart sunucusu, ardından istemciler ve yan servisler. Veritabanı, sunucu, web istemcisi ve iki yan servis yerelde çalıştırılabilir; sunucu canlıda da çalışıyor (`https://194-62-52-90.sslip.io`). Mobil uygulama `API_URL` verilince bu sunucuya, verilmezse demo verisine bağlanır.
+Sırasıyla: veritabanı, Dart sunucusu, ardından istemciler ve yan servisler. Veritabanı, sunucu, web istemcisi ve iki yan servis yerelde çalıştırılabilir; sunucu canlıda da çalışıyor (`https://194-62-52-90.sslip.io`). Mobil uygulama bu sunucuya `API_URL` ile bağlanır; adres verilmezse "Sunucu adresi verilmedi" ekranını açar.
 
 **Gereksinimler**
 
