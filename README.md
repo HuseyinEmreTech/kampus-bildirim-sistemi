@@ -462,10 +462,9 @@ Yukarıdaki iki bölümün sırayla uygulanışı. Lider 11 Aralık’ta canlı 
 ```bash
 cd packages/app
 flutter run --dart-define=API_URL=https://194-62-52-90.sslip.io   # canlı sunucu
-flutter run                                                     # demo verisi, sunucusuz
 ```
 
-`lib/main.dart` mobil kabuğu (`lib/mobil/main.dart`) açar. `API_URL` verilmezse uygulama demo verisiyle çalışır: e-posta "gorevli" ile başlıyorsa görevli, değilse öğrenci olarak girilir (şifre en az 6 karakter). `API_URL` verilince giriş, bildirimler, fotoğraflar ve bina listesi o sunucudan gelir; hesaplar sunucuda açılmış olmalıdır (bkz. "Canlıda hesap açmak"). Erişim belirteci 15 dakikada dolar; uygulama 401 alınca yenileme belirteciyle bir kez yeniler ve isteği tekrarlar, yenileme de reddedilirse giriş ekranına döner. `lib/web/` altındaki Flutter Web kodu donduruldu (web yüzeyi `web/`); silinmesi teslim sonrasına bırakıldı (#222).
+`lib/main.dart` mobil kabuğu (`lib/mobil/main.dart`) açar. `API_URL` verilmezse uygulama "Sunucu adresi verilmedi" ekranını açar. Giriş, bildirimler, fotoğraflar ve bina listesi sunucudan gelir; hesaplar sunucuda açılmış olmalıdır (bkz. "Canlıda hesap açmak"). Erişim belirteci 15 dakikada dolar; uygulama 401 alınca yenileme belirteciyle bir kez yeniler ve isteği tekrarlar, yenileme de reddedilirse giriş ekranına döner. `lib/web/` altındaki Flutter Web kodu donduruldu (web yüzeyi `web/`); silinmesi teslim sonrasına bırakıldı (#222).
 
 **Yapılandırma**
 
