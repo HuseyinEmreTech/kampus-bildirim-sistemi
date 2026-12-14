@@ -102,7 +102,7 @@ Tarama puanları ve çözülen bulgular [SonarQube puanları](kayitlar/sonarqube
 - **Yarış durumu testi:** iki görevli aynı anda üstlenmeye çalışır ([Rule 02](03-domain-design.md#kurallar-rules)).
 - **Sıfır veri testi:** sistem boşken listeler boş döner ve ekranlar boş durumu gösterir.
 - **Adlandırma:** `Metot_Senaryo_BeklenenSonuc`; gövde Arrange, Act, Assert. Bu üç parçalı biçim Dart testlerinin yaklaşık beşte üçünde var (436/721, 13 Aralık 2026, `main` `0e023a7`): 274'ü iki parçalı (`Senaryo_BeklenenSonuc`, metot adı yok), kalan 11'i alt çizgisiz, düz cümle ya da adı değişkenden gelir. Sayım: `git grep -E "(test|testWidgets)\(" -- '*.dart'` ile bütün çağrılar, adı `^[A-Za-z0-9]+(_[A-Za-z0-9]+){2,}$` kalıbına uyanlar üç parçalı sayıldı.
-- **Geliştirme döngüsü:** Red, Green, Refactor. `@Tags(['bekliyor'])` ile işaretli kabul testi değiştirilmez; yalnızca etiketi kaldırılıp yeşile çevrilir.
+- **Geliştirme döngüsü:** Red, Green, Refactor. Testler görevle birlikte önce kırmızı yazılır; sonra kodla yeşile çevrilir (AGENTS.md).
 
 Testlerin çalıştırılması (repo kökünden, `flutter pub get` sonrası):
 

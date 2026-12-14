@@ -42,7 +42,7 @@ son-guncelleme: 2026-12-14
 
 - Dondurulmuş Flutter Web kodu teslimde repoda kalır; silinmesi (#222) 10 Aralık son hafta planında **teslim sonrasına** ertelendi. Hoca ya da Sonar bu ölü kodu sorabilir.
 - Web testleri tarayıcıda koşuyor ve kapsam üretmiyor; bu yüzden `web/js/**` kapsam ölçümünden çıkarıldı ([indeks](../00-index.md)).
-- `CORS_ORIGINS` boşsa tarayıcıya hiçbir farklı kaynak için izin verilmez; web API'den farklı bir adresten sunulursa değer yazılmalı. Canlıda web ve API aynı adresten sunulur (#221, #324 ile 12 Aralık'ta birleşti).
+- `CORS_ORIGINS` boşsa tarayıcıya hiçbir farklı kaynak için izin verilmez; web API'den farklı bir adresten sunulursa değer yazılmalı. Canlıda web ve API aynı adresten sunulur (#221; PR #324 12 Aralık'ta birleşti).
 
 ## Açık sorular
 
