@@ -105,6 +105,13 @@ dart_bicim() {
 
 staged_kontrol() {
   echo "Görev kontrolü (commit öncesi)"
+  local dal
+  dal=$(git rev-parse --abbrev-ref HEAD)
+  if [ "$dal" = main ]; then
+    hata "main'e doğrudan commit yok; dal aç: git switch -c feature/-"
+    return
+  fi
+
   local dosyalar fark
   dosyalar=$(git diff --cached --name-only --diff-filter=ACMR)
   fark=$(git diff --cached -U0 --diff-filter=ACMR)
