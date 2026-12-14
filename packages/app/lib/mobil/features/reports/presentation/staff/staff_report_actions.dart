@@ -16,7 +16,8 @@ String assignResultMessage(ReportAssignResult result) => switch (result) {
 
 /// Görevlinin detay ekranındaki işlemi: yeni bildirimde "Üstlen" (USR 05),
 /// üstlenilmişte "Çöz" (USR 06), çözülmüşte hiçbiri. İşlem bitince
-/// [onChanged] ile detay yeniden yüklenir.
+/// [onChanged] ile detay yeniden yüklenir; bildirimi başkası üstlenmişse
+/// detay kapanır.
 class StaffReportActions extends StatefulWidget {
   const StaffReportActions({
     super.key,
@@ -47,8 +48,15 @@ class _StaffReportActionsState extends State<StaffReportActions> {
     setState(() => _busy = false);
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(assignResultMessage(result))));
-    if (result is ReportAssignFailed) return;
-    await widget.onChanged();
+    switch (result) {
+      case ReportAssigned():
+        await widget.onChanged();
+      // Başkasının bildiriminde "Çöz" çıkmasın diye listeye dönülür.
+      case ReportAlreadyTaken():
+        Navigator.of(context).pop();
+      case ReportAssignFailed():
+        break;
+    }
   }
 
   Future<void> _resolve() async {

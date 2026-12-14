@@ -197,7 +197,7 @@ void main() {
     expect(demo.gps, isNot(same(gps)));
   });
 
-  testWidgets('studentReportTap_opensDetail', (tester) async {
+  testWidgets('studentDetail_hasNoStaffActions', (tester) async {
     await pumpApp(tester);
     await login(tester, 'ogrenci@ornek.edu');
 
