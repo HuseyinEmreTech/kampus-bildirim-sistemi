@@ -203,7 +203,7 @@ Varlıklar: **User**, **Report** (aggregate root; **Photo** ve **Location** değ
 | Rule 03 | Çözüldü işaretini yalnızca üstlenen görevli yapar |
 | Rule 04 | Çözülünce öğrenciye bir kez bildirim; durum ve bildirim aynı işlemde yazılır |
 | Rule 05 | Yalnızca diyagramdaki durum geçişleri geçerli |
-| Rule 06 | Kampüs dışı konumda bildirim oluşturulmaz. Bina yarısı uygulandı (`422 BUILDING_NOT_FOUND`); kampüs sınırı denetimi henüz yok (açık PR #292) |
+| Rule 06 | Kampüs dışı konumda bildirim oluşturulmaz. Uygulandı: bilinmeyen bina `422 BUILDING_NOT_FOUND`, kampüs sınırı dışındaki konum `422 OUTSIDE_CAMPUS` (#292) |
 | Rule 07 | Fotoğraf jpeg/png, en fazla 5 MB; dosya adını sunucu üretir; EXIF temizlenir |
 
 Alan tabloları ve örnek veri: [domain tasarımı](proje-bilgileri/03-domain-design.md). Hikayeler ve kabul ölçütleri: [kullanıcı hikayeleri](proje-bilgileri/04-user-stories.md).
@@ -220,7 +220,7 @@ Bu sözleşme giriş/yenileme/çıkış, kullanıcı, bina, bildirim ve durum ge
 | --- | --- |
 | Fotoğrafta kişi görünebilir | Ekranda uyarı (karar; istemcilerde henüz uygulanmadı) |
 | Fotoğraf dosyasında konum (EXIF) | Yüklemede temizlenir |
-| Konum kişisel veridir | Yalnızca bildirim anında alınır; kampüs dışı konumu reddetme henüz uygulanmadı (#292) |
+| Konum kişisel veridir | Yalnızca bildirim anında alınır; kampüs dışı konum `422 OUTSIDE_CAMPUS` ile reddedilir (#292) |
 | Yetkisiz erişim | Rol tabanlı yetki, sunucu tarafında her endpoint'te |
 | Spam | IP başına dakikada 100 istek, girişte dakikada 5 deneme |
 | Zararlı dosya | Yalnızca jpeg/png, en fazla 5 MB, sunucu adı üretir |
@@ -599,19 +599,19 @@ Yapılan hatalar ve düzeltmeleri [hata kayıtlarında](proje-bilgileri/kayitlar
 | Fotoğraftaki EXIF/GPS ve yön bilgisi | Görüntü çözülüp yeniden kodlanır, EXIF taşınmaz, görünen yön korunur. [PR #53](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/53) |
 | Multipart yüklemenin belleği sınırsız kullanması | Akış okuma ve gövde boyutu sınırı eklenir, büyük istek 413 döner. [PR #118](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/118), [PR #124](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/124) |
 | Yığın PR'ın tabanı silinince çocuğun kapanması | Birleşmeden önce bağımlı PR kontrolü ve ortak geçmiş denetimi eklendi. [PR #158](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/158) |
-| Python CSV ile gerçek sunucunun place alanının farklı olması | Servisin düz place yanıtını okuması düzenlendi ve gerçek çekirdekle test edildi. PR'ın birleşme durumu ayrıca izlenir. [PR #207](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/207) |
-| Eksik detay ucunun yetki testini yanlışlıkla geçirmesi | Diğer öğrenci için 404 kontrolünden önce sahibin 200 yanıtı şart koşuldu. 30 Kasım revizyonunun Actions koşusunda 7/8 geçti; #216 ve #252 birleşmeden main üzerinde kabul tamamlanmadı. [PR #206](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/206) |
+| Python CSV ile gerçek sunucunun place alanının farklı olması | Servisin düz place yanıtını okuması düzenlendi ve gerçek çekirdekle test edildi. PR 9 Aralık'ta birleşti. [PR #207](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/207) |
+| Eksik detay ucunun yetki testini yanlışlıkla geçirmesi | Diğer öğrenci için 404 kontrolünden önce sahibin 200 yanıtı şart koşuldu. 30 Kasım revizyonunun Actions koşusunda 7/8 geçti; #216 (6 Aralık) ve #252 (9 Aralık) birleşti. [PR #206](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/206) |
 | Dart kaynaklarının SonarCloud taramasından yanlışlıkla dışlanması | Fazla geniş `**/web/**` dışlaması kaldırıldı, `server.dart` taramaya eklendi; 78/83 dosya karşılaştırmasıyla eksikler bulundu. [PR #100](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/100) ve [Sonar kaydı](proje-bilgileri/kayitlar/sonarqube-puanlari.md) |
-| Beş giriş sınırının E2E denemelerini kısıtlaması | Üretim varsayılanı 5 korundu; #257 ayarı başlangıçta doğrular, #204 CI işi 100 değerini Docker’a aktarır. Bu PR’lar henüz birleşmedi. [PR #257](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/257), [PR #204](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/204) |
+| Beş giriş sınırının E2E denemelerini kısıtlaması | Üretim varsayılanı 5 korundu; #257 ayarı başlangıçta doğrular, #204 CI işi 100 değerini Docker’a aktarır. İki PR da 9 Aralık'ta birleşti. [PR #257](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/257), [PR #204](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/204) |
 
 ## 16. Proje durumu ve yol haritası
 
-**12 Aralık 2026:** 13. haftadayız. Domain/Application, PostgreSQL, API, Android ve HTML/JS istemcileri main’de mevcut; bu ifade bütün kabul satırlarının tamamlandığı anlamına gelmez. Güncel işler ve sahipleri [11 Aralık teslim takviminde](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/236#issuecomment-7633807257), ayrıntılı durumlar ilgili issue/PR’da izlenir.
+**14 Aralık 2026:** 14. haftadayız (test ve prova haftası). Domain/Application, PostgreSQL, API, Android ve HTML/JS istemcileri main’de mevcut; bu ifade bütün kabul satırlarının tamamlandığı anlamına gelmez. Güncel işler ve sahipleri [11 Aralık teslim takviminde](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/236#issuecomment-7633807257), ayrıntılı durumlar ilgili issue/PR’da izlenir.
 
 | Tarih | Hedef / durum |
 | --- | --- |
 | 6 Aralık | Özellik dondurma; bundan sonra fix, test ve docs |
-| 11 Aralık | Lider canlı HTTPS sunucusunu uçtan uca doğruladı; web’in aynı adresten sunulması #324, kampüs sınırının sunucuya bağlanması #292’de sürüyor |
+| 11 Aralık | Lider canlı HTTPS sunucusunu uçtan uca doğruladı; web’in aynı adresten sunulması (#324) ve kampüs sınırının sunucuya bağlanması (#292) 12 Aralık'ta birleşti |
 | 13–15 Aralık | İnceleme düzeltmeleri ve kalan kod PR’larının açılması |
 | 17 Aralık | Kod PR’larının birleşmesi ve demo senaryosunun hazırlanması hedefi |
 | 18 Aralık | VPS üzerinde ortak prova ve gerçek cihaz kabul turu hedefi |
@@ -628,7 +628,7 @@ Tüm dokümanlar `proje-bilgileri/` klasöründedir; nasıl inceleneceği ve kim
 | Grup | Dosyalar |
 | --- | --- |
 | Tasarım | [Kapsam](proje-bilgileri/01-project-scope.md), [Mimari](proje-bilgileri/02-architecture-overview.md), [Domain](proje-bilgileri/03-domain-design.md), [Hikayeler](proje-bilgileri/04-user-stories.md), [API](proje-bilgileri/05-api-design.md), [Güvenlik](proje-bilgileri/06-security-and-privacy.md), [Ortam](proje-bilgileri/07-development-environment.md), [Süreç](proje-bilgileri/08-development-process.md), [AI kullanımı](proje-bilgileri/09-ai-usage.md), [Ekip ve yol haritası](proje-bilgileri/10-ekip-ve-yol-haritasi.md), [Kod mimarisi ve korumalar](proje-bilgileri/11-kod-mimarisi-ve-korumalar.md) |
-| Kararlar | [ADR-01](proje-bilgileri/adr/01-dart-backend-postgresql.md), [ADR-02](proje-bilgileri/adr/02-kalite-araci-sonarqube-cloud.md), [ADR şablonu](proje-bilgileri/adr/00-adr-template.md) |
+| Kararlar | [ADR-01](proje-bilgileri/adr/01-dart-backend-postgresql.md), [ADR-02](proje-bilgileri/adr/02-kalite-araci-sonarqube-cloud.md), [ADR-03](proje-bilgileri/adr/03-katmanli-mimari-ve-tek-dil.md), [ADR-04](proje-bilgileri/adr/04-cok-dilli-web-ve-servisler.md), [ADR-05](proje-bilgileri/adr/05-web-yuzeyi-html-js.md), [ADR-06](proje-bilgileri/adr/06-demo-ve-canli-ortam.md), [ADR-07](proje-bilgileri/adr/07-squash-ve-yigin-pr.md), [ADR-08](proje-bilgileri/adr/08-durum-gecisi-sql-atomik.md), [ADR-09](proje-bilgileri/adr/09-campus-contracts-teslim-sonrasi.md), [ADR-10](proje-bilgileri/adr/10-canliya-otomatik-dagitim.md), [ADR şablonu](proje-bilgileri/adr/00-adr-template.md) |
 | İzleme | [Haftalık](proje-bilgileri/haftalik/00-haftalik-index.md), [Başlangıç rehberi](proje-bilgileri/ekip/00-baslangic-rehberi.md), [Teknoloji değişiklikleri](proje-bilgileri/kayitlar/teknoloji-degisiklikleri.md), [Hata kayıtları](proje-bilgileri/kayitlar/hata-kayitlari.md), [SonarQube puanları](proje-bilgileri/kayitlar/sonarqube-puanlari.md), [Araç kayıtları](proje-bilgileri/kayitlar/skill-ve-arac-kullanimi.md) |
 
 Doküman kuralı: dokümanlar her Pull Request'te güncellenir; ADR'lar silinmez. Depo düzeyi dosyalar: [SECURITY.md](SECURITY.md) (güvenlik politikası), [LICENSE](LICENSE).

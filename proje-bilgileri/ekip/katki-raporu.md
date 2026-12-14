@@ -1,7 +1,7 @@
 ---
 title: Katkı Raporu
 durum: Taslak
-son-guncelleme: 2026-12-13
+son-guncelleme: 2026-12-14
 ---
 
 # Katkı Raporu
@@ -119,12 +119,10 @@ Depo squash-merge kullandığı için `main`'deki her commit bir PR'a karşılı
 
 **ADR gerektiren kararlar:** Dart arka uç ve PostgreSQL ([ADR-01](../adr/01-dart-backend-postgresql.md)), SonarQube Cloud ([ADR-02](../adr/02-kalite-araci-sonarqube-cloud.md)), katmanlı mimari ([ADR-03](../adr/03-katmanli-mimari-ve-tek-dil.md)), çok dilli web ve servisler ([ADR-04](../adr/04-cok-dilli-web-ve-servisler.md)), demo ve canlı ortam ([ADR-06](../adr/06-demo-ve-canli-ortam.md)). Durum geçişinin SQL'de yapılması için ADR-08 incelemede (#266).
 
-**Teknik borç** (6 Aralık):
-- Mobil uygulamanın giriş noktası (`packages/app/lib/main.dart`) hâlâ yer tutucu; gerçek sunucuya bağlanma #170'te.
-- Rule 06 (kampüs dışı bildirim reddi) uygulanmıyor (#164).
-- `campus_contracts` boş; DTO'lar #254'te.
-- SonarCloud: 3 × `dart:S107` kabul edildi, 2 × `dart:S3776` açık ([Sonar kaydı](../kayitlar/sonarqube-puanlari.md)).
-- Çıkış ucu yok, CORS `*` (#232).
+**Teknik borç** (14 Aralık):
+- `campus_contracts` boş; teslim sonrasına bırakıldı ([ADR-09](../adr/09-campus-contracts-teslim-sonrasi.md)).
+- SonarCloud: 3 × `dart:S107` kabul edildi ([Sonar kaydı](../kayitlar/sonarqube-puanlari.md)).
+- 6 Aralık'tan beri kapananlar: mobilin gerçek sunucuya bağlanması (#170), Rule 06 kampüs dışı bildirim reddi (#164, #292), 2 × `dart:S3776` (#182, #323), çıkış ucu ve CORS sertleştirmesi (#232).
 
 **Sunum planı:** Ortak sunum dokümanı yok; herkes kendi bölümünü sunar ve kendi kodunu anlatır (#225). Süre ve biçim derste hocaya sorulacak.
 

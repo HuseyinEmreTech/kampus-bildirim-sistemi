@@ -1,7 +1,7 @@
 ---
 title: "ADR-05: Web Yüzeyi HTML/JS, Flutter Web Dondurulur"
 durum: Önerildi
-son-guncelleme: 2026-12-12
+son-guncelleme: 2026-12-14
 ---
 
 # ADR-05: Web Yüzeyi HTML/JS, Flutter Web Dondurulur
@@ -17,7 +17,7 @@ son-guncelleme: 2026-12-12
 - `main`'de iki web istemcisi var: `packages/app/lib/web/` (Flutter Web, #74) ve `web/` (düz HTML/CSS/JS, #99).
 - [ADR-04](04-cok-dilli-web-ve-servisler.md) web istemcisinin ayrı bir HTML/JS istemcisi olmasını seçmişti ama "Flutter Web'in yerini mi alacak, yanında mı duracak" sorusunu açık bırakmıştı.
 - İki web istemcisini teslime yetiştirecek kapasite yok (1 Kasım planı).
-- `web/` bugün giriş, bildirim listesi, durum ve kategori filtresi ve sayfalamayı içeriyor ([web/README.md](../../web/README.md)); görevlinin üstlenip çözmesi için PR açık (#286).
+- `web/` bugün giriş, bildirim listesi, durum ve kategori filtresi ve sayfalamayı içeriyor ([web/README.md](../../web/README.md)); görevlinin üstlenip çözmesi de birleşti (#286, 12 Aralık).
 
 ## Seçenekler
 
@@ -42,12 +42,12 @@ son-guncelleme: 2026-12-12
 
 - Dondurulmuş Flutter Web kodu teslimde repoda kalır; silinmesi (#222) 10 Aralık son hafta planında **teslim sonrasına** ertelendi. Hoca ya da Sonar bu ölü kodu sorabilir.
 - Web testleri tarayıcıda koşuyor ve kapsam üretmiyor; bu yüzden `web/js/**` kapsam ölçümünden çıkarıldı ([indeks](../00-index.md)).
-- `CORS_ORIGINS` boşsa tarayıcıya hiçbir farklı kaynak için izin verilmez; web API'den farklı bir adresten sunulursa değer yazılmalı. Aynı adresten sunmak #221'in işi.
+- `CORS_ORIGINS` boşsa tarayıcıya hiçbir farklı kaynak için izin verilmez; web API'den farklı bir adresten sunulursa değer yazılmalı. Canlıda web ve API aynı adresten sunulur (#221, #324 ile 12 Aralık'ta birleşti).
 
 ## Açık sorular
 
 - Flutter Web kodunun silinmesi (#222): teslimden önce mi sonra mı? Plan: sonra.
-- Web'in demoda aynı adresten sunulması (#221): #194'ün birleşmesini bekliyor.
+- Web'in demoda aynı adresten sunulması (#221): #194 (11 Aralık) ve #324 (12 Aralık) birleşti.
 
 ## Değişiklik geçmişi
 

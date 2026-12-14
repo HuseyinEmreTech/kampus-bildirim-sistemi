@@ -64,7 +64,7 @@ Değerler **30 Eylül 2026'da makineden komutlarla okundu** (sürüm komutları,
 
 **Editörler:** VS Code 1.139.1 (Flatpak; `code` komutu PATH'te yok), Android Studio 2026.1.4.8 (Flatpak), Obsidian 1.13.7 (Flatpak).
 
-**Kurulu olmayanlar (bu ortamda):** `dotnet` (projede kullanılmayacak), `docker` (bu ortamda Podman kullanılıyor; diğer geliştiriciler Docker kullanabilir).
+**Kurulu olmayanlar (bu ortamda):** `dotnet` (C# istatistik servisi için gerekir, bkz. yukarıdaki .NET SDK satırı; kurulu değilse testler Docker'daki SDK imajıyla koşar), `docker` (bu ortamda Podman kullanılıyor; diğer geliştiriciler Docker kullanabilir).
 
 ### Yerelde hazır konteyner imajları
 
@@ -80,7 +80,7 @@ SonarQube imajı ve tarayıcı yerelde mevcut. **30 Eylül'de doğrulandı:** `s
 
 | Servis | Planlanan port | Not |
 | --- | --- | --- |
-| PostgreSQL | 5432 | Makinede durmuş başka konteynerlar da 5432'yi kullanıyor; aynı anda ikisi çalışırsa çakışır. Proje compose dosyasında farklı bir host portu (ör. 5440) seçilecek |
+| PostgreSQL | 5432 | Makinede durmuş başka konteynerlar da 5432'yi kullanıyor; aynı anda ikisi çalışırsa çakışır. Proje compose dosyasında host portu `5440` seçildi |
 | SonarQube | 9005 | Yerel; ders deposundaki compose ile aynı. Dart taraması Cloud'da yapıldığı için isteğe bağlı |
 | Uygulama sunucusu | 8080 | Planlanan |
 
