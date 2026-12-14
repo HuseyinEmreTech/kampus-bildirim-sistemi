@@ -30,6 +30,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.ETIKET }}
+          # Yazma yetkili belirteç .git'te kalmasın; derlemede çalışan betikler okuyamasın.
+          persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -72,6 +74,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.ETIKET }}
+          # Yazma yetkili belirteç .git'te kalmasın; derlemede çalışan betikler okuyamasın.
+          persist-credentials: false
       - name: ghcr.io'ya giriş
         env:
           GH_TOKEN: ${{ github.token }}
