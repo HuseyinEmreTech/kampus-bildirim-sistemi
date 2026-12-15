@@ -147,4 +147,6 @@ son-guncelleme: 2026-12-14
 - [2026-12-14 — Issue #339: Ölü kod taraması dokümanları](raporlar/muberrayener/2026-12-14.md)
 - [2026-12-14 — Issue #219: Öğrenci bildirim rozeti ve detaya geçiş](raporlar/muberrayener/2026-12-14.md)
 - [2026-12-14 — Issue #345: Canlı kurulum bina yükleme](raporlar/muberrayener/2026-12-14.md)
+- [2026-12-14 — Issue #370: main dalında commit engeli](raporlar/muberrayener/2026-12-14.md)
 - [2026-12-14 — Issue #369: ADR ve doküman kontrollerini zorunlu hale getirme](raporlar/muberrayener/2026-12-14.md)
+- [2026-12-14 — PR #364: Mimari koruma testleri](raporlar/muberrayener/2026-12-14.md)

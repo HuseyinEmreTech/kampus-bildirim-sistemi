@@ -168,7 +168,7 @@ function actionFor(report, actions) {
 }
 
 function reportCard(report, actions) {
-  const card = element('article', 'report-card');
+  const card = element('article', `report-card report-card--${report.status}`);
   const header = element('header', 'report-card__header');
   header.append(
     element('span', 'badge badge--category', CATEGORY_LABELS[report.category] ?? report.category),

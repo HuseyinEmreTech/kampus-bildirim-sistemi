@@ -17,6 +17,9 @@
 		Strict-Transport-Security "max-age=31536000"
 		# Tarayıcı dosya türünü tahmin etmez; fotoğraf adresi betik gibi çalıştırılamaz.
 		X-Content-Type-Options "nosniff"
+		# Başka siteye giden bağlantıda yalnız kök adres gönderilir, sayfa yolu sızmaz (#363).
+		# "?" yalnız yanıtta yoksa ekler: API yanıtları sunucunun daha sıkı no-referrer'ını korur.
+		?Referrer-Policy "strict-origin-when-cross-origin"
 		# Hangi yazılımların kullanıldığı söylenmez (saldırgana ipucu vermemek için).
 		-Server
 		-Via
@@ -52,6 +55,9 @@
 		@gizli path /tests /tests/* /README.md
 		respond @gizli 404
 		header X-Frame-Options "DENY"
+		# Sayfa yalnız kendi kökeninden betik, stil ve bağlantı yükler; satır içi betik çalışmaz (XSS).
+		# Fotoğraflar blob: adresiyle gösterilir (web/js/photo.js); başka sitede çerçeveye alınamaz (#363).
+		header Content-Security-Policy "default-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 		file_server
 	}
 }
