@@ -82,20 +82,28 @@ ekle "$d" proje-bilgileri/a.md "# a" "güncelleme yapıldı"
 bekle "yanlis_mesaj_kalir" 1 calistir "$d" dal
 
 # 7. print ve default dalı commit öncesinde yakalanır.
-d=$(depo)
+d=$(depo); git -C "$d" switch -qc feature/12-staged
 printf "void f() { print('x'); }\n" > "$d/packages/server/lib/a.dart"; git -C "$d" add -A
 bekle "print_yakalanir" 1 calistir "$d" staged
-d=$(depo)
+d=$(depo); git -C "$d" switch -qc feature/12-staged
 printf "int f(int x) {\n  switch (x) {\n    default:\n      return 0;\n  }\n}\n" > "$d/packages/server/lib/a.dart"; git -C "$d" add -A
 bekle "default_yakalanir" 1 calistir "$d" staged
 
 # 8. Test dosyasındaki print serbest; .env yasak.
-d=$(depo)
+d=$(depo); git -C "$d" switch -qc feature/12-staged
 printf "void main() { print('x'); }\n" > "$d/packages/server/test/a_test.dart"; git -C "$d" add -A
 bekle "testte_print_serbest" 0 calistir "$d" staged
-d=$(depo)
+d=$(depo); git -C "$d" switch -qc feature/12-staged
 echo "JWT_SECRET=x" > "$d/.env"; git -C "$d" add -A
 bekle "env_dosyasi_yakalanir" 1 calistir "$d" staged
+
+# 8b. main dalında commit reddedilir; özellik dalında serbest.
+d=$(depo)
+printf "void main() {}\n" > "$d/packages/server/lib/a.dart"; git -C "$d" add -A
+bekle "main_dalinda_commit_reddedilir" 1 calistir "$d" staged
+d=$(depo); git -C "$d" switch -qc feature/12-staged
+printf "void main() {}\n" > "$d/packages/server/lib/a.dart"; git -C "$d" add -A
+bekle "ozellik_dalinda_commit_serbest" 0 calistir "$d" staged
 
 # 9. Betik testi (-test.sh) test dosyası sayılır.
 d=$(depo); git -C "$d" switch -qc chore/12-betik

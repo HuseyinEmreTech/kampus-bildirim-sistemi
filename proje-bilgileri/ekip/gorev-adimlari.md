@@ -31,6 +31,7 @@ Bu adımlar **kontrol edilir**: aynı denetim her commit'te git kancasıyla, her
 
 Elle çalıştırmak için:
 - `bash scripts/gorev-kontrol.sh staged`: commit öncesi
+- `bash scripts/gorev-kontrol.sh staged` kipinde `main` dalında commit reddedilir; diğer dallarda hazırlanan değişiklikler denetlenir.
 - `bash scripts/gorev-kontrol.sh`: dal
 - `bash scripts/gorev-kontrol.sh pr <no>`: PR başlığı, beyan ve adım kanıtı dahil
 - Başka bir dalın PR'ını (ör. inceleyen olarak) `main`'deyken denetlemek: `GOREV_DAL=<dal> bash scripts/gorev-kontrol.sh pr <no>`. Betik `origin/<dal>` commit'lerini okur; önce `git fetch origin`.
