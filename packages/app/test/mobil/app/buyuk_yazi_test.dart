@@ -1,6 +1,6 @@
 import 'package:campus_app/mobil/app/mobil_app.dart';
 import 'package:campus_app/mobil/features/auth/state/auth_controller.dart';
-import 'package:campus_app/ortak/features/reports/presentation/report_card.dart';
+import 'package:campus_app/mobil/features/reports/presentation/student/widgets/report_card.dart';
 import 'package:campus_app/ortak/features/reports/presentation/status_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -26,14 +26,17 @@ Future<void> _pumpLargeTextApp(WidgetTester tester) async {
     ),
   );
   await tester.pumpAndSettle();
+  await tester.ensureVisible(find.widgetWithText(TextFormField, 'E-posta'));
   await tester.enterText(
     find.widgetWithText(TextFormField, 'E-posta'),
     'ayse@ornek.edu',
   );
+  await tester.ensureVisible(find.widgetWithText(TextFormField, 'Şifre'));
   await tester.enterText(
     find.widgetWithText(TextFormField, 'Şifre'),
     'parola1',
   );
+  await tester.ensureVisible(find.text('Giriş yap'));
   await tester.tap(find.text('Giriş yap'));
   await tester.pumpAndSettle();
 }
@@ -45,19 +48,6 @@ int _lineCount(WidgetTester tester, Finder text) {
     TextSelection(
       baseOffset: 0,
       extentOffset: paragraph.text.toPlainText().length,
-    ),
-  );
-  return boxes.map((box) => box.top.round()).toSet().length;
-}
-
-/// [text] içindeki son satır (tarih) kaç satıra yayılarak çizildi.
-int _lastLineRowCount(WidgetTester tester, Finder text) {
-  final paragraph = tester.renderObject<RenderParagraph>(text);
-  final plain = paragraph.text.toPlainText();
-  final boxes = paragraph.getBoxesForSelection(
-    TextSelection(
-      baseOffset: plain.lastIndexOf('\n') + 1,
-      extentOffset: plain.length,
     ),
   );
   return boxes.map((box) => box.top.round()).toSet().length;
@@ -84,11 +74,17 @@ void main() {
 
     // Assert: tarih tek satırda (ortadan bölünmüyor), durum etiketi kartta.
     final card = find.byType(ReportCard).first;
-    final details = find.descendant(
-      of: card,
-      matching: find.textContaining('\n'),
+    expect(
+      find.descendant(of: card, matching: find.text('B Blok 2. kat')),
+      findsOneWidget,
     );
-    expect(_lastLineRowCount(tester, details), 1);
+    expect(
+      _lineCount(
+        tester,
+        find.descendant(of: card, matching: find.text('15.10.2026')),
+      ),
+      1,
+    );
     expect(
       find.descendant(of: card, matching: find.byType(StatusBadge)),
       findsOneWidget,

@@ -303,27 +303,45 @@ class _RoleHomeState extends State<_RoleHome> {
   @override
   Widget build(BuildContext context) {
     final pages = _buildPages();
+    final colorScheme = Theme.of(context).colorScheme;
     return Scaffold(
       body: pages[_index].$3,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: _select,
-        destinations: [
-          for (final (index, page) in pages.indexed)
-            NavigationDestination(
-              icon:
-                  widget.notificationSource != null && index == pages.length - 1
-                  ? Badge(
-                      isLabelVisible: _unreadCount > 0,
-                      label: Text('$_unreadCount'),
-                      child: Icon(page.$2),
-                    )
-                  : Icon(page.$2),
-              label: page.$1,
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: NavigationBar(
+          selectedIndex: _index,
+          onDestinationSelected: _select,
+          height: 72,
+          elevation: 0,
+          backgroundColor: colorScheme.surface,
+          indicatorColor: colorScheme.secondaryContainer,
+          destinations: [
+            for (final (index, page) in pages.indexed)
+              NavigationDestination(
+                icon: _navigationIcon(page.$2, index, pages.length),
+                selectedIcon: _navigationIcon(page.$2, index, pages.length),
+                label: page.$1,
+              ),
+            const NavigationDestination(
+              icon: Icon(Icons.logout_outlined),
+              selectedIcon: Icon(Icons.logout),
+              label: 'Çıkış',
             ),
-          const NavigationDestination(icon: Icon(Icons.logout), label: 'Çıkış'),
-        ],
+          ],
+        ),
       ),
+    );
+  }
+
+  Widget _navigationIcon(IconData icon, int index, int pageCount) {
+    final notificationIndex = pageCount - 1;
+    if (widget.notificationSource == null || index != notificationIndex) {
+      return Icon(icon);
+    }
+    return Badge(
+      isLabelVisible: _unreadCount > 0,
+      label: Text('$_unreadCount'),
+      child: Icon(icon),
     );
   }
 }

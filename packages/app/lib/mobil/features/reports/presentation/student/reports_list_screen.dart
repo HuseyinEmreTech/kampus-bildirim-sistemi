@@ -67,7 +67,11 @@ class _ReportsListScreenState extends State<ReportsListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Bildirimlerim')),
+      appBar: AppBar(
+        title: const Text('Bildirimlerim'),
+        titleSpacing: 24,
+        toolbarHeight: 64,
+      ),
       body: ListenableBuilder(
         listenable: _pager,
         builder: (context, _) => ReportListBody(
@@ -84,10 +88,11 @@ class _ReportsListScreenState extends State<ReportsListScreen> {
           onRetryMore: () => unawaited(_pager.retryMore()),
         ),
       ),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton.extended(
         onPressed: _openCreateScreen,
         tooltip: 'Bildirim oluştur',
-        child: const Icon(Icons.add),
+        icon: const Icon(Icons.add),
+        label: const Text('Yeni bildirim'),
       ),
     );
   }

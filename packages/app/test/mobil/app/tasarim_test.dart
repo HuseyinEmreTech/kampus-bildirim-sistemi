@@ -1,10 +1,15 @@
 import 'package:campus_app/mobil/app/mobil_app.dart';
 import 'package:campus_app/mobil/features/auth/state/auth_controller.dart';
+import 'package:campus_app/mobil/features/reports/data/report_list_item.dart';
+import 'package:campus_app/mobil/features/reports/presentation/student/widgets/report_card.dart';
+import 'package:campus_app/mobil/features/reports/presentation/widgets/report_list_body.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_backend.dart';
 import '../support/memory_session_store.dart';
+
+const _statusStripKey = Key('report-status-strip');
 
 Future<void> _pumpApp(WidgetTester tester) async {
   await tester.pumpWidget(
@@ -32,6 +37,14 @@ Future<void> _login(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+ReportListItem _report(ReportStatus status) => ReportListItem(
+  id: 'r1',
+  category: ReportCategory.ariza,
+  status: status,
+  place: 'A Blok',
+  createdAt: DateTime(2026, 10, 15),
+);
+
 void main() {
   testWidgets('ekranlar_dar_ekran_ve_buyuk_yazida_tasmaz', (tester) async {
     tester.view.devicePixelRatio = 1;
@@ -40,11 +53,54 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearAllTestValues);
 
-    await _pumpApp(tester);
-    expect(find.text('Kampüs Bildirim'), findsOneWidget);
-    expect(tester.takeException(), isNull);
+    for (final brightness in [Brightness.light, Brightness.dark]) {
+      tester.platformDispatcher.platformBrightnessTestValue = brightness;
+      await _pumpApp(tester);
+      expect(tester.takeException(), isNull);
 
-    await _login(tester);
-    expect(tester.takeException(), isNull);
+      await _login(tester);
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets('kart_durum_seridi_durum_rengini_alir', (tester) async {
+    for (final (status, color) in [
+      (ReportStatus.yeni, Colors.blue),
+      (ReportStatus.ustlenildi, Colors.orange),
+      (ReportStatus.cozuldu, Colors.green),
+    ]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: ReportCard(report: _report(status))),
+        ),
+      );
+
+      expect(
+        tester.widget<Container>(find.byKey(_statusStripKey)).color,
+        color,
+      );
+    }
+  });
+
+  testWidgets('liste_hata_durumunda_tekrar_dene_gosterir', (tester) async {
+    var retried = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ReportListBody(
+            isLoading: false,
+            loadFailed: true,
+            items: const [],
+            emptyMessage: 'Henüz bildiriminiz yok',
+            onRefresh: () async {},
+            onRetry: () => retried = true,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Tekrar dene'));
+
+    expect(retried, isTrue);
   });
 }
