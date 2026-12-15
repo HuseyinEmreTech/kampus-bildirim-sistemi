@@ -295,6 +295,13 @@ test('detailRendersHistory', async () => {
   page.close();
 });
 
+test('detailCardHasStatusClass', async () => {
+  const page = await detailPage(DETAIL);
+  await until(() => page.doc.querySelector('#detay .report-card'), 'detay kartı');
+  assertTrue(page.doc.querySelector('#detay .report-card').classList.contains('report-card--Cozuldu'));
+  page.close();
+});
+
 test('detailEscapesDescription', async () => {
   const attack = '<img src=x onerror="window.sizdi=1">';
   const noPhotos = { photoUrl: null, resolutionPhotoUrl: null };
