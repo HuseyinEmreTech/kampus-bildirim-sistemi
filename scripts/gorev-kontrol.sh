@@ -108,7 +108,7 @@ staged_kontrol() {
   local dal
   dal=$(git rev-parse --abbrev-ref HEAD)
   if [ "$dal" = main ]; then
-    hata "main'e doğrudan commit yok; dal aç: git switch -c feature/-"
+    hata "main'e doğrudan commit yok; dal aç: git switch -c feature/<issue-no>-<kisa-ad>"
     return
   fi
 
