@@ -1,7 +1,7 @@
 ---
 title: Başlangıç Kuralları - Her Üye İçin
 durum: Onaylandı
-son-guncelleme: 2026-12-13
+son-guncelleme: 2026-12-14
 ---
 
 # Başlangıç Kuralları - Her Üye İçin
@@ -19,7 +19,7 @@ Bu doküman hocaya ve ekibe **kim ne yapar, hangi kurallara uyar, nasıl çalı�
 | **Görev adımları harfiyen** | 24 Kasım'dan beri her görev [görev adımlarıyla](gorev-adimlari.md) yürür. Kancaları bir kez kur: `bash scripts/hook-kur.sh`. Commit'ten önce `bash scripts/gorev-kontrol.sh staged`, PR'dan sonra `bash scripts/gorev-kontrol.sh pr <no>`. `--no-verify` kullanılmaz. |
 | **Kod yazmadan önce plan** | Issue açıklamasını oku → ne yapacağını ve hangi dosyalara dokunacağını yaz → onay al → kodla başla |
 | **Küçük PR** | 1 issue = 1 branch = 1 PR. İdeal 300 satırın altı (test dahil). Büyükse böl. |
-| **Test önce** | Kabul testleri (`@Tags(['bekliyor'])`) Hüseyin Emre yazdı. Sen implement et, yeşile çevir, etiketi kaldır. Testi **değiştirme**. Önce kırmızı `test:` commit'i, sonra `feat:`/`fix:`. |
+| **Test önce** | Testler görevle birlikte önce kırmızı yazılır (`test:` commit'i); sonra kodla yeşile çevrilir (`feat:`/`fix:`). Kabul testleri ilgili paketin `test/kabul/` klasöründedir. |
 | **CI yeşil olmadan merge yok** | CI'daki `kontrol` işi: `dart format`, `dart analyze --fatal-infos`, mimari test, Dart paket testleri, Flutter testleri. Ayrıca "Görev adımları", E2E, PostgreSQL, Python, C#, web testleri ve SonarCloud. |
 | **CODEOWNER onayı** | Değiştirdiğin yolun sahiplerinden biri (`.github/CODEOWNERS`) onaylamazsa merge edilmez. |
 | **Kendi hesabınla commit** | Başkası adına commit atma. Hoca GitHub geçmişinden kimin ne yaptığını görür. |
@@ -41,7 +41,7 @@ Bu doküman hocaya ve ekibe **kim ne yapar, hangi kurallara uyar, nasıl çalı�
 | Kurallar | Detay |
 |----------|-------|
 | **Domain/App/Contracts sahibidir** | Bu 3 pakette birleşme için kod sahibi onayı gerekir: Hüseyin Emre ya da yedek sahip Ertuğrul (CODEOWNERS). |
-| **Kabul testleri sen yazarsın** | Her kural/USR için `@Tags(['bekliyor'])` testleri görevden önce yaz. |
+| **Kabul ölçütünü sen yazarsın** | Her kural/USR issue'sunda kabul ölçütünü ve test adlarını yazarsın; testleri görevi alan kişi görevle birlikte önce kırmızı yazar. |
 | **Mimari kararı sen verirsin** | ADR taslağı herkes önerebilir, final sen onaylarsın. |
 | **PR incelemesi sen yaparsın** | Tüm PR'larda en az 1 "neden böyle?" sorusu sor. Senin PR'ını alana yakın bir ekip üyesi inceler ([görev adımları](gorev-adimlari.md) B bölümü). |
 | **Haftalık kayıt sen derlersin** | Birleşen PR'lardan `haftalik/` dosyasını güncelle. |
@@ -117,8 +117,8 @@ Bu doküman hocaya ve ekibe **kim ne yapar, hangi kurallara uyar, nasıl çalı�
 | Kurallar | Detay |
 |----------|-------|
 | **Esnek rol** | Takıma göre değişir; sunucu, infrastructure, web ve Python servisinde küçük düzeltmeler de yaptı (#210, #211, #232). |
-| **Test odaklı** | Kabul testleri (`bekliyor` etiketli) yeşile çevirmek **önceliğin**. E2E: sunucu ve PostgreSQL açıkken `E2E_ZORUNLU=1 pytest test/e2e -v`. |
-| **Test değiştirmezsin** | Sadece implementation yazarsın, `@Tags(['bekliyor'])` etiketini kaldırırsın. |
+| **Test odaklı** | Görev testlerini önce kırmızı yazıp kodla yeşile çevirmek **önceliğin**. E2E: sunucu ve PostgreSQL açıkken `E2E_ZORUNLU=1 pytest test/e2e -v`. |
+| **Testi gevşetmezsin** | Kırmızı testi yeşile çevirmek için testi değil kodu değiştirirsin; testin değişmesi gerekiyorsa issue'da konuşulur. |
 | **Pair programming zorunlu** | Anlamadığın her yerde Hüseyin Emre / Ertuğrul / Çağdaş ile 1-2 saat pair. |
 | **30 dakika kuralı senden başlar** | Takılma → issue'a yaz → pair iste. |
 | **Issue'larındaki işler** | Kabul testleri (#23), E2E (#93, #180), giriş sınırı (#210), paralel DB testleri (#211), README yapay zeka kayıtları (#226), güvenlik sertleştirmeleri (#232), seed geçmişi (#233); açık: demo senaryosu (#181), doküman tutarlılığı (#298). |
