@@ -485,6 +485,8 @@ cd packages/app
 flutter run --dart-define=API_URL=https://194-62-52-90.sslip.io   # canlı sunucu
 ```
 
+**Hazır APK ve imajlar:** her GitHub sürümünde ([Releases](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/releases)) canlı sunucuya bağlanan `campus-report-<sürüm>.apk` bulunur. Dart sunucusu, Python ve C# servislerinin konteyner imajları [Packages](https://github.com/HuseyinEmreTech?tab=packages&repo_name=kampus-bildirim-sistemi) bölümündedir (`ghcr.io/huseyinemretech/...`). İkisini de `.github/workflows/yayin.yml` üretir (#361). APK debug anahtarıyla imzalıdır; başka makinede derlenmiş bir sürümün üzerine kurulmaz, önce eskisi kaldırılır.
+
 `lib/main.dart` mobil kabuğu (`lib/mobil/main.dart`) açar. `API_URL` verilmezse uygulama "Sunucu adresi verilmedi" ekranını açar. Giriş, bildirimler, fotoğraflar ve bina listesi sunucudan gelir; hesaplar sunucuda açılmış olmalıdır (bkz. "Canlıda hesap açmak"). Erişim belirteci 15 dakikada dolar; uygulama 401 alınca yenileme belirteciyle bir kez yeniler ve isteği tekrarlar, yenileme de reddedilirse giriş ekranına döner. `lib/web/` altındaki Flutter Web kodu donduruldu (web yüzeyi `web/`); silinmesi teslim sonrasına bırakıldı (#222).
 
 **Yapılandırma**
