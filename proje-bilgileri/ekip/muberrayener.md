@@ -150,4 +150,4 @@ son-guncelleme: 2026-12-16
 - [2026-12-14 — Issue #370: main dalında commit engeli](raporlar/muberrayener/2026-12-14.md)
 - [2026-12-14 — Issue #369: ADR ve doküman kontrollerini zorunlu hale getirme](raporlar/muberrayener/2026-12-14.md)
 - [2026-12-14 — PR #364: Mimari koruma testleri](raporlar/muberrayener/2026-12-14.md)
-- [2026-12-16 — Issue #375: Mobil öğrenci ekranları (yeni bildirim, detay, liste)](raporlar/muberrayener/2026-12-16.md)
+- [2026-12-16 — Issue #375; PR #382: Mobil öğrenci ekranları (yeni bildirim, detay, liste)](raporlar/muberrayener/2026-12-16.md)
