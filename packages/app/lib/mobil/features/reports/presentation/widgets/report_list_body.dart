@@ -21,6 +21,7 @@ class ReportListBody extends StatelessWidget {
     required this.emptyMessage,
     required this.onRefresh,
     required this.onRetry,
+    this.emptyHint,
     this.actionBuilder,
     this.onTap,
     this.controller,
@@ -33,6 +34,9 @@ class ReportListBody extends StatelessWidget {
   final bool loadFailed;
   final List<ReportListItem> items;
   final String emptyMessage;
+
+  /// Boş durumda mesajın altına yazılan ipucu; `null` ise gösterilmez.
+  final String? emptyHint;
   final Future<void> Function() onRefresh;
   final VoidCallback onRetry;
 
@@ -127,14 +131,16 @@ class ReportListBody extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  'Yeni bildirim eklemek için + düğmesini kullanın',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                if (emptyHint != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    emptyHint!,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           ),

@@ -9,6 +9,8 @@ const _cardMargin = EdgeInsets.symmetric(horizontal: 12, vertical: 6);
 const _cardRadius = 16.0;
 const _controlRadius = 12.0;
 const _controlHeight = 52.0;
+const _fabRadius = 18.0;
+const _navigationBarHeight = 72.0;
 
 const _textTheme = TextTheme(
   headlineLarge: TextStyle(
@@ -93,13 +95,17 @@ ThemeData _buildTheme(Brightness brightness) {
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       elevation: 2,
       highlightElevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(_fabRadius),
+      ),
     ),
     navigationBarTheme: NavigationBarThemeData(
-      height: 72,
+      height: _navigationBarHeight,
+      elevation: 0,
       backgroundColor: colorScheme.surface,
+      indicatorColor: colorScheme.secondaryContainer,
       indicatorShape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(_cardRadius),
       ),
       labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
     ),

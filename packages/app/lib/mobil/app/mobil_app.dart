@@ -303,7 +303,6 @@ class _RoleHomeState extends State<_RoleHome> {
   @override
   Widget build(BuildContext context) {
     final pages = _buildPages();
-    final colorScheme = Theme.of(context).colorScheme;
     return Scaffold(
       body: pages[_index].$3,
       bottomNavigationBar: SafeArea(
@@ -311,10 +310,6 @@ class _RoleHomeState extends State<_RoleHome> {
         child: NavigationBar(
           selectedIndex: _index,
           onDestinationSelected: _select,
-          height: 72,
-          elevation: 0,
-          backgroundColor: colorScheme.surface,
-          indicatorColor: colorScheme.secondaryContainer,
           destinations: [
             for (final (index, page) in pages.indexed)
               NavigationDestination(

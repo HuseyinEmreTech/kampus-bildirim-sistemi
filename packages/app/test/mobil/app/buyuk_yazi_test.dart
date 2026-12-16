@@ -53,6 +53,18 @@ int _lineCount(WidgetTester tester, Finder text) {
   return boxes.map((box) => box.top.round()).toSet().length;
 }
 
+/// Tarih sığmak için en çok bu oranda küçülebilir (okunabilirlik sınırı).
+const _minDateScale = 0.8;
+
+/// Tarih kartın içinde doğal boyutunun kaçta kaçına küçüldü (1 = küçülmedi).
+double _shrinkRatio(WidgetTester tester, Finder card, Finder date) {
+  final natural = tester.getSize(date).width;
+  final available = tester
+      .getSize(find.descendant(of: card, matching: find.byType(FittedBox)))
+      .width;
+  return natural <= available ? 1 : available / natural;
+}
+
 void main() {
   testWidgets('largeText_keepsCategoryNamesWhole', (tester) async {
     // Arrange
@@ -78,12 +90,11 @@ void main() {
       find.descendant(of: card, matching: find.text('B Blok 2. kat')),
       findsOneWidget,
     );
+    final date = find.descendant(of: card, matching: find.text('15.10.2026'));
+    expect(_lineCount(tester, date), 1);
     expect(
-      _lineCount(
-        tester,
-        find.descendant(of: card, matching: find.text('15.10.2026')),
-      ),
-      1,
+      _shrinkRatio(tester, card, date),
+      greaterThanOrEqualTo(_minDateScale),
     );
     expect(
       find.descendant(of: card, matching: find.byType(StatusBadge)),

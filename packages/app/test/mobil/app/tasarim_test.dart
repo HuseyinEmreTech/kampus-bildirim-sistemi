@@ -57,9 +57,18 @@ void main() {
       tester.platformDispatcher.platformBrightnessTestValue = brightness;
       await _pumpApp(tester);
       expect(tester.takeException(), isNull);
+      expect(find.text('Kampüs Bildirim'), findsOneWidget);
 
       await _login(tester);
       expect(tester.takeException(), isNull);
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.text('Bildirimlerim'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Kampüs Bildirim'), findsNothing);
     }
   });
 
@@ -102,5 +111,30 @@ void main() {
     await tester.tap(find.text('Tekrar dene'));
 
     expect(retried, isTrue);
+  });
+
+  testWidgets('bos_liste_ipucu_yalniz_verilirse_gorunur', (tester) async {
+    Future<void> pumpEmpty({String? hint}) => tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ReportListBody(
+            isLoading: false,
+            loadFailed: false,
+            items: const [],
+            emptyMessage: 'Bildirim yok',
+            emptyHint: hint,
+            onRefresh: () async {},
+            onRetry: () {},
+          ),
+        ),
+      ),
+    );
+
+    await pumpEmpty();
+    expect(find.text('Bildirim yok'), findsOneWidget);
+    expect(find.textContaining('+ düğmesini'), findsNothing);
+
+    await pumpEmpty(hint: 'Yeni bildirim eklemek için + düğmesini kullanın');
+    expect(find.textContaining('+ düğmesini'), findsOneWidget);
   });
 }
