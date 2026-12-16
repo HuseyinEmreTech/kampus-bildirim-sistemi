@@ -1,0 +1,94 @@
+name: Sürüm yayını
+
+# GitHub'da bir sürüm (Release) yayınlanınca Android APK'yı derleyip sürüme ekler ve üç
+# konteyner imajını ghcr.io'ya gönderir (#361). Sır gerekmez; GITHUB_TOKEN yeter.
+on:
+  release:
+    types: [published]
+  # Başarısız bir yayını aynı etiketle yeniden derlemek için; yazma yetkisi gerekir.
+  workflow_dispatch:
+    inputs:
+      etiket:
+        description: Sürüm etiketi (ör. v0.9.0); GitHub'da o adla bir sürüm olmalı
+        required: true
+
+permissions: {}
+
+env:
+  ETIKET: ${{ github.event.release.tag_name || inputs.etiket }}
+  # APK bu adrese bağlanır (README §10, canlı sunucu).
+  CANLI_API_URL: https://194-62-52-90.sslip.io
+
+jobs:
+  apk:
+    name: Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.ETIKET }}
+          # Yazma yetkili belirteç .git'te kalmasın; derlemede çalışan betikler okuyamasın.
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.0
+          cache: true
+      - name: Bağımlılıklar
+        run: flutter pub get
+      - name: APK derle
+        working-directory: packages/app
+        run: flutter build apk --release --dart-define=API_URL="$CANLI_API_URL"
+      - name: Sürüme ekle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apk="campus-report-$ETIKET.apk"
+          cp packages/app/build/app/outputs/flutter-apk/app-release.apk "$apk"
+          gh release upload "$ETIKET" "$apk" --clobber
+
+  imajlar:
+    name: Konteyner imajı (${{ matrix.ad }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - ad: campus-server
+            baglam: .
+          - ad: campus-python-report-service
+            baglam: services/python-report-service
+          - ad: campus-rapor-istatistik
+            baglam: services/rapor-istatistik
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.ETIKET }}
+          # Yazma yetkili belirteç .git'te kalmasın; derlemede çalışan betikler okuyamasın.
+          persist-credentials: false
+      - name: ghcr.io'ya giriş
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Derle ve gönder
+        env:
+          AD: ${{ matrix.ad }}
+          BAGLAM: ${{ matrix.baglam }}
+        run: |
+          # ghcr.io küçük harf ister; source etiketi imajı bu repoya bağlar ("Packages" bölümü).
+          imaj="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/$AD:$ETIKET"
+          docker build \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.version=$ETIKET" \
+            -t "$imaj" "$BAGLAM"
+          docker push "$imaj"
