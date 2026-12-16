@@ -1,7 +1,7 @@
 ---
 title: "Campus Report: Proje Dokümantasyonu"
 durum: Taslak
-son-guncelleme: 2026-12-14
+son-guncelleme: 2026-12-16
 ---
 
 # Campus Report: Proje Dokümantasyonu
@@ -52,7 +52,7 @@ Kampüs sorun bildirim sistemi. Öğrenci kampüste gördüğü sorunu fotoğraf
 | - | [ADR-09: campus_contracts teslim sonrasına bırakıldı](adr/09-campus-contracts-teslim-sonrasi.md) | DTO paketi var ama bağlı değil; sözleşme teslimde openapi.yaml ve testinde | Kabul edildi |
 | - | [ADR-10: Canlıya otomatik dağıtım](adr/10-canliya-otomatik-dagitim.md) | CI yeşil bitince GitHub Actions SSH ile canlıyı günceller; anahtar sunucuda yalnız `canli-guncelle.sh`'ı çalıştırır | Önerildi |
 | - | [ADR şablonu](adr/00-adr-template.md) | ADR yazma kuralı | Şablon |
-| - | [Demo senaryosu ve elle kabul turu](ekip/demo-senaryosu.md) | 10 dakikalık akış ve USR 01–07 doğrulaması | Taslak |
+| - | [Demo senaryosu ve elle kabul turu](ekip/demo-senaryosu.md) | Canlı VPS ve yerel yedek için 10 dakikalık akış; USR 01–07 kabul tablosu (tur yapılmadı, satırlar Doğrulanmadı) | Taslak |
 
 ## İzleme kayıtları
 

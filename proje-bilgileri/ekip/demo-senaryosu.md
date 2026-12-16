@@ -8,31 +8,122 @@ son-guncelleme: 2026-12-16
 
 ← [İndeks](../00-index.md) · [Kullanıcı hikayeleri](../04-user-stories.md) · [Test rehberi](test-rehberi.md)
 
-[#181](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/181) için demo senaryosu ve elle kabul turu. Bu bölüm iskelettir; içerik sonraki commit'te yazılır.
+[#181](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/181) için 10 dakikalık demo senaryosu ve USR 01–07 elle kabul turu. Web ve mobil için otomatik arayüz E2E testi yazılmaz; bu tur onun yerini tutar. Bağımlılıklar olan [#174](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/174) (mobil APK) ve [#177](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/177) (web görevli akışı) birleşti; mobil cihaz turu ayrıca [#238](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/238) kaydında izlenir.
+
+**Durum: tur henüz yapılmadı.** Aşağıdaki elle kabul tablosundaki her satır, gerçek cihazda ve gerçek sunucuda gözlenene kadar **Doğrulanmadı** kalır. Bu belge bir prova yapıldığını iddia etmez.
 
 ## Ortamlar
 
-- Canlı VPS: yazılacak.
-- Yerel ağ yedeği: yazılacak.
+| Ortam | Adres | Ne için | Veri |
+| --- | --- | --- | --- |
+| Canlı VPS | `https://194-62-52-90.sslip.io` | Sunum ve elle kabul turu. Android APK bu adrese bağlanır; web aynı adresten açılır. | Demo seed'i **yüklenmez**; hesaplar [hesap betiğiyle](../../db/hesap/hesap-ekle.sql) açılır, parolalar repoda yoktur. Hazır bildirim yoktur, bildirimler akışta o anda açılır. |
+| Yerel ağ yedeği | `http://<bilgisayarın-ip>:8080` | VPS'e erişilemezse yedek. | [`001_ornek.sql`](../../db/seed/001_ornek.sql) ve [`002_demo.sql`](../../db/seed/002_demo.sql) sahte verisi; trafik HTTPS'siz gider, gerçek kişi verisi girilmez. |
+
+- Canlı ortamın kurulumu ve hesap açma: [README](../../README.md) ("Canlıda hesap açmak" ve "VPS'e ilk kurulum" bölümleri) ve [ADR-06](../adr/06-demo-ve-canli-ortam.md). Seed canlıya yanlışlıkla yüklenirse demo hesapları hemen silinir ya da parolaları değiştirilir.
+- Yerel yedeğin kurulumu: [test rehberi](test-rehberi.md#3-sunucu-ve-demo-verisi). Kurulum ayrı proje adıyla yapılır; canlı veritabanına dokunulmaz.
+- Canlıda demo verisi bilerek yoktur ([ADR-06](../adr/06-demo-ve-canli-ortam.md)): seed parolası açık repoda yazılı olduğu için herkese açık sunucuda kullanılmaz. Sonuç olarak canlı demoda liste boş başlar ve ilk bildirim akışta açılır.
 
 ## Hazırlık
 
-- Hesaplar: yazılacak.
-- Cihazlar ve roller: yazılacak.
-- Sahte veri ve fotoğraf: yazılacak.
+### Hesaplar
 
-## 10 dakikalık akış
+Parolalar ve giriş bilgileri bu belgeye, GitHub'a ve ekran kaydına yazılmaz; ekip içinde özelden iletilir.
 
-Yazılacak.
+| Gereken hesap | Hangi hikaye için | Durum |
+| --- | --- | --- |
+| Öğrenci 1 | USR 01, 02, 03, 07 | VPS'te açıldı; bilgileri Yusuf'a özelden iletildi ([#181 yorumu](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/181), [#238](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/238)). Turda onunla koordine kullanılacak. |
+| Öğrenci 2 | USR 02 (başkasının bildirimini görememe) | **Bekleniyor:** Hüseyin'den istendi ([#181](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/181) yorumu), cevap yok. |
+| Görevli 1 | USR 04, 05, 06 | VPS'te açıldı; bilgileri Yusuf'a özelden iletildi. |
+| Görevli 2 | USR 05 (ikinci istek 409), USR 06 (başkasının işini çözememe) | **Bekleniyor:** Hüseyin'den istendi, cevap yok. |
+
+Yerel yedekte seed hesapları kullanılır: öğrenciler `mehmet@ornek.edu`, `ayse@ornek.edu`; görevliler `zeynep@ornek.edu`, `ali@ornek.edu`. `002_demo.sql` üç öğrenci (`elif@`, `burak@`, `selin@ornek.edu`) ve bir görevli (`hakan@ornek.edu`) ekler. Ortak parola yalnızca yerel demo içindir ve test rehberinde yazılıdır; **canlıda kullanılmaz**.
+
+Varsayılan giriş sınırı IP başına dakikada beştir. Dört hesapla girişten sonra yanlış bir parola da sınırı doldurur; giriş hatası ya da `429` gelirse yeniden denemeden önce bir dakika bekle.
+
+### Cihazlar ve roller
+
+- Öğrenci akışı Android telefonda, görevli akışı web tarayıcıda gösterilir. İkinci öğrenci ve ikinci görevli için ayrı tarayıcı sekmesi ya da ayrı pencere kullanılır; web oturumu sekmeye özel `sessionStorage` içinde tutulur.
+- Android cihaz [#238](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/238) kaydına göre Yusuf'tadır. Turda kullanılacak cihazın sahibi, modeli ve Android sürümü belli olunca tabloya yazılır; **şu an doğrulanmadı**.
+- Kim neyi gösterir (plan): Kerem akışı yönetir ve ekran kaydını tutar, Murat web görevli ekranını kullanır, Yusuf Android'i. Roller tur öncesinde ekiple teyit edilir.
+- Android APK canlıya bağlanır: sürümün [Releases](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/releases) sayfasındaki `campus-report-<sürüm>.apk` dosyası ya da `flutter run --dart-define=API_URL=https://194-62-52-90.sslip.io` ([README](../../README.md)). Yayın (release) APK'sı açık metin HTTP'ye bağlanmaz. Yerel ağ yedeğinde `http://` kullanılacaksa debug APK gerekir: `flutter build apk --debug --dart-define=API_URL=http://<bilgisayarın-ip>:8080` (`packages/app` klasöründe).
+
+### Sahte veri ve fotoğraf
+
+- Bildirim ve çözüm için kişi içermeyen, düz renkli iki sahte görsel telefona önceden kopyalanır. Gerçek fotoğraf, yüz ya da kişisel eşya kullanılmaz. Görseller repoya eklenmez.
+- Açıklama metinleri sahtedir (ör. `Demo: koridor lambası yanmıyor`).
+- Ekran kaydına kişisel bilgi, parola ya da erişim anahtarı girmez.
+- Canlıya yazılan test bildirimleri tur bitince lider ve Yusuf'la konuşularak temizlenir; yerel yedekte veri zaten sahtedir.
+
+### Bilinen risk: kampüs sınırı
+
+Sunucu kampüs dışı koordinatla açılan bildirimi reddeder (`422`). README'ye göre `.env.example`'daki kampüs dikdörtgeni örnektir ve gerçek sınır doğrulanmadı; canlıdaki değerleri lider girer. GPS ile bildirim açma denemesi bu yüzden beklenmedik `422` verirse bu bir uygulama hatası değil sınır ayarı sorunu olabilir; satıra ikisinden hangisinin olduğu yazılır.
+
+## 10 dakikalık akış (canlı VPS)
+
+| Süre | Kim ve nerede | Adım ve beklenen sonuç |
+| --- | --- | --- |
+| 0:00–1:00 | Android, Öğrenci 1 | Giriş yapar (USR 07), öğrenci ekranını ve boş **Bildirimlerim** listesini ("henüz bildirim yok") gösterir. |
+| 1:00–3:00 | Android, Öğrenci 1 | Konum iznini reddeder, bina listesinden B Blok'u seçer, sahte fotoğraf ve `Demo: koridor lambası yanmıyor` açıklamasıyla bildirim açar (USR 01). **Bildirimlerim**'de bildirim `Yeni` görünür (USR 02). |
+| 3:00–5:00 | Web, Görevli 1 | Giriş yapar, Arıza ve Yeni filtreleriyle bildirimi bulur, üstlenir (USR 04, 05). Ayrı sekmede Görevli 2 aynı bildirimi üstlenmeyi dener; `409` ile reddedilir. |
+| 5:00–7:00 | Web, Görevli 1 | Sahte sonuç fotoğrafı ve notla bildirimi çözer (USR 06). Kartın durumu `Çözüldü` olur. |
+| 7:00–9:00 | Android, Öğrenci 1 | Listede yeni durumu ve okunmamış rozetini gösterir. Detayı açıp sonuç fotoğrafını ve notu gösterir, bildirimi okundu işaretler (USR 03). |
+| 9:00–10:00 | Kerem ve Murat | Demo akışını toparlar, soruya geçer. Bağlantı kesildiyse aynı adımdan yedek kaydı oynatır. |
+
+Yerel ağ yedeğinde aynı akış sürer; fark, `002_demo.sql` yüklüyse listede hazır bildirimlerin görünmesidir ve hesaplar yukarıdaki seed hesaplarıdır. Hocanın sorabileceği "Bağlantı koparsa ne yaparsınız?" sorusunun cevabı bu belgedeki yedek kayıt ve yerel ağ yedeğidir.
 
 ## Yedek ekran kaydı
 
-Yazılacak.
+1. Prova öncesi Android ve tarayıcıda rahatsız etmeyin modunu aç. Yalnızca demo uygulamasını ve demo tarayıcı penceresini kaydet.
+2. Tam akışı bir kez kaydet. İstemciler ayrı kaydedilirse dosyaları akış sırasıyla `01-ogrenci.mp4`, `02-gorevli.mp4`, `03-sonuc.mp4` diye adlandır.
+3. Kayıtların sesini, okunabilirliğini ve kişisel veri (parola, e-posta, anahtar) içermediğini oynatarak kontrol et.
+4. Bir kopyayı çevrimdışı açmayı dene ve sunum günü erişilebilir tut. Kayıtlar repoya eklenmez.
 
 ## Elle kabul turu
 
-Yazılacak. Tüm satırlar tur yapılana kadar Doğrulanmadı.
+Her satıra tarih, cihaz/model ve sürüm (Android sürümü, APK sürümü ya da tarayıcı), geçti/kaldı sonucu ve varsa kanıt yazılır. Yalnızca gözlenen sonuç yazılır; gözlenmeyen satır **Doğrulanmadı** kalır. Kalan her gözlem için ayrı GitHub issue'su açılır ve bağlantısı satıra eklenir.
+
+| Kod | Kontrol | İstemci | Tarih | Cihaz ve sürüm | Sonuç / issue |
+| --- | --- | --- | --- | --- | --- |
+| USR 01-a | İzinli GPS ile kampüs içi bildirim açılır, `Yeni` olur | Android | — | — | Doğrulanmadı |
+| USR 01-b | Konum izni reddedilince bina listesi açılır, seçilen bina kullanılır | Android | — | — | Doğrulanmadı |
+| USR 01-c | İzin yok ve bina seçilmemişse gönderilemez, neden söylenir | Android | — | — | Doğrulanmadı |
+| USR 01-d | Eksik fotoğrafta anlaşılır hata döner | Android | — | — | Doğrulanmadı |
+| USR 01-e | 5 MB üstü fotoğraf reddedilir (yöntem aşağıda) | HTTP | — | — | Doğrulanmadı |
+| USR 01-f | Kampüs dışı GPS konumu reddedilir, `422` ve uygulamada hata mesajı (yöntem aşağıda) | Android | — | — | Doğrulanmadı |
+| USR 02-a | Listede Yeni, Üstlenildi ve Çözüldü durumları görünür | Android | — | — | Doğrulanmadı |
+| USR 02-b | Hiç bildirim yokken "henüz bildirim yok" görünür | Android | — | — | Doğrulanmadı |
+| USR 02-c | Öğrenci 2, Öğrenci 1'in bildirimini göremez | Android | — | — | Doğrulanmadı |
+| USR 03-a | Çözülünce "çözüldü" haberi ve okunmamış rozet görünür | Android | — | — | Doğrulanmadı |
+| USR 03-b | Detayda sonuç fotoğrafı ve görevlinin notu görünür | Android | — | — | Doğrulanmadı |
+| USR 03-c | Haber yalnızca sorunu açan öğrenciye gider | Android | — | — | Doğrulanmadı |
+| USR 03-d | Bildirim okundu işaretlenir, rozet düşer | Android | — | — | Doğrulanmadı |
+| USR 03-e | Hiç bildirim yokken boş durum görünür | Android | — | — | Doğrulanmadı |
+| USR 04-a | Görevli yeni bildirimleri sayfalı görür | Web | — | — | Doğrulanmadı |
+| USR 04-b | Kategori ve duruma göre filtre çalışır | Web | — | — | Doğrulanmadı |
+| USR 04-c | Görevli kendi üstlendiklerini ayrıca listeler | Web | — | — | Doğrulanmadı |
+| USR 04-d | Bildirim yokken boş liste ve açıklayıcı mesaj görünür | Web | — | — | Doğrulanmadı |
+| USR 05-a | Görevli 1 üstlenir, durum `Üstlenildi` olur, öğrenci görür | Web ve Android | — | — | Doğrulanmadı |
+| USR 05-b | Görevli 2'nin ikinci isteği `409` ile reddedilir | Web | — | — | Doğrulanmadı |
+| USR 06-a | Sonuç fotoğrafı olmadan çözüm reddedilir, neden söylenir | Web | — | — | Doğrulanmadı |
+| USR 06-b | Görevli 2, Görevli 1'in üstlendiğini çözemez | Web | — | — | Doğrulanmadı |
+| USR 06-c | Görevli 1 fotoğraf ve notla çözer, öğrenciye haber oluşur | Web ve Android | — | — | Doğrulanmadı |
+| USR 07-a | Öğrenci ve görevli hesabıyla iki rolün ekranı açılır | Android ve web | — | — | Doğrulanmadı |
+| USR 07-b | Yanlış parola hata verir | Android ve web | — | — | Doğrulanmadı |
+| USR 07-c | Öğrencinin görevli listesine erişimi reddedilir (`403`) | HTTP | — | — | Doğrulanmadı |
+
+### Sınır kontrollerinin yöntemi
+
+- **5 MB üstü fotoğraf (USR 01-e):** mobil istemci fotoğrafı küçültüp sıkıştırdığı için telefondan bu boyutta yükleme oluşturulduğu varsayılmaz. İstemci sınırı mevcut birim testiyle, sunucu sınırı ise 5 MB üstü sahte bir dosyanın doğrudan HTTP ile (`curl`) yüklenmesiyle sınanır. İsteğin yanıtı ve hangi katmanın reddettiği kaydedilir. Kalıcı test verisi oluşmaması için bu deneme önce yerel ağ yedeğinde yapılır; canlıda ayrıca denenirse satıra yazılır. Parola komut satırına yazılmaz.
+- **Kampüs dışı konum (USR 01-f):** bina seçimi bu senaryoyu tetiklemez. GPS kampüs dışındayken ya da emülatörde sahte kampüs dışı GPS konumu verilerek denenir. Beklenen sunucu yanıtı `422` ve uygulamada hata mesajıdır; gözlenmeden geçti yazılmaz.
+- **Yetkisiz işlem (USR 07-c):** öğrenci hesabının belirteciyle görevli listesi isteği atılır; sonuç ve kanıt satıra yazılır.
 
 ## Açık noktalar
 
-Yazılacak.
+| Konu | Durum |
+| --- | --- |
+| Canlıda ikinci öğrenci ve ikinci görevli hesabı | Hüseyin'den istendi; cevap bekleniyor. Gelmeden USR 02-c, USR 05-b, USR 06-b canlıda denenemez. |
+| Android cihazın sahibi, modeli ve Android sürümü | Doğrulanmadı; gerçek cihaz Yusuf'ta ([#238](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/238)). |
+| VPS provası | Lider 18–19 Aralık için planladı ([#181](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/181) yorumu); tarih ve cihaz o turda tabloya yazılır. |
+| Gerçek kampüs sınırı | Doğrulanmadı (yukarıdaki "Bilinen risk"). |
+| Demo süresi | Teslim planında süre çelişkili (25 dakika ya da 2 × 10 dakika); hocaya soruldu mu, cevap geldi mi **doğrulanmadı**. Bu senaryo 10 dakikalıktır. |
+| Elle kabul tablosu | Tur yapılmadı; tüm satırlar Doğrulanmadı. |
