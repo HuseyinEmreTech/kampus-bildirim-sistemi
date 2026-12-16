@@ -65,7 +65,7 @@ void main() {
     // Arrange
     await _pumpApp(tester, screen: _shortScreen);
     await _login(tester, 'ogrenci@ornek.edu');
-    await _tap(tester, find.byTooltip('Bildirim oluştur'));
+    await _tap(tester, find.byTooltip('Yeni bildirim'));
 
     // Act
     await _scrollToEnd(tester);

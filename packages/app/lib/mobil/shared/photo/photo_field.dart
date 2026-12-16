@@ -105,61 +105,52 @@ class _PhotoFieldViewState extends State<_PhotoFieldView> {
   Widget build(BuildContext context) {
     final photo = widget.field.value;
     final error = _pickProblem ?? widget.field.errorText;
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (photo != null) ...[
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Image.memory(
-                  photo.bytes,
-                  height: _previewHeight,
-                  fit: BoxFit.cover,
-                  semanticLabel: 'Seçilen fotoğraf',
-                  errorBuilder: (_, _, _) => const Icon(Icons.broken_image),
-                ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (photo != null) ...[
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.memory(
+              photo.bytes,
+              height: _previewHeight,
+              fit: BoxFit.cover,
+              semanticLabel: 'Seçilen fotoğraf',
+              errorBuilder: (_, _, _) => const Icon(Icons.broken_image),
+            ),
+          ),
+          if (_recovered)
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: Text('Önceki çekimden kalan fotoğraf eklendi'),
+            ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(onPressed: _remove, child: const Text('Kaldır')),
+          ),
+        ] else
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () => _pick(PhotoSource.camera),
+                icon: const Icon(Icons.photo_camera),
+                label: const Text('Fotoğraf çek'),
               ),
-              if (_recovered)
-                const Padding(
-                  padding: EdgeInsets.only(top: 8),
-                  child: Text('Önceki çekimden kalan fotoğraf eklendi'),
-                ),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: _remove,
-                  child: const Text('Kaldır'),
-                ),
+              OutlinedButton.icon(
+                onPressed: () => _pick(PhotoSource.gallery),
+                icon: const Icon(Icons.photo_library),
+                label: const Text('Galeriden seç'),
               ),
-            ] else
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  OutlinedButton.icon(
-                    onPressed: () => _pick(PhotoSource.camera),
-                    icon: const Icon(Icons.photo_camera),
-                    label: const Text('Fotoğraf çek'),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () => _pick(PhotoSource.gallery),
-                    icon: const Icon(Icons.photo_library),
-                    label: const Text('Galeriden seç'),
-                  ),
-                ],
-              ),
-            if (error != null)
-              Text(
-                error,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-          ],
-        ),
-      ),
+            ],
+          ),
+        if (error != null)
+          Text(
+            error,
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+      ],
     );
   }
 }

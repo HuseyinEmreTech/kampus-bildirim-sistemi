@@ -40,7 +40,7 @@ Future<void> _openCreateForm(WidgetTester tester) async {
   );
   await tester.tap(find.text('Giriş yap'));
   await tester.pumpAndSettle();
-  await tester.tap(find.byTooltip('Bildirim oluştur'));
+  await tester.tap(find.byTooltip('Yeni bildirim'));
   await tester.pumpAndSettle();
 }
 
