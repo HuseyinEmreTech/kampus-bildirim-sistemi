@@ -55,8 +55,15 @@ Depo squash-merge kullandığı için `main`'deki her commit bir PR'a karşılı
 1. **Sorumlu olduğu modüller:** `packages/infrastructure` (PostgreSQL depoları, dosya depolama), `db/` (migration, seed), canlı ortam (`compose.prod.yaml`, Caddy).
 2. **PR, commit ve aktif haftalar:** 40 birleşen PR; aktif haftalar 5, 6, 7, 8, 9, 12.
 3. **Yapay zeka araçları ve modeller:** Claude Code; 4 PR'da model adı yazılı (Claude Sonnet 5.5).
-4. **Yapay zeka çıktısına müdahale:** *(kendisi dolduracak)*
-5. **Zorluklar ve çözümleri:** *(kendisi dolduracak)*
+4. **Yapay zeka çıktısına müdahale:**
+   - Bağlantı havuzu test kapsamı ([#34](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/34)): Başta yazılan testler yalnızca gerçek veritabanına bağlı olduğu için SonarCloud yeni kod kapsamı %14,3'te kaldı ve Hüseyin değişiklik istedi. Veritabanı gerektirmeyen sahte havuzlu birim testleri (`5f15f7d`) ekleyerek kapıyı geçtim.
+   - Canlı ortam güvenlik açıkları ([#203](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/203)): Canlı kurulum dosyalarında düz parolanın veritabanı günlüğüne düşmesi (`hesap-ekle.sql`), Caddy arkasında `TRUSTED_PROXIES` eksikliği ve `8080` portunun tüm ağa açık kalması Hüseyin'in incelemesinde ortaya çıktı. Yapay zekanın güvenlik varsayılanlarını eksik bıraktığı bu üç ayarı tek tek kapattım.
+   - Kampüs sınırı inceleme düzeltmeleri ([#292](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/292)): İncelemede değişken adlarının `.env.example` ile uyumu, bir yorum satırı, adım kanıtındaki sayılar ve bir test dosyasının gerekçesiyle ilgili dört eksik yakalandı. Bu yorum ve belge tutarsızlıklarını tek tek kontrol edip düzelttim.
+   - Fotoğraf yükleme hata yönetimi ([#262](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/262)): Bozuk gövdede `400`, yarım kalan veya takılan yüklemede `408` dönüp `finally` bloğunda yarım dosyayı silen yapıyı kurdum. Silmeyi sınayan `save_cancelled_deletesPartFile` testi PR'ımda var; Hüseyin silme adımını kaldırınca testlerin kırıldığını görerek doğruladı.
+5. **Zorluklar ve çözümleri:**
+   - Canlı kurulum ve Dockerfile ([#64](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/64), [#203](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/203)): En çok uğraştıran kısım `Dockerfile` içinde `sed` ile workspace satırı silmenin kırılganlığı, Caddy ile HTTPS ve alan adı yönlendirmesi ve port güvenliği oldu. `TRUSTED_PROXIES` ve port kısıtlamalarını düzelterek canlı dağıtımı oturttum.
+   - SELinux açık Podman'da bind mount hatası ([#279](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/279)): SELinux etkin Podman ortamında container bağlanan dizine erişemediği için kurulum hata verdi. Sorunun SELinux etiketlemesinden kaynaklandığını bulup bind mount satırına uygun etiketi ekleyerek çözdüm.
+   - Bu iki alanın metni yapay zeka yardımıyla derlendi (Claude Code, Claude Sonnet 5.5); olaylar PR ve inceleme kayıtlarıyla karşılaştırılarak doğrulandı.
 6. **Yazdığı testler:** `main`'e 21 test dosyası.
 
 ### Yusuf Ekenel (`yusufekenel`), mobil
