@@ -94,41 +94,88 @@ class _DetailView extends StatelessWidget {
       children: [
         _Photo(url: detail.photoUrl, headers: detail.photoHeaders),
         const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          children: [
-            Chip(label: Text(reportCategoryLabel(detail.category))),
-            Chip(label: Text(reportStatusLabel(detail.status))),
-          ],
+        Card(
+          margin: EdgeInsets.zero,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    Chip(label: Text(reportCategoryLabel(detail.category))),
+                    Chip(label: Text(reportStatusLabel(detail.status))),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(detail.place, style: textTheme.titleMedium),
+                const SizedBox(height: 4),
+                Text(
+                  formatDate(detail.createdAt),
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(detail.description),
+              ],
+            ),
+          ),
         ),
-        Text(detail.place, style: textTheme.titleMedium),
-        Text(formatDate(detail.createdAt)),
-        const SizedBox(height: 8),
-        Text(detail.description),
         if (actions case final actions?) ...[
           const SizedBox(height: 16),
           actions,
         ],
         if (resolution != null) ...[
           const SizedBox(height: 16),
-          Text('Sonuç', style: textTheme.titleMedium),
-          _Photo(url: resolution.photoUrl, headers: detail.photoHeaders),
-          if (resolution.note case final note?) Text(note),
+          Card(
+            margin: EdgeInsets.zero,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Sonuç', style: textTheme.titleMedium),
+                  const SizedBox(height: 12),
+                  _Photo(
+                    url: resolution.photoUrl,
+                    headers: detail.photoHeaders,
+                  ),
+                  if (resolution.note case final note?) ...[
+                    const SizedBox(height: 12),
+                    Text(note),
+                  ],
+                ],
+              ),
+            ),
+          ),
         ],
         if (detail.history.isNotEmpty) ...[
           const SizedBox(height: 16),
-          Text('Durum geçmişi', style: textTheme.titleMedium),
-        ],
-        for (final change in detail.history)
-          ListTile(
-            dense: true,
-            leading: const Icon(Icons.circle, size: 12),
-            title: Text(reportStatusLabel(change.to)),
-            // Not varsa tarihin yanına: "16.10.2026 · Yerine gidiliyor".
-            subtitle: Text(
-              [formatDate(change.changedAt), ?change.note].join(' · '),
+          Card(
+            margin: EdgeInsets.zero,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                  child: Text('Durum geçmişi', style: textTheme.titleMedium),
+                ),
+                for (final change in detail.history)
+                  ListTile(
+                    dense: true,
+                    leading: const Icon(Icons.circle, size: 12),
+                    title: Text(reportStatusLabel(change.to)),
+                    subtitle: Text(
+                      [formatDate(change.changedAt), ?change.note].join(' · '),
+                    ),
+                  ),
+              ],
             ),
           ),
+        ],
       ],
     );
   }

@@ -77,39 +77,56 @@ class _LocationFieldViewState extends State<_LocationFieldView> {
   Widget build(BuildContext context) {
     final choice = widget.field.value;
     final error = widget.field.errorText;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (choice is GpsChoice)
-          const ListTile(
-            leading: Icon(Icons.check_circle),
-            title: Text('Konum alındı'),
-          )
-        else
-          Wrap(
-            spacing: 8,
-            children: [
-              OutlinedButton.icon(
-                onPressed: _useGps,
-                icon: const Icon(Icons.my_location),
-                label: const Text('Konumumu al'),
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (choice is GpsChoice)
+              const ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(Icons.check_circle),
+                title: Text('Konum alındı'),
+              )
+            else
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: _useGps,
+                    icon: const Icon(Icons.my_location),
+                    label: const Text('Konumumu al'),
+                  ),
+                  if (!_showBuildings)
+                    OutlinedButton(
+                      onPressed: _showBuildingList,
+                      child: const Text('Bina listesinden seç'),
+                    ),
+                ],
               ),
-              if (!_showBuildings)
-                TextButton(
-                  onPressed: _showBuildingList,
-                  child: const Text('Bina listesinden seç'),
-                ),
+            if (_gpsProblem case final problem? when choice is! GpsChoice)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(problem),
+              ),
+            if (_showBuildings && choice is! GpsChoice) ...[
+              const SizedBox(height: 12),
+              _buildBuildingPicker(),
             ],
-          ),
-        if (_gpsProblem case final problem? when choice is! GpsChoice)
-          Text(problem),
-        if (_showBuildings && choice is! GpsChoice) _buildBuildingPicker(),
-        if (error != null)
-          Text(
-            error,
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
-          ),
-      ],
+            if (error != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  error,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 
