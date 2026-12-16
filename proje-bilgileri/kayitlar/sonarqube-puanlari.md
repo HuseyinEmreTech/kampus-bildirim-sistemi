@@ -18,7 +18,7 @@ Her kod commit'inden sonra tarama yapılır; sonuçlar ve çözülen bulgular bu
 | SonarQube (`http://localhost:9005`) | **Doğrulandı (2026-09-30):** `sonarqube:community` 26.9.0.129388 konteyneri yaklaşık 30 saniyede `UP` oldu, arayüz `200` döndü; deneme sonrası konteyner silindi |
 | SonarQube'un Dart desteği | **Community'de yok** (yerelde doğrulandı). **Developer Edition ve SonarQube Cloud'da var**; ücretsiz Cloud planı önerildi (aşağıdaki araştırma) |
 | `dart analyze`, `flutter analyze` | Yedek: kod oluşunca her commit'te çalıştırılır |
-| Test kapsamı (coverage) | **Ölçülüyor (2026-10-24):** LCOV (`coverage/lcov.info`); Dart kapsamı %80,1 (24 Ekim), proje kapsamı %94,3 (6 Aralık). Web JS kapsamı `node web/tests/coverage.mjs` ile ölçülüyor (#299, 13 Aralık: yerelde %99,8, SonarCloud'da henüz görülmedi). Python kapsam XML'i Sonar'a gönderilecek şekilde yapılandırıldı; Cloud sonucu ilk CI çalışmasında doğrulanacak |
+| Test kapsamı (coverage) | **Ölçülüyor (2026-10-24):** LCOV (`coverage/lcov.info`); Dart kapsamı %80,1 (24 Ekim), proje kapsamı %94,3 (6 Aralık). Web JS kapsamı `node web/tests/coverage.mjs` ile ölçülüyor (#299, 15 Aralık: %98,0, 529/540 satır; SonarCloud PR taramasında toplam kapsam %95,5). Python kapsam XML'i Sonar'a gönderilecek şekilde yapılandırıldı; Cloud sonucu ilk CI çalışmasında doğrulanacak |
 | C# servisi (`services/rapor-istatistik`) | **Sonar dışında (2026-11-26, #250).** Testleri CI'daki `C# rapor-istatistik` işinde her PR'da çalışıyor (`dotnet test`); Sonar analizi yok, gerekçesi aşağıda |
 
 ## Python servis analizi (2026-10-25)

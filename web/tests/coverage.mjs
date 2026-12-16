@@ -25,7 +25,7 @@ function serve() {
   const server = createServer(async (request, response) => {
     const file = path.join(WEB_DIR, decodeURIComponent(new URL(request.url, 'http://x').pathname));
     try {
-      if (!file.startsWith(WEB_DIR)) throw new Error('dışarıda');
+      if (!file.startsWith(WEB_DIR + path.sep)) throw new Error('dışarıda');
       const body = await readFile(file);
       response.writeHead(200, { 'Content-Type': MIME[path.extname(file)] ?? 'application/octet-stream' });
       response.end(body);
