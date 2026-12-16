@@ -171,6 +171,7 @@ Karşılaştırma matrisi ve gerekçeler: [ADR-02](../adr/02-kalite-araci-sonarq
 | 2026-10-24 | `56cfed0` (main) | SonarQube Cloud | 0 | 0 | 0 | 4 | %80,9 | %0,0 | 1 sa 5 dk | 98 dosya; #105 ve #106 birleştikten sonra |
 | 2026-11-24 | `4f3ece5` (main) | SonarQube Cloud | 0 | 0 | 0 | 5 | %87,3 | %0,0 | 1 sa 12 dk | 6.865 satır (ncloc). Değerler 6 Aralık'ta `api/measures/search_history` ile geriye dönük okundu; o günkü bulguların dağılımı API'den alınamıyor |
 | 2026-12-06 | `8ea8218` (main) | SonarQube Cloud | 0 | 0 | 0 | 5 | %94,3 | %0,0 | 1 sa 12 dk | 7.624 satır; 6 Aralık'ta birleşen 12 PR'dan sonra. 24 Kasım-6 Aralık arasında `main` analizi yok, çünkü `main`'e PR girmedi. Kalite kapısı: geçti; güvenilirlik, güvenlik ve bakım puanları A |
+| 2026-12-15 | `bd33f03` (main) | SonarQube Cloud | 0 | 0 | 0 | 6 | %95,1 | %0,0 | 1 sa 11 dk | Ara ölçüm (teslim adayından önce); 9,4 bin satır. Kalite kapısı: geçti; güvenlik, güvenilirlik ve bakım notları A; güvenlik noktası 0. Değerler 15 Aralık 22:30'da SonarCloud arayüzünden (Özet ve Sorunlar sayfaları) okundu; teknik borç, Sorunlar sayfasındaki toplam düzeltme çabasıdır. Son ölçüm 20 Aralık'ta teslim adayında |
 
 ## Bulgu çözüm günlüğü
 
@@ -197,6 +198,17 @@ Bulgular toplu değil tek tek çözülür. Her bulgu için hangi yolun seçildi�
 - `sonar.exclusions`: üretilen kod, platform klasörleri ve `web/tests/**`. Not: `sonar.tests` `web/tests`'i test klasörü sayıyor, ama `sonar.exclusions` aynı klasörü dışlıyor; bu iki satır birbiriyle çelişiyor (doğrulanmadı: Sonar'ın hangisini önceliklendirdiği).
 - Kapsamın %87,3'ten %94,3'e çıkmasının nedeni bu dışlamalar değil; dışlamalar 24 Kasım taramasında da vardı. Artış, 6 Aralık'ta birleşen testli PR'lardan geliyor.
 
+**Açık bulgular (2026-12-15, ara ölçüm, `bd33f03`):** 6 kod kokusu; hepsi "Orta" önemde, engelleyici ya da yüksek bulgu yok (SonarCloud arayüzü, `main`, Durum: Açık ve Onaylandı):
+
+| Bulgu | Dosya | Durum |
+| --- | --- | --- |
+| 13 parametre (`dart:S107`) × 3 | `packages/domain/lib/src/report/report.dart:40,106,203` | Kabul edildi (6 Aralık tablosu); SonarCloud'da henüz "Accepted" işaretli değil |
+| İç içe üçlü ifade | `packages/app/lib/mobil/features/reports/data/report_json.dart:138` | #355 ile düzeltiliyor (PR #357, açık) |
+| Üst düzey `await` tercih edilmeli | `web/js/detail-page.js:91` | #355 ile düzeltiliyor (PR #357, açık) |
+| `.report-card` seçicisi ikinci kez tanımlanmış (ilk tanım 164. satırda) | `web/css/style.css:334` | Yeni: 15 Aralık'ta #371 ile geldi; sahibine bildirildi, karar bekliyor |
+
+6 Aralık'taki 5 bulgudan 2 × `dart:S3776` kapandı (#285); 3 × `dart:S107` aynı dosya ve satırlarda duruyor. Yeni üç bulgunun kural anahtarı arayüzün liste görünümünde yoktu (doğrulanmadı).
+
 ## Özet (her hafta güncellenir)
 
 | Hafta | Yeni bulgu | Çözülen | Kalan | Coverage |
@@ -205,3 +217,4 @@ Bulgular toplu değil tek tek çözülür. Her bulgu için hangi yolun seçildi�
 | 6 | 4 | 3 | 4 | %80,1 |
 | 11 | doğrulanmadı | doğrulanmadı | 5 | %87,3 |
 | 12 | doğrulanmadı | doğrulanmadı | 5 | %94,3 |
+| 14 (ara, 15 Aralık) | 3 | 2 | 6 | %95,1 |
