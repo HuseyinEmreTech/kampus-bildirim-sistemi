@@ -204,7 +204,7 @@ class _ReportCreateScreenState extends State<ReportCreateScreen> {
   Widget _buildCategoryField() {
     // Büyük yazıda yan yana sığmaz, adlar ortadan bölünür.
     final stacked =
-        MediaQuery.textScalerOf(context).scale(1) > largeTextScaleThreshold;
+        MediaQuery.textScalerOf(context).scale(1) >= largeTextScaleThreshold;
     return FormField<ReportCategory>(
       validator: (_) => _category == null ? 'Kategori seçin' : null,
       builder: (field) => Column(
