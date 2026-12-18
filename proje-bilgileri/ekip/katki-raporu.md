@@ -1,7 +1,7 @@
 ---
 title: Katkı Raporu
 durum: Taslak
-son-guncelleme: 2026-12-15
+son-guncelleme: 2026-12-16
 ---
 
 # Katkı Raporu
@@ -21,10 +21,12 @@ Sayılar 6 Aralık 2026 gecesi itibarıyladır; teslimden önce bir kez daha gü
 | Yusuf Ekenel (`yusufekenel`) | 34 | 3 | 5, 6, 7, 8, 9, 11, 12 | 20 |
 | Çağdaş Kemal Ağca (`Cagdas3307`) | 31 | 4 | 5, 6, 7, 8, 11, 12 | 24 |
 | Murat Yaman (`yamanmurat761`) | 9 | 2 | 6, 7, 8, 11, 12, 13, 14 | 2 |
-| Fatma Müberra Yener (`muberrayener`) | 2 | 2 | 5, 6, 7, 10, 11 | 6 |
+| Fatma Müberra Yener (`muberrayener`) | 11 | 2 | 5, 6, 7, 10, 11, 13, 14 | 9 |
 | Emir Kerem Çakıcı (`KeremC23`) | 11 | 0 | 7, 9, 11, 12, 13 | 7 |
 
 **KeremC23 sayım notu (13 Aralık 2026):** Yalnız bu satır ve aşağıdaki kişisel bölüm yeniden kontrol edildi. Diğer üyelerin satırları ve denge yorumu 6 Aralık kaydıyla korunur. #289 ve #328 main’e birleşti; güncel sonuç 11 birleşen PR / 11 main commit’i ve bu raporu taşıyan #334 hariç 0 açık PR’dır. #334 henüz birleşmedi; bu yüzden birleşmiş katkıya eklenmedi. Git/PR tarihleri aktif hafta hesabının kaynağıdır; 25 Ekim tarihli günlükteki hafta 6 için aynı tarihe ait commit doğrulanmadığından Git aktivitesine eklenmedi.
+
+**muberrayener sayım notu (16 Aralık 2026):** Yalnız bu satır ve aşağıdaki kişisel bölüm güncellendi. Aşağıdaki denge yorumu 6 Aralık kaydıdır.
 
 Depo squash-merge kullandığı için `main`'deki her commit bir PR'a karşılık gelir; kişi başı `main` commit sayısı birleşen PR sayısına eşittir. Hüseyin Emre'nin 9 commit'i, `main` koruması açılmadan önce PR'sız atıldı.
 
@@ -103,12 +105,18 @@ Depo squash-merge kullandığı için `main`'deki her commit bir PR'a karşılı
 
 ### Fatma Müberra Yener (`muberrayener`), web ve test
 
-1. **Sorumlu olduğu modüller:** `services/python-report-service` (Python rapor dışa aktarma), `packages/contracts` DTO'ları (#254, açık).
-2. **PR, commit ve aktif haftalar:** 2 birleşen PR, 2 açık PR; aktif haftalar 5, 6, 7, 10, 11.
-3. **Yapay zeka araçları ve modeller:** GitHub Copilot (VS Code), `gpt-6-luna`.
-4. **Yapay zeka çıktısına müdahale:** *(kendisi dolduracak)*
-5. **Zorluklar ve çözümleri:** *(kendisi dolduracak)*
-6. **Yazdığı testler:** `main`'e 6 test dosyası.
+1. **Sorumlu olduğu modüller:** `services/python-report-service` (Python rapor dışa aktarma), `packages/contracts` DTO'ları ([#254](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/254)), web bildirim listesi, mobil bildirim ekranı, CI ve kontrol betikleri, canlı kurulum dosyaları.
+2. **PR, commit ve aktif haftalar** (16 Aralık): 11 birleşen PR (#74, #129, #207, #254, #290, #348, #354, #360, #364, #372, #373), 2 açık PR (#381, #382); aktif haftalar 5, 6, 7, 10, 11, 13, 14.
+3. **Yapay zeka araçları ve modeller:** GitHub Copilot / Copilot SDK (VS Code); `gpt-6-luna`, `mai-code-2-flash`, `hawk-redtail`.
+4. **Yapay zeka çıktısına müdahale:**
+   - Python servisini Caddy arkasına alırken yapılandırma testten önce değiştirilmişti. Değişiklikleri geri alıp önce kırmızı testi ekledim, sonra yeşile çevirdim. Compose'u çalıştırınca çıkan Caddy-sunucu IP çakışması için de sunucuya ayrı IP verip regresyon testi ekledim ([#290](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/290)).
+   - Python servisinin testleri sahte yanıtlarla geçiyordu, ama gerçek çekirdekle denediğimde CSV `502` verdi: servis `location.place` bekliyor, çekirdek düz `place` gönderiyordu. Eşlemeyi gerçek yanıta göre düzeltip regresyon testi ekledim ([#207](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/207)).
+5. **Zorluklar ve çözümleri:**
+   - DTO'larda `place` alanını zorunlu tanımlamıştım. İncelemede, bina üzerinden açılan bildirimde sunucunun `null` gönderdiği ve DTO'nun o öğeyi okuyamadığı ortaya çıktı. Alanı `String?` yaptım ([#254](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/254)).
+   - Windows'ta CRLF satır sonları yüzünden Bash betikleri WSL'de sözdizimi hatası verdi. Kontrolleri Git Bash ile çalıştırdım ([#372](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/372)).
+   - `main`'i dala birleştirince Git, çakışma göstermeden `compose.prod.yaml`'daki servis bloğunu `networks:` altına kaydırdı. Hatayı inceleme yakaladı, düzeltmeyi Hüseyin yaptı. Birleştirmeden sonra dosyanın yapısını ayrıca kontrol etmek gerektiğini öğrendim ([#207](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/207)).
+   - Bu iki alanın metni yapay zeka yardımıyla (Claude Code, Claude Sonnet 5.5) PR ve günlük kayıtlarından derlendi.
+6. **Yazdığı testler:** `main`'e 9 test dosyası.
 
 ### Emir Kerem Çakıcı (`KeremC23`), test ve kalite
 
