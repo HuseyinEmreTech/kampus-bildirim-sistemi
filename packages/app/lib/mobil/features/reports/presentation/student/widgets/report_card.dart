@@ -15,6 +15,7 @@ export '../../../../../../ortak/features/reports/presentation/report_card.dart'
 const _statusStripWidth = 5.0;
 const _cardPadding = 16.0;
 const _categoryIconSize = 40.0;
+const _categoryIconRadius = 12.0;
 
 /// Öğrencinin bildirim kartı; durum şeridi görsel olarak da anlaşılır.
 class ReportCard extends StatelessWidget {
@@ -75,18 +76,7 @@ class ReportCard extends StatelessWidget {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Container(
-                            width: _categoryIconSize,
-                            height: _categoryIconSize,
-                            decoration: BoxDecoration(
-                              color: categoryColor.withValues(alpha: 0.14),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Icon(
-                              _categoryIcon(report.category),
-                              color: categoryColor,
-                            ),
-                          ),
+                          _leading(categoryColor),
                           const SizedBox(width: 12),
                           Flexible(
                             child: Text(
@@ -123,7 +113,38 @@ class ReportCard extends StatelessWidget {
       ),
     );
   }
+
+  /// Fotoğraf varsa küçük resim (yetki başlığıyla), yoksa ya da yüklenemezse
+  /// kategori simgesi.
+  Widget _leading(Color categoryColor) {
+    final icon = _categoryIconBox(report.category, categoryColor);
+    final imageUrl = report.imageUrl;
+    if (imageUrl == null || imageUrl.isEmpty) return icon;
+
+    return ClipRRect(
+      key: const Key('report-thumbnail'),
+      borderRadius: BorderRadius.circular(_categoryIconRadius),
+      child: Image.network(
+        imageUrl,
+        headers: report.imageHeaders,
+        width: _categoryIconSize,
+        height: _categoryIconSize,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => icon,
+      ),
+    );
+  }
 }
+
+Widget _categoryIconBox(ReportCategory category, Color color) => Container(
+  width: _categoryIconSize,
+  height: _categoryIconSize,
+  decoration: BoxDecoration(
+    color: color.withValues(alpha: 0.14),
+    borderRadius: BorderRadius.circular(_categoryIconRadius),
+  ),
+  child: Icon(_categoryIcon(category), color: color),
+);
 
 IconData _categoryIcon(ReportCategory category) => switch (category) {
   ReportCategory.ariza => Icons.build_outlined,
