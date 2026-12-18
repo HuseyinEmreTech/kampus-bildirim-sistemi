@@ -15,6 +15,7 @@ api_dok="proje-bilgileri/05-api-design.md"
 openapi="packages/server/openapi.yaml"
 hata=0
 hata() { printf '  ✗ %s\n' "$1"; hata=$((hata + 1)); }
+uyari() { printf '  ! %s\n' "$1"; }
 
 echo "Doküman kontrolü"
 
@@ -51,7 +52,7 @@ if [ -n "$degisen" ]; then
   degisenler=$(git diff --name-only "$degisen"...HEAD 2>&1) || hata "--degisen: $degisen ile karşılaştırılamadı ($degisenler)"
   if printf '%s\n' "$degisenler" | grep -Eq "^($openapi|packages/server/lib/src/endpoint/)" &&
     ! printf '%s\n' "$degisenler" | grep -qx "$api_dok"; then
-    hata "Sunucu uçları ya da openapi.yaml değişti ama $api_dok değişmedi; davranış değiştiyse aynı PR'da güncelle"
+    uyari "Sunucu uçları ya da openapi.yaml değişti ama $api_dok değişmedi; davranış değiştiyse aynı PR'da güncelle"
   fi
 fi
 

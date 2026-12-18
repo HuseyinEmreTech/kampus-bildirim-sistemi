@@ -1,7 +1,7 @@
 ---
 title: Katkı Raporu
 durum: Taslak
-son-guncelleme: 2026-12-13
+son-guncelleme: 2026-12-16
 ---
 
 # Katkı Raporu
@@ -20,11 +20,13 @@ Sayılar 6 Aralık 2026 gecesi itibarıyladır; teslimden önce bir kez daha gü
 | Ertuğrul Pekdemir (`ertrlpkdmr`) | 40 | 6 | 5, 6, 7, 8, 9, 12 | 21 |
 | Yusuf Ekenel (`yusufekenel`) | 34 | 3 | 5, 6, 7, 8, 9, 11, 12 | 20 |
 | Çağdaş Kemal Ağca (`Cagdas3307`) | 31 | 4 | 5, 6, 7, 8, 11, 12 | 24 |
-| Murat Yaman (`yamanmurat761`) | 4 | 2 | 6, 7, 8, 11, 12 | 2 |
-| Fatma Müberra Yener (`muberrayener`) | 2 | 2 | 5, 6, 7, 10, 11 | 6 |
+| Murat Yaman (`yamanmurat761`) | 9 | 2 | 6, 7, 8, 11, 12, 13, 14 | 2 |
+| Fatma Müberra Yener (`muberrayener`) | 11 | 2 | 5, 6, 7, 10, 11, 13, 14 | 9 |
 | Emir Kerem Çakıcı (`KeremC23`) | 11 | 0 | 7, 9, 11, 12, 13 | 7 |
 
 **KeremC23 sayım notu (13 Aralık 2026):** Yalnız bu satır ve aşağıdaki kişisel bölüm yeniden kontrol edildi. Diğer üyelerin satırları ve denge yorumu 6 Aralık kaydıyla korunur. #289 ve #328 main’e birleşti; güncel sonuç 11 birleşen PR / 11 main commit’i ve bu raporu taşıyan #334 hariç 0 açık PR’dır. #334 henüz birleşmedi; bu yüzden birleşmiş katkıya eklenmedi. Git/PR tarihleri aktif hafta hesabının kaynağıdır; 25 Ekim tarihli günlükteki hafta 6 için aynı tarihe ait commit doğrulanmadığından Git aktivitesine eklenmedi.
+
+**muberrayener sayım notu (16 Aralık 2026):** Yalnız bu satır ve aşağıdaki kişisel bölüm güncellendi. Aşağıdaki denge yorumu 6 Aralık kaydıdır.
 
 Depo squash-merge kullandığı için `main`'deki her commit bir PR'a karşılık gelir; kişi başı `main` commit sayısı birleşen PR sayısına eşittir. Hüseyin Emre'nin 9 commit'i, `main` koruması açılmadan önce PR'sız atıldı.
 
@@ -55,8 +57,15 @@ Depo squash-merge kullandığı için `main`'deki her commit bir PR'a karşılı
 1. **Sorumlu olduğu modüller:** `packages/infrastructure` (PostgreSQL depoları, dosya depolama), `db/` (migration, seed), canlı ortam (`compose.prod.yaml`, Caddy).
 2. **PR, commit ve aktif haftalar:** 40 birleşen PR; aktif haftalar 5, 6, 7, 8, 9, 12.
 3. **Yapay zeka araçları ve modeller:** Claude Code; 4 PR'da model adı yazılı (Claude Sonnet 5.5).
-4. **Yapay zeka çıktısına müdahale:** *(kendisi dolduracak)*
-5. **Zorluklar ve çözümleri:** *(kendisi dolduracak)*
+4. **Yapay zeka çıktısına müdahale:**
+   - Bağlantı havuzu test kapsamı ([#34](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/34)): Başta yazılan testler yalnızca gerçek veritabanına bağlı olduğu için SonarCloud yeni kod kapsamı %14,3'te kaldı ve Hüseyin değişiklik istedi. Veritabanı gerektirmeyen sahte havuzlu birim testleri (`5f15f7d`) ekleyerek kapıyı geçtim.
+   - Canlı ortam güvenlik açıkları ([#203](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/203)): Canlı kurulum dosyalarında düz parolanın veritabanı günlüğüne düşmesi (`hesap-ekle.sql`), Caddy arkasında `TRUSTED_PROXIES` eksikliği ve `8080` portunun tüm ağa açık kalması Hüseyin'in incelemesinde ortaya çıktı. Yapay zekanın güvenlik varsayılanlarını eksik bıraktığı bu üç ayarı tek tek kapattım.
+   - Kampüs sınırı inceleme düzeltmeleri ([#292](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/292)): İncelemede değişken adlarının `.env.example` ile uyumu, bir yorum satırı, adım kanıtındaki sayılar ve bir test dosyasının gerekçesiyle ilgili dört eksik yakalandı. Bu yorum ve belge tutarsızlıklarını tek tek kontrol edip düzelttim.
+   - Fotoğraf yükleme hata yönetimi ([#262](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/262)): Bozuk gövdede `400`, yarım kalan veya takılan yüklemede `408` dönüp `finally` bloğunda yarım dosyayı silen yapıyı kurdum. Silmeyi sınayan `save_cancelled_deletesPartFile` testi PR'ımda var; Hüseyin silme adımını kaldırınca testlerin kırıldığını görerek doğruladı.
+5. **Zorluklar ve çözümleri:**
+   - Canlı kurulum ve Dockerfile ([#64](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/64), [#203](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/203)): En çok uğraştıran kısım `Dockerfile` içinde `sed` ile workspace satırı silmenin kırılganlığı, Caddy ile HTTPS ve alan adı yönlendirmesi ve port güvenliği oldu. `TRUSTED_PROXIES` ve port kısıtlamalarını düzelterek canlı dağıtımı oturttum.
+   - SELinux açık Podman'da bind mount hatası ([#279](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/279)): SELinux etkin Podman ortamında container bağlanan dizine erişemediği için kurulum hata verdi. Sorunun SELinux etiketlemesinden kaynaklandığını bulup bind mount satırına uygun etiketi ekleyerek çözdüm.
+   - Bu iki alanın metni yapay zeka yardımıyla derlendi (Claude Code, Claude Sonnet 5.5); olaylar PR ve inceleme kayıtlarıyla karşılaştırılarak doğrulandı.
 6. **Yazdığı testler:** `main`'e 21 test dosyası.
 
 ### Yusuf Ekenel (`yusufekenel`), mobil
@@ -86,20 +95,28 @@ Depo squash-merge kullandığı için `main`'deki her commit bir PR'a karşılı
 ### Murat Yaman (`yamanmurat761`), web istemcisi
 
 1. **Sorumlu olduğu modüller:** `web/` (HTML/CSS/JS istemcisi), sunucu tarafı alan denetimi (#242), SQL incelemesi (#186).
-2. **PR, commit ve aktif haftalar:** 4 birleşen PR, 2 açık PR; aktif haftalar 6, 7, 8, 11, 12.
-3. **Yapay zeka araçları ve modeller:** Claude Code, Claude Opus 5.
-4. **Yapay zeka çıktısına müdahale:** *(kendisi dolduracak)*
-5. **Zorluklar ve çözümleri:** *(kendisi dolduracak)*
+2. **PR, commit ve aktif haftalar:** 9 birleşen PR (#99, #128, #186, #194, #242, #247, #341, #366, #367; 15 Aralık), 2 açık PR (#365, #371); aktif haftalar 6, 7, 8, 11, 12, 13, 14.
+3. **Yapay zeka araçları ve modeller:** Claude Code, Claude Opus 5.5.
+4. **Yapay zeka çıktısına müdahale:** Kodu büyük ölçüde Claude Code yazdı. Sonucu kendim denedim: [#371](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/371)'deki yeni arayüzü önizlemede açıp liste, detay ve durum geçmişine baktım. "Bu koddaki her satırı hocaya anlatabilirim" kutusunu her PR'da kendim işaretledim ([#341](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/341), [#365](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/365), [#366](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/366), [#367](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/367), [#371](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/371)). [#341](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/341)'de hocanın üç sorusunu yapay zekaya bırakmadım, kendi seçimlerimle cevapladım.
+5. **Zorluklar ve çözümleri:**
+   - **Ekibe sonradan katılmak:** Ekip 6 kişiyken eklendim (#95). Bana ayrı bir alan olarak web istemcisi (`web/`) verildi; böylece başkalarının koduna dokunmadan başlayabildim ([#99](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/99)).
+   - **Kodu anlamak:** JS'yi ve projenin yapısını anlamakta zorlandım. Yapay zekadan kararları seçenekli sorular olarak istedim ve seçimi ben yaptım ([#365](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/365)'teki Referrer-Policy ve CSP seçimleri). Sunuma kadar kendi dosyalarımı (`web/js/reports.js`, `web/css/style.css`) tekrar okuyacağım.
 6. **Yazdığı testler:** `main`'e 2 test dosyası.
 
 ### Fatma Müberra Yener (`muberrayener`), web ve test
 
-1. **Sorumlu olduğu modüller:** `services/python-report-service` (Python rapor dışa aktarma), `packages/contracts` DTO'ları (#254, açık).
-2. **PR, commit ve aktif haftalar:** 2 birleşen PR, 2 açık PR; aktif haftalar 5, 6, 7, 10, 11.
-3. **Yapay zeka araçları ve modeller:** GitHub Copilot (VS Code), `gpt-6-luna`.
-4. **Yapay zeka çıktısına müdahale:** *(kendisi dolduracak)*
-5. **Zorluklar ve çözümleri:** *(kendisi dolduracak)*
-6. **Yazdığı testler:** `main`'e 6 test dosyası.
+1. **Sorumlu olduğu modüller:** `services/python-report-service` (Python rapor dışa aktarma), `packages/contracts` DTO'ları ([#254](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/254)), web bildirim listesi, mobil bildirim ekranı, CI ve kontrol betikleri, canlı kurulum dosyaları.
+2. **PR, commit ve aktif haftalar** (16 Aralık): 11 birleşen PR (#74, #129, #207, #254, #290, #348, #354, #360, #364, #372, #373), 2 açık PR (#381, #382); aktif haftalar 5, 6, 7, 10, 11, 13, 14.
+3. **Yapay zeka araçları ve modeller:** GitHub Copilot / Copilot SDK (VS Code); `gpt-6-luna`, `mai-code-2-flash`, `hawk-redtail`.
+4. **Yapay zeka çıktısına müdahale:**
+   - Python servisini Caddy arkasına alırken yapılandırma testten önce değiştirilmişti. Değişiklikleri geri alıp önce kırmızı testi ekledim, sonra yeşile çevirdim. Compose'u çalıştırınca çıkan Caddy-sunucu IP çakışması için de sunucuya ayrı IP verip regresyon testi ekledim ([#290](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/290)).
+   - Python servisinin testleri sahte yanıtlarla geçiyordu, ama gerçek çekirdekle denediğimde CSV `502` verdi: servis `location.place` bekliyor, çekirdek düz `place` gönderiyordu. Eşlemeyi gerçek yanıta göre düzeltip regresyon testi ekledim ([#207](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/207)).
+5. **Zorluklar ve çözümleri:**
+   - DTO'larda `place` alanını zorunlu tanımlamıştım. İncelemede, bina üzerinden açılan bildirimde sunucunun `null` gönderdiği ve DTO'nun o öğeyi okuyamadığı ortaya çıktı. Alanı `String?` yaptım ([#254](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/254)).
+   - Windows'ta CRLF satır sonları yüzünden Bash betikleri WSL'de sözdizimi hatası verdi. Kontrolleri Git Bash ile çalıştırdım ([#372](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/372)).
+   - `main`'i dala birleştirince Git, çakışma göstermeden `compose.prod.yaml`'daki servis bloğunu `networks:` altına kaydırdı. Hatayı inceleme yakaladı, düzeltmeyi Hüseyin yaptı. Birleştirmeden sonra dosyanın yapısını ayrıca kontrol etmek gerektiğini öğrendim ([#207](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/207)).
+   - Bu iki alanın metni yapay zeka yardımıyla (Claude Code, Claude Sonnet 5.5) PR ve günlük kayıtlarından derlendi.
+6. **Yazdığı testler:** `main`'e 9 test dosyası.
 
 ### Emir Kerem Çakıcı (`KeremC23`), test ve kalite
 
@@ -119,12 +136,10 @@ Depo squash-merge kullandığı için `main`'deki her commit bir PR'a karşılı
 
 **ADR gerektiren kararlar:** Dart arka uç ve PostgreSQL ([ADR-01](../adr/01-dart-backend-postgresql.md)), SonarQube Cloud ([ADR-02](../adr/02-kalite-araci-sonarqube-cloud.md)), katmanlı mimari ([ADR-03](../adr/03-katmanli-mimari-ve-tek-dil.md)), çok dilli web ve servisler ([ADR-04](../adr/04-cok-dilli-web-ve-servisler.md)), demo ve canlı ortam ([ADR-06](../adr/06-demo-ve-canli-ortam.md)). Durum geçişinin SQL'de yapılması için ADR-08 incelemede (#266).
 
-**Teknik borç** (6 Aralık):
-- Mobil uygulamanın giriş noktası (`packages/app/lib/main.dart`) hâlâ yer tutucu; gerçek sunucuya bağlanma #170'te.
-- Rule 06 (kampüs dışı bildirim reddi) uygulanmıyor (#164).
-- `campus_contracts` boş; DTO'lar #254'te.
-- SonarCloud: 3 × `dart:S107` kabul edildi, 2 × `dart:S3776` açık ([Sonar kaydı](../kayitlar/sonarqube-puanlari.md)).
-- Çıkış ucu yok, CORS `*` (#232).
+**Teknik borç** (14 Aralık):
+- `campus_contracts` DTO'ları yazıldı ama uygulama ve sunucu henüz kullanmıyor; bağlama teslim sonrasına bırakıldı ([ADR-09](../adr/09-campus-contracts-teslim-sonrasi.md), #305).
+- SonarCloud: 3 × `dart:S107` kabul edildi ([Sonar kaydı](../kayitlar/sonarqube-puanlari.md)).
+- 6 Aralık'tan beri kapananlar: mobilin gerçek sunucuya bağlanması (#170), Rule 06 kampüs dışı bildirim reddi (#164, #292), 2 × `dart:S3776` (#323), çıkış ucu ve CORS sertleştirmesi (#232).
 
 **Sunum planı:** Ortak sunum dokümanı yok; herkes kendi bölümünü sunar ve kendi kodunu anlatır (#225). Süre ve biçim derste hocaya sorulacak.
 

@@ -1,7 +1,7 @@
 ---
 title: Geliştirme Süreci
 durum: Taslak
-son-guncelleme: 2026-12-13
+son-guncelleme: 2026-12-14
 ---
 
 # Geliştirme Süreci
@@ -70,7 +70,7 @@ Hepsi `pull_request`'te çalışır; `Görev adımları` dışındakiler `main`'
 
 | Dosya | İş | Ne yapar |
 | --- | --- | --- |
-| `ci.yml` | `kontrol` | Orphan dal kontrolü; `adr-kontrol` ve `dokuman-kontrol` betiklerinin testleri ve kendileri (ikisi şimdilik yalnız uyarı); `compose-prod-test.sh`; `dart format --set-exit-if-changed`; `dart analyze --fatal-infos`; mimari test (`test/architecture_test.dart`); Dart paket testleri (`dart test -x bekliyor -x db`); `flutter test` (`packages/app`) |
+| `ci.yml` | `kontrol` | Orphan dal kontrolü; `adr-kontrol` ve `dokuman-kontrol` betiklerinin testleri ve kendileri (hata bulunca CI'ı kıran zorunlu kontroller); `compose-prod-test.sh`; `dart format --set-exit-if-changed`; `dart analyze --fatal-infos`; mimari test (`test/architecture_test.dart`); Dart paket testleri (`dart test -x bekliyor -x db`); `flutter test` (`packages/app`) |
 | `ci.yml` | `E2E (PostgreSQL 16)` | Migration ve sahte seed, `dart test -t db`, Docker ile sunucu, `test/e2e` HTTP kabul testleri ([test rehberi](ekip/test-rehberi.md#6-github-actions)) |
 | `ci.yml` | `PostgreSQL ve HTTP güvenlik` | Migration, `packages/infrastructure` tam test, seed, `dart run bin/server.dart` ve `test/security/check_http.py` |
 | `ci.yml` | `Python report service` | `services/python-report-service` içinde `python -m pytest -q` |
@@ -80,7 +80,7 @@ Hepsi `pull_request`'te çalışır; `Görev adımları` dışındakiler `main`'
 | `infrastructure-db.yml` | `Infrastructure PostgreSQL (3 paralel koşu)` | `packages/infrastructure` tam paketi gerçek PostgreSQL'de üç kez koşar; atlanan test varsa hata |
 | `gorev-adimlari.yml` | `Görev adımları` | `gorev-kontrol-test.sh` ve `gorev-kontrol.sh pr <no>`: dal adı, commit mesajları, önce test, kod kuralları, PR başlığı, yapay zeka beyanı, adım kanıtı. PR açıklaması düzenlenince de çalışır |
 
-**Canlıya otomatik dağıtım (CD) henüz yok.** Bugün CI yalnızca doğrular; hiçbir workflow canlı sunucuya bağlanmaz (kullanılan tek sır `SONAR_TOKEN`), canlı elle güncellenir. Otomatik dağıtım açık PR #326'da (#325, ADR-10 taslağı): `main`'de CI yeşil bitince `canli.yml` sunucuya yalnız `scripts/canli-guncelle.sh` çalıştırabilen bir anahtarla bağlanır. Canlı ortam: [ADR-06](adr/06-demo-ve-canli-ortam.md).
+**Canlıya otomatik dağıtım (CD) var** (`.github/workflows/canli.yml`, #326, [ADR-10](adr/10-canliya-otomatik-dagitim.md)). Kullanılan sırlar `SONAR_TOKEN` ve `CANLI_SSH_KEY`. `main`'de CI yeşil bitince `canli.yml` sunucuya yalnız `scripts/canli-guncelle.sh` çalıştırabilen bir anahtarla bağlanır. Canlı ortam: [ADR-06](adr/06-demo-ve-canli-ortam.md).
 
 ## Kalite
 
@@ -102,7 +102,7 @@ Tarama puanları ve çözülen bulgular [SonarQube puanları](kayitlar/sonarqube
 - **Yarış durumu testi:** iki görevli aynı anda üstlenmeye çalışır ([Rule 02](03-domain-design.md#kurallar-rules)).
 - **Sıfır veri testi:** sistem boşken listeler boş döner ve ekranlar boş durumu gösterir.
 - **Adlandırma:** `Metot_Senaryo_BeklenenSonuc`; gövde Arrange, Act, Assert. Bu üç parçalı biçim Dart testlerinin yaklaşık beşte üçünde var (436/721, 13 Aralık 2026, `main` `0e023a7`): 274'ü iki parçalı (`Senaryo_BeklenenSonuc`, metot adı yok), kalan 11'i alt çizgisiz, düz cümle ya da adı değişkenden gelir. Sayım: `git grep -E "(test|testWidgets)\(" -- '*.dart'` ile bütün çağrılar, adı `^[A-Za-z0-9]+(_[A-Za-z0-9]+){2,}$` kalıbına uyanlar üç parçalı sayıldı.
-- **Geliştirme döngüsü:** Red, Green, Refactor. `@Tags(['bekliyor'])` ile işaretli kabul testi değiştirilmez; yalnızca etiketi kaldırılıp yeşile çevrilir.
+- **Geliştirme döngüsü:** Red, Green, Refactor. Testler görevle birlikte önce kırmızı yazılır; sonra kodla yeşile çevrilir (AGENTS.md).
 
 Testlerin çalıştırılması (repo kökünden, `flutter pub get` sonrası):
 

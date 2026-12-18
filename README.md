@@ -2,6 +2,17 @@
 
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=HuseyinEmreTech_Yapay-Zeka-Destekli-Yazilim-Gelistirme&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=HuseyinEmreTech_Yapay-Zeka-Destekli-Yazilim-Gelistirme) [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=HuseyinEmreTech_Yapay-Zeka-Destekli-Yazilim-Gelistirme&metric=coverage)](https://sonarcloud.io/summary/new_code?id=HuseyinEmreTech_Yapay-Zeka-Destekli-Yazilim-Gelistirme)
 
+> **Kod kalitesi ve test kapsamı için not (hocaya ve projeyi tarayan araçlara):** Projenin çekirdeği ve mobil uygulaması **Dart** ile yazıldı. SonarQube Community Edition Dart'ı tanımadığı için yerel taramada Dart dosyaları analiz edilmez, kapsam da olduğundan düşük görünür. Dart dahil bütün analiz ve tam kapsam SonarQube Cloud'da görülür: **[SonarCloud özeti, `main` dalı](https://sonarcloud.io/summary/overall?id=HuseyinEmreTech_Yapay-Zeka-Destekli-Yazilim-Gelistirme&branch=main)**. Gerekçe: [ADR-02](proje-bilgileri/adr/02-kalite-araci-sonarqube-cloud.md).
+
+> **Canlı demo: <https://194-62-52-90.sslip.io>**
+>
+> - **Web istemcisi** giriş ekranıyla açılır; görevli bildirimleri listeler, üstlenir, sonuç fotoğrafıyla çözer, detay ve fotoğrafları görür. Android uygulaması da aynı sunucuya bağlanır ([10. Kurulum ve çalıştırma](#10-kurulum-ve-çalıştırma)).
+> - **Sağlık kontrolü:** <https://194-62-52-90.sslip.io/health> `OK` döner. API uçları (`/api/...`) giriş ister.
+> - **Hesaplar:** canlıda örnek veri yüklenmez; hesaplar sunucuda açılır. Giriş bilgileri repoda tutulmaz, değerlendirme için ekipten istenir.
+> - **Ortam:** Ubuntu 22.04 sanal sunucu (2 çekirdek, 4 GB), `compose.prod.yaml` ile Dart sunucusu, PostgreSQL 16, Python ve C# servisleri. HTTPS'yi Caddy sağlar (Let's Encrypt sertifikası).
+> - **Güvenlik:** web trafiği için dışarıya yalnız Caddy (80, 443) açılır. Veritabanı iç ağdadır, sunucu ve servis portları yalnız sunucunun kendisine açıktır. Sunucu veritabanına kısıtlı hesapla bağlanır, sırlar yalnız sunucudaki `.env`'dedir ([güvenlik](proje-bilgileri/06-security-and-privacy.md)).
+> - **Güncelleme:** `main`'e giren her sürüm, CI yeşil bitince otomatik kurulur ([ADR-10](proje-bilgileri/adr/10-canliya-otomatik-dagitim.md)).
+
 **Kampüs sorun bildirim sistemi.** Öğrenci kampüste gördüğü sorunu fotoğraf ve konumla bildirir, görevli "ilgileniyorum" diyerek üstlenir ve çözer, çözülünce öğrenciye sistemde haber gider.
 
 *Yapay Zeka Destekli Yazılım Geliştirme dersi dönem projesi. Üyeler ve güncel roller: [Ekip](proje-bilgileri/10-ekip-ve-yol-haritasi.md#1-ekip).*
@@ -101,7 +112,7 @@ Roller: **Student** (bildirim açar, kendi bildirimlerini görür) ve **Staff** 
 
 ### Bileşenler ve çağrı yönü
 
-Oklar isteği başlatandan karşılayana doğrudur. Bütün yazma işleri ve kimlik doğrulama Dart çekirdeğinde kalır; iki yan servis yalnızca okur ([ADR-04](proje-bilgileri/adr/04-cok-dilli-web-ve-servisler.md)).
+Oklar isteği başlatandan karşılayana doğrudur. Canlıda bütün istekler Caddy'den girer: `Caddyfile` yola bakıp isteği çekirdeğe ya da yan servislere yönlendirir, web dosyalarını da kendisi sunar. Bütün yazma işleri ve kimlik doğrulama Dart çekirdeğinde kalır; iki yan servis yalnızca okur ([ADR-04](proje-bilgileri/adr/04-cok-dilli-web-ve-servisler.md)). Paketler arasındaki oklar koddaki gerçek `import`'lardan çıkarıldı (graphify kod grafiği, 14 Aralık).
 
 ```mermaid
 flowchart LR
@@ -109,23 +120,28 @@ flowchart LR
         mobil["Mobil<br/>Flutter · packages/app"]
         web["Web<br/>HTML/CSS/JS · web/"]
     end
+    caddy["Caddy<br/>HTTPS, 6 MB sınırı, web/ dosyaları"]
     subgraph cekirdek["Dart çekirdeği (Shelf, :8080)"]
         server["server<br/>HTTP uçları, kimlik, hata eşleme"]
         application["application<br/>kullanım senaryoları"]
         domain["domain<br/>varlıklar ve kurallar"]
         infrastructure["infrastructure<br/>PostgreSQL ve dosya"]
-        contracts["contracts<br/>istemcinin okuduğu yanıtlar"]
+        contracts["contracts<br/>yanıt sınıfları (henüz bağlı değil)"]
     end
     python["Python rapor servisi<br/>FastAPI · :8001"]
     csharp["C# istatistik servisi<br/>.NET"]
     db[("PostgreSQL 16")]
     files[("Fotoğraf klasörü<br/>FILES_DIR")]
 
-    mobil -- "REST/JSON + JWT" --> server
-    web -- "REST/JSON + JWT" --> server
-    python -- "REST/JSON, görevli belirteci" --> server
+    mobil -- "HTTPS, REST/JSON + JWT" --> caddy
+    web -- "aynı adres, REST/JSON + JWT" --> caddy
+    caddy -- "/api/*, /files/*, /health" --> server
+    caddy -- "/api/reports/export*" --> python
+    caddy -- "/api/stats/*" --> csharp
+    python -- "GET /api/reports, isteğin JWT'si" --> server
     mobil -.-> contracts
     server --> application
+    server --> domain
     server --> infrastructure
     application --> domain
     infrastructure --> application
@@ -135,10 +151,13 @@ flowchart LR
     csharp -- "salt okunur SQL" --> db
 ```
 
+Kesikli ok: `packages/app`, `campus_contracts`'a `pubspec.yaml`'da bağlı ama henüz import etmiyor ([ADR-09](proje-bilgileri/adr/09-campus-contracts-teslim-sonrasi.md)). Yerel geliştirmede Caddy yoktur; istemci sunucuya doğrudan `:8080`'den bağlanır.
+
 | Bileşen | Klasör | Ne yapar |
 | --- | --- | --- |
 | Mobil istemci | `packages/app` (`lib/mobil/`) | Öğrencinin bildirim açtığı, görevlinin üstlenip çözdüğü Flutter uygulaması |
 | Web istemcisi | `web/` | Görevli için bildirim listesi, filtre ve sayfalama; bağımlılıksız HTML/CSS/JS |
+| Caddy | `Caddyfile` (`compose.prod.yaml`, `https` profili) | HTTPS sertifikası, yola göre yönlendirme, `web/` dosyalarını sunma, 6 MB istek sınırı |
 | Sunucu | `packages/server` | HTTP uçları, JWT doğrulama, rol kontrolü, hata eşleme; iş kuralı yazmaz |
 | Application | `packages/application` | Kullanım senaryoları ve depo arayüzleri |
 | Domain | `packages/domain` | Varlıklar, değer nesneleri, Rule 00-07; hiçbir pakete bağlı değil |
@@ -155,6 +174,7 @@ Katmanlı mimari; bağımlılıklar içe doğru akar. Paket kuralları `test/arc
 ```mermaid
 flowchart LR
     server --> application
+    server --> domain
     server --> infrastructure
     infrastructure --> application
     application --> domain
@@ -168,7 +188,7 @@ flowchart LR
 | Infrastructure | PostgreSQL depoları ve fotoğraf saklama (`LocalFileStorage`) |
 | Server | HTTP endpoint'leri, kimlik doğrulama, hata eşleme |
 
-Bağımlılıklar arayüzle verilir; bağlama `packages/server/bin/server.dart` içinde yapılır. Zengin domain nesnesi: doğrulama `Create` metodunda, geçersiz nesne oluşamaz. İlkeler: SOLID, Clean Code. Ayrıntı: [mimari genel bakış](proje-bilgileri/02-architecture-overview.md).
+Bildirim akışında bağımlılıklar arayüzle verilir (`ReportRepository`); bina, kullanıcı ve okundu bildirimi uçları ile giriş servisi infrastructure'daki depoları doğrudan kullanır (ayrıntı: mimari genel bakışın "Katmanlar" bölümü). Bağlama `packages/server/bin/server.dart` içinde yapılır. Zengin domain nesnesi: doğrulama `create` metodunda, geçersiz nesne oluşamaz. İlkeler: SOLID, Clean Code. Ayrıntı: [mimari genel bakış](proje-bilgileri/02-architecture-overview.md).
 
 ## 6. Teknoloji yığını
 
@@ -203,7 +223,7 @@ Varlıklar: **User**, **Report** (aggregate root; **Photo** ve **Location** değ
 | Rule 03 | Çözüldü işaretini yalnızca üstlenen görevli yapar |
 | Rule 04 | Çözülünce öğrenciye bir kez bildirim; durum ve bildirim aynı işlemde yazılır |
 | Rule 05 | Yalnızca diyagramdaki durum geçişleri geçerli |
-| Rule 06 | Kampüs dışı konumda bildirim oluşturulmaz. Bina yarısı uygulandı (`422 BUILDING_NOT_FOUND`); kampüs sınırı denetimi henüz yok (açık PR #292) |
+| Rule 06 | Kampüs dışı konumda bildirim oluşturulmaz. Uygulandı: bilinmeyen bina `422 BUILDING_NOT_FOUND`, kampüs sınırı dışındaki konum `422 OUTSIDE_CAMPUS` (#292) |
 | Rule 07 | Fotoğraf jpeg/png, en fazla 5 MB; dosya adını sunucu üretir; EXIF temizlenir |
 
 Alan tabloları ve örnek veri: [domain tasarımı](proje-bilgileri/03-domain-design.md). Hikayeler ve kabul ölçütleri: [kullanıcı hikayeleri](proje-bilgileri/04-user-stories.md).
@@ -220,7 +240,7 @@ Bu sözleşme giriş/yenileme/çıkış, kullanıcı, bina, bildirim ve durum ge
 | --- | --- |
 | Fotoğrafta kişi görünebilir | Ekranda uyarı (karar; istemcilerde henüz uygulanmadı) |
 | Fotoğraf dosyasında konum (EXIF) | Yüklemede temizlenir |
-| Konum kişisel veridir | Yalnızca bildirim anında alınır; kampüs dışı konumu reddetme henüz uygulanmadı (#292) |
+| Konum kişisel veridir | Yalnızca bildirim anında alınır; kampüs dışı konum `422 OUTSIDE_CAMPUS` ile reddedilir (#292) |
 | Yetkisiz erişim | Rol tabanlı yetki, sunucu tarafında her endpoint'te |
 | Spam | IP başına dakikada 100 istek, girişte dakikada 5 deneme |
 | Zararlı dosya | Yalnızca jpeg/png, en fazla 5 MB, sunucu adı üretir |
@@ -450,10 +470,11 @@ Yukarıdaki iki bölümün sırayla uygulanışı. Lider 11 Aralık’ta canlı 
    - `CAMPUS_SW_LAT`, `CAMPUS_SW_LNG`, `CAMPUS_NE_LAT`, `CAMPUS_NE_LNG`: kampüs dikdörtgeni. `.env.example`'daki değerler örnektir; gerçek kampüs sınırı doğrulanmadı. Eksikse sunucu açılmaz; canlı ortamın değerlerini lider girer.
 6. **Başlat:** `docker compose -f compose.prod.yaml --profile https up -d --build`. CSV dışa aktarma da çalışacaksa `--profile servisler` ekle (`/api/reports/export` Caddy üzerinden Python servisine gider; servis açık değilse yanıt alınamaz).
 7. **Denetle:** `docker compose -f compose.prod.yaml --profile https ps` (servisler ayakta) ve `curl https://ALAN_ADI/health` (yanıt `OK`). Açılmıyorsa: `docker compose -f compose.prod.yaml logs server caddy`.
-8. **Hesaplar:** yukarıdaki "Canlıda hesap açmak" ile en az bir görevli ve bir öğrenci. Demo seed'i yüklenmez.
-9. **Web:** tarayıcıda `https://ALAN_ADI/` giriş ekranını açmalı; görevli hesabıyla girince liste gelmeli. `.env`'de `CORS_ORIGINS` boş olmalı. `Caddyfile` değiştiyse `docker compose -f compose.prod.yaml restart caddy`.
-10. **Fotoğraf kalıcılığı:** bir bildirim oluştur, `docker compose -f compose.prod.yaml restart server`, fotoğraf hâlâ açılıyor mu bak.
-11. **Adresi paylaş:** demo adresini #174'e yorum olarak yaz; mobil uygulamanın cihaz turu bu adresle yapılacak.
+8. **Binalar:** `docker compose -f compose.prod.yaml exec -T db psql -v ON_ERROR_STOP=1 -U campus -d campus < db/bina/binalar.sql`. Dosya yalnızca 5 binayı yükler; hesap veya bildirim eklemez. İki kez çalıştırmak güvenlidir. Koordinatlar örnek değeridir; gerçek kampüs doğrulanmamıştır.
+9. **Hesaplar:** yukarıdaki "Canlıda hesap açmak" ile en az bir görevli ve bir öğrenci. Demo seed'i yüklenmez.
+10. **Web:** tarayıcıda `https://ALAN_ADI/` giriş ekranını açmalı; görevli hesabıyla girince liste gelmeli. `.env`'de `CORS_ORIGINS` boş olmalı. `Caddyfile` değiştiyse `docker compose -f compose.prod.yaml restart caddy`.
+11. **Fotoğraf kalıcılığı:** bir bildirim oluştur, `docker compose -f compose.prod.yaml restart server`, fotoğraf hâlâ açılıyor mu bak.
+12. **Adresi paylaş:** demo adresini #174'e yorum olarak yaz; mobil uygulamanın cihaz turu bu adresle yapılacak.
 
 **Güncelleme:** otomatiktir. `main`'e giren her sürüm CI yeşil bitince canlıya kurulur (aşağıda [CI/CD hattı](#cicd-hattı)). Elle güncellemek gerekirse `git pull`, ardından 6. adım. Yeni bir migration geldiyse yukarıdaki gibi yönetici hesabıyla elle uygulanır; otomatik dağıtım migration çalıştırmaz.
 
@@ -463,6 +484,8 @@ Yukarıdaki iki bölümün sırayla uygulanışı. Lider 11 Aralık’ta canlı 
 cd packages/app
 flutter run --dart-define=API_URL=https://194-62-52-90.sslip.io   # canlı sunucu
 ```
+
+**Hazır APK ve imajlar:** her GitHub sürümünde ([Releases](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/releases)) canlı sunucuya bağlanan `campus-report-<sürüm>.apk` bulunur. Dart sunucusu, Python ve C# servislerinin konteyner imajları [Packages](https://github.com/HuseyinEmreTech?tab=packages&repo_name=kampus-bildirim-sistemi) bölümündedir (`ghcr.io/huseyinemretech/...`). İkisini de `.github/workflows/yayin.yml` üretir (#361). APK debug anahtarıyla imzalıdır; başka makinede derlenmiş bir sürümün üzerine kurulmaz, önce eskisi kaldırılır.
 
 `lib/main.dart` mobil kabuğu (`lib/mobil/main.dart`) açar. `API_URL` verilmezse uygulama "Sunucu adresi verilmedi" ekranını açar. Giriş, bildirimler, fotoğraflar ve bina listesi sunucudan gelir; hesaplar sunucuda açılmış olmalıdır (bkz. "Canlıda hesap açmak"). Erişim belirteci 15 dakikada dolar; uygulama 401 alınca yenileme belirteciyle bir kez yeniler ve isteği tekrarlar, yenileme de reddedilirse giriş ekranına döner. `lib/web/` altındaki Flutter Web kodu donduruldu (web yüzeyi `web/`); silinmesi teslim sonrasına bırakıldı (#222).
 
@@ -503,7 +526,7 @@ Her kod commit'inden sonra statik analiz yapılır ve puanlar kayıt altına al�
 | --- | --- |
 | SonarQube Cloud | Kuruldu; her push/PR'da tarama ve Quality Gate çalışıyor (12 Ekim 2026). Yerel Community Dart'ı taramıyor (doğrulandı) |
 | SonarQube Dart desteği | SonarQube Cloud'da var; ücretsiz plan kullanılıyor ([araştırma](proje-bilgileri/kayitlar/sonarqube-puanlari.md#dart-desteği-araştırması-2026-09-30)) |
-| Coverage | Ölçülüyor (SonarCloud, lcov); lib koduna test eklendikçe artacak |
+| Coverage | Ölçülüyor (SonarCloud, lcov). Güncel değer: [SonarCloud özeti, `main` dalı](https://sonarcloud.io/summary/overall?id=HuseyinEmreTech_Yapay-Zeka-Destekli-Yazilim-Gelistirme&branch=main) |
 
 Puanlar ve bulgu günlüğü: [SonarQube puanları](proje-bilgileri/kayitlar/sonarqube-puanlari.md).
 
@@ -599,19 +622,19 @@ Yapılan hatalar ve düzeltmeleri [hata kayıtlarında](proje-bilgileri/kayitlar
 | Fotoğraftaki EXIF/GPS ve yön bilgisi | Görüntü çözülüp yeniden kodlanır, EXIF taşınmaz, görünen yön korunur. [PR #53](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/53) |
 | Multipart yüklemenin belleği sınırsız kullanması | Akış okuma ve gövde boyutu sınırı eklenir, büyük istek 413 döner. [PR #118](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/118), [PR #124](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/124) |
 | Yığın PR'ın tabanı silinince çocuğun kapanması | Birleşmeden önce bağımlı PR kontrolü ve ortak geçmiş denetimi eklendi. [PR #158](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/158) |
-| Python CSV ile gerçek sunucunun place alanının farklı olması | Servisin düz place yanıtını okuması düzenlendi ve gerçek çekirdekle test edildi. PR'ın birleşme durumu ayrıca izlenir. [PR #207](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/207) |
-| Eksik detay ucunun yetki testini yanlışlıkla geçirmesi | Diğer öğrenci için 404 kontrolünden önce sahibin 200 yanıtı şart koşuldu. 30 Kasım revizyonunun Actions koşusunda 7/8 geçti; #216 ve #252 birleşmeden main üzerinde kabul tamamlanmadı. [PR #206](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/206) |
+| Python CSV ile gerçek sunucunun place alanının farklı olması | Servisin düz place yanıtını okuması düzenlendi ve gerçek çekirdekle test edildi. PR 9 Aralık'ta birleşti. [PR #207](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/207) |
+| Eksik detay ucunun yetki testini yanlışlıkla geçirmesi | Diğer öğrenci için 404 kontrolünden önce sahibin 200 yanıtı şart koşuldu. 30 Kasım revizyonunun Actions koşusunda 7/8 geçti; #216 (6 Aralık) ve #252 (9 Aralık) birleşti. [PR #206](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/206) |
 | Dart kaynaklarının SonarCloud taramasından yanlışlıkla dışlanması | Fazla geniş `**/web/**` dışlaması kaldırıldı, `server.dart` taramaya eklendi; 78/83 dosya karşılaştırmasıyla eksikler bulundu. [PR #100](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/100) ve [Sonar kaydı](proje-bilgileri/kayitlar/sonarqube-puanlari.md) |
-| Beş giriş sınırının E2E denemelerini kısıtlaması | Üretim varsayılanı 5 korundu; #257 ayarı başlangıçta doğrular, #204 CI işi 100 değerini Docker’a aktarır. Bu PR’lar henüz birleşmedi. [PR #257](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/257), [PR #204](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/204) |
+| Beş giriş sınırının E2E denemelerini kısıtlaması | Üretim varsayılanı 5 korundu; #257 ayarı başlangıçta doğrular, #204 CI işi 100 değerini Docker’a aktarır. İki PR da 9 Aralık'ta birleşti. [PR #257](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/257), [PR #204](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/204) |
 
 ## 16. Proje durumu ve yol haritası
 
-**12 Aralık 2026:** 13. haftadayız. Domain/Application, PostgreSQL, API, Android ve HTML/JS istemcileri main’de mevcut; bu ifade bütün kabul satırlarının tamamlandığı anlamına gelmez. Güncel işler ve sahipleri [11 Aralık teslim takviminde](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/236#issuecomment-7633807257), ayrıntılı durumlar ilgili issue/PR’da izlenir.
+**14 Aralık 2026:** 14. haftadayız (test ve prova haftası). Domain/Application, PostgreSQL, API, Android ve HTML/JS istemcileri main’de mevcut; bu ifade bütün kabul satırlarının tamamlandığı anlamına gelmez. Güncel işler ve sahipleri [11 Aralık teslim takviminde](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/236#issuecomment-7633807257), ayrıntılı durumlar ilgili issue/PR’da izlenir.
 
 | Tarih | Hedef / durum |
 | --- | --- |
 | 6 Aralık | Özellik dondurma; bundan sonra fix, test ve docs |
-| 11 Aralık | Lider canlı HTTPS sunucusunu uçtan uca doğruladı; web’in aynı adresten sunulması #324, kampüs sınırının sunucuya bağlanması #292’de sürüyor |
+| 11 Aralık | Lider canlı HTTPS sunucusunu uçtan uca doğruladı; web’in aynı adresten sunulması (#324) ve kampüs sınırının sunucuya bağlanması (#292) 12 Aralık'ta birleşti |
 | 13–15 Aralık | İnceleme düzeltmeleri ve kalan kod PR’larının açılması |
 | 17 Aralık | Kod PR’larının birleşmesi ve demo senaryosunun hazırlanması hedefi |
 | 18 Aralık | VPS üzerinde ortak prova ve gerçek cihaz kabul turu hedefi |
@@ -628,7 +651,7 @@ Tüm dokümanlar `proje-bilgileri/` klasöründedir; nasıl inceleneceği ve kim
 | Grup | Dosyalar |
 | --- | --- |
 | Tasarım | [Kapsam](proje-bilgileri/01-project-scope.md), [Mimari](proje-bilgileri/02-architecture-overview.md), [Domain](proje-bilgileri/03-domain-design.md), [Hikayeler](proje-bilgileri/04-user-stories.md), [API](proje-bilgileri/05-api-design.md), [Güvenlik](proje-bilgileri/06-security-and-privacy.md), [Ortam](proje-bilgileri/07-development-environment.md), [Süreç](proje-bilgileri/08-development-process.md), [AI kullanımı](proje-bilgileri/09-ai-usage.md), [Ekip ve yol haritası](proje-bilgileri/10-ekip-ve-yol-haritasi.md), [Kod mimarisi ve korumalar](proje-bilgileri/11-kod-mimarisi-ve-korumalar.md) |
-| Kararlar | [ADR-01](proje-bilgileri/adr/01-dart-backend-postgresql.md), [ADR-02](proje-bilgileri/adr/02-kalite-araci-sonarqube-cloud.md), [ADR şablonu](proje-bilgileri/adr/00-adr-template.md) |
+| Kararlar | [ADR-01](proje-bilgileri/adr/01-dart-backend-postgresql.md), [ADR-02](proje-bilgileri/adr/02-kalite-araci-sonarqube-cloud.md), [ADR-03](proje-bilgileri/adr/03-katmanli-mimari-ve-tek-dil.md), [ADR-04](proje-bilgileri/adr/04-cok-dilli-web-ve-servisler.md), [ADR-05](proje-bilgileri/adr/05-web-yuzeyi-html-js.md), [ADR-06](proje-bilgileri/adr/06-demo-ve-canli-ortam.md), [ADR-07](proje-bilgileri/adr/07-squash-ve-yigin-pr.md), [ADR-08](proje-bilgileri/adr/08-durum-gecisi-sql-atomik.md), [ADR-09](proje-bilgileri/adr/09-campus-contracts-teslim-sonrasi.md), [ADR-10](proje-bilgileri/adr/10-canliya-otomatik-dagitim.md), [ADR şablonu](proje-bilgileri/adr/00-adr-template.md) |
 | İzleme | [Haftalık](proje-bilgileri/haftalik/00-haftalik-index.md), [Başlangıç rehberi](proje-bilgileri/ekip/00-baslangic-rehberi.md), [Teknoloji değişiklikleri](proje-bilgileri/kayitlar/teknoloji-degisiklikleri.md), [Hata kayıtları](proje-bilgileri/kayitlar/hata-kayitlari.md), [SonarQube puanları](proje-bilgileri/kayitlar/sonarqube-puanlari.md), [Araç kayıtları](proje-bilgileri/kayitlar/skill-ve-arac-kullanimi.md) |
 
 Doküman kuralı: dokümanlar her Pull Request'te güncellenir; ADR'lar silinmez. Depo düzeyi dosyalar: [SECURITY.md](SECURITY.md) (güvenlik politikası), [LICENSE](LICENSE).

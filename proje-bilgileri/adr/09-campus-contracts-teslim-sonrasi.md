@@ -1,7 +1,7 @@
 ---
 title: "ADR-09: campus_contracts Teslim Sonrasına Bırakıldı"
 durum: Kabul edildi
-son-guncelleme: 2026-12-11
+son-guncelleme: 2026-12-14
 ---
 
 # ADR-09: campus_contracts Teslim Sonrasına Bırakıldı
@@ -50,7 +50,7 @@ Hocanın 11 Aralık taramasında "mimari uyumda ihmaller" notu çıktı; kod ile
 ## Açık sorular
 
 - Teslim sonrası bağlama: #305 (`teslim-sonrasi`).
-- `11-kod-mimarisi-ve-korumalar.md`'deki "JSON biçimi tek yerde tanımlıdır" cümlesi ve diyagramdaki `server --> contracts` oku bu karara göre düzeltilecek (#297).
+- `11-kod-mimarisi-ve-korumalar.md`'deki "JSON biçimi tek yerde tanımlıdır" cümlesi ve diyagramdaki `server --> contracts` oku bu karara göre düzeltildi (#297, 12 Aralık'ta kapandı).
 
 ## Değişiklik geçmişi
 

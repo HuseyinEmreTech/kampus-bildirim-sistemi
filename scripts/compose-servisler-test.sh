@@ -70,6 +70,34 @@ istatistik_yonlendirmesi() {
     grep -Eq '^[[:space:]]*reverse_proxy[[:space:]]+rapor-istatistik:8080[[:space:]]*$'
 }
 
+# Web istemcisini sunan son (yolsuz) handle bloğu; yorum satırları sayılmaz (#363).
+web_blogu() {
+  sed -nE '/^[[:space:]]*handle[[:space:]]*\{[[:space:]]*$/,/^[[:space:]]*\}[[:space:]]*$/p' Caddyfile |
+    grep -Ev '^[[:space:]]*#'
+}
+
+# Bütün yanıtlara uygulanan üstteki header bloğu; yorum satırları sayılmaz (#363).
+genel_header_blogu() {
+  sed -nE '/^[[:space:]]*header[[:space:]]*\{[[:space:]]*$/,/^[[:space:]]*\}[[:space:]]*$/p' Caddyfile |
+    grep -Ev '^[[:space:]]*#'
+}
+
+# Mozilla Observatory: web sayfalarında CSP yoksa -25 puan. Fotoğraflar blob: adresiyle gösterilir.
+web_csp_basligi() {
+  local satir
+  satir=$(web_blogu | grep -E '^[[:space:]]*header[[:space:]]+Content-Security-Policy[[:space:]]') || return 1
+  grep -q "default-src 'self'" <<<"$satir" && grep -q "img-src 'self' blob:" <<<"$satir"
+}
+
+referrer_policy_basligi() {
+  genel_header_blogu | grep -Eq '^[[:space:]]*\??Referrer-Policy[[:space:]]+"[a-z-]+"[[:space:]]*$'
+}
+
+echo "Caddyfile web güvenlik başlıkları (#363)"
+kontrol "Web handle bloğunda default-src 'self' ve img-src 'self' blob: içeren CSP var" web_csp_basligi
+kontrol "Genel header bloğunda Referrer-Policy var" referrer_policy_basligi
+echo
+
 echo "compose.prod.yaml C# istatistik servisi (rapor-istatistik)"
 kontrol "--profile servisler ile servis açılıyor" servis_profille_aciliyor
 kontrol "Profil verilmeden servis açılmıyor (çekirdek tek başına çalışır)" servis_profilsiz_acilmiyor

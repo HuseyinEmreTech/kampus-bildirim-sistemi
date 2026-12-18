@@ -62,26 +62,48 @@ d=$(depo); git -C "$d" switch -qc docs/12-not
 ekle "$d" proje-bilgileri/a.md "# a" "docs: not (#12)"
 bekle "yalniz_dokuman_gecer" 0 calistir "$d" dal
 
+# 5b. Yalnız yorum satırı değişen yapılandırma kod sayılmaz (#349).
+d=$(depo); printf 'servis:\n  # eski yorum\n  port: 1\n' > "$d/compose.prod.yaml"
+git -C "$d" add -A; git -C "$d" commit -qm "chore: compose (#349)"; git -C "$d" update-ref refs/remotes/origin/main HEAD
+git -C "$d" switch -qc docs/12-not
+ekle "$d" compose.prod.yaml "$(printf 'servis:\n  # yeni yorum\n  port: 1')" "docs: compose yorumu (#12)"
+bekle "yalniz_yorum_degisen_yaml_gecer" 0 calistir "$d" dal
+
+# 5c. Değer değişen yapılandırma hâlâ kod sayılır (#349).
+d=$(depo); printf 'servis:\n  # yorum\n  port: 1\n' > "$d/compose.prod.yaml"
+git -C "$d" add -A; git -C "$d" commit -qm "chore: compose (#349)"; git -C "$d" update-ref refs/remotes/origin/main HEAD
+git -C "$d" switch -qc fix/12-port
+ekle "$d" compose.prod.yaml "$(printf 'servis:\n  # yorum\n  port: 2')" "fix: port (#12)"
+bekle "deger_degisen_yaml_kalir" 1 calistir "$d" dal
+
 # 6. Kurala uymayan commit mesajı.
 d=$(depo); git -C "$d" switch -qc docs/12-not
 ekle "$d" proje-bilgileri/a.md "# a" "güncelleme yapıldı"
 bekle "yanlis_mesaj_kalir" 1 calistir "$d" dal
 
 # 7. print ve default dalı commit öncesinde yakalanır.
-d=$(depo)
+d=$(depo); git -C "$d" switch -qc feature/12-staged
 printf "void f() { print('x'); }\n" > "$d/packages/server/lib/a.dart"; git -C "$d" add -A
 bekle "print_yakalanir" 1 calistir "$d" staged
-d=$(depo)
+d=$(depo); git -C "$d" switch -qc feature/12-staged
 printf "int f(int x) {\n  switch (x) {\n    default:\n      return 0;\n  }\n}\n" > "$d/packages/server/lib/a.dart"; git -C "$d" add -A
 bekle "default_yakalanir" 1 calistir "$d" staged
 
 # 8. Test dosyasındaki print serbest; .env yasak.
-d=$(depo)
+d=$(depo); git -C "$d" switch -qc feature/12-staged
 printf "void main() { print('x'); }\n" > "$d/packages/server/test/a_test.dart"; git -C "$d" add -A
 bekle "testte_print_serbest" 0 calistir "$d" staged
-d=$(depo)
+d=$(depo); git -C "$d" switch -qc feature/12-staged
 echo "JWT_SECRET=x" > "$d/.env"; git -C "$d" add -A
 bekle "env_dosyasi_yakalanir" 1 calistir "$d" staged
+
+# 8b. main dalında commit reddedilir; özellik dalında serbest.
+d=$(depo)
+printf "void main() {}\n" > "$d/packages/server/lib/a.dart"; git -C "$d" add -A
+bekle "main_dalinda_commit_reddedilir" 1 calistir "$d" staged
+d=$(depo); git -C "$d" switch -qc feature/12-staged
+printf "void main() {}\n" > "$d/packages/server/lib/a.dart"; git -C "$d" add -A
+bekle "ozellik_dalinda_commit_serbest" 0 calistir "$d" staged
 
 # 9. Betik testi (-test.sh) test dosyası sayılır.
 d=$(depo); git -C "$d" switch -qc chore/12-betik

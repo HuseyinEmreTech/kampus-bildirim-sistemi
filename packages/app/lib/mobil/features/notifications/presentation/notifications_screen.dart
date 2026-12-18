@@ -12,12 +12,16 @@ class NotificationsScreen extends StatefulWidget {
     super.key,
     required this.source,
     this.onNotificationTap,
+    this.onUnreadCountChanged,
   });
 
   final NotificationsSource source;
 
   /// Bildirime dokununca (ör. ilgili bildirimin detayını açmak için).
   final ValueChanged<NotificationItem>? onNotificationTap;
+
+  /// Okunmamış sayısı değiştiğinde üst bileşene bildirir.
+  final ValueChanged<int>? onUnreadCountChanged;
 
   @override
   State<NotificationsScreen> createState() => _NotificationsScreenState();
@@ -51,9 +55,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           _loadFailed = true;
       }
     });
+    if (result is NotificationsLoaded) {
+      widget.onUnreadCountChanged?.call(_unreadCount);
+    }
   }
 
   Future<void> _markRead(NotificationItem item) async {
+    if (item.isRead) return;
     final marked = await widget.source.markRead(item.id);
     if (!mounted) return;
     if (!marked) {
@@ -64,8 +72,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     }
     setState(() {
       _items[_items.indexOf(item)] = item.markedRead();
-      _unreadCount--;
+      _unreadCount = _unreadCount > 0 ? _unreadCount - 1 : 0;
     });
+    widget.onUnreadCountChanged?.call(_unreadCount);
+  }
+
+  void _tap(NotificationItem item) {
+    widget.onNotificationTap?.call(item);
+    if (!item.isRead) unawaited(_markRead(item));
   }
 
   void _retry() {
@@ -113,9 +127,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   Widget _buildTile(NotificationItem item) {
-    final onTap = widget.onNotificationTap;
     return ListTile(
-      onTap: onTap == null ? null : () => onTap(item),
+      onTap: widget.onNotificationTap == null ? null : () => _tap(item),
       leading: Icon(
         Icons.check_circle,
         color: item.isRead ? Colors.grey : Colors.green,

@@ -269,8 +269,14 @@ const detailPage = (report, status = 200) =>
   open('detail.html', 'js/detail-page.js', {
     session: STAFF,
     query: '?id=r1',
-    answers: { 'GET /api/reports/r1': { status, body: report } },
+    answers: {
+      'GET /api/reports/r1': { status, body: report },
+      'GET /files/r1/once.jpg': { status: 200, body: 'once' },
+      'GET /files/r1/sonra.jpg': { status: 200, body: 'sonra' },
+    },
   });
+
+const fileCalls = ({ calls }) => calls.map((call) => call.path).filter((path) => path.startsWith('/files/'));
 
 test('detailRendersHistory', async () => {
   const page = await detailPage(DETAIL);
@@ -289,12 +295,38 @@ test('detailRendersHistory', async () => {
   page.close();
 });
 
+test('detailCardHasStatusClass', async () => {
+  const page = await detailPage(DETAIL);
+  await until(() => page.doc.querySelector('#detay .report-card'), 'detay kartı');
+  assertTrue(page.doc.querySelector('#detay .report-card').classList.contains('report-card--Cozuldu'));
+  page.close();
+});
+
 test('detailEscapesDescription', async () => {
   const attack = '<img src=x onerror="window.sizdi=1">';
-  const page = await detailPage({ ...DETAIL, description: attack, resolutionNote: attack });
+  const noPhotos = { photoUrl: null, resolutionPhotoUrl: null };
+  const page = await detailPage({ ...DETAIL, ...noPhotos, description: attack, resolutionNote: attack });
   await until(() => page.doc.querySelector('.history li'), 'detay');
   assertEqual(page.doc.querySelector('#detay img'), null);
   assertTrue(page.doc.getElementById('detay').textContent.includes(attack));
+  page.close();
+});
+
+// #332: fotoğraflar yetki başlığıyla indirilip blob adresiyle gösterilir.
+test('detailShowsReportAndResolutionPhotos', async () => {
+  const page = await detailPage(DETAIL);
+  const shown = () => [...page.doc.querySelectorAll('#detay img[src^="blob:"]')];
+  await until(() => shown().length === 2, 'iki fotoğraf');
+  assertEqual(shown().map((img) => img.alt).join(', '), 'Bildirim fotoğrafı, Sonuç fotoğrafı');
+  assertEqual(fileCalls(page).sort().join(' '), '/files/r1/once.jpg /files/r1/sonra.jpg');
+  page.close();
+});
+
+test('detailHidesResolutionPhotoUntilSolved', async () => {
+  const page = await detailPage({ ...DETAIL, status: 'Ustlenildi' });
+  await until(() => page.doc.querySelector('#detay img[src^="blob:"]'), 'bildirim fotoğrafı');
+  assertEqual(page.doc.querySelectorAll('#detay img').length, 1);
+  assertEqual(fileCalls(page).join(' '), '/files/r1/once.jpg');
   page.close();
 });
 

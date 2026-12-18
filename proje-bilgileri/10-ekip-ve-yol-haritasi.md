@@ -1,7 +1,7 @@
 ---
 title: Ekip ve 15 Haftalık Yol Haritası
 durum: Onaylandı
-son-guncelleme: 2026-12-12
+son-guncelleme: 2026-12-14
 ---
 
 # Ekip ve 15 Haftalık Yol Haritası
@@ -93,7 +93,7 @@ Yapılmayanlar: Wiki (dokümanlar repoda), Discussions (konuşma issue'larda ve 
 3. **Düzenli katkı:** herkes payına düşen issue'ları kendi hesabından, küçük PR'larla ve dönem boyunca düzenli olarak birleştirir; iş son geceye bırakılmaz. Güncel issue hedefi izlenir; gecikme bir gün önce bildirilir. Yeni atamaya aynı gün başlangıç yorumu yazılır.
 4. **Yapay zeka ile kodlama serbest, anlamadan almak yasak.** Kural seti: [AGENTS.md](../AGENTS.md); nasıl çalışılacağı: [Başlangıç rehberi](ekip/00-baslangic-rehberi.md#5-yapay-zeka-ile-nasıl-çalışıyoruz).
 5. **Anlatabilme kontrolü.** İnceleyen her PR'da en az bir "bu satır neden böyle?" sorusu sorar; yazar kendi cümlesiyle cevaplar. Hoca sorduğunda herkes kendi kodunu anlatabilmelidir.
-6. **Kabul testi önce.** Kural içeren görevlerde test Hüseyin Emre tarafından önceden yazılır (`bekliyor` etiketi); görev testi yeşile çevirmektir. Test değiştirilmez; değişmesi gerekiyorsa issue'da konuşulur.
+6. **Test önce.** Kural içeren görevlerde testler görevle birlikte önce kırmızı yazılır; sonra kodla yeşile çevrilir. Kabul testleri ilgili paketin `test/kabul/` klasöründedir. Testin değişmesi gerekiyorsa issue'da konuşulur.
 7. **Dokunulmayacak dosyalar listesine uyulur.** Gerekirse önce issue'da sorulur.
 8. **Sır yok.** Şifre, token, gerçek öğrenci verisi ve `.env` commit'e girmez.
 9. **Takılınca 30 dakika kuralı.** 30 dakikadan fazla takılan, issue'ya ne denediğini yazar ve yardım ister.

@@ -1,4 +1,5 @@
 // Bildirim detayı (#178): açıklama, durum, durum geçmişi ve çözüm notu. Metinler yalnız textContent ile yazılır.
+import { showPhoto } from './photo.js';
 import { CATEGORY_LABELS, STATUS_LABELS, formatDate, renderState } from './reports.js';
 import { api, redirectToLogin, store } from './session.js';
 
@@ -23,18 +24,29 @@ function historyRow({ status, changedAt, note }) {
   return element('li', '', parts.join(' · '));
 }
 
+/** Adres varsa kutuya fotoğrafı koyar; indirme `showPhoto`'nun işi (#332). */
+function photoBox(path, alt) {
+  const box = element('div');
+  if (!path) return box;
+  const img = element('img');
+  img.alt = alt;
+  box.append(img);
+  void showPhoto(img, path, api);
+  return box;
+}
+
 function renderReport(report) {
-  const card = element('article', 'report-card');
+  const card = element('article', `report-card report-card--${report.status}`);
   const header = element('header', 'report-card__header');
   header.append(
     element('span', 'badge badge--category', CATEGORY_LABELS[report.category] ?? report.category),
     element('span', `badge badge--status badge--${report.status}`, STATUS_LABELS[report.status] ?? report.status),
   );
   const place = report.place || report.buildingName || 'Konum belirtilmemiş';
-  // Fotoğraf alanları boş bırakılır; adresteki dosyayı belirteçle yüklemek #332'nin işi.
-  const photo = element('div');
+  const photo = photoBox(report.photoUrl, 'Bildirim fotoğrafı');
   photo.dataset.photo = report.photoUrl ?? '';
-  const resolutionPhoto = element('div');
+  const solvedPhotoUrl = report.status === 'Cozuldu' ? report.resolutionPhotoUrl : null;
+  const resolutionPhoto = photoBox(solvedPhotoUrl, 'Sonuç fotoğrafı');
   resolutionPhoto.dataset.resolutionPhoto = report.resolutionPhotoUrl ?? '';
 
   card.append(

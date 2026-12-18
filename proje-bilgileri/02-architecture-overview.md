@@ -1,7 +1,7 @@
 ---
 title: Mimari Genel Bakış
 durum: Güncel
-son-guncelleme: 2026-12-13
+son-guncelleme: 2026-12-14
 ---
 
 # Mimari Genel Bakış
@@ -105,7 +105,7 @@ Zengin domain nesnesi: özel yapıcı (`Report._`), `final` alanlar, setter yok;
 
 - SOLID ilkeleri, Clean Code prensipleri
 - Bir metot bir görev; iç içe koşul yerine erken çıkış
-- Sabitler ve limitler adlandırılmış sabittir ya da yapılandırmadan gelir (kampüs sınırı `.env`'deki `CAMPUS_*` değerleri; sunucuya bağlanması açık PR #292'de, henüz uygulanmadı)
+- Sabitler ve limitler adlandırılmış sabittir ya da yapılandırmadan gelir (kampüs sınırı `.env`'deki `CAMPUS_*` değerleri; sunucu açılışta okur, kampüs dışı konum `422 OUTSIDE_CAMPUS` ile reddedilir, #292)
 - Beş ve üzeri parametre yerine istek nesnesi
 - Sırlar yalnızca ortam değişkenlerinde ([güvenlik](06-security-and-privacy.md))
 
