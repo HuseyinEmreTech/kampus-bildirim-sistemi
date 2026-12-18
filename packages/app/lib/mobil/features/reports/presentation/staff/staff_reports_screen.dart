@@ -13,6 +13,15 @@ import '../widgets/report_list_body.dart';
 import 'resolve_screen.dart';
 import 'staff_report_actions.dart';
 
+const _filterPadding = EdgeInsets.fromLTRB(12, 8, 12, 4);
+const _filterGap = 12.0;
+const _categoryFieldPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 4);
+
+/// Karttaki düğme tema varsayılanı gibi tüm satırı kaplamaz.
+final _cardButtonStyle = FilledButton.styleFrom(
+  minimumSize: const Size(96, 44),
+);
+
 /// Görevlinin bildirim listesi: "Gelen" ve "Benimkiler" sekmeleri ve kategori
 /// filtresi (USR 04); "Gelen"deki bildirimler buradan üstlenilir (USR 05),
 /// "Benimkiler"deki üstlenilmiş bildirimler çözülür (USR 06). Aşağı
@@ -128,6 +137,7 @@ class _StaffReportsScreenState extends State<StaffReportsScreen> {
       return null;
     }
     return FilledButton.tonal(
+      style: _cardButtonStyle,
       onPressed: () => _openResolve(reportId),
       child: const Text('Çöz'),
     );
@@ -138,6 +148,7 @@ class _StaffReportsScreenState extends State<StaffReportsScreen> {
     final reportId = report.id;
     if (reportId == null) return null;
     return FilledButton.tonal(
+      style: _cardButtonStyle,
       onPressed: _assigningId == null ? () => _assign(reportId) : null,
       child: const Text('Üstlen'),
     );
@@ -154,6 +165,32 @@ class _StaffReportsScreenState extends State<StaffReportsScreen> {
     unawaited(_pager.reset());
   }
 
+  /// "Kategori" başlıklı açılır liste. `isExpanded`: dar ekranda büyük
+  /// yazıyla seçenek metni taşmasın.
+  Widget _buildCategoryFilter() {
+    return InputDecorator(
+      decoration: const InputDecoration(
+        labelText: 'Kategori',
+        contentPadding: _categoryFieldPadding,
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<ReportCategory?>(
+          value: _category,
+          isExpanded: true,
+          onChanged: _selectCategory,
+          items: [
+            const DropdownMenuItem(child: Text('Tüm kategoriler')),
+            for (final category in ReportCategory.values)
+              DropdownMenuItem(
+                value: category,
+                child: Text(reportCategoryLabel(category)),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -161,34 +198,30 @@ class _StaffReportsScreenState extends State<StaffReportsScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(8),
-            child: SegmentedButton<StaffReportsView>(
-              segments: const [
-                ButtonSegment(
-                  value: StaffReportsView.incoming,
-                  label: Text('Gelen'),
+            padding: _filterPadding,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SegmentedButton<StaffReportsView>(
+                  segments: const [
+                    ButtonSegment(
+                      value: StaffReportsView.incoming,
+                      label: Text('Gelen'),
+                    ),
+                    ButtonSegment(
+                      value: StaffReportsView.mine,
+                      label: Text('Benimkiler'),
+                    ),
+                  ],
+                  selected: {_view},
+                  showSelectedIcon: false,
+                  onSelectionChanged: (selection) =>
+                      _selectView(selection.first),
                 ),
-                ButtonSegment(
-                  value: StaffReportsView.mine,
-                  label: Text('Benimkiler'),
-                ),
+                const SizedBox(height: _filterGap),
+                _buildCategoryFilter(),
               ],
-              selected: {_view},
-              showSelectedIcon: false,
-              onSelectionChanged: (selection) => _selectView(selection.first),
             ),
-          ),
-          DropdownButton<ReportCategory?>(
-            value: _category,
-            onChanged: _selectCategory,
-            items: [
-              const DropdownMenuItem(child: Text('Tüm kategoriler')),
-              for (final category in ReportCategory.values)
-                DropdownMenuItem(
-                  value: category,
-                  child: Text(reportCategoryLabel(category)),
-                ),
-            ],
           ),
           Expanded(
             child: ListenableBuilder(
