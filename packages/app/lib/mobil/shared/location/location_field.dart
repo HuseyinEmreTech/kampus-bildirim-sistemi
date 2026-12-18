@@ -78,16 +78,18 @@ class _LocationFieldViewState extends State<_LocationFieldView> {
     final choice = widget.field.value;
     final error = widget.field.errorText;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (choice is GpsChoice)
           const ListTile(
+            contentPadding: EdgeInsets.zero,
             leading: Icon(Icons.check_circle),
             title: Text('Konum alındı'),
           )
         else
           Wrap(
             spacing: 8,
+            runSpacing: 8,
             children: [
               OutlinedButton.icon(
                 onPressed: _useGps,
@@ -95,19 +97,25 @@ class _LocationFieldViewState extends State<_LocationFieldView> {
                 label: const Text('Konumumu al'),
               ),
               if (!_showBuildings)
-                TextButton(
+                OutlinedButton(
                   onPressed: _showBuildingList,
                   child: const Text('Bina listesinden seç'),
                 ),
             ],
           ),
         if (_gpsProblem case final problem? when choice is! GpsChoice)
-          Text(problem),
-        if (_showBuildings && choice is! GpsChoice) _buildBuildingPicker(),
+          Padding(padding: const EdgeInsets.only(top: 8), child: Text(problem)),
+        if (_showBuildings && choice is! GpsChoice) ...[
+          const SizedBox(height: 12),
+          _buildBuildingPicker(),
+        ],
         if (error != null)
-          Text(
-            error,
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              error,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
           ),
       ],
     );

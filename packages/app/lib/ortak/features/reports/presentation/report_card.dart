@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/report_list_item.dart';
 import 'status_badge.dart';
 
-/// Bu yazı büyütmesinden sonra yan yana dizilim sığmaz (telefonda
+/// Bu yazı büyütmesinde ve üstünde yan yana dizilim sığmaz (telefonda
 /// erişilebilirlik ayarı "en büyük yazı"): kartta yer, tarih ve durum alta
 /// iner, formda kategori seçimi dikey dizilir.
 const largeTextScaleThreshold = 1.3;
@@ -30,7 +30,7 @@ class ReportCard extends StatelessWidget {
     final color = _categoryColor(report.category);
     final action = this.action;
     final largeText =
-        MediaQuery.textScalerOf(context).scale(1) > largeTextScaleThreshold;
+        MediaQuery.textScalerOf(context).scale(1) >= largeTextScaleThreshold;
     final details = Text('${report.place}\n${_formatDate(report.createdAt)}');
     return Card(
       clipBehavior: Clip.antiAlias,

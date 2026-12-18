@@ -69,7 +69,7 @@ void main() {
     await _pumpLargeTextApp(tester);
 
     // Act
-    await tester.tap(find.byTooltip('Bildirim oluştur'));
+    await tester.tap(find.byTooltip('Yeni bildirim'));
     await tester.pumpAndSettle();
 
     // Assert: her kategori adı tek satırda, ortadan bölünmeden.
