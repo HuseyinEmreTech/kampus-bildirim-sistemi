@@ -1,7 +1,7 @@
 ---
 title: Demo senaryosu ve elle kabul turu
 durum: Taslak
-son-guncelleme: 2026-12-16
+son-guncelleme: 2026-12-18
 ---
 
 # Demo senaryosu ve elle kabul turu
@@ -32,9 +32,9 @@ Parolalar ve giriş bilgileri bu belgeye, GitHub'a ve ekran kaydına yazılmaz; 
 | Gereken hesap | Hangi hikaye için | Durum |
 | --- | --- | --- |
 | Öğrenci 1 | USR 01, 02, 03, 07 | VPS'te açıldı; bilgileri Yusuf'a özelden iletildi ([#181 yorumu](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/181), [#238](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/238)). Turda onunla koordine kullanılacak. |
-| Öğrenci 2 | USR 02 (başkasının bildirimini görememe) | **Bekleniyor:** Hüseyin'den istendi ([#181](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/181) yorumu), cevap yok. |
+| Öğrenci 2 | USR 02 (başkasının bildirimini görememe) | Canlıda açıldı (lider, [#181](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/181) yorumu); giriş bilgileri GitHub'a yazılmadan özelden iletilecek. Elime geçtiği doğrulanmadı. |
 | Görevli 1 | USR 04, 05, 06 | VPS'te açıldı; bilgileri Yusuf'a özelden iletildi. |
-| Görevli 2 | USR 05 (ikinci istek 409), USR 06 (başkasının işini çözememe) | **Bekleniyor:** Hüseyin'den istendi, cevap yok. |
+| Görevli 2 | USR 05 (ikinci istek 409), USR 06 (başkasının işini çözememe) | Canlıda açıldı (lider, #181 yorumu); giriş bilgileri özelden iletilecek. Elime geçtiği doğrulanmadı. |
 
 Yerel yedekte seed hesapları kullanılır: öğrenciler `mehmet@ornek.edu`, `ayse@ornek.edu`; görevliler `zeynep@ornek.edu`, `ali@ornek.edu`. `002_demo.sql` üç öğrenci (`elif@`, `burak@`, `selin@ornek.edu`) ve bir görevli (`hakan@ornek.edu`) ekler. Ortak parola yalnızca yerel demo içindir ve test rehberinde yazılıdır; **canlıda kullanılmaz**.
 
@@ -45,7 +45,7 @@ Varsayılan giriş sınırı IP başına dakikada beştir. Dört hesapla girişt
 - Öğrenci akışı Android telefonda, görevli akışı web tarayıcıda gösterilir. İkinci öğrenci ve ikinci görevli için ayrı tarayıcı sekmesi ya da ayrı pencere kullanılır; web oturumu sekmeye özel `sessionStorage` içinde tutulur.
 - Android cihaz [#238](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/238) kaydına göre Yusuf'tadır. Turda kullanılacak cihazın sahibi, modeli ve Android sürümü belli olunca tabloya yazılır; **şu an doğrulanmadı**.
 - Kim neyi gösterir (plan): Kerem akışı yönetir ve ekran kaydını tutar, Murat web görevli ekranını kullanır, Yusuf Android'i. Roller tur öncesinde ekiple teyit edilir.
-- Android APK canlıya bağlanır: sürümün [Releases](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/releases) sayfasındaki `campus-report-<sürüm>.apk` dosyası ya da `flutter run --dart-define=API_URL=https://194-62-52-90.sslip.io` ([README](../../README.md)). Yayın (release) APK'sı açık metin HTTP'ye bağlanmaz. Yerel ağ yedeğinde `http://` kullanılacaksa debug APK gerekir: `flutter build apk --debug --dart-define=API_URL=http://<bilgisayarın-ip>:8080` (`packages/app` klasöründe).
+- Android APK canlıya bağlanır: sürümün [Releases](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/releases) sayfasındaki `campus-report-<sürüm>.apk` dosyası ya da `flutter run --dart-define=API_URL=https://194-62-52-90.sslip.io` ([README](../../README.md)). Yayın (release) APK'sı açık metin HTTP'ye bağlanmaz. Yerel ağ yedeği için telefonda düz `http://` kullanımı **doğrulanmadı ve büyük olasılıkla çalışmaz**: `flutter build apk --debug --dart-define=API_URL=http://<bilgisayarın-ip>:8080` önerilebilir, ama `packages/app/android/app/src/debug/AndroidManifest.xml` yalnız `INTERNET` iznini verir; `usesCleartextTraffic` ya da ağ güvenlik yapılandırması yoktur ve Android 9 ve üstü varsayılan olarak düz HTTP'yi debug sürümde de engeller. VPS provasında bu da denenir. Çalışmazsa yedek olarak telefon yerine emülatör (`http://10.0.2.2:8080`) ya da yalnız web ile yerel ağ demosu yazılır.
 
 ### Sahte veri ve fotoğraf
 
@@ -56,7 +56,12 @@ Varsayılan giriş sınırı IP başına dakikada beştir. Dört hesapla girişt
 
 ### Bilinen risk: kampüs sınırı
 
-Sunucu kampüs dışı koordinatla açılan bildirimi reddeder (`422`). README'ye göre `.env.example`'daki kampüs dikdörtgeni örnektir ve gerçek sınır doğrulanmadı; canlıdaki değerleri lider girer. GPS ile bildirim açma denemesi bu yüzden beklenmedik `422` verirse bu bir uygulama hatası değil sınır ayarı sorunu olabilir; satıra ikisinden hangisinin olduğu yazılır.
+Sunucu kampüs sınırının dışındaki koordinatla açılan bildirimi reddeder (`422`). Sınır ortama göre farklıdır:
+
+- **Canlı VPS:** Lider 16 Aralık'ta sınırı İskenderun geneline genişletti (değer canlıdaki `.env`'dedir, repoda yoktur). İskenderun içindeki her nokta kabul edilir. USR 01-f'yi canlıda denemek için konumun **İskenderun dışında** olması gerekir (ör. Antakya ya da Adana); kampüs içi ama binadan uzak bir nokta `422` vermez.
+- **Yerel ağ yedeği:** [`.env.example`](../../.env.example)'daki küçük örnek dikdörtgen geçerlidir; kampüs dışı nokta kolayca bulunur.
+
+Beklenmedik `422` gelirse satıra hangi ortamda ve hangi konumda olduğu yazılır.
 
 ## 10 dakikalık akış (canlı VPS)
 
@@ -114,16 +119,17 @@ Her satıra tarih, cihaz/model ve sürüm (Android sürümü, APK sürümü ya d
 ### Sınır kontrollerinin yöntemi
 
 - **5 MB üstü fotoğraf (USR 01-e):** mobil istemci fotoğrafı küçültüp sıkıştırdığı için telefondan bu boyutta yükleme oluşturulduğu varsayılmaz. İstemci sınırı mevcut birim testiyle, sunucu sınırı ise 5 MB üstü sahte bir dosyanın doğrudan HTTP ile (`curl`) yüklenmesiyle sınanır. İsteğin yanıtı ve hangi katmanın reddettiği kaydedilir. Kalıcı test verisi oluşmaması için bu deneme önce yerel ağ yedeğinde yapılır; canlıda ayrıca denenirse satıra yazılır. Parola komut satırına yazılmaz.
-- **Kampüs dışı konum (USR 01-f):** bina seçimi bu senaryoyu tetiklemez. GPS kampüs dışındayken ya da emülatörde sahte kampüs dışı GPS konumu verilerek denenir. Beklenen sunucu yanıtı `422` ve uygulamada hata mesajıdır; gözlenmeden geçti yazılmaz.
+- **Kampüs dışı konum (USR 01-f):** bina seçimi bu senaryoyu tetiklemez. Canlıda konum İskenderun dışında (ör. Antakya ya da Adana) olmalıdır; yerel yedekte `.env.example` dikdörtgeninin dışındaki herhangi bir nokta yeter. GPS gerçekten oraya taşınamazsa emülatörde sahte konum verilir. Beklenen sunucu yanıtı `422` ve uygulamada hata mesajıdır; gözlenmeden geçti yazılmaz.
 - **Yetkisiz işlem (USR 07-c):** öğrenci hesabının belirteciyle görevli listesi isteği atılır; sonuç ve kanıt satıra yazılır.
 
 ## Açık noktalar
 
 | Konu | Durum |
 | --- | --- |
-| Canlıda ikinci öğrenci ve ikinci görevli hesabı | Hüseyin'den istendi; cevap bekleniyor. Gelmeden USR 02-c, USR 05-b, USR 06-b canlıda denenemez. |
+| Canlıda ikinci öğrenci ve ikinci görevli hesabı | Lider hesapların açıldığını yazdı; giriş bilgileri özelden gelecek. Gelmeden USR 02-c, USR 05-b, USR 06-b canlıda denenemez. |
 | Android cihazın sahibi, modeli ve Android sürümü | Doğrulanmadı; gerçek cihaz Yusuf'ta ([#238](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/238)). |
 | VPS provası | Lider 18–19 Aralık için planladı ([#181](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/181) yorumu); tarih ve cihaz o turda tabloya yazılır. |
-| Gerçek kampüs sınırı | Doğrulanmadı (yukarıdaki "Bilinen risk"). |
+| Kampüs sınırı | Canlıda İskenderun geneli (lider, 16 Aralık); yerelde `.env.example` örneği. Yukarıdaki "Bilinen risk" bölümü. |
+| Yerel yedekte telefonda düz HTTP | Doğrulanmadı; büyük olasılıkla çalışmaz. VPS provasında denenir, çalışmazsa emülatör ya da yalnız web (yukarıdaki "Cihazlar ve roller"). |
 | Demo süresi | Teslim planında süre çelişkili (25 dakika ya da 2 × 10 dakika); hocaya soruldu mu, cevap geldi mi **doğrulanmadı**. Bu senaryo 10 dakikalıktır. |
 | Elle kabul tablosu | Tur yapılmadı; tüm satırlar Doğrulanmadı. |
