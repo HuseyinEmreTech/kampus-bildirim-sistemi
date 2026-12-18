@@ -21,6 +21,7 @@ class ReportListBody extends StatelessWidget {
     required this.emptyMessage,
     required this.onRefresh,
     required this.onRetry,
+    this.emptyHint,
     this.actionBuilder,
     this.onTap,
     this.controller,
@@ -33,6 +34,9 @@ class ReportListBody extends StatelessWidget {
   final bool loadFailed;
   final List<ReportListItem> items;
   final String emptyMessage;
+
+  /// Boş durumda mesajın altına yazılan ipucu; `null` ise gösterilmez.
+  final String? emptyHint;
   final Future<void> Function() onRefresh;
   final VoidCallback onRetry;
 
@@ -52,15 +56,33 @@ class ReportListBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircularProgressIndicator(),
+            SizedBox(height: 12),
+            Text('Bildirimler yükleniyor'),
+          ],
+        ),
+      );
     }
     if (loadFailed && items.isEmpty) {
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Bildirimler yüklenemedi'),
-            const SizedBox(height: 8),
+            Icon(
+              Icons.cloud_off_outlined,
+              size: _emptyIconSize,
+              color: Theme.of(context).colorScheme.error,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'Bildirimler yüklenemedi',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 16),
             FilledButton(onPressed: onRetry, child: const Text('Tekrar dene')),
           ],
         ),
@@ -73,6 +95,7 @@ class ReportListBody extends StatelessWidget {
       child: ListView.builder(
         controller: controller,
         physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 96),
         itemCount: items.length + (showFooter ? 1 : 0),
         itemBuilder: (context, index) {
           if (index == items.length) return _buildFooter();
@@ -94,7 +117,7 @@ class ReportListBody extends StatelessWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
           Padding(
-            padding: const EdgeInsets.only(top: 120),
+            padding: const EdgeInsets.fromLTRB(24, 120, 24, 32),
             child: Column(
               children: [
                 Icon(
@@ -103,7 +126,21 @@ class ReportListBody extends StatelessWidget {
                   color: Theme.of(context).colorScheme.outline,
                 ),
                 const SizedBox(height: 12),
-                Text(emptyMessage, textAlign: TextAlign.center),
+                Text(
+                  emptyMessage,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                if (emptyHint != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    emptyHint!,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -120,11 +157,14 @@ class ReportListBody extends StatelessWidget {
         child: Center(child: CircularProgressIndicator()),
       );
     }
-    return Column(
-      children: [
-        const Text('Daha fazlası yüklenemedi'),
-        TextButton(onPressed: onRetryMore, child: const Text('Tekrar dene')),
-      ],
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          const Text('Daha fazlası yüklenemedi'),
+          TextButton(onPressed: onRetryMore, child: const Text('Tekrar dene')),
+        ],
+      ),
     );
   }
 

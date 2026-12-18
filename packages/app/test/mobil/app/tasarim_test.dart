@@ -1,0 +1,140 @@
+import 'package:campus_app/mobil/app/mobil_app.dart';
+import 'package:campus_app/mobil/features/auth/state/auth_controller.dart';
+import 'package:campus_app/mobil/features/reports/data/report_list_item.dart';
+import 'package:campus_app/mobil/features/reports/presentation/student/widgets/report_card.dart';
+import 'package:campus_app/mobil/features/reports/presentation/widgets/report_list_body.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../support/fake_backend.dart';
+import '../support/memory_session_store.dart';
+
+const _statusStripKey = Key('report-status-strip');
+
+Future<void> _pumpApp(WidgetTester tester) async {
+  await tester.pumpWidget(
+    MobilApp(
+      auth: AuthController(MemorySessionStore()),
+      sources: fakeSources(FakeBackend()),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> _login(WidgetTester tester) async {
+  await tester.ensureVisible(find.widgetWithText(TextFormField, 'E-posta'));
+  await tester.enterText(
+    find.widgetWithText(TextFormField, 'E-posta'),
+    'ayse@ornek.edu',
+  );
+  await tester.ensureVisible(find.widgetWithText(TextFormField, 'Şifre'));
+  await tester.enterText(
+    find.widgetWithText(TextFormField, 'Şifre'),
+    'parola1',
+  );
+  await tester.ensureVisible(find.text('Giriş yap'));
+  await tester.tap(find.text('Giriş yap'));
+  await tester.pumpAndSettle();
+}
+
+ReportListItem _report(ReportStatus status) => ReportListItem(
+  id: 'r1',
+  category: ReportCategory.ariza,
+  status: status,
+  place: 'A Blok',
+  createdAt: DateTime(2026, 10, 15),
+);
+
+void main() {
+  testWidgets('ekranlar_dar_ekran_ve_buyuk_yazida_tasmaz', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 640);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+
+    for (final brightness in [Brightness.light, Brightness.dark]) {
+      tester.platformDispatcher.platformBrightnessTestValue = brightness;
+      await _pumpApp(tester);
+      expect(tester.takeException(), isNull);
+      expect(find.text('Kampüs Bildirim'), findsOneWidget);
+
+      await _login(tester);
+      expect(tester.takeException(), isNull);
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.text('Bildirimlerim'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Kampüs Bildirim'), findsNothing);
+    }
+  });
+
+  testWidgets('kart_durum_seridi_durum_rengini_alir', (tester) async {
+    for (final (status, color) in [
+      (ReportStatus.yeni, Colors.blue),
+      (ReportStatus.ustlenildi, Colors.orange),
+      (ReportStatus.cozuldu, Colors.green),
+    ]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: ReportCard(report: _report(status))),
+        ),
+      );
+
+      expect(
+        tester.widget<Container>(find.byKey(_statusStripKey)).color,
+        color,
+      );
+    }
+  });
+
+  testWidgets('liste_hata_durumunda_tekrar_dene_gosterir', (tester) async {
+    var retried = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ReportListBody(
+            isLoading: false,
+            loadFailed: true,
+            items: const [],
+            emptyMessage: 'Henüz bildiriminiz yok',
+            onRefresh: () async {},
+            onRetry: () => retried = true,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Tekrar dene'));
+
+    expect(retried, isTrue);
+  });
+
+  testWidgets('bos_liste_ipucu_yalniz_verilirse_gorunur', (tester) async {
+    Future<void> pumpEmpty({String? hint}) => tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ReportListBody(
+            isLoading: false,
+            loadFailed: false,
+            items: const [],
+            emptyMessage: 'Bildirim yok',
+            emptyHint: hint,
+            onRefresh: () async {},
+            onRetry: () {},
+          ),
+        ),
+      ),
+    );
+
+    await pumpEmpty();
+    expect(find.text('Bildirim yok'), findsOneWidget);
+    expect(find.textContaining('+ düğmesini'), findsNothing);
+
+    await pumpEmpty(hint: 'Yeni bildirim eklemek için + düğmesini kullanın');
+    expect(find.textContaining('+ düğmesini'), findsOneWidget);
+  });
+}

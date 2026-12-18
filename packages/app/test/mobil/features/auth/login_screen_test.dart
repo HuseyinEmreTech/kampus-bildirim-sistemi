@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:campus_app/mobil/features/auth/data/auth_source.dart';
 import 'package:campus_app/mobil/features/auth/data/session.dart';
 import 'package:campus_app/mobil/features/auth/presentation/login_screen.dart';
@@ -48,7 +50,42 @@ Future<void> login(WidgetTester tester, String email, String password) async {
   await tester.pumpAndSettle();
 }
 
+/// Yanıtı elle tamamlanana kadar bekleyen kaynak.
+class PendingAuthSource implements AuthSource {
+  final completer = Completer<LoginResult>();
+  int calls = 0;
+
+  @override
+  Future<LoginResult> login({required String email, required String password}) {
+    calls++;
+    return completer.future;
+  }
+}
+
 void main() {
+  testWidgets('submitTwiceFromKeyboard_sendsOneRequest', (tester) async {
+    final source = PendingAuthSource();
+    await pumpScreen(tester, source);
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'E-posta'),
+      'ayse@ornek.edu',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Şifre'),
+      'parola1',
+    );
+
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    await tester.tap(find.widgetWithText(TextFormField, 'Şifre'));
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+
+    expect(source.calls, 1);
+    source.completer.complete(const LoginRejected());
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('showsValidationError_whenEmailInvalid', (tester) async {
     final source = FakeAuthSource(const LoginSucceeded(session));
     await pumpScreen(tester, source);
