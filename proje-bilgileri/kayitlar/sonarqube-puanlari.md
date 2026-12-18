@@ -1,7 +1,7 @@
 ---
 title: SonarQube Puanları ve Bulgu Çözüm Günlüğü
 durum: Güncel
-son-guncelleme: 2026-12-12
+son-guncelleme: 2026-12-13
 ---
 
 # SonarQube Puanları ve Bulgu Çözüm Günlüğü
@@ -18,7 +18,7 @@ Her kod commit'inden sonra tarama yapılır; sonuçlar ve çözülen bulgular bu
 | SonarQube (`http://localhost:9005`) | **Doğrulandı (2026-09-30):** `sonarqube:community` 26.9.0.129388 konteyneri yaklaşık 30 saniyede `UP` oldu, arayüz `200` döndü; deneme sonrası konteyner silindi |
 | SonarQube'un Dart desteği | **Community'de yok** (yerelde doğrulandı). **Developer Edition ve SonarQube Cloud'da var**; ücretsiz Cloud planı önerildi (aşağıdaki araştırma) |
 | `dart analyze`, `flutter analyze` | Yedek: kod oluşunca her commit'te çalıştırılır |
-| Test kapsamı (coverage) | **Ölçülüyor (2026-10-24):** LCOV (`coverage/lcov.info`); Dart kapsamı %80,1 (24 Ekim), proje kapsamı %94,3 (6 Aralık). Web JS için tarayıcı testleri LCOV üretmediğinden kapsam ölçülmüyor; **2026-11-24'ten beri `web/js/**` `sonar.coverage.exclusions` ile kapsam dışı** (gerekçe: [teknoloji değişiklikleri](teknoloji-degisiklikleri.md)), kod kokusu ve güvenlik taraması sürüyor. Python kapsam XML'i Sonar'a gönderilecek şekilde yapılandırıldı; Cloud sonucu ilk CI çalışmasında doğrulanacak |
+| Test kapsamı (coverage) | **Ölçülüyor (2026-10-24):** LCOV (`coverage/lcov.info`); Dart kapsamı %80,1 (24 Ekim), proje kapsamı %94,3 (6 Aralık). Web JS kapsamı `node web/tests/coverage.mjs` ile ölçülüyor (#299, 15 Aralık: %98,0, 529/540 satır; SonarCloud PR taramasında toplam kapsam %95,5). Python kapsam XML'i Sonar'a gönderilecek şekilde yapılandırıldı; Cloud sonucu ilk CI çalışmasında doğrulanacak |
 | C# servisi (`services/rapor-istatistik`) | **Sonar dışında (2026-11-26, #250).** Testleri CI'daki `C# rapor-istatistik` işinde her PR'da çalışıyor (`dotnet test`); Sonar analizi yok, gerekçesi aşağıda |
 
 ## Python servis analizi (2026-10-25)
@@ -194,7 +194,7 @@ Bulgular toplu değil tek tek çözülür. Her bulgu için hangi yolun seçildi�
 `javascript:S7721` (`web/js/api.js`) artık açık listede yok.
 
 **Kapsam dışlamaları (2026-12-06, `sonar-project.properties`):**
-- `sonar.coverage.exclusions`: `packages/server/bin/bin.dart`, `packages/server/bin/server.dart`, `web/js/**`. `web/js/**`, tarayıcı testleri LCOV üretmediği için #208 ile eklendi. Web testleri CI'a girince (#250, PR #253) kaldırılması planlanıyor.
+- `sonar.coverage.exclusions`: `packages/server/bin/bin.dart`, `packages/server/bin/server.dart`. `web/js/**` 13 Aralık'ta listeden çıkarıldı (#299): `web/tests/coverage.mjs`, testleri başsız Chrome'da koşup `coverage/web-lcov.info` üretiyor (yeni npm bağımlılığı yok).
 - `sonar.exclusions`: üretilen kod, platform klasörleri ve `web/tests/**`. Not: `sonar.tests` `web/tests`'i test klasörü sayıyor, ama `sonar.exclusions` aynı klasörü dışlıyor; bu iki satır birbiriyle çelişiyor (doğrulanmadı: Sonar'ın hangisini önceliklendirdiği).
 - Kapsamın %87,3'ten %94,3'e çıkmasının nedeni bu dışlamalar değil; dışlamalar 24 Kasım taramasında da vardı. Artış, 6 Aralık'ta birleşen testli PR'lardan geliyor.
 
