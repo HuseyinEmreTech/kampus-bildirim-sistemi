@@ -247,6 +247,9 @@ Bu sözleşme giriş/yenileme/çıkış, kullanıcı, bina, bildirim ve durum ge
 | Gizli bilgi sızması | Sırlar yalnızca `.env`; repo'ya girmez |
 | Parola | bcrypt, iş yükü 12 |
 | SQL Injection | Yalnızca parametreli sorgu |
+| Tarayıcıda XSS, çerçeveleme, adres sızması | Caddy her yanıta HSTS, `X-Content-Type-Options` ve `Referrer-Policy` ekler; web sayfalarına ayrıca `Content-Security-Policy` ve `X-Frame-Options` (`Caddyfile`, #363) |
+
+**Canlı tarama:** [Mozilla Observatory](https://developer.mozilla.org/en-US/observatory/analyze?host=194-62-52-90.sslip.io), 15 Aralık 2026: **A+ (115/100)**, başarısız test 0. CSP eklenmeden önce B (75/100) idi (#363).
 
 Tümü: [güvenlik ve gizlilik](proje-bilgileri/06-security-and-privacy.md). Demo ve testte yalnızca sahte veri kullanılır. Güvenlik açığı bildirimi ve politika: [SECURITY.md](SECURITY.md).
 
