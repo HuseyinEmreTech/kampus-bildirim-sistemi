@@ -1,14 +1,14 @@
 ---
 title: Emir Kerem Çakıcı - Kişisel Plan
 durum: Taslak
-son-guncelleme: 2026-12-13
+son-guncelleme: 2026-12-19
 ---
 
 # Emir Kerem Çakıcı - Kişisel Plan
 
 ← [İndeks](../00-index.md)
 
-> **Güncel durum (13 Aralık 2026):** #277 ve #288 main’e birleşti; #232 ve #233 kapandı. #226’nın #273 ile tamamlandığı ve kapanış özeti kaydedildi. #289 (9a37719) ve #328 (97f96dc) de main’e birleşti; #298 kapandı. Güncel main 87ec893 üzerinden 11 birleşen PR / 11 main commit’i ve kişisel katkı PR’ı #334 hariç 0 açık PR doğrulandı. #334’teki eski sayım ve açık PR ifadeleri liderin incelemesine göre güncellendi; son kontroller ve yeniden inceleme PR’da izlenir. #204 teknik yanıtları kayıtlı, kişisel anlatım/prova ayrı. #181 gerçek cihaz kabulü bu PR’ın kapsamı dışında; #299’un LCOV/Sonar kısmı #336 sonrasında ilerleyecek. #222’nin devri korunuyor.
+> **Güncel durum (19 Aralık 2026):** #334 (af0dd5e) ve #343 (d98626b) main’e birleşti; birleşen PR sayısı #334 ve #343 ile artar, kesin sayı katkı raporunda `git log` ile yeniden kontrol edilir. #181 için `docs/181-demo-senaryosu-elle-kabul` dalında demo senaryosu ve USR 01–07 kabul tablosu hazırlandı; 19 Aralık’ta canlı VPS’te kısmi elle kabul turu yapıldı: 26 satırdan 25 geçti (5’i yerel yedekte HTTP ile), 1 kapsam dışı. Canlıda ikinci öğrenci ve ikinci görevli hesabı henüz elime geçmedi; Hüseyin’den bekleniyor. #299’un LCOV/Sonar kısmını Yusuf açık PR #380 ile üstlendi.
 
 
 **Rol:** Esnek Destek / Test & Kalite / Yardımcı Geliştirici
@@ -100,10 +100,20 @@ son-guncelleme: 2026-12-13
 ### Hafta 14 (14 - 20 Ara): Test Haftası
 - [ ] Sadece kritik hata düzeltmeleri
 - [ ] Takımla manuel test oturumları
+- [x] #181 demo senaryosu ve USR 01–07 kabul tablosu, 19 Aralık kısmi tur: PR [#383](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/383) açık, lider incelemesi uygulandı, sonuçlar işlendi (birleşmesi bekleniyor)
+- [ ] PR #383: Hüseyin'in birleştirmesi; birleşince #181'e tek satırlık özet yaz
+- [x] "Hocanın sorabileceği sorular" cevaplarını kendi cümlelerimle yaz: #204, #205 ve #206 cevaplandı (19 Aralık); PR #383'te Hüseyin soru yazmadı
+- [ ] Canlıda ikinci öğrenci ve ikinci görevli hesabı gelirse 02-c, 03-c, 05-b, 06-b satırlarını canlıda ve arayüzden tekrarla (şimdi yalnız yerel yedekte HTTP ile gözlendi)
+- [ ] USR 01-a satırına konum ve yöntemi ekle (gerçek GPS mi sahte konum mu; şimdi kaydedilmedi)
+- [ ] Web'de yanlış parola (USR 07-b) ve haber rozetinin uygulama açıkken yenilenmesi (USR 03-a) ayrıca denenmedi; vakit varsa dene
+- [x] Yedek ekran kaydını al (19 Aralık'ta alındı; kayıtlar repoya eklenmez)
+- [ ] Yedek ekran kaydını baştan sona oynat; parola, e-posta ya da anahtar görünmediğini ve sesin/okunabilirliğin yeterli olduğunu kontrol et
 
 ### Hafta 15 (21 - 27 Ara): Teslim
-- [ ] Canlı demo desteği
+- [ ] Canlı demo desteği (teslim 23 Aralık 00:00)
+- [ ] Demo akışını sunumdan önce bir kez baştan sona prova et
 - [ ] Katkı raporu: Yazılan testler, düzeltme sayısı, öğrenilenler
+- [ ] Bu bilgisayardaki yerel demoyu kapat: `docker compose -p campus-demo down` (veriyi de silmek istersen `-v`); eski `campus-canli` projesine dokunma
 
 ---
 
@@ -131,3 +141,6 @@ son-guncelleme: 2026-12-13
 - [2026-12-10](raporlar/KeremC23/2026-12-10.md) — Seed açılış geçmişi, dinamik port takibi ve güncel PR inceleme kayıtları.
 - [2026-12-12](raporlar/KeremC23/2026-12-12.md) — Port incelemesi, belge tutarlılığı ve birleşme sonrası kapanış kayıtları.
 - [2026-12-13](raporlar/KeremC23/2026-12-13.md) — Kişisel katkı raporu, Git/PR sayımı ve AI destekli revizyonların kanıtları (#224); compose/Caddy CI kontrolü ve bozuk kopya test kanıtları (#340).
+- [2026-12-16](raporlar/KeremC23/2026-12-16.md) — Demo senaryosu ve USR 01–07 elle kabul tablosu taslağı, canlı VPS ve yerel yedek ortamı, geliştirme ortamı kurulumu (#181).
+- [2026-12-18](raporlar/KeremC23/2026-12-18.md) — PR #383 lider incelemesi: kampüs sınırı ve yerel yedek HTTP notu düzeltildi (#181).
+- [2026-12-19](raporlar/KeremC23/2026-12-19.md) — Canlı VPS'te kısmi elle kabul turu: 25 geçti (5'i yerel yedekte HTTP ile), 1 kapsam dışı (#181).
