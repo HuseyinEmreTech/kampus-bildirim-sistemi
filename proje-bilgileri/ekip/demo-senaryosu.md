@@ -1,7 +1,7 @@
 ---
 title: Demo senaryosu ve elle kabul turu
 durum: Taslak
-son-guncelleme: 2026-12-18
+son-guncelleme: 2026-12-19
 ---
 
 # Demo senaryosu ve elle kabul turu
@@ -10,7 +10,7 @@ son-guncelleme: 2026-12-18
 
 [#181](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/181) için 10 dakikalık demo senaryosu ve USR 01–07 elle kabul turu. Web ve mobil için otomatik arayüz E2E testi yazılmaz; bu tur onun yerini tutar. Bağımlılıklar olan [#174](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/174) (mobil APK) ve [#177](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/177) (web görevli akışı) birleşti; mobil cihaz turu ayrıca [#238](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/238) kaydında izlenir.
 
-**Durum: tur henüz yapılmadı.** Aşağıdaki elle kabul tablosundaki her satır, gerçek cihazda ve gerçek sunucuda gözlenene kadar **Doğrulanmadı** kalır. Bu belge bir prova yapıldığını iddia etmez.
+**Durum: kısmi tur 19 Aralık 2026'da yapıldı.** Canlı VPS'te bir öğrenci ve bir görevli hesabıyla, tek Android cihaz (Samsung A35) ve web tarayıcı kullanıldı. Tabloda yalnızca gözlenen sonuçlar yazılıdır; ikinci öğrenci ve ikinci görevli hesabı elde olmadığı için bu hesaplara bağlı satırlar, ayrıca kampüs içi GPS ve 5 MB denemesi **Doğrulanmadı** kalır. Ekran kaydı alınıp alınmadığı bu belgede yazılı değildir.
 
 ## Ortamlar
 
@@ -89,32 +89,32 @@ Her satıra tarih, cihaz/model ve sürüm (Android sürümü, APK sürümü ya d
 
 | Kod | Kontrol | İstemci | Tarih | Cihaz ve sürüm | Sonuç / issue |
 | --- | --- | --- | --- | --- | --- |
-| USR 01-a | İzinli GPS ile kampüs içi bildirim açılır, `Yeni` olur | Android | — | — | Doğrulanmadı |
-| USR 01-b | Konum izni reddedilince bina listesi açılır, seçilen bina kullanılır | Android | — | — | Doğrulanmadı |
-| USR 01-c | İzin yok ve bina seçilmemişse gönderilemez, neden söylenir | Android | — | — | Doğrulanmadı |
-| USR 01-d | Eksik fotoğrafta anlaşılır hata döner | Android | — | — | Doğrulanmadı |
-| USR 01-e | 5 MB üstü fotoğraf reddedilir (yöntem aşağıda) | HTTP | — | — | Doğrulanmadı |
-| USR 01-f | Kampüs dışı GPS konumu reddedilir, `422` ve uygulamada hata mesajı (yöntem aşağıda) | Android | — | — | Doğrulanmadı |
-| USR 02-a | Listede Yeni, Üstlenildi ve Çözüldü durumları görünür | Android | — | — | Doğrulanmadı |
-| USR 02-b | Hiç bildirim yokken "henüz bildirim yok" görünür | Android | — | — | Doğrulanmadı |
-| USR 02-c | Öğrenci 2, Öğrenci 1'in bildirimini göremez | Android | — | — | Doğrulanmadı |
-| USR 03-a | Çözülünce "çözüldü" haberi ve okunmamış rozet görünür | Android | — | — | Doğrulanmadı |
-| USR 03-b | Detayda sonuç fotoğrafı ve görevlinin notu görünür | Android | — | — | Doğrulanmadı |
-| USR 03-c | Haber yalnızca sorunu açan öğrenciye gider | Android | — | — | Doğrulanmadı |
-| USR 03-d | Bildirim okundu işaretlenir, rozet düşer | Android | — | — | Doğrulanmadı |
-| USR 03-e | Hiç bildirim yokken boş durum görünür | Android | — | — | Doğrulanmadı |
-| USR 04-a | Görevli yeni bildirimleri sayfalı görür | Web | — | — | Doğrulanmadı |
-| USR 04-b | Kategori ve duruma göre filtre çalışır | Web | — | — | Doğrulanmadı |
-| USR 04-c | Görevli kendi üstlendiklerini ayrıca listeler | Web | — | — | Doğrulanmadı |
-| USR 04-d | Bildirim yokken boş liste ve açıklayıcı mesaj görünür | Web | — | — | Doğrulanmadı |
-| USR 05-a | Görevli 1 üstlenir, durum `Üstlenildi` olur, öğrenci görür | Web ve Android | — | — | Doğrulanmadı |
-| USR 05-b | Görevli 2'nin ikinci isteği `409` ile reddedilir | Web | — | — | Doğrulanmadı |
-| USR 06-a | Sonuç fotoğrafı olmadan çözüm reddedilir, neden söylenir | Web | — | — | Doğrulanmadı |
-| USR 06-b | Görevli 2, Görevli 1'in üstlendiğini çözemez | Web | — | — | Doğrulanmadı |
-| USR 06-c | Görevli 1 fotoğraf ve notla çözer, öğrenciye haber oluşur | Web ve Android | — | — | Doğrulanmadı |
-| USR 07-a | Öğrenci ve görevli hesabıyla iki rolün ekranı açılır | Android ve web | — | — | Doğrulanmadı |
-| USR 07-b | Yanlış parola hata verir | Android ve web | — | — | Doğrulanmadı |
-| USR 07-c | Öğrencinin görevli listesine erişimi reddedilir (`403`) | HTTP | — | — | Doğrulanmadı |
+| USR 01-a | İzinli GPS ile kampüs içi bildirim açılır, `Yeni` olur | Android | 2026-12-19 | Samsung A35 (Windows'ta görünen ad), Android 17, One UI 9.0, APK v0.9.0, canlı VPS | Doğrulanmadı: GPS izni verildi ve koordinat geldi, ama konum İstanbul'daydı; kampüs içi gönderim denenmedi. |
+| USR 01-b | Konum izni reddedilince bina listesi açılır, seçilen bina kullanılır | Android | 2026-12-19 | Samsung A35 (Windows'ta görünen ad), Android 17, One UI 9.0, APK v0.9.0, canlı VPS | Geçti: izin reddedilince bina listesi açıldı. |
+| USR 01-c | İzin yok ve bina seçilmemişse gönderilemez, neden söylenir | Android | 2026-12-19 | Samsung A35 (Windows'ta görünen ad), Android 17, One UI 9.0, APK v0.9.0, canlı VPS | Geçti: bina seçilmeden gönderilmedi; uyarı "konumunuzu alın ya da bina seçin". |
+| USR 01-d | Eksik fotoğrafta anlaşılır hata döner | Android | 2026-12-19 | Samsung A35 (Windows'ta görünen ad), Android 17, One UI 9.0, APK v0.9.0, canlı VPS | Geçti: fotoğrafsız gönderilmedi; uyarı kategori ve fotoğraf eksikliğini söyledi. |
+| USR 01-e | 5 MB üstü fotoğraf reddedilir (yöntem aşağıda) | HTTP | — | — | Doğrulanmadı: yerel yedekte `curl` ile denenecek. |
+| USR 01-f | Kampüs dışı GPS konumu reddedilir, `422` ve uygulamada hata mesajı (yöntem aşağıda) | Android | 2026-12-19 | Samsung A35 (Windows'ta görünen ad), Android 17, One UI 9.0, APK v0.9.0, canlı VPS | Geçti: konum İstanbul'dayken uygulama "konum kampüs dışında" dedi, gönderim reddedildi. HTTP `422` doğrudan görülmedi. |
+| USR 02-a | Listede Yeni, Üstlenildi ve Çözüldü durumları görünür | Android | 2026-12-19 | Samsung A35 (Windows'ta görünen ad), Android 17, One UI 9.0, APK v0.9.0, canlı VPS | Doğrulanmadı (kısmen gözlendi): Üstlenildi ve Çözüldü durumları görüldü; `Yeni` durumu ayrıca teyit edilmedi. |
+| USR 02-b | Hiç bildirim yokken "henüz bildirim yok" görünür | Android | 2026-12-19 | Samsung A35 (Windows'ta görünen ad), Android 17, One UI 9.0, APK v0.9.0, canlı VPS | Geçti: "henüz bildirim yok" göründü. |
+| USR 02-c | Öğrenci 2, Öğrenci 1'in bildirimini göremez | Android | — | — | Doğrulanmadı: ikinci öğrenci hesabı elde yok. |
+| USR 03-a | Çözülünce "çözüldü" haberi ve okunmamış rozet görünür | Android | 2026-12-19 | Samsung A35 (Windows'ta görünen ad), Android 17, One UI 9.0, APK v0.9.0, canlı VPS | Geçti: "çözüldü" haberi geldi, rozet Bildirimler simgesinin üstünde göründü. İlk denemede rozet fark edilmedi, sonra görüldü; uygulama açıkken canlı yenilenip yenilenmediği ayrıca denenmedi. |
+| USR 03-b | Detayda sonuç fotoğrafı ve görevlinin notu görünür | Android | 2026-12-19 | Samsung A35 (Windows'ta görünen ad), Android 17, One UI 9.0, APK v0.9.0, canlı VPS | Geçti: detayda sonuç fotoğrafı ve not göründü. |
+| USR 03-c | Haber yalnızca sorunu açan öğrenciye gider | Android | — | — | Doğrulanmadı: ikinci öğrenci hesabı elde yok. |
+| USR 03-d | Bildirim okundu işaretlenir, rozet düşer | Android | 2026-12-19 | Samsung A35 (Windows'ta görünen ad), Android 17, One UI 9.0, APK v0.9.0, canlı VPS | Geçti: okundu yapılınca rozet düştü. |
+| USR 03-e | Hiç bildirim yokken boş durum görünür | Android | — | — | Doğrulanmadı: ayrıca denenmedi. |
+| USR 04-a | Görevli yeni bildirimleri sayfalı görür | Web | 2026-12-19 | Chrome (sürüm kaydedilmedi), canlı VPS | Geçti: bildirim listede göründü. Sayfalama birden çok sayfa verisiyle denenmedi. |
+| USR 04-b | Kategori ve duruma göre filtre çalışır | Web | 2026-12-19 | Chrome (sürüm kaydedilmedi), canlı VPS | Geçti: kategori ve durum filtreleri çalıştı. |
+| USR 04-c | Görevli kendi üstlendiklerini ayrıca listeler | Web | — | — | Kapsam dışı: USR 04 "kendi üstlendiklerim" listesi istemiyor ve uygulamada yok; tablodan eklenen fazla bir maddeydi, kaldı sayılmaz. |
+| USR 04-d | Bildirim yokken boş liste ve açıklayıcı mesaj görünür | Web | 2026-12-19 | Chrome (sürüm kaydedilmedi), canlı VPS | Geçti: sonuçsuz filtrede "bu filtreye uyan bildirim yok" göründü. |
+| USR 05-a | Görevli 1 üstlenir, durum `Üstlenildi` olur, öğrenci görür | Web ve Android | 2026-12-19 | Samsung A35 (Windows'ta görünen ad), Android 17, One UI 9.0, APK v0.9.0, canlı VPS; Chrome (sürüm kaydedilmedi), canlı VPS | Geçti: üstlenince durum `Üstlenildi` oldu, öğrenci ekranında da göründü. |
+| USR 05-b | Görevli 2'nin ikinci isteği `409` ile reddedilir | Web | — | — | Doğrulanmadı: ikinci görevli hesabı elde yok (tek görevli hesabı var). |
+| USR 06-a | Sonuç fotoğrafı olmadan çözüm reddedilir, neden söylenir | Web | 2026-12-19 | Chrome (sürüm kaydedilmedi), canlı VPS | Geçti: fotoğrafsız çözme reddedildi; mesaj "fotoğraf zorunlu". |
+| USR 06-b | Görevli 2, Görevli 1'in üstlendiğini çözemez | Web | — | — | Doğrulanmadı: ikinci görevli hesabı elde yok. |
+| USR 06-c | Görevli 1 fotoğraf ve notla çözer, öğrenciye haber oluşur | Web ve Android | 2026-12-19 | Samsung A35 (Windows'ta görünen ad), Android 17, One UI 9.0, APK v0.9.0, canlı VPS; Chrome (sürüm kaydedilmedi), canlı VPS | Geçti: fotoğraf ve notla çözüldü, durum `Çözüldü` oldu, öğrenciye haber gitti. |
+| USR 07-a | Öğrenci ve görevli hesabıyla iki rolün ekranı açılır | Android ve web | 2026-12-19 | Samsung A35 (Windows'ta görünen ad), Android 17, One UI 9.0, APK v0.9.0, canlı VPS; Chrome (sürüm kaydedilmedi), canlı VPS | Geçti: öğrenci ekranı Android'de, görevli ekranı web'de açıldı. |
+| USR 07-b | Yanlış parola hata verir | Android ve web | 2026-12-19 | Samsung A35 (Windows'ta görünen ad), Android 17, One UI 9.0, APK v0.9.0, canlı VPS | Geçti: yanlış parolada "geçersiz e-posta ya da şifre"; içeri alınmadı. Web'de yanlış parola ayrıca denenmedi. |
+| USR 07-c | Öğrencinin görevli listesine erişimi reddedilir (`403`) | HTTP | 2026-12-19 | Chrome (sürüm kaydedilmedi), canlı VPS | Geçti (arayüz gözlemi): öğrenci hesabıyla web'de görevli ekranına erişilemedi. İlk denemede genel "e-posta ya da parola hatalı" mesajı alındı; HTTP `403` doğrudan sınanmadı. |
 
 ### Sınır kontrollerinin yöntemi
 
@@ -126,10 +126,10 @@ Her satıra tarih, cihaz/model ve sürüm (Android sürümü, APK sürümü ya d
 
 | Konu | Durum |
 | --- | --- |
-| Canlıda ikinci öğrenci ve ikinci görevli hesabı | Lider hesapların açıldığını yazdı; giriş bilgileri özelden gelecek. Gelmeden USR 02-c, USR 05-b, USR 06-b canlıda denenemez. |
+| Canlıda ikinci öğrenci ve ikinci görevli hesabı | Lider hesapların açıldığını yazdı, ama turda yalnızca bir öğrenci ve bir görevli hesabı elde vardı. İkinci öğrenci ve ikinci görevli gelmeden USR 02-c, 03-c, 05-b, 06-b denenemez. |
 | Android cihazın sahibi, modeli ve Android sürümü | Doğrulanmadı; gerçek cihaz Yusuf'ta ([#238](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/238)). |
 | VPS provası | Lider 18–19 Aralık için planladı ([#181](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/181) yorumu); tarih ve cihaz o turda tabloya yazılır. |
 | Kampüs sınırı | Canlıda İskenderun geneli (lider, 16 Aralık); yerelde `.env.example` örneği. Yukarıdaki "Bilinen risk" bölümü. |
 | Yerel yedekte telefonda düz HTTP | Doğrulanmadı; büyük olasılıkla çalışmaz. VPS provasında denenir, çalışmazsa emülatör ya da yalnız web (yukarıdaki "Cihazlar ve roller"). |
 | Demo süresi | Teslim planında süre çelişkili (25 dakika ya da 2 × 10 dakika); hocaya soruldu mu, cevap geldi mi **doğrulanmadı**. Bu senaryo 10 dakikalıktır. |
-| Elle kabul tablosu | Tur yapılmadı; tüm satırlar Doğrulanmadı. |
+| Elle kabul tablosu | Kısmi tur 19 Aralık'ta yapıldı: 26 satırdan 17 geçti, 1 kapsam dışı, 8 Doğrulanmadı (01-a kampüs içi GPS, 01-e 5 MB, 02-a `Yeni` durumu, 02-c / 03-c / 05-b / 06-b ikinci hesaplar, 03-e). Kalan satırlar hesaplar gelince ve yerel yedekte yapılacak. |
