@@ -5,8 +5,7 @@ import 'package:campus_app/mobil/features/reports/presentation/staff/staff_repor
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'staff_reports_test.dart'
-    show FakeReportAssigner, UnusedPicker, UnusedResolver;
+import '../../../support/staff_fakes.dart';
 
 final _detail = ReportDetail(
   id: 'r1',

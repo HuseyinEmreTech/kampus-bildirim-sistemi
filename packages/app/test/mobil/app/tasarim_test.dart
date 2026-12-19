@@ -11,9 +11,9 @@ import 'package:campus_app/mobil/shared/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../features/reports/staff/staff_reports_test.dart' as gorevli;
 import '../support/fake_backend.dart';
 import '../support/memory_session_store.dart';
+import '../support/staff_fakes.dart';
 
 const _statusStripKey = Key('report-status-strip');
 
@@ -49,18 +49,18 @@ Widget _themed(Widget home, {required bool dark}) =>
 
 StaffReportsScreen _staffScreen(ReportsPageResult incoming) =>
     StaffReportsScreen(
-      source: gorevli.FakeStaffReportsSource({
+      source: FakeStaffReportsSource({
         StaffReportsView.incoming: [incoming],
       }),
-      assigner: gorevli.FakeReportAssigner(),
-      resolver: gorevli.UnusedResolver(),
-      photoPicker: gorevli.PngPicker(),
+      assigner: FakeReportAssigner(),
+      resolver: UnusedResolver(),
+      photoPicker: PngPicker(),
     );
 
 ResolveScreen _resolveScreen() => ResolveScreen(
   reportId: 'r1',
-  resolver: gorevli.UnusedResolver(),
-  photoPicker: gorevli.PngPicker(),
+  resolver: UnusedResolver(),
+  photoPicker: PngPicker(),
 );
 
 ReportListItem _report(ReportStatus status) => ReportListItem(
