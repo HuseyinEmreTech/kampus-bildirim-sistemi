@@ -10,7 +10,7 @@ son-guncelleme: 2026-12-19
 
 [#181](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/181) için 10 dakikalık demo senaryosu ve USR 01–07 elle kabul turu. Web ve mobil için otomatik arayüz E2E testi yazılmaz; bu tur onun yerini tutar. Bağımlılıklar olan [#174](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/174) (mobil APK) ve [#177](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/177) (web görevli akışı) birleşti; mobil cihaz turu ayrıca [#238](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/238) kaydında izlenir.
 
-**Durum: kısmi tur 19 Aralık 2026'da yapıldı.** Canlı VPS'te bir öğrenci ve bir görevli hesabıyla, tek Android cihaz (Samsung A35) ve web tarayıcı kullanıldı. Tabloda yalnızca gözlenen sonuçlar yazılıdır; ikinci öğrenci ve ikinci görevli hesabı elde olmadığı için bu hesaplara bağlı satırlar ile 5 MB denemesi canlıda yapılamadı; bu satırlar yerel yedekte HTTP ile sınandı ve satırlarda öyle işaretlidir. Ekran kaydı alınıp alınmadığı bu belgede yazılı değildir.
+**Durum: kısmi tur 19 Aralık 2026'da yapıldı.** Canlı VPS'te bir öğrenci ve bir görevli hesabıyla, tek Android cihaz (Samsung A35) ve web tarayıcı kullanıldı. Tabloda yalnızca gözlenen sonuçlar yazılıdır; ikinci öğrenci ve ikinci görevli hesabı elde olmadığı için bu hesaplara bağlı satırlar ile 5 MB denemesi canlıda yapılamadı; bu satırlar yerel yedekte HTTP ile sınandı ve satırlarda öyle işaretlidir. Yedek ekran kaydı alındı (Kerem bildirdi, 19 Aralık 2026); kayıtlar repoya eklenmez, kaydın içeriği ve kişisel veri içermediği bu belgede doğrulanmadı.
 
 ## Ortamlar
 

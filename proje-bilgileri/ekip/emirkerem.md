@@ -8,7 +8,7 @@ son-guncelleme: 2026-12-19
 
 ← [İndeks](../00-index.md)
 
-> **Güncel durum (16 Aralık 2026):** #334 (af0dd5e) ve #343 (d98626b) main’e birleşti; birleşen PR sayısı #334 ve #343 ile artar, kesin sayı katkı raporunda `git log` ile yeniden kontrol edilir. #181 için `docs/181-demo-senaryosu-elle-kabul` dalında demo senaryosu ve USR 01–07 kabul tablosu taslağı hazırlandı; elle kabul turu yapılmadı, tüm satırlar Doğrulanmadı. Canlıda ikinci öğrenci ve ikinci görevli hesabı Hüseyin’den bekleniyor. #299’un LCOV/Sonar kısmını Yusuf açık PR #380 ile üstlendi.
+> **Güncel durum (19 Aralık 2026):** #334 (af0dd5e) ve #343 (d98626b) main’e birleşti; birleşen PR sayısı #334 ve #343 ile artar, kesin sayı katkı raporunda `git log` ile yeniden kontrol edilir. #181 için `docs/181-demo-senaryosu-elle-kabul` dalında demo senaryosu ve USR 01–07 kabul tablosu hazırlandı; 19 Aralık’ta canlı VPS’te kısmi elle kabul turu yapıldı: 26 satırdan 25 geçti (5’i yerel yedekte HTTP ile), 1 kapsam dışı. Canlıda ikinci öğrenci ve ikinci görevli hesabı henüz elime geçmedi; Hüseyin’den bekleniyor. #299’un LCOV/Sonar kısmını Yusuf açık PR #380 ile üstlendi.
 
 
 **Rol:** Esnek Destek / Test & Kalite / Yardımcı Geliştirici
@@ -102,11 +102,12 @@ son-guncelleme: 2026-12-19
 - [ ] Takımla manuel test oturumları
 - [x] #181 demo senaryosu ve USR 01–07 kabul tablosu, 19 Aralık kısmi tur: PR [#383](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/383) açık, lider incelemesi uygulandı, sonuçlar işlendi (birleşmesi bekleniyor)
 - [ ] PR #383: Hüseyin'in birleştirmesi; birleşince #181'e tek satırlık özet yaz
-- [ ] "Hocanın sorabileceği sorular" cevaplarını kendi cümlelerimle yaz: PR #383, ayrıca #204, #205 ve #206
+- [x] "Hocanın sorabileceği sorular" cevaplarını kendi cümlelerimle yaz: #204, #205 ve #206 cevaplandı (19 Aralık); PR #383'te Hüseyin soru yazmadı
 - [ ] Canlıda ikinci öğrenci ve ikinci görevli hesabı gelirse 02-c, 03-c, 05-b, 06-b satırlarını canlıda ve arayüzden tekrarla (şimdi yalnız yerel yedekte HTTP ile gözlendi)
 - [ ] USR 01-a satırına konum ve yöntemi ekle (gerçek GPS mi sahte konum mu; şimdi kaydedilmedi)
 - [ ] Web'de yanlış parola (USR 07-b) ve haber rozetinin uygulama açıkken yenilenmesi (USR 03-a) ayrıca denenmedi; vakit varsa dene
-- [ ] Yedek ekran kaydını al (`01-ogrenci.mp4`, `02-gorevli.mp4`, `03-sonuc.mp4`), kişisel veri içermediğini kontrol et
+- [x] Yedek ekran kaydını al (19 Aralık'ta alındı; kayıtlar repoya eklenmez)
+- [ ] Yedek ekran kaydını baştan sona oynat; parola, e-posta ya da anahtar görünmediğini ve sesin/okunabilirliğin yeterli olduğunu kontrol et
 
 ### Hafta 15 (21 - 27 Ara): Teslim
 - [ ] Canlı demo desteği (teslim 23 Aralık 00:00)
