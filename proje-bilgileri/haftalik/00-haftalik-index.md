@@ -25,3 +25,4 @@ Her hafta bir dosya: o haftanın **proje kararları**, **teknoloji yığını de
 | 10 | 16-22 Kasım 2026 | Birleşen PR yok; açık PR dalında 2 commit | [Sonradan derlendi](hafta-10-2026-11-22.md) |
 | 11 | 23-29 Kasım 2026 | 17 PR: teslim planı, görev adımları, mobil sunucu kaynakları | [Sonradan derlendi](hafta-11-2026-11-29.md) |
 | 12 | 30 Kasım-6 Aralık 2026 | 12 PR: detay ucu, demo verisi, canlı ortam, ADR-06 | [Sonradan derlendi](hafta-12-2026-12-06.md) |
+| 13 | 7-13 Aralık 2026 | 69 PR: fotoğraf sunumu, Rule 06, web ve mobil istemci canlıya bağlandı, ADR-08 ve ADR-09 | [Sonradan derlendi](hafta-13-2026-12-13.md) |
