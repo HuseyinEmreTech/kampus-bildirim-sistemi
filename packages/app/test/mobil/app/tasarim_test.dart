@@ -37,6 +37,52 @@ Future<void> _login(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Dar ekranda görünmeyen düğmeye önce kaydırıp sonra dokunur.
+Future<void> _scrollAndTap(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+/// Yeni bildirim ekranını boş, hatalı ve dolu haliyle çizdirip geri döner.
+Future<void> _visitCreateScreen(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Yeni bildirim'));
+  await tester.pumpAndSettle();
+  expect(tester.takeException(), isNull);
+
+  await _scrollAndTap(tester, find.text('Gönder'));
+  expect(find.text('Kategori seçin'), findsOneWidget);
+  expect(tester.takeException(), isNull);
+
+  await _scrollAndTap(tester, find.text('Bina listesinden seç'));
+  expect(tester.takeException(), isNull);
+  await _scrollAndTap(tester, find.text('Galeriden seç'));
+  await _scrollAndTap(tester, find.text('Konumumu al'));
+  expect(find.text('Konum alındı'), findsOneWidget);
+  expect(tester.takeException(), isNull);
+
+  await tester.binding.handlePopRoute();
+  await tester.pumpAndSettle();
+}
+
+/// Çözülmüş bildirimin detayını sonuna kadar kaydırıp geri döner.
+Future<void> _visitDetailScreen(WidgetTester tester) async {
+  await _scrollAndTap(tester, find.text('Kütüphane'));
+  expect(find.text('Bildirim detayı'), findsOneWidget);
+  expect(tester.takeException(), isNull);
+
+  await tester.scrollUntilVisible(
+    find.text('Durum geçmişi'),
+    200,
+    scrollable: find.byType(Scrollable).last,
+  );
+  expect(tester.takeException(), isNull);
+
+  await tester.binding.handlePopRoute();
+  await tester.pumpAndSettle();
+}
+
 ReportListItem _report(ReportStatus status) => ReportListItem(
   id: 'r1',
   category: ReportCategory.ariza,
@@ -69,6 +115,9 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Kampüs Bildirim'), findsNothing);
+
+      await _visitCreateScreen(tester);
+      await _visitDetailScreen(tester);
     }
   });
 
