@@ -151,3 +151,4 @@ son-guncelleme: 2026-12-16
 - [2026-12-14 — Issue #369: ADR ve doküman kontrollerini zorunlu hale getirme](raporlar/muberrayener/2026-12-14.md)
 - [2026-12-14 — PR #364: Mimari koruma testleri](raporlar/muberrayener/2026-12-14.md)
 - [2026-12-16 — Issue #375: Mobil görünüm tasarımı](raporlar/muberrayener/2026-12-16.md)
+- [2026-12-16 — Issue #224: Katkı raporu kişisel bölümü](raporlar/muberrayener/2026-12-16.md)
