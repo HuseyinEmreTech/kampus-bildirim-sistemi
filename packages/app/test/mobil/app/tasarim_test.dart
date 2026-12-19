@@ -1,13 +1,19 @@
 import 'package:campus_app/mobil/app/mobil_app.dart';
 import 'package:campus_app/mobil/features/auth/state/auth_controller.dart';
 import 'package:campus_app/mobil/features/reports/data/report_list_item.dart';
+import 'package:campus_app/mobil/features/reports/data/reports_source.dart';
+import 'package:campus_app/mobil/features/reports/data/staff_reports_source.dart';
+import 'package:campus_app/mobil/features/reports/presentation/staff/resolve_screen.dart';
+import 'package:campus_app/mobil/features/reports/presentation/staff/staff_reports_screen.dart';
 import 'package:campus_app/mobil/features/reports/presentation/student/widgets/report_card.dart';
 import 'package:campus_app/mobil/features/reports/presentation/widgets/report_list_body.dart';
+import 'package:campus_app/mobil/shared/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_backend.dart';
 import '../support/memory_session_store.dart';
+import '../support/staff_fakes.dart';
 
 const _statusStripKey = Key('report-status-strip');
 
@@ -36,6 +42,26 @@ Future<void> _login(WidgetTester tester) async {
   await tester.tap(find.text('Giriş yap'));
   await tester.pumpAndSettle();
 }
+
+/// Görevli ekranlarını uygulamanın temasıyla açar.
+Widget _themed(Widget home, {required bool dark}) =>
+    MaterialApp(theme: dark ? buildDarkTheme() : buildLightTheme(), home: home);
+
+StaffReportsScreen _staffScreen(ReportsPageResult incoming) =>
+    StaffReportsScreen(
+      source: FakeStaffReportsSource({
+        StaffReportsView.incoming: [incoming],
+      }),
+      assigner: FakeReportAssigner(),
+      resolver: UnusedResolver(),
+      photoPicker: PngPicker(),
+    );
+
+ResolveScreen _resolveScreen() => ResolveScreen(
+  reportId: 'r1',
+  resolver: UnusedResolver(),
+  photoPicker: PngPicker(),
+);
 
 /// Dar ekranda görünmeyen düğmeye önce kaydırıp sonra dokunur.
 Future<void> _scrollAndTap(WidgetTester tester, Finder finder) async {
@@ -185,5 +211,55 @@ void main() {
 
     await pumpEmpty(hint: 'Yeni bildirim eklemek için + düğmesini kullanın');
     expect(find.textContaining('+ düğmesini'), findsOneWidget);
+  });
+
+  group('görevli ekranları', () {
+    testWidgets('ekranlar_dar_ekran_ve_buyuk_yazida_tasmaz', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(360, 640);
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+
+      for (final dark in [false, true]) {
+        for (final result in [
+          ReportsPageLoaded([
+            for (final status in ReportStatus.values) _report(status),
+          ]),
+          const ReportsPageLoaded([]),
+          const ReportsPageFailed(),
+        ]) {
+          // Her durumda ekran sıfırdan kurulsun.
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pumpWidget(_themed(_staffScreen(result), dark: dark));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        }
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpWidget(_themed(_resolveScreen(), dark: dark));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Fotoğraf çek'));
+        await tester.tap(find.text('Fotoğraf çek'));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Çözüldü olarak işaretle'));
+        expect(tester.takeException(), isNull);
+      }
+    });
+
+    testWidgets('gorevli_ekranlarinda_alanlar_baslikli', (tester) async {
+      await tester.pumpWidget(
+        _themed(_staffScreen(const ReportsPageLoaded([])), dark: false),
+      );
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(InputDecorator, 'Kategori'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(_themed(_resolveScreen(), dark: false));
+      await tester.pumpAndSettle();
+      for (final title in ['Sonuç fotoğrafı', 'Çözüm notu']) {
+        expect(find.widgetWithText(Card, title), findsOneWidget);
+      }
+    });
   });
 }

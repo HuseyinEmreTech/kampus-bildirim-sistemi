@@ -175,4 +175,24 @@ void main() {
     expect(find.text('Sonuç fotoğrafı ekleyin'), findsNothing);
     expect(resolver.received, isEmpty);
   });
+
+  testWidgets('submitButton_staysAboveKeyboard', (tester) async {
+    // Arrange: ekran açık, klavye ekranın alt 300 pikselini kaplıyor.
+    const keyboardHeight = 300.0;
+    await openScreen(tester, FakeResolver(const ReportResolved()));
+    tester.view.viewInsets = FakeViewPadding(
+      bottom: keyboardHeight * tester.view.devicePixelRatio,
+    );
+    addTearDown(tester.view.resetViewInsets);
+
+    // Act
+    await tester.pumpAndSettle();
+
+    // Assert: gönder düğmesi klavyenin üst kenarının üstünde kalır.
+    final keyboardTop =
+        tester.view.physicalSize.height / tester.view.devicePixelRatio -
+        keyboardHeight;
+    final button = tester.getRect(find.byType(FilledButton));
+    expect(button.bottom, lessThanOrEqualTo(keyboardTop));
+  });
 }

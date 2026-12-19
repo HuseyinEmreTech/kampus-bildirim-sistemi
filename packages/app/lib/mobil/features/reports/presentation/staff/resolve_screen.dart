@@ -9,6 +9,9 @@ import '../../data/report_resolver.dart';
 /// bildirim açıklamasıyla aynı tutuldu.
 const resolutionNoteMaxLength = 500;
 
+const _sectionGap = 16.0;
+const _sectionPadding = EdgeInsets.all(16);
+
 /// Görevlinin üstlendiği bildirimi çözüldü işaretlediği ekran (USR 06):
 /// sonuç fotoğrafı zorunlu (Rule 04), not isteğe bağlı.
 class ResolveScreen extends StatefulWidget {
@@ -96,28 +99,55 @@ class _ResolveScreenState extends State<ResolveScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('Sonuç fotoğrafı'),
-              const SizedBox(height: 8),
-              PhotoField(
-                key: _photoKey,
-                picker: widget.photoPicker,
-                requiredMessage: 'Sonuç fotoğrafı ekleyin',
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _noteController,
-                decoration: const InputDecoration(
-                  labelText: 'Not (isteğe bağlı)',
+              _SectionCard(
+                title: 'Sonuç fotoğrafı',
+                child: PhotoField(
+                  key: _photoKey,
+                  picker: widget.photoPicker,
+                  requiredMessage: 'Sonuç fotoğrafı ekleyin',
                 ),
-                maxLines: 3,
-                maxLength: resolutionNoteMaxLength,
               ),
-              if (_errorMessage case final message?)
+              const SizedBox(height: _sectionGap),
+              _SectionCard(
+                title: 'Çözüm notu',
+                child: TextFormField(
+                  controller: _noteController,
+                  decoration: const InputDecoration(
+                    labelText: 'Not (isteğe bağlı)',
+                    alignLabelWithHint: true,
+                  ),
+                  maxLines: 3,
+                  maxLength: resolutionNoteMaxLength,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      bottomNavigationBar: _buildSubmitBar(context),
+    );
+  }
+
+  /// Gönder düğmesi ekranın altında sabit: kaydırmadan görünür ve açık bir
+  /// SnackBar onu örtmez. Scaffold alt çubuğu klavyeyle kaldırmadığı için
+  /// klavye yüksekliği kadar alt boşluk eklenir; düğme klavyenin üstünde kalır.
+  Widget _buildSubmitBar(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        child: Padding(
+          padding: _sectionPadding,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (_errorMessage case final message?) ...[
                 Text(
                   message,
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
-              const SizedBox(height: 16),
+                const SizedBox(height: _sectionGap),
+              ],
               FilledButton(
                 onPressed: _isSubmitting ? null : _submit,
                 child: Text(
@@ -126,6 +156,32 @@ class _ResolveScreenState extends State<ResolveScreen> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Başlıklı kart; dış boşluğu formun dolgusu verir.
+class _SectionCard extends StatelessWidget {
+  const _SectionCard({required this.title, required this.child});
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: _sectionPadding,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(title, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 12),
+            child,
+          ],
         ),
       ),
     );
