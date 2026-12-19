@@ -82,7 +82,7 @@ void main() {
 
     // Assert: görevli öğrenci listesini ve oluşturma düğmesini görmez.
     expect(find.byType(ReportsListScreen), findsNothing);
-    expect(find.byTooltip('Bildirim oluştur'), findsNothing);
+    expect(find.byTooltip('Yeni bildirim'), findsNothing);
   });
 
   testWidgets('signOut_returnsToLogin', (tester) async {

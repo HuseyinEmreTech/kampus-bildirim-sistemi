@@ -61,7 +61,7 @@ void main() {
     await tester.tap(find.text('Çıkış'));
     await tester.pumpAndSettle();
     await _login(tester, 'ayse@ornek.edu');
-    await tester.tap(find.byTooltip('Bildirim oluştur'));
+    await tester.tap(find.byTooltip('Yeni bildirim'));
     await tester.pumpAndSettle();
 
     // Assert: başka hesabın fotoğrafı forma gelmez.
@@ -82,7 +82,7 @@ void main() {
     picker.pending = _photo;
 
     // Act
-    await tester.tap(find.byTooltip('Bildirim oluştur'));
+    await tester.tap(find.byTooltip('Yeni bildirim'));
     await tester.pumpAndSettle();
 
     // Assert: aynı oturumda fotoğraf geri gelir.

@@ -8,6 +8,13 @@ import '../../state/report_pager.dart';
 import '../widgets/report_list_body.dart';
 import 'report_create_screen.dart';
 
+/// Üst çubuğun başlık boşluğu ve yüksekliği.
+const _appBarTitleSpacing = 24.0;
+const _appBarHeight = 64.0;
+
+/// Yeni bildirim düğmesinin yazısı; ipucu (ekran okuyucu) ile aynı olsun.
+const _createLabel = 'Yeni bildirim';
+
 /// Öğrencinin kendi bildirimlerini listeleyen ekran; aşağı kaydırdıkça
 /// sonraki sayfa yüklenir, "+" ile yeni bildirim açılır.
 class ReportsListScreen extends StatefulWidget {
@@ -69,8 +76,8 @@ class _ReportsListScreenState extends State<ReportsListScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Bildirimlerim'),
-        titleSpacing: 24,
-        toolbarHeight: 64,
+        titleSpacing: _appBarTitleSpacing,
+        toolbarHeight: _appBarHeight,
       ),
       body: ListenableBuilder(
         listenable: _pager,
@@ -91,9 +98,9 @@ class _ReportsListScreenState extends State<ReportsListScreen> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openCreateScreen,
-        tooltip: 'Bildirim oluştur',
+        tooltip: _createLabel,
         icon: const Icon(Icons.add),
-        label: const Text('Yeni bildirim'),
+        label: const Text(_createLabel),
       ),
     );
   }
