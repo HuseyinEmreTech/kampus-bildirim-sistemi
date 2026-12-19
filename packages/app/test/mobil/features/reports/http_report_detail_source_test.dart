@@ -80,6 +80,16 @@ void main() {
     expect(closed.resolution?.note, 'Lamba değiştirildi.');
   });
 
+  test('detail_resolutionWithoutNote_hasNullNote', () async {
+    final body = detailJson(resolved: true)..['resolutionNote'] = null;
+    final fake = sourceWith(() => json(body, 200));
+
+    final detail = (await fake.source.fetch('r1') as ReportDetailLoaded).detail;
+
+    expect(detail.resolution, isNotNull);
+    expect(detail.resolution?.note, isNull);
+  });
+
   test('fetch_photoUrlsAreFull_andCarryBearerHeader', () async {
     final fake = sourceWith(() => json(detailJson(resolved: true), 200));
 

@@ -88,4 +88,4 @@ async function start() {
   renderReport(result.data);
 }
 
-void start();
+await start();
