@@ -133,4 +133,4 @@ son-guncelleme: 2026-12-16
 - [2026-12-13](raporlar/KeremC23/2026-12-13.md) — Kişisel katkı raporu, Git/PR sayımı ve AI destekli revizyonların kanıtları (#224); compose/Caddy CI kontrolü ve bozuk kopya test kanıtları (#340).
 - [2026-12-16](raporlar/KeremC23/2026-12-16.md) — Demo senaryosu ve USR 01–07 elle kabul tablosu taslağı, canlı VPS ve yerel yedek ortamı, geliştirme ortamı kurulumu (#181).
 - [2026-12-18](raporlar/KeremC23/2026-12-18.md) — PR #383 lider incelemesi: kampüs sınırı ve yerel yedek HTTP notu düzeltildi (#181).
-- [2026-12-19](raporlar/KeremC23/2026-12-19.md) — Canlı VPS'te kısmi elle kabul turu: 20 geçti, 5 Doğrulanmadı (#181).
+- [2026-12-19](raporlar/KeremC23/2026-12-19.md) — Canlı VPS'te kısmi elle kabul turu: 25 geçti (5'i yerel yedekte HTTP ile), 1 kapsam dışı (#181).
