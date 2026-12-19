@@ -50,6 +50,7 @@ class _ReportCreateScreenState extends State<ReportCreateScreen> {
   final _locationKey = GlobalKey<FormFieldState<LocationChoice>>();
   final _descriptionController = TextEditingController();
   final _placeController = TextEditingController();
+  final _scrollController = ScrollController();
   ReportCategory? _category;
   bool _isSubmitting = false;
   String? _errorMessage;
@@ -58,6 +59,7 @@ class _ReportCreateScreenState extends State<ReportCreateScreen> {
   void dispose() {
     _descriptionController.dispose();
     _placeController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -67,6 +69,7 @@ class _ReportCreateScreenState extends State<ReportCreateScreen> {
     final location = _locationKey.currentState?.value;
     if (!_formKey.currentState!.validate()) {
       setState(() => _autovalidate = AutovalidateMode.always);
+      _scrollController.jumpTo(0);
       return;
     }
     if (category == null || photo == null || location == null) return;
@@ -129,43 +132,60 @@ class _ReportCreateScreenState extends State<ReportCreateScreen> {
         // Bütün alanlar her zaman oluşturulsun ki ekran dışında kalanların
         // doğrulaması da çalışsın (ListView görünmeyeni oluşturmaz).
         child: SingleChildScrollView(
+          controller: _scrollController,
           padding: scrollPadding(context),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _buildCategoryField(),
               const SizedBox(height: 16),
-              TextFormField(
-                controller: _descriptionController,
-                decoration: const InputDecoration(
-                  labelText: 'Açıklama',
-                  border: OutlineInputBorder(),
+              _SectionCard(
+                title: 'Bildirim bilgileri',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TextFormField(
+                      controller: _descriptionController,
+                      decoration: const InputDecoration(
+                        labelText: 'Açıklama',
+                        alignLabelWithHint: true,
+                      ),
+                      maxLines: 4,
+                      maxLength: reportDescriptionMaxLength,
+                      validator: _validateDescription,
+                    ),
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      controller: _placeController,
+                      maxLength: reportPlaceMaxLength,
+                      decoration: const InputDecoration(
+                        labelText: 'Yer tarifi',
+                        hintText: 'ör. B Blok 2. kat (isteğe bağlı)',
+                      ),
+                    ),
+                  ],
                 ),
-                maxLines: 4,
-                maxLength: reportDescriptionMaxLength,
-                validator: _validateDescription,
               ),
-              const SizedBox(height: 8),
-              TextFormField(
-                controller: _placeController,
-                maxLength: reportPlaceMaxLength,
-                decoration: const InputDecoration(
-                  labelText: 'Yer tarifi',
-                  hintText: 'ör. B Blok 2. kat (isteğe bağlı)',
+              const SizedBox(height: 12),
+              _SectionCard(
+                title: 'Fotoğraf ve konum',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    PhotoField(
+                      key: _photoKey,
+                      picker: widget.sources.photoPicker,
+                      requiredMessage: 'Fotoğraf ekleyin',
+                      recoverLost: true,
+                    ),
+                    const SizedBox(height: 16),
+                    LocationField(
+                      key: _locationKey,
+                      gps: widget.sources.gps,
+                      buildings: widget.sources.buildings,
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 8),
-              PhotoField(
-                key: _photoKey,
-                picker: widget.sources.photoPicker,
-                requiredMessage: 'Fotoğraf ekleyin',
-                recoverLost: true,
-              ),
-              const SizedBox(height: 8),
-              LocationField(
-                key: _locationKey,
-                gps: widget.sources.gps,
-                buildings: widget.sources.buildings,
               ),
               if (_errorMessage case final message?) _errorText(message),
               const SizedBox(height: 16),
@@ -184,7 +204,7 @@ class _ReportCreateScreenState extends State<ReportCreateScreen> {
   Widget _buildCategoryField() {
     // Büyük yazıda yan yana sığmaz, adlar ortadan bölünür.
     final stacked =
-        MediaQuery.textScalerOf(context).scale(1) > largeTextScaleThreshold;
+        MediaQuery.textScalerOf(context).scale(1) >= largeTextScaleThreshold;
     return FormField<ReportCategory>(
       validator: (_) => _category == null ? 'Kategori seçin' : null,
       builder: (field) => Column(
@@ -223,6 +243,31 @@ class _ReportCreateScreenState extends State<ReportCreateScreen> {
 
   Widget _errorText(String text) =>
       Text(text, style: TextStyle(color: Theme.of(context).colorScheme.error));
+}
+
+class _SectionCard extends StatelessWidget {
+  const _SectionCard({required this.title, required this.child});
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 16),
+            child,
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 String? _validateDescription(String? value) {

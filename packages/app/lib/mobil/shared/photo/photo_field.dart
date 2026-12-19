@@ -106,21 +106,32 @@ class _PhotoFieldViewState extends State<_PhotoFieldView> {
     final photo = widget.field.value;
     final error = _pickProblem ?? widget.field.errorText;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (photo != null) ...[
-          Image.memory(
-            photo.bytes,
-            height: _previewHeight,
-            fit: BoxFit.cover,
-            semanticLabel: 'Seçilen fotoğraf',
-            errorBuilder: (_, _, _) => const Icon(Icons.broken_image),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.memory(
+              photo.bytes,
+              height: _previewHeight,
+              fit: BoxFit.cover,
+              semanticLabel: 'Seçilen fotoğraf',
+              errorBuilder: (_, _, _) => const Icon(Icons.broken_image),
+            ),
           ),
-          if (_recovered) const Text('Önceki çekimden kalan fotoğraf eklendi'),
-          TextButton(onPressed: _remove, child: const Text('Kaldır')),
+          if (_recovered)
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: Text('Önceki çekimden kalan fotoğraf eklendi'),
+            ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(onPressed: _remove, child: const Text('Kaldır')),
+          ),
         ] else
           Wrap(
             spacing: 8,
+            runSpacing: 8,
             children: [
               OutlinedButton.icon(
                 onPressed: () => _pick(PhotoSource.camera),
