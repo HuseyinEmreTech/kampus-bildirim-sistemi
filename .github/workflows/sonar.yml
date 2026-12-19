@@ -57,6 +57,12 @@ jobs:
       # Yerelde aynı sayıyı üretmek için aynı betik: bash scripts/kapsam.sh (#300).
       - name: Testler ve kapsam
         run: bash scripts/kapsam-test.sh && bash scripts/kapsam.sh
+      # Node 22: coverage.mjs yerleşik WebSocket kullanır; npm bağımlılığı yok (#299).
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Web testleri ve kapsamı
+        run: node web/tests/coverage.mjs
       - name: SonarQube Cloud taraması
         uses: SonarSource/sonarqube-scan-action@v8
         env:

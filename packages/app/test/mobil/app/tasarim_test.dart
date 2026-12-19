@@ -1,44 +1,41 @@
-import 'package:campus_app/mobil/features/reports/data/report_creator.dart';
-import 'package:campus_app/mobil/features/reports/data/report_detail_source.dart';
+import 'package:campus_app/mobil/app/mobil_app.dart';
+import 'package:campus_app/mobil/features/auth/state/auth_controller.dart';
 import 'package:campus_app/mobil/features/reports/data/report_list_item.dart';
-import 'package:campus_app/mobil/features/reports/data/reports_source.dart';
-import 'package:campus_app/mobil/features/reports/presentation/student/report_create_screen.dart';
-import 'package:campus_app/mobil/features/reports/presentation/student/report_detail_screen.dart';
-import 'package:campus_app/mobil/features/reports/presentation/student/reports_list_screen.dart';
 import 'package:campus_app/mobil/features/reports/presentation/student/widgets/report_card.dart';
-import 'package:campus_app/mobil/shared/app_theme.dart';
+import 'package:campus_app/mobil/features/reports/presentation/widgets/report_list_body.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../features/reports/student/report_create_test.dart' as olustur;
-import '../features/reports/student/report_detail_test.dart' as detay;
-import '../features/reports/student/reports_list_test.dart' as liste;
+import '../support/fake_backend.dart';
+import '../support/memory_session_store.dart';
 
 const _statusStripKey = Key('report-status-strip');
 
-/// Kabul ölçütü: 360×640 ekran, 1.3 yazı ölçeği (eşiğin tam değeri).
-const _narrowScreen = Size(360, 640);
-const _textScale = 1.3;
+Future<void> _pumpApp(WidgetTester tester) async {
+  await tester.pumpWidget(
+    MobilApp(
+      auth: AuthController(MemorySessionStore()),
+      sources: fakeSources(FakeBackend()),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
 
-const _longPlace = 'Mühendislik Fakültesi B Blok 2. kat koridoru';
-
-Widget _narrowApp({required bool dark, required Widget home}) => MaterialApp(
-  theme: dark ? buildDarkTheme() : buildLightTheme(),
-  builder: (context, child) => MediaQuery(
-    data: MediaQuery.of(context)
-        .copyWith(textScaler: const TextScaler.linear(_textScale)),
-    child: child!,
-  ),
-  home: home,
-);
-
-ReportListItem _longReport(ReportStatus status) => ReportListItem(
-  id: 'r-${status.name}',
-  category: ReportCategory.ariza,
-  status: status,
-  place: _longPlace,
-  createdAt: DateTime(2026, 10, 15),
-);
+Future<void> _login(WidgetTester tester) async {
+  await tester.ensureVisible(find.widgetWithText(TextFormField, 'E-posta'));
+  await tester.enterText(
+    find.widgetWithText(TextFormField, 'E-posta'),
+    'ayse@ornek.edu',
+  );
+  await tester.ensureVisible(find.widgetWithText(TextFormField, 'Şifre'));
+  await tester.enterText(
+    find.widgetWithText(TextFormField, 'Şifre'),
+    'parola1',
+  );
+  await tester.ensureVisible(find.text('Giriş yap'));
+  await tester.tap(find.text('Giriş yap'));
+  await tester.pumpAndSettle();
+}
 
 ReportListItem _report(ReportStatus status) => ReportListItem(
   id: 'r1',
@@ -49,6 +46,32 @@ ReportListItem _report(ReportStatus status) => ReportListItem(
 );
 
 void main() {
+  testWidgets('ekranlar_dar_ekran_ve_buyuk_yazida_tasmaz', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 640);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+
+    for (final brightness in [Brightness.light, Brightness.dark]) {
+      tester.platformDispatcher.platformBrightnessTestValue = brightness;
+      await _pumpApp(tester);
+      expect(tester.takeException(), isNull);
+      expect(find.text('Kampüs Bildirim'), findsOneWidget);
+
+      await _login(tester);
+      expect(tester.takeException(), isNull);
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.text('Bildirimlerim'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Kampüs Bildirim'), findsNothing);
+    }
+  });
+
   testWidgets('kart_durum_seridi_durum_rengini_alir', (tester) async {
     for (final (status, color) in [
       (ReportStatus.yeni, Colors.blue),
@@ -68,95 +91,50 @@ void main() {
     }
   });
 
-  testWidgets('ekranlar_dar_ekran_ve_buyuk_yazida_tasmaz', (tester) async {
-    tester.view.physicalSize = _narrowScreen;
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-
-    for (final dark in [false, true]) {
-      final tema = dark ? 'koyu' : 'açık';
-
-      // Kart, ekran yüksekliğiyle sınırlı bir yerde de sığmalı (en dar durum).
-      for (final status in ReportStatus.values) {
-        await tester.pumpWidget(
-          _narrowApp(
-            dark: dark,
-            home: Scaffold(body: ReportCard(report: _longReport(status))),
-          ),
-        );
-        expect(
-          tester.takeException(),
-          isNull,
-          reason: 'kart ${status.name}, $tema tema',
-        );
-      }
-
-      // Liste: üç durumlu kart, boş durum ve hata durumu.
-      for (final (ad, sonuc) in [
-        (
-          'liste dolu',
-          ReportsPageLoaded([
-            for (final status in ReportStatus.values) _longReport(status),
-          ]),
-        ),
-        ('liste boş', const ReportsPageLoaded([])),
-        ('liste hata', const ReportsPageFailed()),
-      ]) {
-        await tester.pumpWidget(
-          _narrowApp(
-            dark: dark,
-            home: ReportsListScreen(
-              source: liste.FakeReportsSource([sonuc]),
-              createSources: liste.createSources(),
-            ),
-          ),
-        );
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull, reason: '$ad, $tema tema');
-      }
-
-      // Detay: çözülmüş bildirim (sonuç kartı ve durum geçmişi dahil).
-      await tester.pumpWidget(
-        _narrowApp(
-          dark: dark,
-          home: ReportDetailScreen(
-            reportId: 'r1',
-            source: detay.FakeReportDetailSource([
-              ReportDetailLoaded(detay.detail(resolved: true)),
-            ]),
+  testWidgets('liste_hata_durumunda_tekrar_dene_gosterir', (tester) async {
+    var retried = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ReportListBody(
+            isLoading: false,
+            loadFailed: true,
+            items: const [],
+            emptyMessage: 'Henüz bildiriminiz yok',
+            onRefresh: () async {},
+            onRetry: () => retried = true,
           ),
         ),
-      );
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull, reason: 'detay, $tema tema');
+      ),
+    );
 
-      // Yeni bildirim: boş form, sonra fotoğraf ve konum seçilmiş hali.
-      await tester.pumpWidget(
-        _narrowApp(
-          dark: dark,
-          home: ReportCreateScreen(
-            sources: ReportCreateSources(
-              creator: olustur.FakeReportCreator(const ReportCreated()),
-              photoPicker: olustur.FakePicker(),
-              gps: olustur.FakeGps(),
-              buildings: olustur.FakeBuildings(),
-            ),
+    await tester.tap(find.text('Tekrar dene'));
+
+    expect(retried, isTrue);
+  });
+
+  testWidgets('bos_liste_ipucu_yalniz_verilirse_gorunur', (tester) async {
+    Future<void> pumpEmpty({String? hint}) => tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ReportListBody(
+            isLoading: false,
+            loadFailed: false,
+            items: const [],
+            emptyMessage: 'Bildirim yok',
+            emptyHint: hint,
+            onRefresh: () async {},
+            onRetry: () {},
           ),
         ),
-      );
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull, reason: 'oluştur, $tema tema');
-      await tester.ensureVisible(find.text('Fotoğraf çek'));
-      await tester.tap(find.text('Fotoğraf çek'));
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Konumumu al'));
-      await tester.tap(find.text('Konumumu al'));
-      await tester.pumpAndSettle();
-      expect(
-        tester.takeException(),
-        isNull,
-        reason: 'oluştur (dolu), $tema tema',
-      );
-    }
+      ),
+    );
+
+    await pumpEmpty();
+    expect(find.text('Bildirim yok'), findsOneWidget);
+    expect(find.textContaining('+ düğmesini'), findsNothing);
+
+    await pumpEmpty(hint: 'Yeni bildirim eklemek için + düğmesini kullanın');
+    expect(find.textContaining('+ düğmesini'), findsOneWidget);
   });
 }

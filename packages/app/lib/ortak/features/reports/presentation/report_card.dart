@@ -30,7 +30,7 @@ class ReportCard extends StatelessWidget {
     final color = _categoryColor(report.category);
     final action = this.action;
     final largeText =
-        MediaQuery.textScalerOf(context).scale(1) >= largeTextScaleThreshold;
+        MediaQuery.textScalerOf(context).scale(1) > largeTextScaleThreshold;
     final details = Text('${report.place}\n${_formatDate(report.createdAt)}');
     return Card(
       clipBehavior: Clip.antiAlias,

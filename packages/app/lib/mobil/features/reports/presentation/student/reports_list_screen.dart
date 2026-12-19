@@ -86,6 +86,7 @@ class _ReportsListScreenState extends State<ReportsListScreen> {
           loadFailed: _pager.loadFailed,
           items: _pager.items,
           emptyMessage: 'Henüz bildiriminiz yok',
+          emptyHint: 'Yeni bildirim eklemek için + düğmesini kullanın',
           onRefresh: _pager.reload,
           onRetry: () => unawaited(_pager.reset()),
           onTap: widget.onReportTap,
