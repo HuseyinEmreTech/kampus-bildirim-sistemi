@@ -10,7 +10,7 @@ son-guncelleme: 2026-12-19
 
 [#181](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/181) için 10 dakikalık demo senaryosu ve USR 01–07 elle kabul turu. Web ve mobil için otomatik arayüz E2E testi yazılmaz; bu tur onun yerini tutar. Bağımlılıklar olan [#174](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/174) (mobil APK) ve [#177](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/177) (web görevli akışı) birleşti; mobil cihaz turu ayrıca [#238](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/238) kaydında izlenir.
 
-**Durum: kısmi tur 19 Aralık 2026'da yapıldı.** Canlı VPS'te bir öğrenci ve bir görevli hesabıyla, tek Android cihaz (Samsung A35) ve web tarayıcı kullanıldı. Tabloda yalnızca gözlenen sonuçlar yazılıdır; ikinci öğrenci ve ikinci görevli hesabı elde olmadığı için bu hesaplara bağlı satırlar, ayrıca kampüs içi GPS ve 5 MB denemesi **Doğrulanmadı** kalır. Ekran kaydı alınıp alınmadığı bu belgede yazılı değildir.
+**Durum: kısmi tur 19 Aralık 2026'da yapıldı.** Canlı VPS'te bir öğrenci ve bir görevli hesabıyla, tek Android cihaz (Samsung A35) ve web tarayıcı kullanıldı. Tabloda yalnızca gözlenen sonuçlar yazılıdır; ikinci öğrenci ve ikinci görevli hesabı elde olmadığı için bu hesaplara bağlı satırlar ve 5 MB denemesi **Doğrulanmadı** kalır. Ekran kaydı alınıp alınmadığı bu belgede yazılı değildir.
 
 ## Ortamlar
 
@@ -89,20 +89,20 @@ Her satıra tarih, cihaz/model ve sürüm (Android sürümü, APK sürümü ya d
 
 | Kod | Kontrol | İstemci | Tarih | Cihaz ve sürüm | Sonuç / issue |
 | --- | --- | --- | --- | --- | --- |
-| USR 01-a | İzinli GPS ile kampüs içi bildirim açılır, `Yeni` olur | Android | 2026-12-19 | Samsung A35 (Windows'ta görünen ad), Android 17, One UI 9.0, APK v0.9.0, canlı VPS | Doğrulanmadı: GPS izni verildi ve koordinat geldi, ama konum İstanbul'daydı; kampüs içi gönderim denenmedi. |
+| USR 01-a | İzinli GPS ile kampüs içi bildirim açılır, `Yeni` olur | Android | 2026-12-19 | Samsung A35 (Windows'ta görünen ad), Android 17, One UI 9.0, APK v0.9.0, canlı VPS | Geçti (kullanıcı bildirdi): GPS ile kampüs içi bildirim açıldı. Gönderim sırasındaki konum ve yöntem (gerçek GPS ya da sahte konum) kaydedilmedi. |
 | USR 01-b | Konum izni reddedilince bina listesi açılır, seçilen bina kullanılır | Android | 2026-12-19 | Samsung A35 (Windows'ta görünen ad), Android 17, One UI 9.0, APK v0.9.0, canlı VPS | Geçti: izin reddedilince bina listesi açıldı. |
 | USR 01-c | İzin yok ve bina seçilmemişse gönderilemez, neden söylenir | Android | 2026-12-19 | Samsung A35 (Windows'ta görünen ad), Android 17, One UI 9.0, APK v0.9.0, canlı VPS | Geçti: bina seçilmeden gönderilmedi; uyarı "konumunuzu alın ya da bina seçin". |
 | USR 01-d | Eksik fotoğrafta anlaşılır hata döner | Android | 2026-12-19 | Samsung A35 (Windows'ta görünen ad), Android 17, One UI 9.0, APK v0.9.0, canlı VPS | Geçti: fotoğrafsız gönderilmedi; uyarı kategori ve fotoğraf eksikliğini söyledi. |
 | USR 01-e | 5 MB üstü fotoğraf reddedilir (yöntem aşağıda) | HTTP | — | — | Doğrulanmadı: yerel yedekte `curl` ile denenecek. |
 | USR 01-f | Kampüs dışı GPS konumu reddedilir, `422` ve uygulamada hata mesajı (yöntem aşağıda) | Android | 2026-12-19 | Samsung A35 (Windows'ta görünen ad), Android 17, One UI 9.0, APK v0.9.0, canlı VPS | Geçti: konum İstanbul'dayken uygulama "konum kampüs dışında" dedi, gönderim reddedildi. HTTP `422` doğrudan görülmedi. |
-| USR 02-a | Listede Yeni, Üstlenildi ve Çözüldü durumları görünür | Android | 2026-12-19 | Samsung A35 (Windows'ta görünen ad), Android 17, One UI 9.0, APK v0.9.0, canlı VPS | Doğrulanmadı (kısmen gözlendi): Üstlenildi ve Çözüldü durumları görüldü; `Yeni` durumu ayrıca teyit edilmedi. |
+| USR 02-a | Listede Yeni, Üstlenildi ve Çözüldü durumları görünür | Android | 2026-12-19 | Samsung A35 (Windows'ta görünen ad), Android 17, One UI 9.0, APK v0.9.0, canlı VPS | Geçti: Yeni, Üstlenildi ve Çözüldü durumları listede görüldü. |
 | USR 02-b | Hiç bildirim yokken "henüz bildirim yok" görünür | Android | 2026-12-19 | Samsung A35 (Windows'ta görünen ad), Android 17, One UI 9.0, APK v0.9.0, canlı VPS | Geçti: "henüz bildirim yok" göründü. |
 | USR 02-c | Öğrenci 2, Öğrenci 1'in bildirimini göremez | Android | — | — | Doğrulanmadı: ikinci öğrenci hesabı elde yok. |
 | USR 03-a | Çözülünce "çözüldü" haberi ve okunmamış rozet görünür | Android | 2026-12-19 | Samsung A35 (Windows'ta görünen ad), Android 17, One UI 9.0, APK v0.9.0, canlı VPS | Geçti: "çözüldü" haberi geldi, rozet Bildirimler simgesinin üstünde göründü. İlk denemede rozet fark edilmedi, sonra görüldü; uygulama açıkken canlı yenilenip yenilenmediği ayrıca denenmedi. |
 | USR 03-b | Detayda sonuç fotoğrafı ve görevlinin notu görünür | Android | 2026-12-19 | Samsung A35 (Windows'ta görünen ad), Android 17, One UI 9.0, APK v0.9.0, canlı VPS | Geçti: detayda sonuç fotoğrafı ve not göründü. |
 | USR 03-c | Haber yalnızca sorunu açan öğrenciye gider | Android | — | — | Doğrulanmadı: ikinci öğrenci hesabı elde yok. |
 | USR 03-d | Bildirim okundu işaretlenir, rozet düşer | Android | 2026-12-19 | Samsung A35 (Windows'ta görünen ad), Android 17, One UI 9.0, APK v0.9.0, canlı VPS | Geçti: okundu yapılınca rozet düştü. |
-| USR 03-e | Hiç bildirim yokken boş durum görünür | Android | — | — | Doğrulanmadı: ayrıca denenmedi. |
+| USR 03-e | Hiç bildirim yokken boş durum görünür | Android | 2026-12-19 | Samsung A35 (Windows'ta görünen ad), Android 17, One UI 9.0, APK v0.9.0, canlı VPS | Geçti: haberler ekranında boş durum görüldü. |
 | USR 04-a | Görevli yeni bildirimleri sayfalı görür | Web | 2026-12-19 | Chrome (sürüm kaydedilmedi), canlı VPS | Geçti: bildirim listede göründü. Sayfalama birden çok sayfa verisiyle denenmedi. |
 | USR 04-b | Kategori ve duruma göre filtre çalışır | Web | 2026-12-19 | Chrome (sürüm kaydedilmedi), canlı VPS | Geçti: kategori ve durum filtreleri çalıştı. |
 | USR 04-c | Görevli kendi üstlendiklerini ayrıca listeler | Web | — | — | Kapsam dışı: USR 04 "kendi üstlendiklerim" listesi istemiyor ve uygulamada yok; tablodan eklenen fazla bir maddeydi, kaldı sayılmaz. |
@@ -132,4 +132,4 @@ Her satıra tarih, cihaz/model ve sürüm (Android sürümü, APK sürümü ya d
 | Kampüs sınırı | Canlıda İskenderun geneli (lider, 16 Aralık); yerelde `.env.example` örneği. Yukarıdaki "Bilinen risk" bölümü. |
 | Yerel yedekte telefonda düz HTTP | Doğrulanmadı; büyük olasılıkla çalışmaz. VPS provasında denenir, çalışmazsa emülatör ya da yalnız web (yukarıdaki "Cihazlar ve roller"). |
 | Demo süresi | Teslim planında süre çelişkili (25 dakika ya da 2 × 10 dakika); hocaya soruldu mu, cevap geldi mi **doğrulanmadı**. Bu senaryo 10 dakikalıktır. |
-| Elle kabul tablosu | Kısmi tur 19 Aralık'ta yapıldı: 26 satırdan 17 geçti, 1 kapsam dışı, 8 Doğrulanmadı (01-a kampüs içi GPS, 01-e 5 MB, 02-a `Yeni` durumu, 02-c / 03-c / 05-b / 06-b ikinci hesaplar, 03-e). Kalan satırlar hesaplar gelince ve yerel yedekte yapılacak. |
+| Elle kabul tablosu | Kısmi tur 19 Aralık'ta yapıldı: 26 satırdan 20 geçti, 1 kapsam dışı, 5 Doğrulanmadı (01-e 5 MB; 02-c, 03-c, 05-b, 06-b ikinci hesaplar). Kalan satırlar hesaplar gelince ve yerel yedekte yapılacak. |
