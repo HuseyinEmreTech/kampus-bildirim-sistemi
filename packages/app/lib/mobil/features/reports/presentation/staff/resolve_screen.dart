@@ -129,29 +129,33 @@ class _ResolveScreenState extends State<ResolveScreen> {
   }
 
   /// Gönder düğmesi ekranın altında sabit: kaydırmadan görünür ve açık bir
-  /// SnackBar onu örtmez.
+  /// SnackBar onu örtmez. Scaffold alt çubuğu klavyeyle kaldırmadığı için
+  /// klavye yüksekliği kadar alt boşluk eklenir; düğme klavyenin üstünde kalır.
   Widget _buildSubmitBar(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: _sectionPadding,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (_errorMessage case final message?) ...[
-              Text(
-                message,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        child: Padding(
+          padding: _sectionPadding,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (_errorMessage case final message?) ...[
+                Text(
+                  message,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+                const SizedBox(height: _sectionGap),
+              ],
+              FilledButton(
+                onPressed: _isSubmitting ? null : _submit,
+                child: Text(
+                  _isSubmitting ? 'Gönderiliyor…' : 'Çözüldü olarak işaretle',
+                ),
               ),
-              const SizedBox(height: _sectionGap),
             ],
-            FilledButton(
-              onPressed: _isSubmitting ? null : _submit,
-              child: Text(
-                _isSubmitting ? 'Gönderiliyor…' : 'Çözüldü olarak işaretle',
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
