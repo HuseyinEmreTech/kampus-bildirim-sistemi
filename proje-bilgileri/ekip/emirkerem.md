@@ -1,7 +1,7 @@
 ---
 title: Emir Kerem Çakıcı - Kişisel Plan
 durum: Taslak
-son-guncelleme: 2026-12-16
+son-guncelleme: 2026-12-19
 ---
 
 # Emir Kerem Çakıcı - Kişisel Plan
@@ -100,10 +100,19 @@ son-guncelleme: 2026-12-16
 ### Hafta 14 (14 - 20 Ara): Test Haftası
 - [ ] Sadece kritik hata düzeltmeleri
 - [ ] Takımla manuel test oturumları
+- [x] #181 demo senaryosu ve USR 01–07 kabul tablosu, 19 Aralık kısmi tur: PR [#383](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/383) açık, lider incelemesi uygulandı, sonuçlar işlendi (birleşmesi bekleniyor)
+- [ ] PR #383: Hüseyin'in birleştirmesi; birleşince #181'e tek satırlık özet yaz
+- [ ] "Hocanın sorabileceği sorular" cevaplarını kendi cümlelerimle yaz: PR #383, ayrıca #204, #205 ve #206
+- [ ] Canlıda ikinci öğrenci ve ikinci görevli hesabı gelirse 02-c, 03-c, 05-b, 06-b satırlarını canlıda ve arayüzden tekrarla (şimdi yalnız yerel yedekte HTTP ile gözlendi)
+- [ ] USR 01-a satırına konum ve yöntemi ekle (gerçek GPS mi sahte konum mu; şimdi kaydedilmedi)
+- [ ] Web'de yanlış parola (USR 07-b) ve haber rozetinin uygulama açıkken yenilenmesi (USR 03-a) ayrıca denenmedi; vakit varsa dene
+- [ ] Yedek ekran kaydını al (`01-ogrenci.mp4`, `02-gorevli.mp4`, `03-sonuc.mp4`), kişisel veri içermediğini kontrol et
 
 ### Hafta 15 (21 - 27 Ara): Teslim
-- [ ] Canlı demo desteği
+- [ ] Canlı demo desteği (teslim 23 Aralık 00:00)
+- [ ] Demo akışını sunumdan önce bir kez baştan sona prova et
 - [ ] Katkı raporu: Yazılan testler, düzeltme sayısı, öğrenilenler
+- [ ] Bu bilgisayardaki yerel demoyu kapat: `docker compose -p campus-demo down` (veriyi de silmek istersen `-v`); eski `campus-canli` projesine dokunma
 
 ---
 
