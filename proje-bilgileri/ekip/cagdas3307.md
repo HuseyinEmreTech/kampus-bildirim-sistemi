@@ -139,3 +139,4 @@ son-guncelleme: 2026-12-15
 - [2026-12-12](raporlar/cagdas3307/2026-12-12.md): 11 Aralık incelemesinin düzeltmeleri: C# servisi veritabanı ağına bağlandı, imaja sağlık denetimi, katkı raporu tarihleri (#168, #224)
 - [2026-12-13](raporlar/cagdas3307/2026-12-13.md): 12 Aralık incelemesinin düzeltmeleri: dokümanlarda `:z` ve `Result`'ın yeri, katkı raporunda güncel sayılar (#297, #224)
 - [2026-12-15](raporlar/cagdas3307/2026-12-15.md): teslim adayından önce Sonar ara ölçümü kayda yazıldı (#182)
+- [2026-12-20](raporlar/cagdas3307/2026-12-20.md): teslim adayında son Sonar ölçümü, üç kural anahtarı doğrulandı (#182)
