@@ -73,6 +73,18 @@ test('kategori kutusu, ilerleme çubuğu ve zaman çizelgesi renkleri tanımlı'
   }
 });
 
+// #389 (Sonar css:S4666): kart şeridi ayrı bir `.report-card` kuralında tekrar tanımlanmaz,
+// kartın ilk kuralındadır.
+test('kart şeridi ilk .report-card kuralında', async () => {
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(await css());
+  const cards = [...sheet.cssRules].filter((rule) => rule.selectorText === '.report-card');
+  assertTrue(cards.length > 0, '.report-card kuralı yok');
+  assertEqual(cards[0].style.borderLeftWidth, '4px');
+  assertEqual(cards[0].style.display, 'flex');
+  assertTrue(!cards.slice(1).some((rule) => rule.style.borderLeftWidth === '4px'), 'şerit ikinci kez tanımlı');
+});
+
 // #399: canlıdaki CSP (img-src 'self' blob:) gömülü data: resimleri engeller.
 test('stil dosyası CSP nedeniyle data: adresi kullanmaz', async () => {
   assertTrue(!(await css()).includes('data:'), 'style.css içinde data: adresi var');
