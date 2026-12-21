@@ -167,18 +167,42 @@ function actionFor(report, actions) {
   return null;
 }
 
-function reportCard(report, actions) {
-  const card = element('article', `report-card report-card--${report.status}`);
+const PROGRESS_STEPS = { Yeni: 1, Ustlenildi: 2, Cozuldu: 3 };
+
+/** Mobildeki gibi üç parçalı ilerleme çubuğu: Yeni 1, Üstlenildi 2, Çözüldü 3 parça dolu. */
+export function progressBar(status) {
+  const bar = element('div', 'progress');
+  bar.setAttribute('aria-hidden', 'true');
+  const done = PROGRESS_STEPS[status] ?? 0;
+  for (let step = 1; step <= 3; step += 1) bar.append(element('span', step <= done ? 'is-done' : ''));
+  return bar;
+}
+
+/** Kategoriye özel renkli simge kutusu (renk ve simge stil dosyasında). */
+export function categoryTile() {
+  const tile = element('span', 'category-tile');
+  tile.setAttribute('aria-hidden', 'true');
+  return tile;
+}
+
+/** Kategori ve durum rozetleri; kategori rozeti kategori rengini taşır. */
+export function badgeRow(report) {
   const header = element('header', 'report-card__header');
   header.append(
-    element('span', 'badge badge--category', CATEGORY_LABELS[report.category] ?? report.category),
+    element('span', `badge badge--category badge--cat-${report.category}`, CATEGORY_LABELS[report.category] ?? report.category),
     element('span', `badge badge--status badge--${report.status}`, STATUS_LABELS[report.status] ?? report.status),
   );
+  return header;
+}
+
+function reportCard(report, actions) {
+  const card = element('article', `report-card report-card--${report.status}`);
+  card.dataset.category = report.category;
   const meta = element('p', 'report-card__meta');
   meta.textContent = `${placeOf(report)} · ${formatDate(report.createdAt)}`;
   const link = element('a', '', 'Ayrıntı');
   link.href = `detail.html?id=${encodeURIComponent(report.reportId)}`;
-  card.append(header, element('p', 'report-card__text', report.description), meta, link);
+  card.append(categoryTile(), badgeRow(report), element('p', 'report-card__text', report.description), meta, progressBar(report.status), link);
   const action = actionFor(report, actions);
   if (action) card.append(action);
   return card;

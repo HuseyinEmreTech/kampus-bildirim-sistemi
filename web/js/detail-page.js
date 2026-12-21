@@ -1,6 +1,6 @@
 // Bildirim detayı (#178): açıklama, durum, durum geçmişi ve çözüm notu. Metinler yalnız textContent ile yazılır.
 import { showPhoto } from './photo.js';
-import { CATEGORY_LABELS, STATUS_LABELS, formatDate, renderState } from './reports.js';
+import { STATUS_LABELS, badgeRow, categoryTile, formatDate, progressBar, renderState } from './reports.js';
 import { api, redirectToLogin, store } from './session.js';
 
 const detail = document.getElementById('detay');
@@ -21,12 +21,12 @@ function errorMessage(error) {
 function historyRow({ status, changedAt, note }) {
   const parts = [STATUS_LABELS[status] ?? status, formatDate(changedAt)];
   if (note) parts.push(note);
-  return element('li', '', parts.join(' · '));
+  return element('li', `history--${status}`, parts.join(' · '));
 }
 
 /** Adres varsa kutuya fotoğrafı koyar; indirme `showPhoto`'nun işi (#332). */
 function photoBox(path, alt) {
-  const box = element('div');
+  const box = element('div', 'photo-box');
   if (!path) return box;
   const img = element('img');
   img.alt = alt;
@@ -36,12 +36,8 @@ function photoBox(path, alt) {
 }
 
 function renderReport(report) {
-  const card = element('article', `report-card report-card--${report.status}`);
-  const header = element('header', 'report-card__header');
-  header.append(
-    element('span', 'badge badge--category', CATEGORY_LABELS[report.category] ?? report.category),
-    element('span', `badge badge--status badge--${report.status}`, STATUS_LABELS[report.status] ?? report.status),
-  );
+  const card = element('article', `report-card report-detail report-card--${report.status}`);
+  card.dataset.category = report.category;
   const place = report.place || report.buildingName || 'Konum belirtilmemiş';
   const photo = photoBox(report.photoUrl, 'Bildirim fotoğrafı');
   photo.dataset.photo = report.photoUrl ?? '';
@@ -50,12 +46,14 @@ function renderReport(report) {
   resolutionPhoto.dataset.resolutionPhoto = report.resolutionPhotoUrl ?? '';
 
   card.append(
-    header,
+    categoryTile(),
+    badgeRow(report),
     element('p', 'report-card__text', report.description),
     element('p', 'report-card__meta', `${place} · ${formatDate(report.createdAt)}`),
+    progressBar(report.status),
     photo,
   );
-  if (report.resolutionNote) card.append(element('p', '', `Çözüm notu: ${report.resolutionNote}`));
+  if (report.resolutionNote) card.append(element('p', 'resolution-note', `Çözüm notu: ${report.resolutionNote}`));
   card.append(resolutionPhoto);
 
   const history = element('ol', 'history');
