@@ -57,16 +57,22 @@ class PrimaryButton extends StatelessWidget {
     );
   }
 
+  Widget? _leading() {
+    if (isLoading) {
+      return const SizedBox.square(
+        dimension: _spinnerSize,
+        child: CircularProgressIndicator(
+          strokeWidth: _spinnerStroke,
+          color: Colors.white,
+        ),
+      );
+    }
+    if (icon == null) return null;
+    return Icon(icon, size: _spinnerSize + 2);
+  }
+
   Widget _content() {
-    final leading = isLoading
-        ? const SizedBox.square(
-            dimension: _spinnerSize,
-            child: CircularProgressIndicator(
-              strokeWidth: _spinnerStroke,
-              color: Colors.white,
-            ),
-          )
-        : (icon == null ? null : Icon(icon, size: _spinnerSize + 2));
+    final leading = _leading();
     if (leading == null) return Text(label);
     return Row(
       mainAxisSize: MainAxisSize.min,

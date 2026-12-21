@@ -43,6 +43,43 @@ void main() {
     expect(taps, 0);
   });
 
+  testWidgets('primaryButton_showsIconBesideLabel_whenIconGivenAndIdle', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(PrimaryButton(label: 'Gönder', icon: Icons.send, onPressed: () {})),
+    );
+
+    expect(find.byIcon(Icons.send), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
+
+  testWidgets('primaryButton_spinnerReplacesIcon_whenLoading', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        PrimaryButton(
+          label: 'Gönder',
+          icon: Icons.send,
+          onPressed: () {},
+          isLoading: true,
+        ),
+      ),
+    );
+
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byIcon(Icons.send), findsNothing);
+  });
+
+  testWidgets('primaryButton_showsOnlyLabel_whenNoIconAndIdle', (tester) async {
+    await tester.pumpWidget(
+      _host(PrimaryButton(label: 'Gönder', onPressed: () {})),
+    );
+
+    expect(find.text('Gönder'), findsOneWidget);
+    expect(find.byType(Icon), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
+
   testWidgets('primaryButton_isDisabled_whenOnPressedNull', (tester) async {
     await tester.pumpWidget(
       _host(const PrimaryButton(label: 'Gönder', onPressed: null)),
