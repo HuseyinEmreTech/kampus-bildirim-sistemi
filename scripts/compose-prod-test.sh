@@ -42,6 +42,17 @@ guvenilen="$(printf '%s\n' "$yapilandirma_metni" | sed -n 's/^ *TRUSTED_PROXIES:
 # Yalnız default ağının bloğundan okunur; başka ağdaki ip_range yanlış aralık verir.
 otomatik_aralik="$(printf '%s\n' "$yapilandirma_metni" | sed -n '/^  default:/,/^[a-z]/p' | sed -n 's/^ *ip_range: *//p' | head -1)"
 
+# Giriş sınırı .env'den ayarlanabilmeli; verilmezse sunucunun varsayılanı (5) geçerli (#389).
+giris_siniri_ayarlanabilir() {
+  printf '%s\n' "$yapilandirma_metni" | grep -Eq '^ *LOGIN_RATE_LIMIT_PER_MINUTE: *"?5"?$' &&
+    env -u SUNUCU_ADRESI -u TRUSTED_PROXIES -u ALAN_ADI LOGIN_RATE_LIMIT_PER_MINUTE=30 \
+      POSTGRES_PASSWORD=x APP_DB_PASSWORD=x \
+      CAMPUS_SW_LAT=1 CAMPUS_SW_LNG=1 CAMPUS_NE_LAT=2 CAMPUS_NE_LNG=2 \
+      JWT_ACCESS_SECRET=sinama-erisim-sirri-en-az-otuz-iki-karakter \
+      JWT_REFRESH_SECRET=sinama-yenileme-sirri-en-az-otuz-iki-karakter \
+      docker compose -f compose.prod.yaml config 2>&1 | grep -Eq '^ *LOGIN_RATE_LIMIT_PER_MINUTE: *"?30"?$'
+}
+
 caddy_sabit_ip_var() { [ -n "$caddy_ip" ]; }
 caddy_ip_otomatik_araligin_disinda() {
   [ -n "$caddy_ip" ] && [ -n "$otomatik_aralik" ] &&
@@ -93,6 +104,7 @@ kontrol "Sunucunun TRUSTED_PROXIES değeri Caddy'nin IP'si (herkes tek IP görü
 kontrol "8080 varsayılan olarak yalnızca 127.0.0.1'e açık (SUNUCU_ADRESI verilmese de)" sunucu_portu_yerel
 kontrol "Veritabanı portu dışarıya açık değil" veritabani_portu_kapali
 kontrol "Bind mount'lar SELinux için etiketli (:ro,z)" bind_mountlar_selinux_etiketli
+kontrol "Giriş sınırı .env'den ayarlanabilir, varsayılan 5 (LOGIN_RATE_LIMIT_PER_MINUTE)" giris_siniri_ayarlanabilir
 kontrol "Her servis bloğu services: altında" servisler_services_altinda
 
 echo
