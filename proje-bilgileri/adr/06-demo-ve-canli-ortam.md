@@ -1,7 +1,7 @@
 ---
 title: "ADR-06: Demo ve Canlı Ortam"
-durum: Önerildi
-son-guncelleme: 2026-12-12
+durum: Kabul edildi
+son-guncelleme: 2026-12-21
 ---
 
 # ADR-06: Demo ve Canlı Ortam
@@ -10,7 +10,7 @@ son-guncelleme: 2026-12-12
 
 ## Durum
 
-**Önerildi (2026-12-02; 12 Aralık güncellemesi).** Yapay zekanın yazdığı taslaktır; ekip ve lider doğrulamadan kabul edilmez. Karar uygulandı: demo verisi canlıya yüklenmedi, HTTPS ile canlı ortam 11 Aralık 2026'da VPS'te açıldı ([#167](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/167)).
+**Kabul edildi (21 Aralık 2026, lider kararı, #389).** Metin yapay zekanın yazdığı taslaktı; karar uygulamada olduğu için kabul edildi. Demo verisi canlıya yüklenmedi; HTTPS ile canlı ortam 11 Aralık 2026'da VPS'te açıldı ([#167](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/167)).
 
 ## Bağlam
 
@@ -75,3 +75,4 @@ son-guncelleme: 2026-12-12
 | Tarih | Değişiklik |
 | --- | --- |
 | 2026-12-02 | İlk taslak (#229). Kaynak: lider incelemesi (24 Kasım), PR #202 ve #203, #167 |
+| 2026-12-21 | Durum "Önerildi"den "Kabul edildi"ye çevrildi (lider kararı, #389) |

@@ -1,7 +1,7 @@
 ---
 title: "Campus Report: Proje Dokümantasyonu"
-durum: Taslak
-son-guncelleme: 2026-12-16
+durum: Güncel
+son-guncelleme: 2026-12-21
 ---
 
 # Campus Report: Proje Dokümantasyonu
@@ -45,12 +45,12 @@ Kampüs sorun bildirim sistemi. Öğrenci kampüste gördüğü sorunu fotoğraf
 | - | [ADR-02: Kod kalitesi aracı](adr/02-kalite-araci-sonarqube-cloud.md) | SonarQube Cloud ve yerel analiz kararı, karşılaştırma matrisi | Kabul edildi |
 | - | [ADR-03: Katmanlı mimari ve tek dilli ürün](adr/03-katmanli-mimari-ve-tek-dil.md) | Ürün tek dil; esneklik dağıtıma girmeyen araçlarda; çok dilli ürün reddi | Yerini ADR-04 aldı |
 | - | [ADR-04: Çok dilli yüzeyler](adr/04-cok-dilli-web-ve-servisler.md) | Çekirdek Dart; web HTML/JS, Python ve C# servisleri; neden ve riskler | Kabul edildi |
-| - | [ADR-05: Web yüzeyi HTML/JS](adr/05-web-yuzeyi-html-js.md) | Web `web/` içinde HTML/JS; Flutter Web dondurulur; web'de öğrenci akışı kapsam dışı | Önerildi |
-| - | [ADR-06: Demo ve canlı ortam](adr/06-demo-ve-canli-ortam.md) | VPS varsa Caddy ile HTTPS, yoksa yerel ağ demosu; demo verisi canlıya yüklenmez, hesaplar betikle açılır | Önerildi |
-| - | [ADR-07: Yalnızca squash ve yığın PR](adr/07-squash-ve-yigin-pr.md) | `main`'e yalnızca squash; yığın PR'da retarget ve rebase kuralları | Önerildi |
-| - | [ADR-08: Durum geçişi SQL'de atomik](adr/08-durum-gecisi-sql-atomik.md) | Rule 02/03 yarış koruması koşullu UPDATE'te; domain metotları belge ve test | Önerildi |
+| - | [ADR-05: Web yüzeyi HTML/JS](adr/05-web-yuzeyi-html-js.md) | Web `web/` içinde HTML/JS; Flutter Web dondurulur; web'de öğrenci akışı kapsam dışı | Kabul edildi |
+| - | [ADR-06: Demo ve canlı ortam](adr/06-demo-ve-canli-ortam.md) | VPS varsa Caddy ile HTTPS, yoksa yerel ağ demosu; demo verisi canlıya yüklenmez, hesaplar betikle açılır | Kabul edildi |
+| - | [ADR-07: Yalnızca squash ve yığın PR](adr/07-squash-ve-yigin-pr.md) | `main`'e yalnızca squash; yığın PR'da retarget ve rebase kuralları | Kabul edildi |
+| - | [ADR-08: Durum geçişi SQL'de atomik](adr/08-durum-gecisi-sql-atomik.md) | Rule 02/03 yarış koruması koşullu UPDATE'te; domain metotları belge ve test | Kabul edildi |
 | - | [ADR-09: campus_contracts teslim sonrasına bırakıldı](adr/09-campus-contracts-teslim-sonrasi.md) | DTO paketi var ama bağlı değil; sözleşme teslimde openapi.yaml ve testinde | Kabul edildi |
-| - | [ADR-10: Canlıya otomatik dağıtım](adr/10-canliya-otomatik-dagitim.md) | CI yeşil bitince GitHub Actions SSH ile canlıyı günceller; anahtar sunucuda yalnız `canli-guncelle.sh`'ı çalıştırır | Önerildi |
+| - | [ADR-10: Canlıya otomatik dağıtım](adr/10-canliya-otomatik-dagitim.md) | CI yeşil bitince GitHub Actions SSH ile canlıyı günceller; anahtar sunucuda yalnız `canli-guncelle.sh`'ı çalıştırır | Kabul edildi |
 | - | [ADR şablonu](adr/00-adr-template.md) | ADR yazma kuralı | Şablon |
 | - | [Demo senaryosu ve elle kabul turu](ekip/demo-senaryosu.md) | Canlı VPS ve yerel yedek için 10 dakikalık akış; USR 01–07 kabul tablosu (tur yapılmadı, satırlar Doğrulanmadı) | Taslak |
 

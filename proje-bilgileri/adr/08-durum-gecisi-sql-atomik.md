@@ -1,7 +1,7 @@
 ---
 title: "ADR-08: Durum Geçişi Yarışa Karşı SQL'de Atomik"
-durum: Önerildi
-son-guncelleme: 2026-12-12
+durum: Kabul edildi
+son-guncelleme: 2026-12-21
 ---
 
 # ADR-08: Durum Geçişi Yarışa Karşı SQL'de Atomik
@@ -10,7 +10,7 @@ son-guncelleme: 2026-12-12
 
 ## Durum
 
-Önerildi. Yapay zekanın yazdığı taslaktır; Hüseyin Emre onaylamadan "Kabul edildi" olmaz.
+**Kabul edildi (21 Aralık 2026, lider kararı, #389).** Metin yapay zekanın yazdığı taslaktı; karar uygulamada olduğu için kabul edildi.
 
 ## Bağlam
 
@@ -66,3 +66,4 @@ AGENTS.md'deki "Durum yalnızca metotla değişir" kuralı **domain nesnesi** i�
 | 2026-12-02 | İlk taslak (#229; Hüseyin Emre'nin 26 Kasım yorumu üzerine). |
 | 2026-12-09 | Hüseyin Emre'nin 6 Aralık incelemesi: sahte depoların domain metodunu çağırdığı, CI'ın DB testlerini koştuğu ve AGENTS.md ilişkisi eklendi. |
 | 2026-12-12 | Değişiklik geçmişi şablona uygun tablo yapıldı (#229, #300) |
+| 2026-12-21 | Durum "Önerildi"den "Kabul edildi"ye çevrildi (lider kararı, #389) |
