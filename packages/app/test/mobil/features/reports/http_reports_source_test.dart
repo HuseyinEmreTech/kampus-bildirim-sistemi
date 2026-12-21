@@ -124,15 +124,15 @@ void main() {
   });
 
   test('fromJson_nonStringDescription_returnsNull', () {
-    // Arrange: açıklama metin değil (sunucu hatası ya da bozuk yanıt).
+    // Arrange: açıklama sözleşmede metindir (05-api-design); bozuk yanıt
+    // sözleşme DTO'sunda reddedilir (#305).
     final json = {...summary(), 'description': 42};
 
     // Act
     final item = reportListItemFromJson(json, photoUrlOf: (path) => path);
 
-    // Assert: bildirim yine okunur, yalnızca açıklama boş kalır.
-    expect(item, isNotNull);
-    expect(item!.description, isNull);
+    // Assert: sözleşmeye uymayan öğe okunmaz.
+    expect(item, isNull);
   });
 
   test('fetchPage_fails_onErrorOrUnexpectedBody', () async {
