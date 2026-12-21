@@ -86,7 +86,7 @@ genel_header_blogu() {
 web_csp_basligi() {
   local satir
   satir=$(web_blogu | grep -E '^[[:space:]]*header[[:space:]]+Content-Security-Policy[[:space:]]') || return 1
-  grep -q "default-src 'self'" <<<"$satir" && grep -q "img-src 'self' blob:" <<<"$satir"
+  grep -q "default-src 'self'" <<<"$satir" && grep -q "img-src 'self' blob: data:" <<<"$satir"
 }
 
 referrer_policy_basligi() {
@@ -94,7 +94,7 @@ referrer_policy_basligi() {
 }
 
 echo "Caddyfile web güvenlik başlıkları (#363)"
-kontrol "Web handle bloğunda default-src 'self' ve img-src 'self' blob: içeren CSP var" web_csp_basligi
+kontrol "Web handle bloğunda default-src 'self' ve img-src 'self' blob: data: içeren CSP var" web_csp_basligi
 kontrol "Genel header bloğunda Referrer-Policy var" referrer_policy_basligi
 echo
 
