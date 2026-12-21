@@ -60,6 +60,8 @@ services:
       # IP'sinden gelmiş görünür ve istek sınırı hepsi için ortak dolar.
       TRUSTED_PROXIES: ${TRUSTED_PROXIES:-172.29.77.2}
       CORS_ORIGINS: ${CORS_ORIGINS:-}
+      # Giriş denemesi sınırı (IP başına dakikada). Demo gününde aynı ağdan çok kişi girecekse .env'de artır.
+      LOGIN_RATE_LIMIT_PER_MINUTE: ${LOGIN_RATE_LIMIT_PER_MINUTE:-5}
     volumes:
       # Yüklenen fotoğraflar; konteyner silinse de kalır.
       - files:/data/files
