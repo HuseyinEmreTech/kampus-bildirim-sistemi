@@ -73,16 +73,30 @@ test('kategori kutusu, ilerleme çubuğu ve zaman çizelgesi renkleri tanımlı'
   }
 });
 
-// #389 (Sonar css:S4666): kart şeridi ayrı bir `.report-card` kuralında tekrar tanımlanmaz,
-// kartın ilk kuralındadır.
-test('kart şeridi ilk .report-card kuralında', async () => {
+// #389 (Sonar css:S4666): kartın tek `.report-card` kuralı vardır ve mobil ızgara düzeni ondadır.
+test('kart kuralı tek ve ızgara düzenli', async () => {
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(await css());
   const cards = [...sheet.cssRules].filter((rule) => rule.selectorText === '.report-card');
-  assertTrue(cards.length > 0, '.report-card kuralı yok');
-  assertEqual(cards[0].style.borderLeftWidth, '4px');
-  assertEqual(cards[0].style.display, 'flex');
-  assertTrue(!cards.slice(1).some((rule) => rule.style.borderLeftWidth === '4px'), 'şerit ikinci kez tanımlı');
+  assertEqual(cards.length, 1, '.report-card kuralı tek olmalı');
+  assertEqual(cards[0].style.display, 'grid');
+  assertEqual(cards[0].style.gridTemplateColumns, '64px minmax(0px, 1fr)');
+});
+
+// #389 (Sonar css:S4666): üst düzey (@media dışı) kural seçicilerinde yinelenen yok.
+test('üst düzey kural seçicilerinde yinelenen yok', async () => {
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(await css());
+  const seen = new Set();
+  const duplicates = [];
+  for (const rule of sheet.cssRules) {
+    if (!rule.selectorText) continue;
+    for (const selector of rule.selectorText.split(',').map((part) => part.trim())) {
+      if (seen.has(selector)) duplicates.push(selector);
+      seen.add(selector);
+    }
+  }
+  assertEqual(duplicates, []);
 });
 
 // #399: canlıdaki CSP (img-src 'self' blob:) gömülü data: resimleri engeller.
