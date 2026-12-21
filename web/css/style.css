@@ -1037,3 +1037,30 @@ textarea:focus {
 .report-detail .category-tile {
   grid-row: 2 / span 3;
 }
+
+/* Kart küçük resmi (#395): yüklenene kadar gizli, yüklenince simge kutusunun yerini alır */
+.card-thumb {
+  display: none;
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 20px;
+}
+
+.report-card.has-photo .card-thumb {
+  display: block;
+}
+
+.report-card.has-photo .category-tile {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .card-thumb {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+  }
+}

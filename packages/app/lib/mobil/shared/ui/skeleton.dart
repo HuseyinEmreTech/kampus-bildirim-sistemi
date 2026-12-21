@@ -87,8 +87,8 @@ class SkeletonCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: const Padding(
+    return const Card(
+      child: Padding(
         padding: EdgeInsets.all(16),
         child: Row(
           children: [
