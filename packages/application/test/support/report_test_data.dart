@@ -13,17 +13,19 @@ const buildingId = 'b0000000-0000-4000-8000-000000000001';
 
 Report newReport({String? reporterId, String? category, String? inBuilding}) {
   final result = Report.create(
-    reporterId: reporterId ?? studentId,
-    category: category ?? 'Ariza',
-    description: 'B blok lambası yanmıyor',
-    photoUrl: '/files/lamba.jpg',
-    photoContentType: 'image/jpeg',
-    photoSizeBytes: 812345,
-    latitude: 36.5871,
-    longitude: 36.1742,
-    locationSource: inBuilding == null ? 'Gps' : 'Building',
-    buildingId: inBuilding,
-    createdAt: createdAt,
+    ReportDraft(
+      reporterId: reporterId ?? studentId,
+      category: category ?? 'Ariza',
+      description: 'B blok lambası yanmıyor',
+      photoUrl: '/files/lamba.jpg',
+      photoContentType: 'image/jpeg',
+      photoSizeBytes: 812345,
+      latitude: 36.5871,
+      longitude: 36.1742,
+      locationSource: inBuilding == null ? 'Gps' : 'Building',
+      buildingId: inBuilding,
+      createdAt: createdAt,
+    ),
   );
   return (result as Success<Report, DomainError>).value;
 }

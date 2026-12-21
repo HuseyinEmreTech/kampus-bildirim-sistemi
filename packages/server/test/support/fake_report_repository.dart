@@ -101,16 +101,18 @@ class FakeReportRepository implements ReportRepository {
 /// Kurallara uygun, `Yeni` durumunda örnek bildirim.
 Report newReport(String reporterId) {
   final result = Report.create(
-    reporterId: reporterId,
-    category: 'Ariza',
-    description: 'B blok lambası yanmıyor',
-    photoUrl: '/files/lamba.jpg',
-    photoContentType: 'image/jpeg',
-    photoSizeBytes: 812345,
-    latitude: 36.5871,
-    longitude: 36.1742,
-    locationSource: 'Gps',
-    createdAt: DateTime.utc(2026, 10, 2, 9, 15),
+    ReportDraft(
+      reporterId: reporterId,
+      category: 'Ariza',
+      description: 'B blok lambası yanmıyor',
+      photoUrl: '/files/lamba.jpg',
+      photoContentType: 'image/jpeg',
+      photoSizeBytes: 812345,
+      latitude: 36.5871,
+      longitude: 36.1742,
+      locationSource: 'Gps',
+      createdAt: DateTime.utc(2026, 10, 2, 9, 15),
+    ),
   );
   return (result as Success<Report, DomainError>).value;
 }

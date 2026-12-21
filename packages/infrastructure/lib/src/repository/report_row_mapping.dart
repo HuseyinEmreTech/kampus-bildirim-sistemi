@@ -120,19 +120,21 @@ Report? restoreReport(ReportDetail row) {
     return null;
   }
   return Report.restore(
-    id: id,
-    reporterId: reporterId,
-    category: category,
-    description: row.description,
-    photo: photo,
-    location: location,
-    status: status,
-    createdAt: row.createdAt,
-    assigneeId: assigneeId,
-    takenAt: row.takenAt,
-    resolvedAt: row.resolvedAt,
-    resolutionPhoto: resolutionPhoto,
-    resolutionNote: row.resolutionNote,
+    ReportSnapshot(
+      id: id,
+      reporterId: reporterId,
+      category: category,
+      description: row.description,
+      photo: photo,
+      location: location,
+      status: status,
+      createdAt: row.createdAt,
+      assigneeId: assigneeId,
+      takenAt: row.takenAt,
+      resolvedAt: row.resolvedAt,
+      resolutionPhoto: resolutionPhoto,
+      resolutionNote: row.resolutionNote,
+    ),
   );
 }
 

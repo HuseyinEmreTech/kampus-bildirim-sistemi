@@ -146,23 +146,29 @@ Request _get(String path, String? token) => Request(
 
 /// Çözülmüş bildirim: hem ilk fotoğrafı (jpeg) hem sonuç fotoğrafı (png) var.
 Report _resolvedReport(String reporterId) => Report.restore(
-  id: _ok(ReportId.create(reportId)),
-  reporterId: _ok(UserId.create(reporterId)),
-  assigneeId: _ok(UserId.create(staffId)),
-  category: Category.ariza,
-  description: 'B blok lambası yanmıyor',
-  photo: _ok(
-    Photo.create(url: _photoPath, contentType: 'image/jpeg', sizeBytes: 7),
-  ),
-  location: _ok(
-    Location.create(latitude: 36.5871, longitude: 36.1742, source: 'Gps'),
-  ),
-  status: ReportStatus.cozuldu,
-  createdAt: DateTime.utc(2026, 10, 2, 9, 15),
-  takenAt: DateTime.utc(2026, 10, 2, 10),
-  resolvedAt: DateTime.utc(2026, 10, 2, 11),
-  resolutionPhoto: _ok(
-    Photo.create(url: _resolutionPath, contentType: 'image/png', sizeBytes: 7),
+  ReportSnapshot(
+    id: _ok(ReportId.create(reportId)),
+    reporterId: _ok(UserId.create(reporterId)),
+    assigneeId: _ok(UserId.create(staffId)),
+    category: Category.ariza,
+    description: 'B blok lambası yanmıyor',
+    photo: _ok(
+      Photo.create(url: _photoPath, contentType: 'image/jpeg', sizeBytes: 7),
+    ),
+    location: _ok(
+      Location.create(latitude: 36.5871, longitude: 36.1742, source: 'Gps'),
+    ),
+    status: ReportStatus.cozuldu,
+    createdAt: DateTime.utc(2026, 10, 2, 9, 15),
+    takenAt: DateTime.utc(2026, 10, 2, 10),
+    resolvedAt: DateTime.utc(2026, 10, 2, 11),
+    resolutionPhoto: _ok(
+      Photo.create(
+        url: _resolutionPath,
+        contentType: 'image/png',
+        sizeBytes: 7,
+      ),
+    ),
   ),
 );
 
