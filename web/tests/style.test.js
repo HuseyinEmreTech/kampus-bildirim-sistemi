@@ -72,3 +72,8 @@ test('kategori kutusu, ilerleme çubuğu ve zaman çizelgesi renkleri tanımlı'
     assertTrue(found.includes(wanted), `stil yok: ${wanted}`);
   }
 });
+
+// #399: canlıdaki CSP (img-src 'self' blob:) gömülü data: resimleri engeller.
+test('stil dosyası CSP nedeniyle data: adresi kullanmaz', async () => {
+  assertTrue(!(await css()).includes('data:'), 'style.css içinde data: adresi var');
+});
