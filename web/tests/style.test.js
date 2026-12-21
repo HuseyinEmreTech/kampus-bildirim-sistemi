@@ -38,3 +38,30 @@ test('üst çubukta Bildirimler bağlantısı var', async () => {
   const current = (await page('reports.html')).querySelector('.topbar nav a[aria-current="page"]');
   assertTrue(current, 'listede aria-current yok');
 });
+
+// Mobil uygulamayla aynı görünüm: renkler, yuvarlak köşeler, durum hapları, giriş ekranı.
+async function css() {
+  return (await fetch('../css/style.css')).text();
+}
+
+test('mobil renk paleti ve köşe yarıçapları tanımlı', async () => {
+  const text = (await css()).toLowerCase();
+  for (const wanted of ['#2f5bff', '#1e3ab8', '#f5f7fc', '#ffab1f', '#22c55e', '#0b1020', '--radius-card: 24px', '--radius-control: 16px']) {
+    assertTrue(text.includes(wanted), `stilde yok: ${wanted}`);
+  }
+});
+
+test('durum rozetleri dolgulu hap biçiminde', async () => {
+  const found = await selectors();
+  for (const wanted of ['.badge--Yeni', '.badge--Ustlenildi', '.badge--Cozuldu']) {
+    assertTrue(found.includes(wanted), `stil yok: ${wanted}`);
+  }
+  assertTrue(/\.badge\s*\{[^}]*background/.test(await css()), 'rozetin dolgusu yok');
+});
+
+test('giriş ekranı mobildeki gibi logolu ve karşılama başlıklı', async () => {
+  const doc = await page('index.html');
+  assertTrue(doc.querySelector('.login-logo'), 'logo yok');
+  assertEqual(doc.querySelector('.login-card h1').textContent.trim(), 'Hoş geldiniz');
+  assertEqual(doc.querySelector('.login-title').textContent.trim(), 'Kampüs Bildirim');
+});
