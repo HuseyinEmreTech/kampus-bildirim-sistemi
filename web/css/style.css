@@ -181,6 +181,10 @@ select {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 16px;
+  /* Kartın sol kenarındaki şerit durumu gösterir; renkler rozetlerle aynıdır. */
+  display: flex;
+  flex-direction: column;
+  border-left-width: 4px;
 }
 
 .report-card img {
@@ -343,13 +347,6 @@ h2 {
 .topbar nav a[aria-current='page'] {
   color: var(--text);
   background: var(--bg);
-}
-
-/* Kartın sol kenarındaki şerit durumu gösterir; renkler rozetlerle aynıdır. */
-.report-card {
-  display: flex;
-  flex-direction: column;
-  border-left-width: 4px;
 }
 
 /* "Ayrıntı" kendi satırında; altındaki Üstlen düğmesiyle yan yana sıkışmaz. */
