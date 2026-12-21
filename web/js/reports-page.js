@@ -58,7 +58,7 @@ async function loadReports() {
     return;
   }
   const { items = [], page = filters.page, pageSize = filters.pageSize, total = 0 } = result.data ?? {};
-  renderReportList(list, items, staffActions());
+  renderReportList(list, items, staffActions(), api);
   if (total > 0) renderPagination(pagination, { page, pageSize, total }, goToPage);
 }
 
