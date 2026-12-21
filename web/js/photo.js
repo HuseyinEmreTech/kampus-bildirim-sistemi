@@ -21,3 +21,19 @@ function showError(img) {
   message.textContent = LOAD_ERROR_TEXT;
   img.replaceWith(message);
 }
+
+/**
+ * Liste kartı için küçük resim: indirme başarılıysa `img`'e koyar ve `onShown` çağrılır;
+ * olmazsa `img` sessizce kaldırılır (kartta kategori simgesi kalır, hata metni çıkmaz).
+ */
+export async function showThumbnail(img, path, client, onShown) {
+  const result = await client.getBlob(path);
+  if (!result.ok || !result.data) {
+    img.remove();
+    return;
+  }
+  const url = URL.createObjectURL(result.data);
+  img.src = url;
+  window.addEventListener('pagehide', () => URL.revokeObjectURL(url), { once: true });
+  onShown();
+}

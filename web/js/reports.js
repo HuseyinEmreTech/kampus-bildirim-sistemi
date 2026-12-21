@@ -1,6 +1,7 @@
 // Bildirim listesinin saf yardımcıları ve DOM çizimi. Metinler her zaman textContent ile yazılır (XSS yok).
 
 import { DEFAULT_PAGE_SIZE, MAX_NOTE_CHARS, MAX_PAGE_SIZE, MAX_PHOTO_BYTES, MAX_PHOTO_MB, PHOTO_TYPES } from './config.js';
+import { showThumbnail } from './photo.js';
 
 /** API değeri -> ekranda görünen etiket (05-api-design parametreleri). */
 export const STATUS_LABELS = { Yeni: 'Yeni', Ustlenildi: 'Üstlenildi', Cozuldu: 'Çözüldü' };
@@ -195,14 +196,21 @@ export function badgeRow(report) {
   return header;
 }
 
-function reportCard(report, actions) {
+function reportCard(report, actions, photoClient) {
   const card = element('article', `report-card report-card--${report.status}`);
   card.dataset.category = report.category;
   const meta = element('p', 'report-card__meta');
   meta.textContent = `${placeOf(report)} · ${formatDate(report.createdAt)}`;
   const link = element('a', '', 'Ayrıntı');
   link.href = `detail.html?id=${encodeURIComponent(report.reportId)}`;
-  card.append(categoryTile(), badgeRow(report), element('p', 'report-card__text', report.description), meta, progressBar(report.status), link);
+  card.append(categoryTile());
+  if (photoClient && report.photoUrl) {
+    const thumb = element('img', 'card-thumb');
+    thumb.alt = 'Bildirim fotoğrafı';
+    card.append(thumb);
+    void showThumbnail(thumb, report.photoUrl, photoClient, () => card.classList.add('has-photo'));
+  }
+  card.append(badgeRow(report), element('p', 'report-card__text', report.description), meta, progressBar(report.status), link);
   const action = actionFor(report, actions);
   if (action) card.append(action);
   return card;
@@ -211,13 +219,14 @@ function reportCard(report, actions) {
 /**
  * Bildirim kartlarını çizer; liste boşsa boş durum mesajı gösterir.
  * `actions` verilirse ({ userId, onAssign, onResolve }) kartlara görevli işlemleri eklenir.
+ * `photoClient` ({ getBlob }) verilirse fotoğraflı kartlara küçük resim yüklenir (#395).
  */
-export function renderReportList(container, reports, actions) {
+export function renderReportList(container, reports, actions, photoClient) {
   if (reports.length === 0) {
     renderState(container, 'empty', 'Bu filtrelere uyan bildirim yok.');
     return;
   }
-  container.replaceChildren(...reports.map((r) => reportCard(r, actions)));
+  container.replaceChildren(...reports.map((r) => reportCard(r, actions, photoClient)));
 }
 
 /** Yükleniyor, boş ve hata durumları için tek mesaj kutusu. */

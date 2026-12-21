@@ -155,3 +155,37 @@ test('kart kategori kutusu ve ilerleme çubuğu taşır', () => {
   assertEqual(cards[0].querySelectorAll('.progress span').length, 3);
   assertEqual([filled(cards[0]), filled(cards[1]), filled(cards[2])], [1, 2, 3]);
 });
+
+// #395: liste kartında fotoğraf, yetkili indirmeyle (client.getBlob) küçük resim olur.
+const tick = () => new Promise((resolve) => setTimeout(resolve, 20));
+
+test('kart fotoğrafı yetkili indirmeyle küçük resim olarak gösterir', async () => {
+  const asked = [];
+  const client = {
+    getBlob: async (path) => {
+      asked.push(path);
+      return { ok: true, data: new Blob(['x'], { type: 'image/png' }) };
+    },
+  };
+  const container = document.createElement('div');
+  renderReportList(container, [{ ...REPORT, photoUrl: '/files/a.png' }], undefined, client);
+  await tick();
+  const card = container.querySelector('.report-card');
+  assertEqual(asked, ['/files/a.png']);
+  assertTrue(card.querySelector('img.card-thumb').src.startsWith('blob:'), 'küçük resim blob adresi almadı');
+  assertTrue(card.classList.contains('has-photo'), 'has-photo sınıfı yok');
+});
+
+test('kart fotoğrafı indirilemezse simge kutusu kalır', async () => {
+  const client = { getBlob: async () => ({ ok: false, error: { status: 404 } }) };
+  const container = document.createElement('div');
+  renderReportList(container, [{ ...REPORT, photoUrl: '/files/yok.png' }, REPORT], undefined, client);
+  await tick();
+  const [withPhoto, withoutPhoto] = container.querySelectorAll('.report-card');
+  for (const card of [withPhoto, withoutPhoto]) {
+    assertTrue(card.querySelector('.category-tile'), 'simge kutusu yok');
+    assertEqual(card.querySelector('img.card-thumb'), null);
+    assertTrue(!card.classList.contains('has-photo'), 'has-photo olmamalı');
+  }
+  assertEqual(withPhoto.querySelector('[role="alert"]'), null);
+});
