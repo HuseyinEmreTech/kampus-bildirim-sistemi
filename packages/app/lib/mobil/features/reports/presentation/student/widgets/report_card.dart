@@ -1,9 +1,12 @@
-import 'package:campus_app/ortak/features/reports/presentation/report_card.dart'
-    as shared;
-import 'package:campus_app/ortak/features/reports/presentation/status_badge.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../../shared/app_theme.dart';
+import '../../../../../shared/date_format.dart';
+import '../../../../../shared/ui/motion.dart';
 import '../../../data/report_list_item.dart';
+import '../../report_labels.dart';
+import '../../widgets/category_badge.dart';
+import '../../widgets/status_pill.dart';
 
 export '../../../../../../ortak/features/reports/presentation/report_card.dart'
     show
@@ -12,155 +15,192 @@ export '../../../../../../ortak/features/reports/presentation/report_card.dart'
         reportCategoryColor,
         reportStatusLabel;
 
-const _statusStripWidth = 5.0;
-const _cardPadding = 16.0;
-const _categoryIconSize = 40.0;
-const _categoryIconRadius = 12.0;
+/// Küçük fotoğrafın ve kategori simgesinin kenarı.
+const _thumbnailSize = 64.0;
 
-/// Öğrencinin bildirim kartı; durum şeridi görsel olarak da anlaşılır.
+/// İlerleme çizgisinin kalınlığı ve parçalar arası boşluk.
+const _stepHeight = 5.0;
+const _stepGap = 6.0;
+
+/// Bu yazı büyütmesinden sonra ya da bu ekran genişliğinin altında durum hapı
+/// başlığın yanına sığmaz, altına iner.
+const _largeTextScale = 1.3;
+const _narrowWidth = 360.0;
+
+/// Listede tek bir bildirimi gösteren kart: solda fotoğraf (ya da kategori
+/// simgesi), yer adı, kategori ve tarih; sağ üstte durum hapı; altta üç
+/// adımlı ilerleme çizgisi ve isteğe bağlı düğme.
 class ReportCard extends StatelessWidget {
   const ReportCard({
     super.key,
     required this.report,
+    this.action,
     this.onTap,
     this.isSelected = false,
-    this.action,
   });
 
   final ReportListItem report;
+
+  /// Kartın altında gösterilen isteğe bağlı düğme (ör. görevlinin "Üstlen"i).
+  final Widget? action;
+
+  /// Karta dokununca (ör. detayı açmak için).
   final VoidCallback? onTap;
   final bool isSelected;
-  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final categoryColor = shared.reportCategoryColor(report.category);
     final action = this.action;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      color: isSelected ? colorScheme.secondaryContainer : null,
-      child: InkWell(
-        onTap: onTap,
-        mouseCursor: onTap == null
-            ? SystemMouseCursors.basic
-            : SystemMouseCursors.click,
-        hoverColor: colorScheme.primary.withValues(alpha: 0.08),
-        child: Stack(
-          children: [
-            Positioned(
-              left: 0,
-              top: 0,
-              bottom: 0,
-              width: _statusStripWidth,
-              child: Container(
-                key: const Key('report-status-strip'),
-                color: _statusColor(report.status),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                _cardPadding + _statusStripWidth,
-                _cardPadding,
-                _cardPadding,
-                _cardPadding,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _leading(categoryColor),
-                          const SizedBox(width: 12),
-                          Flexible(
-                            child: Text(
-                              shared.reportCategoryLabel(report.category),
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                          ),
-                        ],
-                      ),
-                      StatusBadge(status: report.status),
-                      ?action,
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    report.place,
-                    style: Theme.of(context).textTheme.bodyLarge,
-                  ),
-                  const SizedBox(height: 4),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      _formatDate(report.createdAt),
-                      style: Theme.of(context).textTheme.bodyMedium
-                          ?.copyWith(color: colorScheme.onSurfaceVariant),
-                    ),
+    return Pressable(
+      enabled: onTap != null,
+      child: Card(
+        color: isSelected
+            ? Theme.of(context).colorScheme.secondaryContainer
+            : null,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildInfo(context),
+                const SizedBox(height: 16),
+                ProgressSteps(status: report.status),
+                if (action != null) ...[
+                  const SizedBox(height: 14),
+                  // Sığmazsa düğme alt satıra iner (büyük yazı).
+                  SizedBox(
+                    width: double.infinity,
+                    child: Wrap(runSpacing: 8, children: [action]),
                   ),
                 ],
-              ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  /// Fotoğraf varsa küçük resim (yetki başlığıyla), yoksa ya da yüklenemezse
-  /// kategori simgesi.
-  Widget _leading(Color categoryColor) {
-    final icon = _categoryIconBox(report.category, categoryColor);
-    final imageUrl = report.imageUrl;
-    if (imageUrl == null || imageUrl.isEmpty) return icon;
+  Widget _buildInfo(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = TextStyle(color: theme.colorScheme.onSurfaceVariant);
+    final largeText =
+        MediaQuery.textScalerOf(context).scale(1) >= _largeTextScale ||
+        MediaQuery.sizeOf(context).width < _narrowWidth;
+    final pill = AnimatedSwitcher(
+      duration: switchDuration,
+      child: KeyedSubtree(
+        key: ValueKey(report.status),
+        child: StatusPill(status: report.status),
+      ),
+    );
+    final details = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(report.place, style: theme.textTheme.titleMedium),
+        const SizedBox(height: 4),
+        Wrap(
+          spacing: 12,
+          children: [
+            Text(categoryLabel(report.category), style: muted),
+            // Tarih ortadan bölünmesin; sığmazsa alt satıra geçer.
+            Text(formatDate(report.createdAt), style: muted, softWrap: false),
+          ],
+        ),
+        if (largeText) ...[const SizedBox(height: 8), pill],
+      ],
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _Thumbnail(
+          url: report.imageUrl,
+          headers: report.imageHeaders,
+          fallback: CategoryBadge(
+            category: report.category,
+            size: _thumbnailSize,
+          ),
+        ),
+        const SizedBox(width: 14),
+        Expanded(child: details),
+        if (!largeText) ...[const SizedBox(width: 8), pill],
+      ],
+    );
+  }
+}
 
-    return ClipRRect(
-      key: const Key('report-thumbnail'),
-      borderRadius: BorderRadius.circular(_categoryIconRadius),
-      child: Image.network(
-        imageUrl,
-        headers: report.imageHeaders,
-        width: _categoryIconSize,
-        height: _categoryIconSize,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) => icon,
+/// Üç adımlı ilerleme çizgisi: Yeni → Üstlenildi → Çözüldü. Ulaşılan adımlar
+/// kendi durum renginde dolar; durum değişince renk yumuşakça geçer.
+class ProgressSteps extends StatelessWidget {
+  const ProgressSteps({super.key, required this.status});
+
+  final ReportStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final track = Theme.of(context).colorScheme.outlineVariant;
+    final animate = !MediaQuery.disableAnimationsOf(context);
+    return Semantics(
+      label: 'Durum: ${statusLabel(status)}',
+      child: ExcludeSemantics(
+        child: Row(
+          children: [
+            for (final (index, step) in ReportStatus.values.indexed) ...[
+              if (index > 0) const SizedBox(width: _stepGap),
+              Expanded(
+                child: AnimatedContainer(
+                  key: Key('progress-step-$index'),
+                  duration: animate ? switchDuration : Duration.zero,
+                  height: _stepHeight,
+                  decoration: BoxDecoration(
+                    color: index <= status.index ? statusColor(step) : track,
+                    borderRadius: BorderRadius.circular(_stepHeight),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
 }
 
-Widget _categoryIconBox(ReportCategory category, Color color) => Container(
-  width: _categoryIconSize,
-  height: _categoryIconSize,
-  decoration: BoxDecoration(
-    color: color.withValues(alpha: 0.14),
-    borderRadius: BorderRadius.circular(_categoryIconRadius),
-  ),
-  child: Icon(_categoryIcon(category), color: color),
-);
+/// Bildirimin küçük fotoğrafı; adres yoksa, yüklenirken ya da yüklenemezse
+/// [fallback] (kategori simgesi). Kartın yazısı bildirimi anlattığı için
+/// ekran okuyucuya ayrıca okunmaz.
+class _Thumbnail extends StatelessWidget {
+  const _Thumbnail({
+    required this.url,
+    required this.headers,
+    required this.fallback,
+  });
 
-IconData _categoryIcon(ReportCategory category) => switch (category) {
-  ReportCategory.ariza => Icons.build_outlined,
-  ReportCategory.temizlik => Icons.cleaning_services_outlined,
-  ReportCategory.guvenlik => Icons.shield_outlined,
-  ReportCategory.diger => Icons.more_horiz,
-};
+  final String? url;
+  final Map<String, String> headers;
+  final Widget fallback;
 
-Color _statusColor(ReportStatus status) => switch (status) {
-  ReportStatus.yeni => Colors.blue,
-  ReportStatus.ustlenildi => Colors.orange,
-  ReportStatus.cozuldu => Colors.green,
-};
-
-String _formatDate(DateTime date) {
-  final day = date.day.toString().padLeft(2, '0');
-  final month = date.month.toString().padLeft(2, '0');
-  return '$day.$month.${date.year}';
+  @override
+  Widget build(BuildContext context) {
+    final url = this.url;
+    if (url == null || url.isEmpty) return fallback;
+    return ClipRRect(
+      key: const Key('report-thumbnail'),
+      // Kategori kutusuyla aynı köşe yuvarlaklığı.
+      borderRadius: BorderRadius.circular(_thumbnailSize / 3),
+      child: Image.network(
+        url,
+        headers: headers,
+        width: _thumbnailSize,
+        height: _thumbnailSize,
+        fit: BoxFit.cover,
+        excludeFromSemantics: true,
+        loadingBuilder: (_, child, progress) =>
+            progress == null ? child : fallback,
+        errorBuilder: (_, _, _) => fallback,
+      ),
+    );
+  }
 }

@@ -8,10 +8,7 @@ void main() {
 
     expect(theme.useMaterial3, isTrue);
     expect(theme.brightness, Brightness.light);
-    expect(
-      theme.colorScheme.primary,
-      ColorScheme.fromSeed(seedColor: campusSeedColor).primary,
-    );
+    expect(theme.colorScheme.primary, campusSeedColor);
   });
 
   test('darkTheme_isDark', () {

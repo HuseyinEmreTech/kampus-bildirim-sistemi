@@ -1,18 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Uygulama ikonunun ön yüzü: beyaz megafon (Material "campaign" simgesi).
-     108dp tuvalin ortasında 60dp; uyarlanabilir ikonun güvenli alanı içinde kalır. -->
+<!-- Uygulama logosu (ön yüz): dört köşe çizgisi ve kehribar konum iğnesi; 108dp tuvalde güvenli alanın içinde. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group
-        android:scaleX="2.5"
-        android:scaleY="2.5"
-        android:translateX="24"
-        android:translateY="24">
-        <path
-            android:fillColor="#FFFFFF"
-            android:pathData="M18,11v2h4v-2h-4zM16,17.61c0.96,0.71 2.21,1.65 3.2,2.39 0.4,-0.53 0.8,-1.07 1.2,-1.6 -0.99,-0.74 -2.24,-1.68 -3.2,-2.4 -0.4,0.54 -0.8,1.08 -1.2,1.61zM20.4,5.6c-0.4,-0.53 -0.8,-1.07 -1.2,-1.6 -0.99,0.74 -2.24,1.68 -3.2,2.4 0.4,0.53 0.8,1.07 1.2,1.6 0.96,-0.72 2.21,-1.65 3.2,-2.4zM4,9c-1.1,0 -2,0.9 -2,2v2c0,1.1 0.9,2 2,2h1v4h2v-4h1l5,3V6L8,9H4zM15.5,12c0,-1.33 -0.58,-2.53 -1.5,-3.35v6.69c0.92,-0.81 1.5,-2.01 1.5,-3.34z" />
-    </group>
+    <path android:pathData="M23.91,40.23 L23.91,33.09 Q23.91,23.91 33.09,23.91 L40.23,23.91" android:strokeColor="#FFFFFF" android:strokeWidth="5.71" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M84.09,40.23 L84.09,33.09 Q84.09,23.91 74.91,23.91 L67.77,23.91" android:strokeColor="#FFFFFF" android:strokeWidth="5.71" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M23.91,67.77 L23.91,74.91 Q23.91,84.09 33.09,84.09 L40.23,84.09" android:strokeColor="#FFFFFF" android:strokeWidth="5.71" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M84.09,67.77 L84.09,74.91 Q84.09,84.09 74.91,84.09 L67.77,84.09" android:strokeColor="#FFFFFF" android:strokeWidth="5.71" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:fillColor="#FFAB1F" android:fillType="evenOdd" android:pathData="M54.0,74.4 C46.86,66.24 39.11,56.04 39.11,45.33 A14.89,14.89 0 0 1 68.89,45.33 C68.89,56.04 61.14,66.24 54.0,74.4 Z M47.88,45.33 a6.12,6.12 0 1 0 12.24,0 a6.12,6.12 0 1 0 -12.24,0 Z" />
 </vector>

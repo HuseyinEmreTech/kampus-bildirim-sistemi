@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Uygulamanın renkleri (lib/mobil/shared/app_theme.dart ile aynı): ikon ve açılış ekranı. -->
 <resources>
-    <color name="campus_bordo">#800020</color>
-    <color name="campus_black">#000000</color>
+    <color name="campus_blue">#2F5BFF</color>
+    <color name="campus_blue_deep">#1E3AB8</color>
+    <color name="campus_splash">#1E3AB8</color>
 </resources>

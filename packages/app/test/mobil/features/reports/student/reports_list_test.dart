@@ -67,7 +67,7 @@ List<ReportListItem> reports(int count, {int from = 0}) => [
 ];
 
 Future<void> scrollToEnd(WidgetTester tester) async {
-  await tester.drag(find.byType(ListView), const Offset(0, -5000));
+  await tester.drag(find.byType(CustomScrollView), const Offset(0, -5000));
   await tester.pumpAndSettle();
 }
 
@@ -95,7 +95,7 @@ void main() {
     await pumpScreen(tester, source);
 
     expect(find.text('Henüz bildiriminiz yok'), findsOneWidget);
-    expect(find.byIcon(Icons.inbox_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.inbox_rounded), findsOneWidget);
   });
 
   testWidgets('showsReports_whenDataExists', (tester) async {
@@ -107,7 +107,10 @@ void main() {
 
     expect(find.byType(ReportCard), findsOneWidget);
     expect(find.text('Arıza'), findsOneWidget);
-    expect(find.text('Yeni'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(ReportCard), matching: find.text('Yeni')),
+      findsOneWidget,
+    );
     expect(find.textContaining('A Blok'), findsOneWidget);
     expect(find.textContaining('15.10.2026'), findsOneWidget);
   });
@@ -119,7 +122,11 @@ void main() {
     ]);
     await pumpScreen(tester, source);
 
-    await tester.fling(find.byType(ListView), const Offset(0, 400), 1000);
+    await tester.fling(
+      find.byType(CustomScrollView),
+      const Offset(0, 400),
+      1000,
+    );
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Kütüphane'), findsOneWidget);

@@ -60,6 +60,9 @@ void main() {
     // Act: görevli çıkar, öğrenci girip yeni bildirim açar.
     await tester.tap(find.text('Çıkış'));
     await tester.pumpAndSettle();
+    // Onay penceresi.
+    await tester.tap(find.text('Çıkış yap'));
+    await tester.pumpAndSettle();
     await _login(tester, 'ayse@ornek.edu');
     await tester.tap(find.byTooltip('Yeni bildirim'));
     await tester.pumpAndSettle();

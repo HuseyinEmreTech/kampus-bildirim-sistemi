@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:http/http.dart' as http;
 
@@ -36,6 +37,7 @@ import '../shared/app_theme.dart';
 import '../shared/location/http_buildings_source.dart';
 import '../shared/location/location_source.dart';
 import '../shared/photo/photo_picker.dart';
+import '../shared/ui/floating_nav_bar.dart';
 
 /// Ekranların kullandığı kaynaklar: uygulamada sunucu, testlerde sahte veri.
 class MobilSources {
@@ -133,6 +135,14 @@ class MobilApp extends StatelessWidget {
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: buildLightTheme(),
       darkTheme: buildDarkTheme(),
+      // Durum çubuğu simgeleri zemine göre koyu ya da açık olur; giriş ekranı
+      // (mavi zemin) kendi açık simgelerini ayrıca verir.
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: Theme.of(context).brightness == Brightness.dark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
+        child: child!,
+      ),
       home: ListenableBuilder(
         listenable: auth,
         builder: (context, _) => _buildHome(context),
@@ -192,10 +202,11 @@ class MobilApp extends StatelessWidget {
         onSignOut: signOut,
         pages: [
           (
-            'Bildirimlerim',
-            Icons.list_alt,
+            'Sorunlarım',
+            Icons.list_alt_rounded,
             ReportsListScreen(
               source: sources.myReports,
+              greetingName: auth.session?.fullName,
               createSources: ReportCreateSources(
                 creator: sources.creator,
                 photoPicker: sources.photoPicker,
@@ -214,7 +225,7 @@ class MobilApp extends StatelessWidget {
         pages: [
           (
             'Bildirimler',
-            Icons.assignment,
+            Icons.assignment_rounded,
             StaffReportsScreen(
               source: sources.staffReports,
               assigner: sources.assigner,
@@ -230,7 +241,8 @@ class MobilApp extends StatelessWidget {
   }
 }
 
-/// Rolün sayfaları alt menüde; menünün sonunda "Çıkış".
+/// Rolün sayfaları yüzen alt menüde; menünün sonunda "Çıkış" (sayfa değil,
+/// onay penceresi açar).
 class _RoleHome extends StatefulWidget {
   const _RoleHome({
     required this.pages,
@@ -249,13 +261,21 @@ class _RoleHome extends StatefulWidget {
 }
 
 class _RoleHomeState extends State<_RoleHome> {
+  /// Okunmamış bildirim sayısı; menü rozeti onu gösterir.
+  final _unread = ValueNotifier<int>(0);
+  final _opened = <int>{0};
   int _index = 0;
-  int _unreadCount = 0;
 
   @override
   void initState() {
     super.initState();
     unawaited(_loadUnreadCount());
+  }
+
+  @override
+  void dispose() {
+    _unread.dispose();
+    super.dispose();
   }
 
   Future<void> _loadUnreadCount() async {
@@ -265,7 +285,7 @@ class _RoleHomeState extends State<_RoleHome> {
     if (!mounted) return;
     switch (result) {
       case NotificationsLoaded(:final unreadCount):
-        setState(() => _unreadCount = unreadCount);
+        _unread.value = unreadCount;
       case NotificationsFailed():
         break;
     }
@@ -283,60 +303,143 @@ class _RoleHomeState extends State<_RoleHome> {
       ...widget.pages,
       (
         'Bildirimler',
-        Icons.notifications,
+        Icons.notifications_rounded,
         NotificationsScreen(
           source: source,
           onNotificationTap: _openNotification,
-          onUnreadCountChanged: (count) => setState(() => _unreadCount = count),
+          onUnreadCountChanged: (count) => _unread.value = count,
         ),
       ),
     ];
   }
 
-  void _select(int index) {
-    final pages = _buildPages();
+  Future<void> _confirmSignOut() async {
+    ScaffoldMessenger.of(context).clearSnackBars();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Çıkmak istediğinize emin misiniz?'),
+        content: const Text(
+          'Çıkınca bir sonraki girişte e-posta ve şifrenizi yeniden '
+          'yazmanız gerekir.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Vazgeç'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, 44),
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
+            ),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Çıkış yap'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed ?? false) widget.onSignOut();
+  }
+
+  void _select(int index, int pageCount) {
     // Son düğme "Çıkış"; sayfa değil.
-    if (index == pages.length) return widget.onSignOut();
-    setState(() => _index = index);
+    if (index == pageCount) {
+      unawaited(_confirmSignOut());
+      return;
+    }
+    // Önceki sekmenin mesajı yeni sekmedeki düğmeleri örtmesin.
+    ScaffoldMessenger.of(context).clearSnackBars();
+    setState(() {
+      _index = index;
+      _opened.add(index);
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final pages = _buildPages();
+    final notificationIndex = widget.notificationSource == null
+        ? -1
+        : pages.length - 1;
     return Scaffold(
-      body: pages[_index].$3,
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: NavigationBar(
-          selectedIndex: _index,
-          onDestinationSelected: _select,
-          destinations: [
-            for (final (index, page) in pages.indexed)
-              NavigationDestination(
-                icon: _navigationIcon(page.$2, index, pages.length),
-                selectedIcon: _navigationIcon(page.$2, index, pages.length),
-                label: page.$1,
+      // Sayfalar menünün arkasına uzanır; cam etkisi içeriği bulanıklaştırır.
+      extendBody: true,
+      body: Stack(
+        children: [
+          for (final (index, page) in pages.indexed)
+            // Bildirim sayfası baştan kurulur ki menü rozeti hemen görünsün.
+            if (_opened.contains(index) || index == notificationIndex)
+              Offstage(
+                offstage: index != _index,
+                child: TickerMode(
+                  enabled: index == _index,
+                  child: _PageFade(active: index == _index, child: page.$3),
+                ),
               ),
-            const NavigationDestination(
-              icon: Icon(Icons.logout_outlined),
-              selectedIcon: Icon(Icons.logout),
-              label: 'Çıkış',
+        ],
+      ),
+      bottomNavigationBar: FloatingNavBar(
+        selectedIndex: _index,
+        onSelected: (index) => _select(index, pages.length),
+        tabs: [
+          for (final (index, page) in pages.indexed)
+            NavTab(
+              label: page.$1,
+              icon: page.$2,
+              badge: index == notificationIndex ? _unread : null,
             ),
-          ],
-        ),
+          const NavTab(label: 'Çıkış', icon: Icons.logout_rounded),
+        ],
       ),
     );
   }
+}
 
-  Widget _navigationIcon(IconData icon, int index, int pageCount) {
-    final notificationIndex = pageCount - 1;
-    if (widget.notificationSource == null || index != notificationIndex) {
-      return Icon(icon);
-    }
-    return Badge(
-      isLabelVisible: _unreadCount > 0,
-      label: Text('$_unreadCount'),
-      child: Icon(icon),
+/// Sayfa görünür olduğunda (ilk açılış ya da sekme değişimi) solarak belirir.
+class _PageFade extends StatefulWidget {
+  const _PageFade({required this.active, required this.child});
+
+  final bool active;
+  final Widget child;
+
+  @override
+  State<_PageFade> createState() => _PageFadeState();
+}
+
+class _PageFadeState extends State<_PageFade>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: switchDuration,
+    value: 1,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.active) _controller.forward(from: 0);
+  }
+
+  @override
+  void didUpdateWidget(_PageFade oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.active && !oldWidget.active) _controller.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return widget.child;
+    return FadeTransition(
+      opacity: CurvedAnimation(parent: _controller, curve: Curves.easeOut),
+      child: widget.child,
     );
   }
 }

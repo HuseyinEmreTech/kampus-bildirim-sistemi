@@ -49,6 +49,6 @@ void main() {
     await _pump(tester, _report());
 
     expect(find.byType(Image), findsNothing);
-    expect(find.byIcon(Icons.build_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.build_rounded), findsOneWidget);
   });
 }
