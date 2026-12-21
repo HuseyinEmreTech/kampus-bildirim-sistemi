@@ -60,17 +60,19 @@ Report _newReport({
   String? buildingId,
 }) {
   final result = Report.create(
-    reporterId: _student,
-    category: 'ariza',
-    description: description,
-    photoUrl: '/files/arayuz.jpg',
-    photoContentType: 'image/jpeg',
-    photoSizeBytes: 1000,
-    latitude: 36.5871,
-    longitude: 36.1742,
-    locationSource: buildingId == null ? 'gps' : 'building',
-    buildingId: buildingId,
-    createdAt: DateTime.now(),
+    ReportDraft(
+      reporterId: _student,
+      category: 'ariza',
+      description: description,
+      photoUrl: '/files/arayuz.jpg',
+      photoContentType: 'image/jpeg',
+      photoSizeBytes: 1000,
+      latitude: 36.5871,
+      longitude: 36.1742,
+      locationSource: buildingId == null ? 'gps' : 'building',
+      buildingId: buildingId,
+      createdAt: DateTime.now(),
+    ),
   );
   return (result as Success<Report, DomainError>).value;
 }

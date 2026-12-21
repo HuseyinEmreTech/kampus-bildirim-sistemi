@@ -6,8 +6,43 @@ import '../value_objects/photo.dart';
 import '../value_objects/report_id.dart';
 import '../value_objects/user_id.dart';
 
-final class Report {
-  Report._({
+/// Yeni bir [Report] oluşturmak için doğrulanmamış girdi değerleri.
+final class ReportDraft {
+  const ReportDraft({
+    required this.reporterId,
+    required this.category,
+    required this.description,
+    required this.photoUrl,
+    required this.photoContentType,
+    required this.photoSizeBytes,
+    required this.latitude,
+    required this.longitude,
+    required this.locationSource,
+    this.place,
+    this.buildingId,
+    required this.createdAt,
+    this.id,
+  });
+
+  final String reporterId;
+  final String category;
+  final String description;
+  final String photoUrl;
+  final String photoContentType;
+  final int photoSizeBytes;
+  final double latitude;
+  final double longitude;
+  final String locationSource;
+  final String? place;
+  final String? buildingId;
+  final DateTime createdAt;
+  final ReportId? id;
+}
+
+/// Depodan geri kurulan veya durum geçişi sonrası kopyalanan doğrulanmış
+/// [Report] alanları.
+final class ReportSnapshot {
+  const ReportSnapshot({
     required this.id,
     required this.reporterId,
     required this.category,
@@ -36,38 +71,55 @@ final class Report {
   final DateTime? resolvedAt;
   final Photo? resolutionPhoto;
   final String? resolutionNote;
+}
 
-  static Result<Report, DomainError> create({
-    required String reporterId,
-    required String category,
-    required String description,
-    required String photoUrl,
-    required String photoContentType,
-    required int photoSizeBytes,
-    required double latitude,
-    required double longitude,
-    required String locationSource,
-    String? place,
-    String? buildingId,
-    required DateTime createdAt,
-    ReportId? id,
-  }) {
-    final reporterResult = UserId.create(reporterId);
+final class Report {
+  Report._(ReportSnapshot data)
+    : id = data.id,
+      reporterId = data.reporterId,
+      assigneeId = data.assigneeId,
+      category = data.category,
+      description = data.description,
+      photo = data.photo,
+      location = data.location,
+      status = data.status,
+      createdAt = data.createdAt,
+      takenAt = data.takenAt,
+      resolvedAt = data.resolvedAt,
+      resolutionPhoto = data.resolutionPhoto,
+      resolutionNote = data.resolutionNote;
+
+  final ReportId id;
+  final UserId reporterId;
+  final UserId? assigneeId;
+  final Category category;
+  final String description;
+  final Photo photo;
+  final Location location;
+  final ReportStatus status;
+  final DateTime createdAt;
+  final DateTime? takenAt;
+  final DateTime? resolvedAt;
+  final Photo? resolutionPhoto;
+  final String? resolutionNote;
+
+  static Result<Report, DomainError> create(ReportDraft draft) {
+    final reporterResult = UserId.create(draft.reporterId);
     final photoResult = Photo.create(
-      url: photoUrl,
-      contentType: photoContentType,
-      sizeBytes: photoSizeBytes,
+      url: draft.photoUrl,
+      contentType: draft.photoContentType,
+      sizeBytes: draft.photoSizeBytes,
     );
     final locationResult = Location.create(
-      latitude: latitude,
-      longitude: longitude,
-      source: locationSource,
-      place: place,
-      buildingId: buildingId,
+      latitude: draft.latitude,
+      longitude: draft.longitude,
+      source: draft.locationSource,
+      place: draft.place,
+      buildingId: draft.buildingId,
     );
-    final categoryResult = parseCategory(category);
+    final categoryResult = parseCategory(draft.category);
 
-    final trimmedDescription = description.trim();
+    final trimmedDescription = draft.description.trim();
     if (trimmedDescription.length < 5 || trimmedDescription.length > 500) {
       return const Failure(
         InvalidDescription('açıklama 5-500 karakter arasında olmalı'),
@@ -80,14 +132,16 @@ final class Report {
           (location) => categoryResult.map((categoryValue) {
             return Success<Report, DomainError>(
               Report._(
-                id: id ?? ReportId.generate(),
-                reporterId: reporter,
-                category: categoryValue,
-                description: trimmedDescription,
-                photo: photo,
-                location: location,
-                status: ReportStatus.yeni,
-                createdAt: createdAt,
+                ReportSnapshot(
+                  id: draft.id ?? ReportId.generate(),
+                  reporterId: reporter,
+                  category: categoryValue,
+                  description: trimmedDescription,
+                  photo: photo,
+                  location: location,
+                  status: ReportStatus.yeni,
+                  createdAt: draft.createdAt,
+                ),
               ),
             );
           }, (error) => Failure<Report, DomainError>(error)),
@@ -103,35 +157,7 @@ final class Report {
   /// nesneyi geri kurar. `create` gibi iş kuralı denetlemez; kurallar yazma
   /// anında ve veritabanı kısıtlarında uygulanır. Kimlik, durum ve zamanlar
   /// olduğu gibi korunur.
-  static Report restore({
-    required ReportId id,
-    required UserId reporterId,
-    required Category category,
-    required String description,
-    required Photo photo,
-    required Location location,
-    required ReportStatus status,
-    required DateTime createdAt,
-    UserId? assigneeId,
-    DateTime? takenAt,
-    DateTime? resolvedAt,
-    Photo? resolutionPhoto,
-    String? resolutionNote,
-  }) => Report._(
-    id: id,
-    reporterId: reporterId,
-    assigneeId: assigneeId,
-    category: category,
-    description: description,
-    photo: photo,
-    location: location,
-    status: status,
-    createdAt: createdAt,
-    takenAt: takenAt,
-    resolvedAt: resolvedAt,
-    resolutionPhoto: resolutionPhoto,
-    resolutionNote: resolutionNote,
-  );
+  static Report restore(ReportSnapshot snapshot) => Report._(snapshot);
 
   Result<Report, DomainError> assign({
     required UserId assigneeId,
@@ -201,32 +227,27 @@ final class Report {
   }
 
   Report _copy({
-    ReportId? id,
-    UserId? reporterId,
+    required ReportStatus status,
     UserId? assigneeId,
-    Category? category,
-    String? description,
-    Photo? photo,
-    Location? location,
-    ReportStatus? status,
-    DateTime? createdAt,
     DateTime? takenAt,
     DateTime? resolvedAt,
     Photo? resolutionPhoto,
     String? resolutionNote,
   }) => Report._(
-    id: id ?? this.id,
-    reporterId: reporterId ?? this.reporterId,
-    assigneeId: assigneeId ?? this.assigneeId,
-    category: category ?? this.category,
-    description: description ?? this.description,
-    photo: photo ?? this.photo,
-    location: location ?? this.location,
-    status: status ?? this.status,
-    createdAt: createdAt ?? this.createdAt,
-    takenAt: takenAt ?? this.takenAt,
-    resolvedAt: resolvedAt ?? this.resolvedAt,
-    resolutionPhoto: resolutionPhoto ?? this.resolutionPhoto,
-    resolutionNote: resolutionNote ?? this.resolutionNote,
+    ReportSnapshot(
+      id: id,
+      reporterId: reporterId,
+      assigneeId: assigneeId ?? this.assigneeId,
+      category: category,
+      description: description,
+      photo: photo,
+      location: location,
+      status: status,
+      createdAt: createdAt,
+      takenAt: takenAt ?? this.takenAt,
+      resolvedAt: resolvedAt ?? this.resolvedAt,
+      resolutionPhoto: resolutionPhoto ?? this.resolutionPhoto,
+      resolutionNote: resolutionNote ?? this.resolutionNote,
+    ),
   );
 }

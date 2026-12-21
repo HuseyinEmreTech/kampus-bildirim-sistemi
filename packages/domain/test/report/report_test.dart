@@ -13,16 +13,18 @@ void main() {
 
   Report createReport() {
     final result = Report.create(
-      reporterId: reporterId,
-      category: 'Ariza',
-      description: 'B blok lambası yanmıyor',
-      photoUrl: '/files/lamba.jpg',
-      photoContentType: 'image/jpeg',
-      photoSizeBytes: 812345,
-      latitude: 36.5871,
-      longitude: 36.1742,
-      locationSource: 'Gps',
-      createdAt: now,
+      ReportDraft(
+        reporterId: reporterId,
+        category: 'Ariza',
+        description: 'B blok lambası yanmıyor',
+        photoUrl: '/files/lamba.jpg',
+        photoContentType: 'image/jpeg',
+        photoSizeBytes: 812345,
+        latitude: 36.5871,
+        longitude: 36.1742,
+        locationSource: 'Gps',
+        createdAt: now,
+      ),
     );
     return (result as Success<Report, DomainError>).value;
   }
@@ -34,82 +36,125 @@ void main() {
       expect(report.assigneeId, isNull);
     });
 
+    test('draftWithOptionalFields_preservesIdPlaceAndBuildingId', () {
+      final explicitId = (ReportId.create(
+        'd4816d0a-cd8e-4442-98c0-65d3ba11be70',
+      ) as Success<ReportId, DomainError>).value;
+      final result = Report.create(
+        ReportDraft(
+          reporterId: reporterId,
+          category: 'Temizlik',
+          description: '  B blok 2. kat koridoru kirli  ',
+          photoUrl: '/files/koridor.png',
+          photoContentType: 'image/png',
+          photoSizeBytes: 12000,
+          latitude: 36.5871,
+          longitude: 36.1742,
+          locationSource: 'Building',
+          place: '2. kat koridor',
+          buildingId: 'b0000000-0000-4000-8000-000000000001',
+          createdAt: now,
+          id: explicitId,
+        ),
+      );
+      final report = (result as Success<Report, DomainError>).value;
+      expect(report.id.value, explicitId.value);
+      expect(report.category, Category.temizlik);
+      expect(report.description, 'B blok 2. kat koridoru kirli');
+      expect(report.location.place, '2. kat koridor');
+      expect(
+        report.location.buildingId,
+        'b0000000-0000-4000-8000-000000000001',
+      );
+      expect(report.createdAt, now);
+    });
+
     test('shortDescription_returnsInvalidDescription', () {
       final result = Report.create(
-        reporterId: reporterId,
-        category: 'Ariza',
-        description: 'Kısa',
-        photoUrl: '/files/lamba.jpg',
-        photoContentType: 'image/jpeg',
-        photoSizeBytes: 812345,
-        latitude: 36.5871,
-        longitude: 36.1742,
-        locationSource: 'Gps',
-        createdAt: now,
+        ReportDraft(
+          reporterId: reporterId,
+          category: 'Ariza',
+          description: 'Kısa',
+          photoUrl: '/files/lamba.jpg',
+          photoContentType: 'image/jpeg',
+          photoSizeBytes: 812345,
+          latitude: 36.5871,
+          longitude: 36.1742,
+          locationSource: 'Gps',
+          createdAt: now,
+        ),
       );
       expect(result, isA<Failure<Report, DomainError>>());
     });
 
     test('invalidReporterId_returnsInvalidId', () {
       final result = Report.create(
-        reporterId: 'not-valid',
-        category: 'Ariza',
-        description: 'B blok lambası yanmıyor',
-        photoUrl: '/files/lamba.jpg',
-        photoContentType: 'image/jpeg',
-        photoSizeBytes: 812345,
-        latitude: 36.5871,
-        longitude: 36.1742,
-        locationSource: 'Gps',
-        createdAt: now,
+        ReportDraft(
+          reporterId: 'not-valid',
+          category: 'Ariza',
+          description: 'B blok lambası yanmıyor',
+          photoUrl: '/files/lamba.jpg',
+          photoContentType: 'image/jpeg',
+          photoSizeBytes: 812345,
+          latitude: 36.5871,
+          longitude: 36.1742,
+          locationSource: 'Gps',
+          createdAt: now,
+        ),
       );
       expect(result, isA<Failure<Report, DomainError>>());
     });
 
     test('invalidPhoto_returnsInvalidPhoto', () {
       final result = Report.create(
-        reporterId: reporterId,
-        category: 'Ariza',
-        description: 'B blok lambası yanmıyor',
-        photoUrl: '',
-        photoContentType: 'image/jpeg',
-        photoSizeBytes: 812345,
-        latitude: 36.5871,
-        longitude: 36.1742,
-        locationSource: 'Gps',
-        createdAt: now,
+        ReportDraft(
+          reporterId: reporterId,
+          category: 'Ariza',
+          description: 'B blok lambası yanmıyor',
+          photoUrl: '',
+          photoContentType: 'image/jpeg',
+          photoSizeBytes: 812345,
+          latitude: 36.5871,
+          longitude: 36.1742,
+          locationSource: 'Gps',
+          createdAt: now,
+        ),
       );
       expect(result, isA<Failure<Report, DomainError>>());
     });
 
     test('invalidLocation_returnsInvalidLocation', () {
       final result = Report.create(
-        reporterId: reporterId,
-        category: 'Ariza',
-        description: 'B blok lambası yanmıyor',
-        photoUrl: '/files/lamba.jpg',
-        photoContentType: 'image/jpeg',
-        photoSizeBytes: 812345,
-        latitude: 91,
-        longitude: 36.1742,
-        locationSource: 'Gps',
-        createdAt: now,
+        ReportDraft(
+          reporterId: reporterId,
+          category: 'Ariza',
+          description: 'B blok lambası yanmıyor',
+          photoUrl: '/files/lamba.jpg',
+          photoContentType: 'image/jpeg',
+          photoSizeBytes: 812345,
+          latitude: 91,
+          longitude: 36.1742,
+          locationSource: 'Gps',
+          createdAt: now,
+        ),
       );
       expect(result, isA<Failure<Report, DomainError>>());
     });
 
     test('invalidCategory_returnsInvalidCategory', () {
       final result = Report.create(
-        reporterId: reporterId,
-        category: 'Yok',
-        description: 'B blok lambası yanmıyor',
-        photoUrl: '/files/lamba.jpg',
-        photoContentType: 'image/jpeg',
-        photoSizeBytes: 812345,
-        latitude: 36.5871,
-        longitude: 36.1742,
-        locationSource: 'Gps',
-        createdAt: now,
+        ReportDraft(
+          reporterId: reporterId,
+          category: 'Yok',
+          description: 'B blok lambası yanmıyor',
+          photoUrl: '/files/lamba.jpg',
+          photoContentType: 'image/jpeg',
+          photoSizeBytes: 812345,
+          latitude: 36.5871,
+          longitude: 36.1742,
+          locationSource: 'Gps',
+          createdAt: now,
+        ),
       );
       expect((result as Failure).error, isA<InvalidCategory>());
     });
@@ -243,16 +288,18 @@ void main() {
 
     test('storedAssignedReport_restoresEveryField', () {
       final report = Report.restore(
-        id: reportId,
-        reporterId: reporter,
-        assigneeId: staffId,
-        category: Category.ariza,
-        description: 'B blok lambası yanmıyor',
-        photo: photo,
-        location: location,
-        status: ReportStatus.ustlenildi,
-        createdAt: now,
-        takenAt: now,
+        ReportSnapshot(
+          id: reportId,
+          reporterId: reporter,
+          assigneeId: staffId,
+          category: Category.ariza,
+          description: 'B blok lambası yanmıyor',
+          photo: photo,
+          location: location,
+          status: ReportStatus.ustlenildi,
+          createdAt: now,
+          takenAt: now,
+        ),
       );
 
       expect(report.id.value, reportId.value);
@@ -264,19 +311,21 @@ void main() {
 
     test('storedResolvedReport_restoresResolution', () {
       final report = Report.restore(
-        id: reportId,
-        reporterId: reporter,
-        assigneeId: staffId,
-        category: Category.ariza,
-        description: 'B blok lambası yanmıyor',
-        photo: photo,
-        location: location,
-        status: ReportStatus.cozuldu,
-        createdAt: now,
-        takenAt: now,
-        resolvedAt: now,
-        resolutionPhoto: photo,
-        resolutionNote: 'Lamba değişti',
+        ReportSnapshot(
+          id: reportId,
+          reporterId: reporter,
+          assigneeId: staffId,
+          category: Category.ariza,
+          description: 'B blok lambası yanmıyor',
+          photo: photo,
+          location: location,
+          status: ReportStatus.cozuldu,
+          createdAt: now,
+          takenAt: now,
+          resolvedAt: now,
+          resolutionPhoto: photo,
+          resolutionNote: 'Lamba değişti',
+        ),
       );
 
       expect(report.status, ReportStatus.cozuldu);
@@ -286,16 +335,18 @@ void main() {
 
     test('restoredAssignedReport_canResolve', () {
       final report = Report.restore(
-        id: reportId,
-        reporterId: reporter,
-        assigneeId: staffId,
-        category: Category.ariza,
-        description: 'B blok lambası yanmıyor',
-        photo: photo,
-        location: location,
-        status: ReportStatus.ustlenildi,
-        createdAt: now,
-        takenAt: now,
+        ReportSnapshot(
+          id: reportId,
+          reporterId: reporter,
+          assigneeId: staffId,
+          category: Category.ariza,
+          description: 'B blok lambası yanmıyor',
+          photo: photo,
+          location: location,
+          status: ReportStatus.ustlenildi,
+          createdAt: now,
+          takenAt: now,
+        ),
       );
 
       final result = report.resolve(

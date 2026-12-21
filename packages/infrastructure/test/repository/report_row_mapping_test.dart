@@ -68,17 +68,19 @@ void main() {
 
   test('newReportRow_copiesDomainValues', () {
     final report = (Report.create(
-      reporterId: _student,
-      category: 'temizlik',
-      description: 'Koridor kirli',
-      photoUrl: '/files/a.jpg',
-      photoContentType: 'image/jpeg',
-      photoSizeBytes: 500,
-      latitude: 36.58,
-      longitude: 36.17,
-      locationSource: 'building',
-      buildingId: 'b0000000-0000-4000-8000-000000000001',
-      createdAt: DateTime.utc(2026, 10, 19),
+      ReportDraft(
+        reporterId: _student,
+        category: 'temizlik',
+        description: 'Koridor kirli',
+        photoUrl: '/files/a.jpg',
+        photoContentType: 'image/jpeg',
+        photoSizeBytes: 500,
+        latitude: 36.58,
+        longitude: 36.17,
+        locationSource: 'building',
+        buildingId: 'b0000000-0000-4000-8000-000000000001',
+        createdAt: DateTime.utc(2026, 10, 19),
+      ),
     ) as Success<Report, DomainError>).value;
 
     final row = newReportRow(report);
