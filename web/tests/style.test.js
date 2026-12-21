@@ -84,3 +84,8 @@ test('kart şeridi ilk .report-card kuralında', async () => {
   assertEqual(cards[0].style.display, 'flex');
   assertTrue(!cards.slice(1).some((rule) => rule.style.borderLeftWidth === '4px'), 'şerit ikinci kez tanımlı');
 });
+
+// #399: canlıdaki CSP (img-src 'self' blob:) gömülü data: resimleri engeller.
+test('stil dosyası CSP nedeniyle data: adresi kullanmaz', async () => {
+  assertTrue(!(await css()).includes('data:'), 'style.css içinde data: adresi var');
+});

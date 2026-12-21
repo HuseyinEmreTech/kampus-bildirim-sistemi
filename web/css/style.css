@@ -487,7 +487,7 @@ textarea:focus {
   height: 36px;
   border-radius: 12px;
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 16V9a3 3 0 0 1 3-3h7M32 6h7a3 3 0 0 1 3 3v7M42 32v7a3 3 0 0 1-3 3h-7M16 42H9a3 3 0 0 1-3-3v-7'/%3E%3Cpath d='M24 14c-4.4 0-8 3.4-8 7.6 0 5.6 8 12.4 8 12.4s8-6.8 8-12.4C32 17.4 28.4 14 24 14z' fill='%23ffab1f' stroke='%23ffab1f'/%3E%3Ccircle cx='24' cy='21.5' r='2.8' fill='%231e3ab8' stroke='none'/%3E%3C/svg%3E") center / 24px no-repeat,
+    url("../img/logo.svg") center / 24px no-repeat,
     linear-gradient(135deg, var(--primary), var(--primary-deep));
 }
 
@@ -785,7 +785,7 @@ textarea:focus {
   background: var(--cat, var(--cat-Diger));
   -webkit-mask: var(--icon) center / contain no-repeat;
   mask: var(--icon) center / contain no-repeat;
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='5' cy='12' r='2'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3Ccircle cx='19' cy='12' r='2'/%3E%3C/svg%3E");
+  --icon: url("../img/icon-diger.svg");
 }
 
 [data-category='Ariza'] {
@@ -805,15 +805,15 @@ textarea:focus {
 }
 
 [data-category='Ariza'] .category-tile::before {
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z'/%3E%3C/svg%3E");
+  --icon: url("../img/icon-ariza.svg");
 }
 
 [data-category='Temizlik'] .category-tile::before {
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z'/%3E%3Cpath d='M19 16v4M17 18h4'/%3E%3C/svg%3E");
+  --icon: url("../img/icon-temizlik.svg");
 }
 
 [data-category='Guvenlik'] .category-tile::before {
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 3v6c0 4.5-3.2 8.2-8 9-4.8-.8-8-4.5-8-9V6z'/%3E%3C/svg%3E");
+  --icon: url("../img/icon-guvenlik.svg");
 }
 
 .report-card__header,
