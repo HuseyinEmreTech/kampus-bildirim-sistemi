@@ -680,3 +680,165 @@ textarea:focus {
     transition: none !important;
   }
 }
+
+/* Cila: gradyan üst çubuk, sayfa başlığı bandı, kart hiyerarşisi */
+body {
+  background:
+    radial-gradient(900px 340px at 85% -80px, color-mix(in srgb, var(--primary) 16%, transparent), transparent 70%),
+    var(--bg);
+  background-repeat: no-repeat;
+}
+
+.topbar {
+  background: linear-gradient(120deg, var(--primary-deep), var(--primary));
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--primary-deep) 30%, transparent);
+}
+
+.topbar a.brand,
+.topbar .muted,
+.topbar nav a {
+  color: #ffffff;
+}
+
+.topbar .muted {
+  opacity: 0.85;
+}
+
+.topbar nav a {
+  opacity: 0.8;
+}
+
+.topbar nav a:hover {
+  background: rgba(255, 255, 255, 0.16);
+  opacity: 1;
+}
+
+.topbar nav a[aria-current='page'] {
+  background: #ffffff;
+  color: var(--primary-deep);
+  opacity: 1;
+}
+
+.topbar .button--ghost {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #ffffff;
+}
+
+.topbar .button--ghost:hover {
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.content {
+  padding-top: 36px;
+}
+
+.content > h1 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 2.1rem;
+  margin-bottom: 22px;
+}
+
+.content > h1::after {
+  content: '';
+  flex: 0 0 56px;
+  height: 6px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+}
+
+.filters label {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.report-card {
+  gap: 2px;
+  padding: 22px 26px;
+}
+
+.report-card:hover {
+  box-shadow: 0 16px 36px color-mix(in srgb, var(--primary-deep) 18%, transparent);
+}
+
+.report-card__header {
+  margin-bottom: 4px;
+}
+
+.report-card__text {
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.4;
+  margin: 8px 0 4px;
+}
+
+.report-card__meta {
+  font-size: 0.9rem;
+}
+
+/* "Ayrıntı" artık hap biçimli ikincil eylem */
+.report-card > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 8px 16px;
+  border-radius: var(--radius-control);
+  background: var(--new-bg);
+  color: var(--primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.report-card > a::after {
+  content: '›';
+  font-size: 1.25em;
+  line-height: 1;
+}
+
+.report-card > a:hover {
+  background: var(--primary);
+  color: var(--primary-text);
+}
+
+.report-card .button {
+  margin-top: 10px;
+}
+
+.pagination .button {
+  min-width: 112px;
+}
+
+.page-login .login-card .button--primary {
+  margin-top: 6px;
+  min-height: 52px;
+  font-size: 1.0625rem;
+}
+
+@media (max-width: 640px) {
+  .content > h1 {
+    font-size: 1.75rem;
+  }
+
+  .report-card {
+    padding: 18px 20px;
+  }
+}
+
+.content > p:first-child a {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 16px;
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.content > p:first-child a:hover {
+  background: var(--primary);
+  color: var(--primary-text);
+}
