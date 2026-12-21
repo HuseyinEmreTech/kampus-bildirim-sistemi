@@ -1,7 +1,7 @@
 ---
 title: Veritabanı Şeması
-durum: Taslak
-son-guncelleme: 2026-12-12
+durum: Güncel
+son-guncelleme: 2026-12-21
 ---
 
 # Veritabanı Şeması

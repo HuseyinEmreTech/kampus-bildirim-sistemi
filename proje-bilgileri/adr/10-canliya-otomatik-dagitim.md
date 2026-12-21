@@ -1,7 +1,7 @@
 ---
 title: "ADR-10: Canlıya Otomatik Dağıtım"
-durum: Önerildi
-son-guncelleme: 2026-12-13
+durum: Kabul edildi
+son-guncelleme: 2026-12-21
 ---
 
 # ADR-10: Canlıya Otomatik Dağıtım
@@ -10,7 +10,7 @@ son-guncelleme: 2026-12-13
 
 ## Durum
 
-Önerildi (12 Aralık 2026, #325). Yapay zekanın yazdığı taslaktır; lider onaylamadan "Kabul edildi" olmaz.
+**Kabul edildi (21 Aralık 2026, lider kararı, #389).** Metin yapay zekanın yazdığı taslaktı; karar uygulamada olduğu için kabul edildi. Taslak #325 kapsamında yazıldı.
 
 ## Bağlam
 
@@ -59,3 +59,4 @@ son-guncelleme: 2026-12-13
 | Tarih | Değişiklik |
 | --- | --- |
 | 2026-12-12 | İlk taslak (#325) |
+| 2026-12-21 | Durum "Önerildi"den "Kabul edildi"ye çevrildi (lider kararı, #389) |

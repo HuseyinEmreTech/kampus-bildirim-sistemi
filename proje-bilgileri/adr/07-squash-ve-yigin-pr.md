@@ -1,7 +1,7 @@
 ---
 title: "ADR-07: Yalnızca Squash Birleşme ve Yığın PR Akışı"
-durum: Önerildi
-son-guncelleme: 2026-12-12
+durum: Kabul edildi
+son-guncelleme: 2026-12-21
 ---
 
 # ADR-07: Yalnızca Squash Birleşme ve Yığın PR Akışı
@@ -10,7 +10,7 @@ son-guncelleme: 2026-12-12
 
 ## Durum
 
-Önerildi (12 Aralık 2026). Yapay zekanın yazdığı taslaktır; kural `main` korumasında Ekim 2026'dan beri uygulanıyor ([kod mimarisi, K7](../11-kod-mimarisi-ve-korumalar.md)). Lider onaylamadan "Kabul edildi" olmaz.
+**Kabul edildi (21 Aralık 2026, lider kararı, #389).** Metin yapay zekanın yazdığı taslaktı; karar uygulamada olduğu için kabul edildi. Kural `main` korumasında Ekim 2026'dan beri uygulanıyor ([kod mimarisi, K7](../11-kod-mimarisi-ve-korumalar.md)).
 
 ## Bağlam
 
@@ -59,3 +59,4 @@ CI'daki **Dal geçmişi (orphan kontrolü)** adımı `main` ile ortak geçmişi 
 | Tarih | Değişiklik |
 | --- | --- |
 | 2026-12-12 | İlk taslak; Ekim 2026'dan beri uygulanan kuralın kaydı (#229, #300) |
+| 2026-12-21 | Durum "Önerildi"den "Kabul edildi"ye çevrildi (lider kararı, #389) |

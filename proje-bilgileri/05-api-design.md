@@ -1,7 +1,7 @@
 ---
 title: API Tasarımı
-durum: Taslak
-son-guncelleme: 2026-12-12
+durum: Güncel
+son-guncelleme: 2026-12-21
 ---
 
 # API Tasarımı

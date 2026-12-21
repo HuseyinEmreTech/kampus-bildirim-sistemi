@@ -1,7 +1,7 @@
 ---
 title: "ADR-05: Web Yüzeyi HTML/JS, Flutter Web Dondurulur"
-durum: Önerildi
-son-guncelleme: 2026-12-14
+durum: Kabul edildi
+son-guncelleme: 2026-12-21
 ---
 
 # ADR-05: Web Yüzeyi HTML/JS, Flutter Web Dondurulur
@@ -10,7 +10,7 @@ son-guncelleme: 2026-12-14
 
 ## Durum
 
-Önerildi (12 Aralık 2026). Yapay zekanın yazdığı taslaktır; kararın kendisi 1 Kasım 2026 planında alınmış ve uygulanmıştır ([plan](../planlar/2026-11-01-kalan-isler.md)). Lider onaylamadan "Kabul edildi" olmaz.
+**Kabul edildi (21 Aralık 2026, lider kararı, #389).** Metin yapay zekanın yazdığı taslaktı; karar uygulamada olduğu için kabul edildi. Karar 1 Kasım 2026 planında alınmış ve uygulanmıştır ([plan](../planlar/2026-11-01-kalan-isler.md)).
 
 ## Bağlam
 
@@ -54,3 +54,4 @@ son-guncelleme: 2026-12-14
 | Tarih | Değişiklik |
 | --- | --- |
 | 2026-12-12 | İlk taslak; 1 Kasım kararının kaydı (#229, #300) |
+| 2026-12-21 | Durum "Önerildi"den "Kabul edildi"ye çevrildi (lider kararı, #389) |

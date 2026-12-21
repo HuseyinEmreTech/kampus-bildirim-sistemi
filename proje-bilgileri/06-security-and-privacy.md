@@ -1,7 +1,7 @@
 ---
 title: Güvenlik ve Gizlilik
 durum: Taslak
-son-guncelleme: 2026-12-14
+son-guncelleme: 2026-12-21
 ---
 
 # Güvenlik ve Gizlilik
@@ -18,7 +18,7 @@ Uygulama kampüs sorunlarını (arıza, temizlik, güvenlik) bildirmek içindir;
 | --- | --- |
 | Fotoğrafta kişi görünebilir | Karar: bildirim ekranında "fotoğrafta kişi olmamasına dikkat edin" uyarısı. **Henüz uygulanmadı:** mobil (`report_create_screen.dart`) ve web istemcisinde böyle bir metin yok |
 | Fotoğraf dosyasında konum (EXIF) olabilir | Yüklemede EXIF temizlenir; konum yalnızca formdan alınır |
-| Konum kişisel veridir | Yalnızca bildirim anında alınır: mobilde tek seferlik `Geolocator.getCurrentPosition` ya da bina seçimi; sürekli takip yok. Kampüs sınırı denetimi (Rule 06) **henüz yok**: sunucu GPS koordinatını yalnızca sayı olarak, domain enlem/boylam aralığıyla denetler. `CAMPUS_*` ayarını okuyan `campus_bounds_config.dart` var ama hiçbir yerden çağrılmıyor |
+| Konum kişisel veridir | Yalnızca bildirim anında alınır: mobilde tek seferlik `Geolocator.getCurrentPosition` ya da bina seçimi; sürekli takip yok. Kampüs sınırı denetimi (Rule 06) uygulandı (#292): sunucu `CAMPUS_*` değerlerini açılışta yükler (`server.dart`, `campus_bounds_config.dart`); eksik ya da hatalıysa açılmaz. Sınır dışındaki GPS koordinatı `422 OUTSIDE_CAMPUS` ile reddedilir |
 | Yetkisiz erişim | Rol tabanlı yetki; öğrenci yalnızca kendi bildirimlerini, görevli tüm bildirimleri görür; her endpoint'te sunucu tarafında kontrol |
 | Fotoğraf adresini bilen herkes görebilir | Fotoğraf `GET /files/{reportId}/{ad}` ile giriş yapmış ve yetkili kullanıcıya sunulur: öğrenci yalnızca kendi bildiriminin, görevli her bildirimin fotoğrafını görür (Rule 01). Yetkisiz, olmayan ve bildirime ait olmayan adres aynı `404`'ü alır; dosyanın varlığı sızmaz. Adres sunucunun saklanan adresiyle birebir eşleşmeli, yol aşma (`..`) eşleşemez |
 | Sahte veya spam bildirim | İstek hız sınırı (aşağıda); açıklama (5-500 karakter) ve fotoğraf zorunlu |
