@@ -35,6 +35,13 @@ function photoBox(path, alt) {
   return box;
 }
 
+/** Fotoğraf kutusunu etiketiyle birlikte `figure` içine koyar. */
+function figure(box, label) {
+  const fig = element('figure', 'detail-photo');
+  fig.append(box, element('figcaption', '', label));
+  return fig;
+}
+
 function renderReport(report) {
   const card = element('article', `report-card report-detail report-card--${report.status}`);
   card.dataset.category = report.category;
@@ -51,10 +58,12 @@ function renderReport(report) {
     element('p', 'report-card__text', report.description),
     element('p', 'report-card__meta', `${place} · ${formatDate(report.createdAt)}`),
     progressBar(report.status),
-    photo,
   );
   if (report.resolutionNote) card.append(element('p', 'resolution-note', `Çözüm notu: ${report.resolutionNote}`));
-  card.append(resolutionPhoto);
+  const photos = element('div', 'detail-photos');
+  if (report.photoUrl) photos.append(figure(photo, 'Bildirim'));
+  if (solvedPhotoUrl) photos.append(figure(resolutionPhoto, 'Çözüm'));
+  if (photos.children.length > 0) card.append(photos);
 
   const history = element('ol', 'history');
   history.append(...(report.history ?? []).map(historyRow));

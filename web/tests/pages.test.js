@@ -295,6 +295,28 @@ test('detailRendersHistory', async () => {
   page.close();
 });
 
+// #403: iki fotoğraf aynı satırda (önce / sonra) ve etiketli.
+test('detailPhotosShareARowWithLabels', async () => {
+  const page = await detailPage(DETAIL);
+  const { doc } = page;
+  await until(() => doc.querySelector('.detail-photos'), 'fotoğraf satırı');
+  const row = doc.querySelector('.detail-photos');
+  assertTrue(row.querySelector('[data-photo]') && row.querySelector('[data-resolution-photo]'), 'iki fotoğraf aynı kapta değil');
+  const labels = [...row.querySelectorAll('figcaption')].map((caption) => caption.textContent);
+  assertEqual(labels, ['Bildirim', 'Çözüm']);
+  page.close();
+});
+
+test('detailLabelsOnlyReportPhotoUntilSolved', async () => {
+  const open = { ...DETAIL, status: 'Ustlenildi', resolutionPhotoUrl: null, resolutionNote: null };
+  const page = await detailPage(open);
+  const { doc } = page;
+  await until(() => doc.querySelector('.detail-photos'), 'fotoğraf satırı');
+  const labels = [...doc.querySelectorAll('.detail-photos figcaption')].map((caption) => caption.textContent);
+  assertEqual(labels, ['Bildirim']);
+  page.close();
+});
+
 test('detailCardHasStatusClass', async () => {
   const page = await detailPage(DETAIL);
   await until(() => page.doc.querySelector('#detay .report-card'), 'detay kartı');
