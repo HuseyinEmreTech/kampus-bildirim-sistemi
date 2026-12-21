@@ -49,7 +49,7 @@ Hocanın 11 Aralık taramasında "mimari uyumda ihmaller" notu çıktı; kod ile
 
 ## Açık sorular
 
-- Teslim sonrası bağlama: #305 (`teslim-sonrasi`).
+- Teslim sonrası bağlama: #305 (`teslim-sonrasi`) 21 Aralık 2026'da yapıldı; uygulama (`report_json.dart`) ve sunucu (`report_mapper.dart`) DTO'ları kullanıyor, `openapi_test.dart` DTO alanlarını şemayla karşılaştırıyor.
 - `11-kod-mimarisi-ve-korumalar.md`'deki "JSON biçimi tek yerde tanımlıdır" cümlesi ve diyagramdaki `server --> contracts` oku bu karara göre düzeltildi (#297, 12 Aralık'ta kapandı).
 
 ## Değişiklik geçmişi
@@ -57,3 +57,4 @@ Hocanın 11 Aralık taramasında "mimari uyumda ihmaller" notu çıktı; kod ile
 | Tarih | Değişiklik |
 | --- | --- |
 | 2026-12-11 | İlk sürüm, kabul (#301) |
+| 2026-12-21 | Kararın "teslim sonrası" kısmı uygulandı: app ve server DTO'lara bağlandı (#305) |

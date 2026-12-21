@@ -1,3 +1,5 @@
+import 'package:campus_contracts/campus_contracts.dart';
+
 import 'report_detail.dart';
 import 'report_list_item.dart';
 
@@ -25,48 +27,46 @@ ReportStatus? _statusFrom(String value) => ReportStatus.values
     .where((status) => statusToJson(status) == value)
     .firstOrNull;
 
-/// Liste yanıtındaki bir bildirimi okur (sunucu `reportSummaryToJson`):
-/// `reportId, category, description, status, place, buildingName, photoUrl,
-/// createdAt`. Biçim beklenenden farklıysa `null`. [photoUrlOf] göreli
-/// fotoğraf yolunu tam adrese çevirir; [photoHeaders] küçük resim istenirken
-/// gönderilecek başlıklardır (sunucu `/files/...` için Bearer ister).
+/// Liste yanıtındaki bir bildirimi sözleşme DTO'suyla (`ReportListItemDto`,
+/// campus_contracts) okur. Biçim beklenenden farklıysa `null`. [photoUrlOf]
+/// göreli fotoğraf yolunu tam adrese çevirir; [photoHeaders] küçük resim
+/// istenirken gönderilecek başlıklardır (sunucu `/files/...` için Bearer ister).
 ReportListItem? reportListItemFromJson(
   Map<String, Object?> json, {
   required String Function(String path) photoUrlOf,
   Map<String, String> photoHeaders = const {},
+}) => _reportListItemFromDto(
+  ReportListItemDto.fromJson(json),
+  photoUrlOf: photoUrlOf,
+  photoHeaders: photoHeaders,
+);
+
+ReportListItem? _reportListItemFromDto(
+  ReportListItemDto? dto, {
+  required String Function(String path) photoUrlOf,
+  required Map<String, String> photoHeaders,
 }) {
-  if (json case {
-    'reportId': final String id,
-    'category': final String categoryValue,
-    'status': final String statusValue,
-    'createdAt': final String createdAtValue,
-  }) {
-    final category = _categoryFrom(categoryValue);
-    final status = _statusFrom(statusValue);
-    final createdAt = DateTime.tryParse(createdAtValue)?.toLocal();
-    if (category == null || status == null || createdAt == null) return null;
-    final photoUrl = json['photoUrl'];
-    final description = json['description'];
-    return ReportListItem(
-      id: id,
-      category: category,
-      status: status,
-      place: _placeOf(json),
-      createdAt: createdAt,
-      description: description is String ? description : null,
-      imageUrl: photoUrl is String ? photoUrlOf(photoUrl) : null,
-      imageHeaders: photoHeaders,
-    );
-  }
-  return null;
+  if (dto == null) return null;
+  final category = _categoryFrom(dto.category);
+  final status = _statusFrom(dto.status);
+  if (category == null || status == null) return null;
+  final photoUrl = dto.photoUrl;
+  return ReportListItem(
+    id: dto.reportId,
+    category: category,
+    status: status,
+    place: _placeOf(dto.place, dto.buildingName),
+    createdAt: dto.createdAt.toLocal(),
+    description: dto.description,
+    imageUrl: photoUrl == null ? null : photoUrlOf(photoUrl),
+    imageHeaders: photoHeaders,
+  );
 }
 
 /// Yer tarifi yoksa bina adı; ikisi de yoksa boş.
-String _placeOf(Map<String, Object?> json) {
-  final place = json['place'];
-  if (place is String && place.isNotEmpty) return place;
-  final building = json['buildingName'];
-  return building is String ? building : '';
+String _placeOf(String? place, String? buildingName) {
+  if (place != null && place.isNotEmpty) return place;
+  return buildingName ?? '';
 }
 
 /// Sayfalı yanıtın (`{ items: [...] }`) bildirimlerini okur; biçim farklıysa
@@ -76,94 +76,64 @@ List<ReportListItem>? reportItemsFromJson(
   required String Function(String path) photoUrlOf,
   Map<String, String> photoHeaders = const {},
 }) {
-  if (body case {'items': final List<Object?> items}) {
-    final reports = <ReportListItem>[];
-    for (final item in items) {
-      if (item is! Map<String, Object?>) return null;
-      final report = reportListItemFromJson(
-        item,
-        photoUrlOf: photoUrlOf,
-        photoHeaders: photoHeaders,
-      );
-      if (report == null) return null;
-      reports.add(report);
-    }
-    return reports;
+  if (body is! Map<String, Object?>) return null;
+  final page = PageDto.fromJson<ReportListItemDto>(
+    body,
+    itemFromJson: ReportListItemDto.fromJson,
+  );
+  if (page == null) return null;
+  final reports = <ReportListItem>[];
+  for (final dto in page.items) {
+    final report = _reportListItemFromDto(
+      dto,
+      photoUrlOf: photoUrlOf,
+      photoHeaders: photoHeaders,
+    );
+    if (report == null) return null;
+    reports.add(report);
   }
-  return null;
+  return reports;
 }
 
-/// Detay yanıtını okur (sunucu `reportDetailToJson`): liste alanları,
-/// `history` (`status, changedAt, note`) ve çözüldüyse `resolutionPhotoUrl`,
-/// `resolutionNote`. Biçim beklenenden farklıysa `null`.
+/// Detay yanıtını sözleşme DTO'suyla (`ReportDetailDto`) okur: liste alanları,
+/// `history` ve çözüldüyse `resolutionPhotoUrl`, `resolutionNote`. Biçim
+/// beklenenden farklıysa `null`.
 ReportDetail? reportDetailFromJson(
   Object? body, {
   required String Function(String path) photoUrlOf,
   required Map<String, String> photoHeaders,
 }) {
   if (body is! Map<String, Object?>) return null;
-  if (body case {
-    'reportId': final String id,
-    'category': final String categoryValue,
-    'status': final String statusValue,
-    'description': final String description,
-    'photoUrl': final String photoUrl,
-    'createdAt': final String createdAtValue,
-    'history': final List<Object?> historyJson,
-  }) {
-    final category = _categoryFrom(categoryValue);
-    final status = _statusFrom(statusValue);
-    final createdAt = DateTime.tryParse(createdAtValue);
-    final history = _historyFrom(historyJson);
-    if (category == null ||
-        status == null ||
-        createdAt == null ||
-        history == null) {
-      return null;
-    }
-    final resolutionPhoto = body['resolutionPhotoUrl'];
-    final resolutionNote = body['resolutionNote'];
-    final note = resolutionNote is String ? resolutionNote : null;
-    return ReportDetail(
-      id: id,
-      category: category,
-      status: status,
-      description: description,
-      place: _placeOf(body),
-      createdAt: createdAt,
-      photoUrl: photoUrlOf(photoUrl),
-      history: history,
-      resolution: resolutionPhoto is String
-          ? Resolution(photoUrl: photoUrlOf(resolutionPhoto), note: note)
-          : null,
-      photoHeaders: photoHeaders,
+  final dto = ReportDetailDto.fromJson(body);
+  if (dto == null) return null;
+  final category = _categoryFrom(dto.category);
+  final status = _statusFrom(dto.status);
+  final photoUrl = dto.photoUrl;
+  if (category == null || status == null || photoUrl == null) return null;
+  final history = <StatusChange>[];
+  for (final change in dto.history) {
+    final to = _statusFrom(change.status);
+    if (to == null) return null;
+    history.add(
+      StatusChange(to: to, changedAt: change.changedAt, note: change.note),
     );
   }
-  return null;
-}
-
-/// Durum geçmişini okur; bir öğe okunamazsa `null`.
-List<StatusChange>? _historyFrom(List<Object?> items) {
-  final history = <StatusChange>[];
-  for (final item in items) {
-    if (item case {
-      'status': final String statusValue,
-      'changedAt': final String changedAtValue,
-    }) {
-      final status = _statusFrom(statusValue);
-      final changedAt = DateTime.tryParse(changedAtValue);
-      if (status == null || changedAt == null) return null;
-      final note = item['note'];
-      history.add(
-        StatusChange(
-          to: status,
-          changedAt: changedAt,
-          note: note is String ? note : null,
-        ),
-      );
-    } else {
-      return null;
-    }
-  }
-  return history;
+  final resolutionPhoto = dto.resolutionPhotoUrl;
+  return ReportDetail(
+    id: dto.reportId,
+    category: category,
+    status: status,
+    description: dto.description,
+    place: _placeOf(dto.place, dto.buildingName),
+    createdAt: dto.createdAt,
+    photoUrl: photoUrlOf(photoUrl),
+    history: history,
+    resolution: resolutionPhoto == null
+        ? null
+        : Resolution(
+            photoUrl: photoUrlOf(resolutionPhoto),
+            note: dto.resolutionNote,
+          ),
+    photoHeaders: photoHeaders,
+  );
 }
