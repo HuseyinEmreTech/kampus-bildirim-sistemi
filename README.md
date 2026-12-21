@@ -126,7 +126,7 @@ flowchart LR
         application["application<br/>kullanım senaryoları"]
         domain["domain<br/>varlıklar ve kurallar"]
         infrastructure["infrastructure<br/>PostgreSQL ve dosya"]
-        contracts["contracts<br/>yanıt sınıfları (henüz bağlı değil)"]
+        contracts["contracts<br/>sözleşme DTO'ları (JSON)"]
     end
     python["Python rapor servisi<br/>FastAPI · :8001"]
     csharp["C# istatistik servisi<br/>.NET"]
@@ -139,7 +139,8 @@ flowchart LR
     caddy -- "/api/reports/export*" --> python
     caddy -- "/api/stats/*" --> csharp
     python -- "GET /api/reports, isteğin JWT'si" --> server
-    mobil -.-> contracts
+    mobil --> contracts
+    server --> contracts
     server --> application
     server --> domain
     server --> infrastructure
@@ -151,7 +152,7 @@ flowchart LR
     csharp -- "salt okunur SQL" --> db
 ```
 
-Kesikli ok: `packages/app`, `campus_contracts`'a `pubspec.yaml`'da bağlı ama henüz import etmiyor ([ADR-09](proje-bilgileri/adr/09-campus-contracts-teslim-sonrasi.md)). Yerel geliştirmede Caddy yoktur; istemci sunucuya doğrudan `:8080`'den bağlanır.
+`packages/app` ve `packages/server`, `campus_contracts` DTO'larını kullanır ([ADR-09](proje-bilgileri/adr/09-campus-contracts-teslim-sonrasi.md)). Yerel geliştirmede Caddy yoktur; istemci sunucuya doğrudan `:8080`'den bağlanır.
 
 | Bileşen | Klasör | Ne yapar |
 | --- | --- | --- |

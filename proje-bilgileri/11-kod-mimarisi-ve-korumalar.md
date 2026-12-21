@@ -55,7 +55,7 @@ kampus-bildirim-sistemi/
 | --- | --- | --- | --- | --- |
 | `campus_domain` | `packages/domain` | Varlıklar, değer nesneleri, enum'lar, kurallar (Rule 00-07), `Result` tipi (`core/result.dart`), domain hataları | **Hiçbiri** (yalnızca Dart çekirdeği; `dart:io` yasak) | Hüseyin Emre |
 | `campus_application` | `packages/application` | Kullanım senaryosu servisleri, repository ve depolama arayüzleri, uygulama hataları (`AppError`) | `campus_domain` (`dart:io` yasak) | Hüseyin Emre |
-| `campus_contracts` | `packages/contracts` | API istek ve yanıt DTO'ları (JSON) ve testleri; teslimde uygulama ve sunucu bunları kullanmaz ([ADR-09](adr/09-campus-contracts-teslim-sonrasi.md)) | **Hiçbiri** (`dart:io` yasak) | Hüseyin Emre |
+| `campus_contracts` | `packages/contracts` | API yanıt DTO'ları (JSON) ve testleri; uygulama (`report_json.dart`) ve sunucu (`report_mapper.dart`) bunları kullanır ([ADR-09](adr/09-campus-contracts-teslim-sonrasi.md)) | **Hiçbiri** (`dart:io` yasak) | Hüseyin Emre |
 | `campus_infrastructure` | `packages/infrastructure` | PostgreSQL repository'leri, dosya depolama, EXIF temizleme | `campus_domain`, `campus_application`, dış paketler | Ertuğrul Pekdemir |
 | `campus_server` | `packages/server` | Shelf endpoint'leri, kimlik doğrulama ara katmanı, parola hash (`password_hasher.dart`), hata eşleme, `bin/server.dart` (tek bağlama noktası) | Hepsi | Çağdaş Kemal Ağca |
 | `campus_app` | `packages/app` | Flutter ekranları, API istemcisi | **Yalnızca** `campus_contracts` ve onaylı Flutter paketleri (`flutter`, `flutter_localizations`, `cupertino_icons`, `geolocator`, `flutter_secure_storage`, `image_picker`, `http`) | Yusuf Ekenel (mobil), Fatma Müberra Yener (web) |
@@ -73,13 +73,13 @@ flowchart LR
     infrastructure --> application
     infrastructure --> domain
     application --> domain
-    server -. "pubspec'te, kullanılmıyor (ADR-09)" .-> contracts
-    app -. "pubspec'te, kullanılmıyor (ADR-09)" .-> contracts
+    server --> contracts
+    app --> contracts
 ```
 
-Düz ok, kodda kullanılan bağımlılıktır. Kesik ok: bağımlılık `pubspec.yaml`'da var ve mimari test buna izin veriyor, ama hiçbir dosya `package:campus_contracts` içe aktarmıyor.
+Düz ok, kodda kullanılan bağımlılıktır.
 
-Neden `contracts` ayrı: uygulamayı yazanlar domain sınıflarına hiç erişemez, iş kuralını ekranda yeniden yazamaz. Uygulama yalnız `campus_contracts`'a bağlanabildiği için bu koruma bugün de geçerli. Ancak JSON biçimi teslimde tek yerde tanımlı **değildir**: uygulama kendi `lib/mobil/features/reports/data/report_json.dart` dosyasıyla, sunucu kendi `lib/src/mapper/report_mapper.dart` dosyasıyla çevirir. Sözleşmenin tek doğruluk kaynağı `packages/server/openapi.yaml`'dır; sunucunun ona uyduğunu `packages/server/test/openapi_test.dart`, uçtan uca akışı HTTP kabul testleri (`test/e2e`) denetler. Uygulama ile sunucunun DTO'lara bağlanması teslim sonrasına bırakıldı ([ADR-09](adr/09-campus-contracts-teslim-sonrasi.md), #305).
+Neden `contracts` ayrı: uygulamayı yazanlar domain sınıflarına hiç erişemez, iş kuralını ekranda yeniden yazamaz. Uygulama yalnız `campus_contracts`'a bağlanabildiği için bu koruma bugün de geçerli. JSON biçimi tek yerde tanımlıdır: uygulama `lib/mobil/features/reports/data/report_json.dart`, sunucu `lib/src/mapper/report_mapper.dart` aynı DTO'ları kullanır. `openapi_test.dart` DTO alanlarının `openapi.yaml` şemasıyla aynı olduğunu, uçtan uca akışı HTTP kabul testleri (`test/e2e`) denetler ([ADR-09](adr/09-campus-contracts-teslim-sonrasi.md), #305).
 
 ## 3. Koruma katmanları
 
