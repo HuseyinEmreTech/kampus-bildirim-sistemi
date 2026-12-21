@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 
+import '../../../../shared/error_text.dart';
 import '../../../../shared/form_padding.dart';
 import '../../../../shared/location/location_field.dart';
 import '../../../../shared/location/location_source.dart';
 import '../../../../shared/photo/photo_field.dart';
 import '../../../../shared/photo/photo_picker.dart';
+import '../../../../shared/readable_width.dart';
+import '../../../../shared/ui/buttons.dart';
+import '../../../../shared/ui/motion.dart';
 import '../../data/new_report.dart';
 import '../../data/report_creator.dart';
 import '../../data/report_list_item.dart';
-import 'widgets/report_card.dart';
-
-/// Dikey dizilişte kategori düğmelerinin köşe yarıçapı.
-const _stackedCategoryRadius = 12.0;
+import '../report_labels.dart';
 
 /// Oluşturma ekranının kullandığı kaynaklar.
 class ReportCreateSources {
@@ -124,76 +125,105 @@ class _ReportCreateScreenState extends State<ReportCreateScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Yeni bildirim')),
-      body: Form(
-        key: _formKey,
-        autovalidateMode: _autovalidate,
-        // Kullanıcı bir alanı değiştirince eski sunucu hatası kalkar.
-        onChanged: _clearServerError,
-        // Bütün alanlar her zaman oluşturulsun ki ekran dışında kalanların
-        // doğrulaması da çalışsın (ListView görünmeyeni oluşturmaz).
-        child: SingleChildScrollView(
-          controller: _scrollController,
-          padding: scrollPadding(context),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _buildCategoryField(),
-              const SizedBox(height: 16),
-              _SectionCard(
-                title: 'Bildirim bilgileri',
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    TextFormField(
-                      controller: _descriptionController,
-                      decoration: const InputDecoration(
-                        labelText: 'Açıklama',
-                        alignLabelWithHint: true,
-                      ),
-                      maxLines: 4,
-                      maxLength: reportDescriptionMaxLength,
-                      validator: _validateDescription,
-                    ),
-                    const SizedBox(height: 8),
-                    TextFormField(
-                      controller: _placeController,
-                      maxLength: reportPlaceMaxLength,
-                      decoration: const InputDecoration(
-                        labelText: 'Yer tarifi',
-                        hintText: 'ör. B Blok 2. kat (isteğe bağlı)',
-                      ),
-                    ),
-                  ],
+      body: ReadableWidth(
+        child: Form(
+          key: _formKey,
+          autovalidateMode: _autovalidate,
+          // Kullanıcı bir alanı değiştirince eski sunucu hatası kalkar.
+          onChanged: _clearServerError,
+          // Bütün alanlar her zaman oluşturulsun ki ekran dışında kalanların
+          // doğrulaması da çalışsın (ListView görünmeyeni oluşturmaz).
+          child: SingleChildScrollView(
+            controller: _scrollController,
+            padding: scrollPadding(context),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                FadeSlideIn.staggered(
+                  index: 0,
+                  child: _SectionCard(
+                    title: 'Sorun türü',
+                    child: _buildCategoryField(),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              _SectionCard(
-                title: 'Fotoğraf ve konum',
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    PhotoField(
-                      key: _photoKey,
-                      picker: widget.sources.photoPicker,
-                      requiredMessage: 'Fotoğraf ekleyin',
-                      recoverLost: true,
+                FadeSlideIn.staggered(
+                  index: 1,
+                  child: _SectionCard(
+                    title: 'Bildirim bilgileri',
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        TextFormField(
+                          controller: _descriptionController,
+                          decoration: const InputDecoration(
+                            labelText: 'Açıklama',
+                            alignLabelWithHint: true,
+                          ),
+                          maxLines: 4,
+                          maxLength: reportDescriptionMaxLength,
+                          validator: _validateDescription,
+                        ),
+                        const SizedBox(height: 8),
+                        TextFormField(
+                          controller: _placeController,
+                          maxLength: reportPlaceMaxLength,
+                          decoration: const InputDecoration(
+                            labelText: 'Yer tarifi',
+                            hintText: 'ör. B Blok 2. kat (isteğe bağlı)',
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 16),
-                    LocationField(
-                      key: _locationKey,
-                      gps: widget.sources.gps,
-                      buildings: widget.sources.buildings,
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-              if (_errorMessage case final message?) _errorText(message),
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: _isSubmitting ? null : _submit,
-                child: Text(_isSubmitting ? 'Gönderiliyor…' : 'Gönder'),
-              ),
-            ],
+                FadeSlideIn.staggered(
+                  index: 2,
+                  child: _SectionCard(
+                    title: 'Fotoğraf ve konum',
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Text(
+                            'Fotoğrafta kişi olmasın.',
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
+                          ),
+                        ),
+                        PhotoField(
+                          key: _photoKey,
+                          picker: widget.sources.photoPicker,
+                          requiredMessage: 'Fotoğraf ekleyin',
+                          recoverLost: true,
+                        ),
+                        const SizedBox(height: 16),
+                        LocationField(
+                          key: _locationKey,
+                          gps: widget.sources.gps,
+                          buildings: widget.sources.buildings,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                if (_errorMessage case final message?) ErrorText(message),
+              ],
+            ),
+          ),
+        ),
+      ),
+      // "Gönder" her zaman altta sabit durur, kaydırınca kaybolmaz.
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          child: PrimaryButton(
+            onPressed: _isSubmitting ? null : _submit,
+            label: _isSubmitting ? 'Gönderiliyor…' : 'Gönder',
           ),
         ),
       ),
@@ -202,47 +232,33 @@ class _ReportCreateScreenState extends State<ReportCreateScreen> {
 
   /// Kategori seçici; seçilmezse form doğrulamasında hata gösterir.
   Widget _buildCategoryField() {
-    // Büyük yazıda yan yana sığmaz, adlar ortadan bölünür.
-    final stacked =
-        MediaQuery.textScalerOf(context).scale(1) >= largeTextScaleThreshold;
     return FormField<ReportCategory>(
       validator: (_) => _category == null ? 'Kategori seçin' : null,
       builder: (field) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SegmentedButton<ReportCategory>(
-            direction: stacked ? Axis.vertical : Axis.horizontal,
-            // Dikey dizilişte oval kenar ilk ve son adı sıkıştırır.
-            style: stacked
-                ? SegmentedButton.styleFrom(
-                    shape: const RoundedRectangleBorder(
-                      borderRadius: BorderRadius.all(
-                        Radius.circular(_stackedCategoryRadius),
-                      ),
-                    ),
-                  )
-                : null,
-            segments: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
               for (final value in ReportCategory.values)
-                ButtonSegment(value: value, label: Text(_categoryLabel(value))),
+                ChoiceChip(
+                  avatar: Icon(categoryIcon(value)),
+                  label: Text(categoryLabel(value)),
+                  selected: _category == value,
+                  showCheckmark: false,
+                  onSelected: (_) {
+                    setState(() => _category = value);
+                    if (field.hasError) field.validate();
+                  },
+                ),
             ],
-            // `?` : kategori seçilmemişse (null) küme boş kalır.
-            selected: {?_category},
-            emptySelectionAllowed: true,
-            showSelectedIcon: false,
-            onSelectionChanged: (selection) {
-              setState(() => _category = selection.firstOrNull);
-              if (field.hasError) field.validate();
-            },
           ),
-          if (field.errorText case final error?) _errorText(error),
+          if (field.errorText case final error?) ErrorText(error),
         ],
       ),
     );
   }
-
-  Widget _errorText(String text) =>
-      Text(text, style: TextStyle(color: Theme.of(context).colorScheme.error));
 }
 
 class _SectionCard extends StatelessWidget {
@@ -254,7 +270,7 @@ class _SectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      margin: EdgeInsets.zero,
+      margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -277,10 +293,3 @@ String? _validateDescription(String? value) {
   }
   return null;
 }
-
-String _categoryLabel(ReportCategory category) => switch (category) {
-  ReportCategory.ariza => 'Arıza',
-  ReportCategory.temizlik => 'Temizlik',
-  ReportCategory.guvenlik => 'Güvenlik',
-  ReportCategory.diger => 'Diğer',
-};

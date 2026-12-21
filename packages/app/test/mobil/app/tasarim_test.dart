@@ -7,6 +7,8 @@ import 'package:campus_app/mobil/features/reports/presentation/staff/resolve_scr
 import 'package:campus_app/mobil/features/reports/presentation/staff/staff_reports_screen.dart';
 import 'package:campus_app/mobil/features/reports/presentation/student/widgets/report_card.dart';
 import 'package:campus_app/mobil/features/reports/presentation/widgets/report_list_body.dart';
+import 'package:campus_app/mobil/features/reports/presentation/widgets/status_pill.dart';
+import 'package:campus_app/mobil/shared/ui/floating_nav_bar.dart';
 import 'package:campus_app/mobil/shared/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,8 +16,6 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/fake_backend.dart';
 import '../support/memory_session_store.dart';
 import '../support/staff_fakes.dart';
-
-const _statusStripKey = Key('report-status-strip');
 
 Future<void> _pumpApp(WidgetTester tester) async {
   await tester.pumpWidget(
@@ -135,8 +135,8 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(
         find.descendant(
-          of: find.byType(AppBar),
-          matching: find.text('Bildirimlerim'),
+          of: find.byType(FloatingNavBar),
+          matching: find.text('Sorunlarım'),
         ),
         findsOneWidget,
       );
@@ -149,9 +149,9 @@ void main() {
 
   testWidgets('kart_durum_seridi_durum_rengini_alir', (tester) async {
     for (final (status, color) in [
-      (ReportStatus.yeni, Colors.blue),
-      (ReportStatus.ustlenildi, Colors.orange),
-      (ReportStatus.cozuldu, Colors.green),
+      (ReportStatus.yeni, campusSeedColor),
+      (ReportStatus.ustlenildi, campusAmber),
+      (ReportStatus.cozuldu, campusGreen),
     ]) {
       await tester.pumpWidget(
         MaterialApp(
@@ -159,9 +159,17 @@ void main() {
         ),
       );
 
+      final dot = find.descendant(
+        of: find.byType(StatusPill),
+        matching: find.byType(DecoratedBox),
+      );
       expect(
-        tester.widget<Container>(find.byKey(_statusStripKey)).color,
-        color,
+        tester
+            .widgetList<DecoratedBox>(dot)
+            .map((box) => box.decoration)
+            .whereType<BoxDecoration>()
+            .map((decoration) => decoration.color),
+        contains(color),
       );
     }
   });
@@ -252,7 +260,7 @@ void main() {
         _themed(_staffScreen(const ReportsPageLoaded([])), dark: false),
       );
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(InputDecorator, 'Kategori'), findsOneWidget);
+      expect(find.widgetWithText(ChoiceChip, 'Tümü'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpWidget(_themed(_resolveScreen(), dark: false));

@@ -52,9 +52,7 @@ FakeStaffReportsSource incomingThenEmpty() => FakeStaffReportsSource({
 });
 
 Future<void> selectCategory(WidgetTester tester, String label) async {
-  await tester.tap(find.byType(DropdownButton<ReportCategory?>));
-  await tester.pumpAndSettle();
-  await tester.tap(find.text(label).last);
+  await tester.tap(find.widgetWithText(ChoiceChip, label));
   await tester.pumpAndSettle();
 }
 
@@ -174,11 +172,11 @@ void main() {
       ReportCategory.temizlik,
     ));
     expect(find.textContaining('Yemekhane'), findsOneWidget);
-    // Seçilen kategori açılır listede görünür.
-    final dropdown = tester.widget<DropdownButton<ReportCategory?>>(
-      find.byType(DropdownButton<ReportCategory?>),
+    // Seçilen kategori seçili çip olarak görünür.
+    final chip = tester.widget<ChoiceChip>(
+      find.widgetWithText(ChoiceChip, 'Temizlik'),
     );
-    expect(dropdown.value, ReportCategory.temizlik);
+    expect(chip.selected, isTrue);
   });
 
   testWidgets('keepsCategory_whenTabChanges', (tester) async {
@@ -232,9 +230,19 @@ void main() {
     });
     await pumpScreen(tester, source);
 
-    await tester.drag(find.byType(ListView), const Offset(0, -10000));
+    await tester.drag(
+      find.byType(CustomScrollView).last,
+      const Offset(0, -10000),
+    );
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.textContaining('Son yer'), 300);
+    await tester.scrollUntilVisible(
+      find.textContaining('Son yer'),
+      300,
+      scrollable: find.descendant(
+        of: find.byType(CustomScrollView).last,
+        matching: find.byType(Scrollable),
+      ),
+    );
 
     expect(source.offsets, [0, reportsPageSize]);
     expect(find.textContaining('Son yer'), findsOneWidget);

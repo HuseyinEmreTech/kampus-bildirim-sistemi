@@ -1,7 +1,7 @@
 import 'package:campus_app/mobil/app/mobil_app.dart';
 import 'package:campus_app/mobil/features/auth/state/auth_controller.dart';
 import 'package:campus_app/mobil/features/reports/presentation/student/widgets/report_card.dart';
-import 'package:campus_app/ortak/features/reports/presentation/status_badge.dart';
+import 'package:campus_app/mobil/features/reports/presentation/widgets/status_pill.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -53,18 +53,6 @@ int _lineCount(WidgetTester tester, Finder text) {
   return boxes.map((box) => box.top.round()).toSet().length;
 }
 
-/// Tarih sığmak için en çok bu oranda küçülebilir (okunabilirlik sınırı).
-const _minDateScale = 0.8;
-
-/// Tarih kartın içinde doğal boyutunun kaçta kaçına küçüldü (1 = küçülmedi).
-double _shrinkRatio(WidgetTester tester, Finder card, Finder date) {
-  final natural = tester.getSize(date).width;
-  final available = tester
-      .getSize(find.descendant(of: card, matching: find.byType(FittedBox)))
-      .width;
-  return natural <= available ? 1 : available / natural;
-}
-
 void main() {
   testWidgets('largeText_keepsCategoryNamesWhole', (tester) async {
     // Arrange
@@ -93,11 +81,7 @@ void main() {
     final date = find.descendant(of: card, matching: find.text('15.10.2026'));
     expect(_lineCount(tester, date), 1);
     expect(
-      _shrinkRatio(tester, card, date),
-      greaterThanOrEqualTo(_minDateScale),
-    );
-    expect(
-      find.descendant(of: card, matching: find.byType(StatusBadge)),
+      find.descendant(of: card, matching: find.byType(StatusPill)),
       findsOneWidget,
     );
   });

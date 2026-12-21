@@ -2,7 +2,9 @@ import 'package:campus_app/mobil/app/mobil_app.dart';
 import 'package:campus_app/mobil/features/auth/state/auth_controller.dart';
 import 'package:campus_app/mobil/features/notifications/data/notification_item.dart';
 import 'package:campus_app/mobil/features/notifications/data/notifications_source.dart';
+import 'package:campus_app/mobil/features/notifications/presentation/notifications_screen.dart';
 import 'package:campus_app/mobil/features/reports/presentation/student/report_detail_screen.dart';
+import 'package:campus_app/mobil/shared/ui/floating_nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -85,7 +87,7 @@ Future<void> pumpStudentHome(
 }
 
 Finder unreadBadge(String count) => find.descendant(
-  of: find.byType(NavigationBar),
+  of: find.byType(FloatingNavBar),
   matching: find.byWidgetPredicate((widget) {
     if (widget is! Badge || !widget.isLabelVisible) return false;
     final label = widget.label;
@@ -94,11 +96,13 @@ Finder unreadBadge(String count) => find.descendant(
 );
 
 Finder screenUnreadBadge(String count) => find.descendant(
-  of: find.byType(AppBar),
+  of: find.byType(NotificationsScreen),
   matching: find.byWidgetPredicate((widget) {
     if (widget is! Badge || !widget.isLabelVisible) return false;
+    // Ekran okuyucu için sayı bir Semantics içinde durur.
     final label = widget.label;
-    return label is Text && label.data == count;
+    final text = label is Semantics ? label.child : label;
+    return text is Text && text.data == count;
   }),
 );
 

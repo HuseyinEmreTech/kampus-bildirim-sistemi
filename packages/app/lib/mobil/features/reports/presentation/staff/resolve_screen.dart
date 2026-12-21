@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 import '../../../../shared/form_padding.dart';
 import '../../../../shared/photo/photo_field.dart';
 import '../../../../shared/photo/photo_picker.dart';
+import '../../../../shared/error_text.dart';
+import '../../../../shared/readable_width.dart';
+import '../../../../shared/ui/buttons.dart';
+import '../../../../shared/ui/motion.dart';
 import '../../data/report_resolver.dart';
 
 /// Notun en çok karakter sayısı. API'de yazılı bir sınır yok (doğrulanmadı);
@@ -89,38 +93,46 @@ class _ResolveScreenState extends State<ResolveScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Çözüldü işaretle')),
-      body: Form(
-        key: _formKey,
-        autovalidateMode: _autovalidate,
-        // Bütün alanlar her zaman oluşturulsun ki ekran dışında kalanların
-        // doğrulaması da çalışsın (ListView görünmeyeni oluşturmaz).
-        child: SingleChildScrollView(
-          padding: scrollPadding(context),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _SectionCard(
-                title: 'Sonuç fotoğrafı',
-                child: PhotoField(
-                  key: _photoKey,
-                  picker: widget.photoPicker,
-                  requiredMessage: 'Sonuç fotoğrafı ekleyin',
-                ),
-              ),
-              const SizedBox(height: _sectionGap),
-              _SectionCard(
-                title: 'Çözüm notu',
-                child: TextFormField(
-                  controller: _noteController,
-                  decoration: const InputDecoration(
-                    labelText: 'Not (isteğe bağlı)',
-                    alignLabelWithHint: true,
+      body: ReadableWidth(
+        child: Form(
+          key: _formKey,
+          autovalidateMode: _autovalidate,
+          // Bütün alanlar her zaman oluşturulsun ki ekran dışında kalanların
+          // doğrulaması da çalışsın (ListView görünmeyeni oluşturmaz).
+          child: SingleChildScrollView(
+            padding: scrollPadding(context),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                FadeSlideIn.staggered(
+                  index: 0,
+                  child: _SectionCard(
+                    title: 'Sonuç fotoğrafı',
+                    child: PhotoField(
+                      key: _photoKey,
+                      picker: widget.photoPicker,
+                      requiredMessage: 'Sonuç fotoğrafı ekleyin',
+                    ),
                   ),
-                  maxLines: 3,
-                  maxLength: resolutionNoteMaxLength,
                 ),
-              ),
-            ],
+                const SizedBox(height: _sectionGap),
+                FadeSlideIn.staggered(
+                  index: 1,
+                  child: _SectionCard(
+                    title: 'Çözüm notu',
+                    child: TextFormField(
+                      controller: _noteController,
+                      decoration: const InputDecoration(
+                        labelText: 'Not (isteğe bağlı)',
+                        alignLabelWithHint: true,
+                      ),
+                      maxLines: 3,
+                      maxLength: resolutionNoteMaxLength,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -142,17 +154,14 @@ class _ResolveScreenState extends State<ResolveScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (_errorMessage case final message?) ...[
-                Text(
-                  message,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
+                ErrorText(message),
                 const SizedBox(height: _sectionGap),
               ],
-              FilledButton(
+              PrimaryButton(
                 onPressed: _isSubmitting ? null : _submit,
-                child: Text(
-                  _isSubmitting ? 'Gönderiliyor…' : 'Çözüldü olarak işaretle',
-                ),
+                label: _isSubmitting
+                    ? 'Gönderiliyor…'
+                    : 'Çözüldü olarak işaretle',
               ),
             ],
           ),

@@ -1,17 +1,38 @@
-import 'package:flutter/material.dart';
+import 'dart:ui' show ImageFilter;
 
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../../shared/app_theme.dart';
+import '../../../shared/error_text.dart';
+import '../../../shared/readable_width.dart';
+import '../../../shared/ui/app_logo.dart';
+import '../../../shared/ui/buttons.dart';
+import '../../../shared/ui/motion.dart';
 import '../data/auth_source.dart';
 import '../data/session.dart';
 
 /// Form alanları arasındaki boşluk.
-const _fieldGap = 16.0;
-const _sectionGap = 32.0;
-const _pagePadding = 24.0;
-const _heroIconSize = 72.0;
-const _compactHeightThreshold = 520.0;
-const _compactPagePadding = 16.0;
-const _compactSectionGap = 16.0;
-const _compactHeroIconSize = 48.0;
+const _fieldGap = 14.0;
+
+/// Ekran kenarından boşluk.
+const _sidePadding = 24.0;
+
+/// Formun oturduğu levhanın üst köşelerinin yuvarlaklığı.
+const _sheetRadius = 36.0;
+
+/// Logonun cam levhası ve içindeki logonun boyutu.
+const _logoPlate = 112.0;
+const _logoSize = 72.0;
+const _glassBlur = 14.0;
+
+/// Bu yükseklikten kısa alanda (yatay telefon, açık klavye) başlık küçülür.
+const _compactHeight = 700.0;
+const _compactLogoPlate = 64.0;
+const _compactLogoSize = 40.0;
+
+/// Levhanın aşağıdan kayma mesafesi.
+const _sheetOffset = 72.0;
 
 /// E-posta biçimi için basit kontrol: `ad@alan.uzanti`.
 final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
@@ -43,7 +64,11 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _isLoading = false;
+  bool _hidePassword = true;
   String? _errorMessage;
+
+  /// Her hatada artar; paneli bir kez salladığı için.
+  int _errorTick = 0;
 
   @override
   void dispose() {
@@ -74,199 +99,215 @@ class _LoginScreenState extends State<LoginScreen> {
       case LoginSucceeded(:final session):
         widget.onLoggedIn(session);
       case LoginRejected():
-        setState(() => _errorMessage = 'Geçersiz e-posta veya şifre');
+        _showError('Geçersiz e-posta veya şifre');
       case LoginFailed():
-        setState(() => _errorMessage = 'Sunucu hatası, tekrar deneyin');
+        _showError('Sunucu hatası, tekrar deneyin');
     }
   }
 
+  void _showError(String message) {
+    setState(() {
+      _errorMessage = message;
+      _errorTick++;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Giriş')),
-      body: SafeArea(
-        child: _LoginForm(
-          formKey: _formKey,
-          autovalidateMode: _autovalidate,
-          emailController: _emailController,
-          passwordController: _passwordController,
-          errorMessage: _errorMessage,
-          isLoading: _isLoading,
-          onLogin: _login,
+    final theme = Theme.of(context);
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      // Zemin koyu mavi: saat ve pil simgeleri açık renk olsun.
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: campusBlueDeep,
+        body: DecoratedBox(
+          decoration: const BoxDecoration(gradient: campusGradient),
+          child: ReadableWidth(
+            child: Form(
+              key: _formKey,
+              autovalidateMode: _autovalidate,
+              // ListView değil: ekran dışındaki alanlar da oluşsun ve
+              // doğrulansın.
+              child: LayoutBuilder(
+                builder: (context, constraints) => SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight,
+                    ),
+                    child: IntrinsicHeight(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _Hero(
+                            compact: constraints.maxHeight < _compactHeight,
+                          ),
+                          Expanded(child: _buildSheet(theme)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
   }
-}
 
-class _LoginForm extends StatelessWidget {
-  const _LoginForm({
-    required this.formKey,
-    required this.autovalidateMode,
-    required this.emailController,
-    required this.passwordController,
-    required this.errorMessage,
-    required this.isLoading,
-    required this.onLogin,
-  });
-
-  final GlobalKey<FormState> formKey;
-  final AutovalidateMode autovalidateMode;
-  final TextEditingController emailController;
-  final TextEditingController passwordController;
-  final String? errorMessage;
-  final bool isLoading;
-  final VoidCallback onLogin;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) => _buildForm(
-        context,
-        compact: constraints.maxHeight < _compactHeightThreshold,
+  /// Beyaz levha: alttan süzülerek gelir, içinde form ve hızlı girişler.
+  Widget _buildSheet(ThemeData theme) {
+    return FadeSlideIn(
+      delay: const Duration(milliseconds: 140),
+      offset: _sheetOffset,
+      child: Container(
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surface,
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(_sheetRadius),
+          ),
+        ),
+        // Altta sistem gezinme tuşları kadar boşluk: son düğmeler onların
+        // arkasında kalmasın.
+        padding:
+            const EdgeInsets.fromLTRB(
+              _sidePadding,
+              28,
+              _sidePadding,
+              _sidePadding,
+            ) +
+            EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Hoş geldiniz', style: theme.textTheme.headlineMedium),
+            const SizedBox(height: 4),
+            Text(
+              'Kampüs e-postanız ve şifrenizle giriş yapın.',
+              style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: _sidePadding),
+            ..._buildFields(),
+            const SizedBox(height: 16),
+            if (_errorMessage case final message?)
+              Shake(trigger: _errorTick, child: ErrorText(message)),
+            const SizedBox(height: 16),
+            PrimaryButton(
+              label: _isLoading ? 'Giriş yapılıyor…' : 'Giriş yap',
+              isLoading: _isLoading,
+              onPressed: _login,
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildForm(BuildContext context, {required bool compact}) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final pagePadding = compact ? _compactPagePadding : _pagePadding;
-    final sectionGap = compact ? _compactSectionGap : _sectionGap;
-    final heroSize = compact ? _compactHeroIconSize : _heroIconSize;
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 480),
-        child: Form(
-          key: formKey,
-          autovalidateMode: autovalidateMode,
-          child: ListView(
-            padding: EdgeInsets.fromLTRB(
-              pagePadding,
-              compact ? 16 : 24,
-              pagePadding,
-              compact ? 16 : 32,
+  List<Widget> _buildFields() {
+    return [
+      TextFormField(
+        controller: _emailController,
+        decoration: const InputDecoration(
+          labelText: 'E-posta',
+          prefixIcon: Icon(Icons.mail_outline_rounded),
+        ),
+        keyboardType: TextInputType.emailAddress,
+        textInputAction: TextInputAction.next,
+        validator: _validateEmail,
+      ),
+      const SizedBox(height: _fieldGap),
+      TextFormField(
+        controller: _passwordController,
+        decoration: InputDecoration(
+          labelText: 'Şifre',
+          prefixIcon: const Icon(Icons.lock_outline_rounded),
+          suffixIcon: IconButton(
+            tooltip: _hidePassword ? 'Şifreyi göster' : 'Şifreyi gizle',
+            onPressed: () => setState(() => _hidePassword = !_hidePassword),
+            icon: Icon(
+              _hidePassword
+                  ? Icons.visibility_outlined
+                  : Icons.visibility_off_outlined,
             ),
-            children: [
-              _LoginHero(compact: compact, heroSize: heroSize),
-              SizedBox(height: compact ? 12 : 20),
-              Text(
-                'Kampüs Bildirim',
-                textAlign: TextAlign.center,
-                style: compact
-                    ? Theme.of(context).textTheme.titleLarge
-                    : Theme.of(context).textTheme.headlineLarge,
+          ),
+        ),
+        obscureText: _hidePassword,
+        textInputAction: TextInputAction.done,
+        onFieldSubmitted: (_) => _login(),
+        validator: _validatePassword,
+      ),
+    ];
+  }
+}
+
+/// Üstte logo, uygulamanın adı ve ne işe yaradığı. Logo yumuşakça belirir.
+/// Belli bir üniversitenin adı yok; her kampüs kullanabilir.
+class _Hero extends StatelessWidget {
+  const _Hero({required this.compact});
+
+  /// Kısa ekranda küçük logo, tek satır başlık; açıklama gizlenir.
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final topInset = MediaQuery.paddingOf(context).top;
+    final plate = compact ? _compactLogoPlate : _logoPlate;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        _sidePadding,
+        topInset + (compact ? 12 : 40),
+        _sidePadding,
+        compact ? 16 : 44,
+      ),
+      child: FadeSlideIn(
+        child: Column(
+          children: [
+            // Cam levha: arkadaki degradeyi bulanıklaştırır.
+            ClipRRect(
+              borderRadius: BorderRadius.circular(plate * 0.3),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(
+                  sigmaX: _glassBlur,
+                  sigmaY: _glassBlur,
+                ),
+                child: Container(
+                  width: plate,
+                  height: plate,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(plate * 0.3),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.32),
+                    ),
+                  ),
+                  alignment: Alignment.center,
+                  child: AppLogo(
+                    size: compact ? _compactLogoSize : _logoSize,
+                    showTile: false,
+                  ),
+                ),
               ),
+            ),
+            SizedBox(height: compact ? 10 : 22),
+            Text(
+              'Kampüs Bildirim',
+              textAlign: TextAlign.center,
+              style: text.headlineLarge?.copyWith(color: Colors.white),
+            ),
+            if (!compact) ...[
               const SizedBox(height: 8),
               Text(
-                'Kampüs sorunlarını hızlıca bildirin',
+                'Kampüste gördüğün sorunu fotoğraf ve konumla birkaç saniyede bildir.',
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyLarge
-                    ?.copyWith(color: colorScheme.onSurfaceVariant),
-              ),
-              SizedBox(height: sectionGap),
-              TextFormField(
-                controller: emailController,
-                decoration: const InputDecoration(
-                  labelText: 'E-posta',
-                  prefixIcon: Icon(Icons.mail_outline),
+                style: text.bodyLarge?.copyWith(
+                  color: Colors.white.withValues(alpha: 0.82),
                 ),
-                keyboardType: TextInputType.emailAddress,
-                textInputAction: TextInputAction.next,
-                validator: _validateEmail,
               ),
-              SizedBox(height: compact ? 12 : _fieldGap),
-              TextFormField(
-                controller: passwordController,
-                decoration: const InputDecoration(
-                  labelText: 'Şifre',
-                  prefixIcon: Icon(Icons.lock_outline),
-                ),
-                obscureText: true,
-                textInputAction: TextInputAction.done,
-                onFieldSubmitted: (_) => onLogin(),
-                validator: _validatePassword,
-              ),
-              SizedBox(height: sectionGap),
-              _LoginError(message: errorMessage),
-              _LoginSubmitButton(isLoading: isLoading, onPressed: onLogin),
             ],
-          ),
+          ],
         ),
       ),
-    );
-  }
-}
-
-class _LoginHero extends StatelessWidget {
-  const _LoginHero({required this.compact, required this.heroSize});
-
-  final bool compact;
-  final double heroSize;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Container(
-      width: heroSize,
-      height: heroSize,
-      decoration: BoxDecoration(
-        color: colorScheme.primaryContainer,
-        shape: BoxShape.circle,
-      ),
-      child: Icon(
-        Icons.campaign_outlined,
-        size: compact ? 28 : 36,
-        color: colorScheme.onPrimaryContainer,
-      ),
-    );
-  }
-}
-
-class _LoginError extends StatelessWidget {
-  const _LoginError({required this.message});
-
-  final String? message;
-
-  @override
-  Widget build(BuildContext context) {
-    final errorMessage = message;
-    if (errorMessage == null) return const SizedBox.shrink();
-    final colorScheme = Theme.of(context).colorScheme;
-    return Container(
-      margin: const EdgeInsets.only(bottom: _fieldGap),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: colorScheme.errorContainer,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(Icons.error_outline, color: colorScheme.onErrorContainer),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              errorMessage,
-              style: TextStyle(color: colorScheme.onErrorContainer),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _LoginSubmitButton extends StatelessWidget {
-  const _LoginSubmitButton({required this.isLoading, required this.onPressed});
-
-  final bool isLoading;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return FilledButton(
-      onPressed: isLoading ? null : onPressed,
-      child: Text(isLoading ? 'Giriş yapılıyor…' : 'Giriş yap'),
     );
   }
 }

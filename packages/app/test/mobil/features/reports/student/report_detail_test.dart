@@ -2,6 +2,7 @@ import 'package:campus_app/mobil/features/reports/data/report_detail.dart';
 import 'package:campus_app/mobil/features/reports/data/report_detail_source.dart';
 import 'package:campus_app/mobil/features/reports/data/report_list_item.dart';
 import 'package:campus_app/mobil/features/reports/presentation/student/report_detail_screen.dart';
+import 'package:campus_app/mobil/features/reports/presentation/widgets/status_pill.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -66,7 +67,7 @@ void main() {
     );
 
     // Assert
-    expect(find.byIcon(Icons.broken_image), findsOneWidget);
+    expect(find.byIcon(Icons.broken_image_outlined), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -79,7 +80,13 @@ void main() {
     expect(find.text('B blok 2. kat koridor lambası yanmıyor'), findsOneWidget);
     expect(find.text('B Blok 2. kat'), findsOneWidget);
     expect(find.text('Arıza'), findsOneWidget);
-    expect(find.widgetWithText(Chip, 'Üstlenildi'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(StatusPill),
+        matching: find.text('Üstlenildi'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('15.10.2026'), findsWidgets); // üstte ve geçmişte
     expect(find.text('Sonuç'), findsNothing);
   });

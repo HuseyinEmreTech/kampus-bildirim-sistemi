@@ -131,6 +131,14 @@ Future<void> fillForm(
 Future<void> submit(WidgetTester tester) => tapVisible(tester, 'Gönder');
 
 void main() {
+  testWidgets('photoSection_warnsNotToIncludePeople', (tester) async {
+    await openScreen(tester, FakeReportCreator(const ReportCreated()));
+
+    await tester.ensureVisible(find.text('Fotoğraf çek'));
+
+    expect(find.text('Fotoğrafta kişi olmasın.'), findsOneWidget);
+  });
+
   testWidgets('showsValidationError_whenCategoryMissing', (tester) async {
     final creator = FakeReportCreator(const ReportCreated());
     await openScreen(tester, creator);

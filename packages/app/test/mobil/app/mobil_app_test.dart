@@ -91,6 +91,9 @@ void main() {
 
     await tester.tap(find.text('Çıkış'));
     await tester.pumpAndSettle();
+    // Onay penceresi.
+    await tester.tap(find.text('Çıkış yap'));
+    await tester.pumpAndSettle();
 
     expect(find.byType(LoginScreen), findsOneWidget);
   });
@@ -104,6 +107,12 @@ void main() {
       of: find.textContaining('B Blok 2. kat'),
       matching: find.byType(Card),
     );
+    // Üstlen düğmesi alt menünün arkasında kalmasın diye liste kaydırılır.
+    await tester.drag(
+      find.byType(CustomScrollView).last,
+      const Offset(0, -200),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(
       find.descendant(of: bBlokCard, matching: find.text('Üstlen')),
     );
@@ -119,6 +128,9 @@ void main() {
     expect(find.byType(ResolveScreen), findsNothing);
 
     await tester.tap(find.text('Çıkış'));
+    await tester.pumpAndSettle();
+    // Onay penceresi.
+    await tester.tap(find.text('Çıkış yap'));
     await tester.pumpAndSettle();
     await login(tester, 'ogrenci@ornek.edu');
     await tester.tap(find.text('Bildirimler'));
