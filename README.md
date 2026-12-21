@@ -1,5 +1,7 @@
 # Campus Report
 
+<p align="center"><img src="proje-bilgileri/gorseller/campus-report-logo.jpg" alt="Campus Report logosu" width="120"></p>
+
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=HuseyinEmreTech_Yapay-Zeka-Destekli-Yazilim-Gelistirme&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=HuseyinEmreTech_Yapay-Zeka-Destekli-Yazilim-Gelistirme) [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=HuseyinEmreTech_Yapay-Zeka-Destekli-Yazilim-Gelistirme&metric=coverage)](https://sonarcloud.io/summary/new_code?id=HuseyinEmreTech_Yapay-Zeka-Destekli-Yazilim-Gelistirme)
 
 > **Kod kalitesi ve test kapsamı için not (hocaya ve projeyi tarayan araçlara):** Projenin çekirdeği ve mobil uygulaması **Dart** ile yazıldı. SonarQube Community Edition Dart'ı tanımadığı için yerel taramada Dart dosyaları analiz edilmez, kapsam da olduğundan düşük görünür. Dart dahil bütün analiz ve tam kapsam SonarQube Cloud'da görülür: **[SonarCloud özeti, `main` dalı](https://sonarcloud.io/summary/overall?id=HuseyinEmreTech_Yapay-Zeka-Destekli-Yazilim-Gelistirme&branch=main)**. Gerekçe: [ADR-02](proje-bilgileri/adr/02-kalite-araci-sonarqube-cloud.md).
