@@ -138,3 +138,20 @@ test('sayfalama düğmeleri sınırda devre dışı kalır', () => {
   next.click();
   assertEqual(pages, [2]);
 });
+
+// Mobil kart dili: kategori simgesi kutusu, kategori rengi ve üç parçalı ilerleme çubuğu.
+test('kart kategori kutusu ve ilerleme çubuğu taşır', () => {
+  const container = document.createElement('div');
+  renderReportList(container, [
+    REPORT,
+    { ...REPORT, reportId: 'r8', category: 'Temizlik', status: 'Ustlenildi' },
+    { ...REPORT, reportId: 'r9', category: 'Guvenlik', status: 'Cozuldu' },
+  ]);
+  const cards = container.querySelectorAll('.report-card');
+  assertEqual(cards[0].dataset.category, 'Ariza');
+  assertTrue(cards[0].querySelector('.category-tile'), 'kategori kutusu yok');
+  assertTrue(cards[0].querySelector('.badge--cat-Ariza'), 'kategori rozeti rengi yok');
+  const filled = (card) => card.querySelectorAll('.progress span.is-done').length;
+  assertEqual(cards[0].querySelectorAll('.progress span').length, 3);
+  assertEqual([filled(cards[0]), filled(cards[1]), filled(cards[2])], [1, 2, 3]);
+});

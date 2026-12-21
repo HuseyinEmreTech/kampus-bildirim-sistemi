@@ -65,3 +65,10 @@ test('giriş ekranı mobildeki gibi logolu ve karşılama başlıklı', async ()
   assertEqual(doc.querySelector('.login-card h1').textContent.trim(), 'Hoş geldiniz');
   assertEqual(doc.querySelector('.login-title').textContent.trim(), 'Kampüs Bildirim');
 });
+
+test('kategori kutusu, ilerleme çubuğu ve zaman çizelgesi renkleri tanımlı', async () => {
+  const found = await selectors();
+  for (const wanted of ['.category-tile', '.progress', '.progress span.is-done', '.history li.history--Cozuldu']) {
+    assertTrue(found.includes(wanted), `stil yok: ${wanted}`);
+  }
+});
