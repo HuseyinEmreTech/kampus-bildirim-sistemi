@@ -1,7 +1,7 @@
 ---
 title: Başlangıç Rehberi
 durum: Güncel
-son-guncelleme: 2026-12-13
+son-guncelleme: 2026-12-22
 ---
 
 # Başlangıç Rehberi
@@ -146,7 +146,7 @@ Yasaklar:
 
 ## 7. Her çalıştığın gün: günlük rapor
 
-[Şablonu](../Templates/gunluk-rapor.md) kopyala, `proje-bilgileri/ekip/raporlar/<kullanıcı-adın>/YYYY-AA-GG.md` olarak kaydet (klasör varsa kendi klasörünü kullan; ör. `huseyin-emre/`, `yamanmurat/`) ve doldur: ne yaptın (issue ve PR numarasıyla), ne yapamadın ve neden, plandan ne değişti, hangi tercihi neden yaptın, yapay zekayı nasıl kullandın, nerede takıldın, sıradaki iş. 5-10 dakika sürer.
+[Şablonu](../Templates/gunluk-rapor.md) kopyala, `proje-bilgileri/ekip/raporlar/<kullanıcı-adın>/YYYY-MM-DD.md` olarak kaydet (klasör varsa kendi klasörünü kullan; ör. `huseyin-emre/`, `yamanmurat/`; ad kuralı [görev adımlarıyla](gorev-adimlari.md) uyumlu) ve doldur: ne yaptın (issue ve PR numarasıyla), ne yapamadın ve neden, plandan ne değişti, hangi tercihi neden yaptın, yapay zekayı nasıl kullandın, nerede takıldın, sıradaki iş. 5-10 dakika sürer.
 
 - Rapor o günün iş branch'inde commit'lenir, işin PR'ıyla birlikte girer. PR açmadığın günün raporu bir sonraki PR'a eklenir.
 - Plan dosyandaki `## Raporlar` listesine bir satır ekle.

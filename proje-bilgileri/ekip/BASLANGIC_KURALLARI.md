@@ -1,14 +1,14 @@
 ---
 title: Başlangıç Kuralları - Her Üye İçin
-durum: Onaylandı
-son-guncelleme: 2026-12-14
+durum: Taslak
+son-guncelleme: 2026-12-22
 ---
 
 # Başlangıç Kuralları - Her Üye İçin
 
 ← [İndeks](../00-index.md) · [Ekip ve yol haritası](../10-ekip-ve-yol-haritasi.md)
 
-Bu doküman hocaya ve ekibe **kim ne yapar, hangi kurallara uyar, nasıl çalışır** özetidir. Her üye baştan sona okur ve imzalar (GitHub issue yorumunda "okudum, anladım" yazar). Görevin adım adım yolu: [Görev adımları](gorev-adimlari.md). Kişi başına işler issue'lardan alındı (`gh issue list --state all --json number,title,assignees,state`, 12 Aralık 2026); "planlanmadı" diye kapatılan issue'lar yazılmadı.
+Bu doküman hocaya ve ekibe **kim ne yapar, hangi kurallara uyar, nasıl çalışır** özetidir. Her üye baştan sona okur ve imzalar (GitHub issue yorumunda "okudum, anladım" yazar). Görevin adım adım yolu: [Görev adımları](gorev-adimlari.md). Kişi başına işler issue'lardan alındı (`gh issue list --state all --json number,title,assignees,state`, 12 Aralık 2026); "planlanmadı" diye kapatılan issue'lar yazılmadı. 12 Aralık'ta açık olanlar aşağıda "açıktı" diye işaretli; 22 Aralık `gh issue view` kontrolünde kapandıkları satırda belirtilir.
 
 ---
 
@@ -24,7 +24,7 @@ Bu doküman hocaya ve ekibe **kim ne yapar, hangi kurallara uyar, nasıl çalı�
 | **CODEOWNER onayı** | Değiştirdiğin yolun sahiplerinden biri (`.github/CODEOWNERS`) onaylamazsa merge edilmez. |
 | **Kendi hesabınla commit** | Başkası adına commit atma. Hoca GitHub geçmişinden kimin ne yaptığını görür. |
 | **Her hafta en az 1 PR** | Her üyenin her hafta Pazar 23:59'a kadar en az bir PR'ı birleşmiş olur; PR'ı Cuma'ya kadar aç. |
-| **Günlük rapor** | Çalıştığın her gün `proje-bilgileri/ekip/raporlar/<kullanıcı-adın>/YYYY-AA-GG.md` yaz (klasörün varsa onu kullan). Şablon: [`Templates/gunluk-rapor.md`](../Templates/gunluk-rapor.md). |
+| **Günlük rapor** | Çalıştığın her gün `proje-bilgileri/ekip/raporlar/<kullanıcı-adın>/YYYY-MM-DD.md` yaz (klasörün varsa onu kullan; ad kuralı [görev adımlarıyla](gorev-adimlari.md) uyumlu). Şablon: [`Templates/gunluk-rapor.md`](../Templates/gunluk-rapor.md). |
 | **30 dakika kuralı** | Takılırsan issue'a ne denediğini yaz, yardım iste. |
 | **Sır/gerçek veri yok** | `.env`, şifre, token, öğrenci verisi repo'ya girmez. |
 | **AI kullanım serbest, anlamadan almak yasak** | Çıktıyı oku, doğrula, anla. PR şablonunda araç ve model adı, skill, ne sordun, neyi değiştirdin, neyi anlamadın, geliştirme ortamı ve araç sürümleri yazılır ([Yapay zeka kullanımı](../09-ai-usage.md)). |
@@ -61,7 +61,7 @@ Bu doküman hocaya ve ekibe **kim ne yapar, hangi kurallara uyar, nasıl çalı�
 | **Migration elle** | `db/migrations/V{N}__<ad>.sql` sıralı (bugün V1-V5). ORM yok. |
 | **Hüseyin Emre ile pair** | `ReportRepository` arayüzü application'da → sen uygularsın. Rule 02 SQL'si kritik. |
 | **Dosya depolama** | `LocalFileStorage` (`packages/infrastructure/lib/src/storage/`); application'da ayrı bir arayüzü yok. |
-| **Issue'larındaki işler** | Repository ve Rule 02 SQL (#17), dosya depolama (#18), bina filtresi (#160), fotoğraf sunumu (#166), canlı ortam (#167), ADR güncellemesi (#229), bozuk yükleme (#231); açık: Rule 06 (#164), web'i aynı adresten sunma (#221). |
+| **Issue'larındaki işler** | Repository ve Rule 02 SQL (#17), dosya depolama (#18), bina filtresi (#160), fotoğraf sunumu (#166), canlı ortam (#167), ADR güncellemesi (#229), bozuk yükleme (#231); açıktı: Rule 06 (#164), web'i aynı adresten sunma (#221) — ikisi de kapandı (22 Aralık kontrolü). |
 
 ---
 
@@ -75,9 +75,9 @@ Bu doküman hocaya ve ekibe **kim ne yapar, hangi kurallara uyar, nasıl çalı�
 | **İş kuralı yazmazsın** | Kural `domain`/`application`dadır. Sen sadece HTTP'e çevirirsin. |
 | **Hata eşleme `switch` ile** | `AppError` sealed class → HTTP status, `default` dalı yok. Yeni hata eklenince derleyici uyarır. |
 | **Auth middleware** | JWT doğrulama, rol koruması (`Role.student` / `Role.staff`), yenileme belirteci rotasyonu (`AuthService`). |
-| **JSON ve sözleşme** | JSON elle `fromJson`/`toJson`. `campus_contracts` DTO'ları teslimde sunucuya bağlı değil ([ADR-09](../adr/09-campus-contracts-teslim-sonrasi.md)); sözleşmenin kaynağı `packages/server/openapi.yaml` ve `openapi_test.dart`. |
+| **JSON ve sözleşme** | JSON elle `fromJson`/`toJson`. `campus_contracts` DTO'ları sunucuya bağlı: `report_mapper.dart` DTO'ları kullanıyor (PR #388, 21 Aralık; [ADR-09](../adr/09-campus-contracts-teslim-sonrasi.md) kararı tarihseldir); sözleşmenin kaynağı `packages/server/openapi.yaml` ve `openapi_test.dart`. |
 | **Rate limit / güvenlik başlıkları** | Senin sorumluluğun (`packages/server/lib/src/middleware/`). |
-| **Issue'larındaki işler** | Auth (#19), bildirim uçları (#20), detay ucu ve durum geçmişi (#159, #165), rapor uçları (#163), C# servisi ve CI'ı (#92, #168, #250), web'de görevli üstlen/çöz (#177), SIGTERM (#212), `openapi.yaml` (#220), JSON 404 (#230); açık: Sonar bulguları (#182), 07/11 dokümanları (#297). |
+| **Issue'larındaki işler** | Auth (#19), bildirim uçları (#20), detay ucu ve durum geçmişi (#159, #165), rapor uçları (#163), C# servisi ve CI'ı (#92, #168, #250), web'de görevli üstlen/çöz (#177), SIGTERM (#212), `openapi.yaml` (#220), JSON 404 (#230); açıktı: Sonar bulguları (#182), 07/11 dokümanları (#297) — ikisi de kapandı (22 Aralık kontrolü). |
 
 ---
 
@@ -87,13 +87,13 @@ Bu doküman hocaya ve ekibe **kim ne yapar, hangi kurallara uyar, nasıl çalı�
 
 | Kurallar | Detay |
 |----------|-------|
-| **`app` paketine yazarsın** | Domain, application ve infrastructure import **yasak** (mimari test). `campus_contracts` bağımlılık olarak izinli ama teslimde kullanılmıyor ([ADR-09](../adr/09-campus-contracts-teslim-sonrasi.md)). |
+| **`app` paketine yazarsın** | Domain, application ve infrastructure import **yasak** (mimari test). `campus_contracts` bağımlılık olarak izinli ve kullanılıyor: `report_json.dart` DTO'ları okuyor (PR #388, 21 Aralık; [ADR-09](../adr/09-campus-contracts-teslim-sonrasi.md) kararı tarihseldir). |
 | **İş kuralı ekranda yazma** | Validation server'da. Client sadece UX için basit kontrol. |
 | **Ortak kod** | İki platformun paylaştığı kod `lib/ortak/` altında (Müberra ile ortak sahiplik); yalnız mobil kod `lib/mobil/` (ör. `lib/mobil/shared/photo/photo_picker.dart`). Copy-paste yok. |
 | **State management** | `ChangeNotifier` + `ListenableBuilder`. Riverpod/Bloc **yok**. |
 | **JSON elle** | `fromJson`/`toJson` elle yaz. `json_serializable` **yok**. |
 | **Platform kanalları** | Kamera, konum, güvenli saklama Flutter eklentileriyle (`image_picker`, `geolocator`, `flutter_secure_storage`). Native kod yazma. |
-| **Issue'larındaki işler** | Liste/oluşturma (#21), giriş (#77), görevli listesi (#78), çözüldü bildirimleri (#79), uygulama kabuğu ve API istemcisi (#170), öğrenci HTTP kaynakları (#171), cihaz turu 1 (#238); açık: #172 (Müberra ile), #173, #174, #268-#271, #307, #320. |
+| **Issue'larındaki işler** | Liste/oluşturma (#21), giriş (#77), görevli listesi (#78), çözüldü bildirimleri (#79), uygulama kabuğu ve API istemcisi (#170), öğrenci HTTP kaynakları (#171), cihaz turu 1 (#238); açıktı: #172 (Müberra ile), #173, #174, #268-#271, #307, #320 — 22 Aralık kontrolünde hepsi kapandı. |
 
 ---
 
@@ -106,7 +106,7 @@ Bu doküman hocaya ve ekibe **kim ne yapar, hangi kurallara uyar, nasıl çalı�
 | **Python servisi** | `services/python-report-service`; testler `pytest -q`. Python PR'larını o inceler ([görev adımları](gorev-adimlari.md) B bölümü). |
 | **Responsive düzen** | Mobile (<600px), Tablet (600-900px), Desktop (>900px): `lib/ortak/responsive/` içinde `LayoutBuilder` ile. Flutter Web'in yerini HTML/JS istemcisi aldı; `lib/web/` dondurulmuş, silinmesi (#222) teslim sonrasına ertelendi. |
 | **Ortak kod** | Yusuf ile **aynı dosyaları** kullanırsınız (copy-paste yok). |
-| **Issue'larındaki işler** | Responsive liste ve widget testi (#22), Python servisi (#91, #169), contracts DTO'ları (#94), Python 8001 portu (#213); açık: #172 (Yusuf ile), web detay ve fotoğraflar (#178), mobil bildirim rozeti (#219), web JS kapsamı (#299). |
+| **Issue'larındaki işler** | Responsive liste ve widget testi (#22), Python servisi (#91, #169), contracts DTO'ları (#94), Python 8001 portu (#213); açıktı: #172 (Yusuf ile), web detay ve fotoğraflar (#178), mobil bildirim rozeti (#219), web JS kapsamı (#299) — 22 Aralık kontrolünde hepsi kapandı. |
 
 ---
 
@@ -121,7 +121,7 @@ Bu doküman hocaya ve ekibe **kim ne yapar, hangi kurallara uyar, nasıl çalı�
 | **Testi gevşetmezsin** | Kırmızı testi yeşile çevirmek için testi değil kodu değiştirirsin; testin değişmesi gerekiyorsa issue'da konuşulur. |
 | **Pair programming zorunlu** | Anlamadığın her yerde Hüseyin Emre / Ertuğrul / Çağdaş ile 1-2 saat pair. |
 | **30 dakika kuralı senden başlar** | Takılma → issue'a yaz → pair iste. |
-| **Issue'larındaki işler** | Kabul testleri (#23), E2E (#93, #180), giriş sınırı (#210), paralel DB testleri (#211), README yapay zeka kayıtları (#226), güvenlik sertleştirmeleri (#232), seed geçmişi (#233); açık: demo senaryosu (#181), doküman tutarlılığı (#298). |
+| **Issue'larındaki işler** | Kabul testleri (#23), E2E (#93, #180), giriş sınırı (#210), paralel DB testleri (#211), README yapay zeka kayıtları (#226), güvenlik sertleştirmeleri (#232), seed geçmişi (#233); açıktı: demo senaryosu (#181), doküman tutarlılığı (#298) — ikisi de kapandı (22 Aralık kontrolü). |
 
 ---
 
@@ -157,7 +157,7 @@ Aşağıdaki "Sahibi" sütunu `.github/CODEOWNERS`'tır: PR'ı onaylayabilecek k
 |-------|--------------------|---------------|
 | `domain` | Hüseyin Emre, yedek Ertuğrul | Hiçbir pakete bağımlı değil; `dart:io` yok |
 | `application` | Hüseyin Emre, yedek Ertuğrul | Yalnız `domain` |
-| `contracts` | Hüseyin Emre, yedek Ertuğrul | Bağımlılığı yok; teslimde app ve server onu import etmiyor (ADR-09) |
+| `contracts` | Hüseyin Emre, yedek Ertuğrul | Bağımlılığı yok; app ve server onu import ediyor (PR #388, 21 Aralık; ADR-09'un "bağlı değil" kararı tarihseldir) |
 | `infrastructure` | Ertuğrul, yedek Hüseyin Emre | `domain`, `application` |
 | `server` | Çağdaş, yedek Hüseyin Emre | Hepsi |
 | `app` | `lib/mobil/` Yusuf, `lib/web/` Müberra, `lib/ortak/` ikisi; yedek Hüseyin Emre | Yalnız `contracts` ve onaylı Flutter paketleri |

@@ -1,10 +1,12 @@
 ---
 title: Yusuf Ekenel - Kişisel Plan
 durum: Taslak
-son-guncelleme: 2026-12-15
+son-guncelleme: 2026-12-22
 ---
 
 # Yusuf Ekenel (@yusufekenel) - Kişisel Plan
+
+← [İndeks](../00-index.md)
 
 > **Güncel görevler (1 Kasım 2026):** [Kalan işler planı](../planlar/2026-11-01-kalan-isler.md) ve `gh issue list --assignee yusufekenel`. Son tarih yok; sıra bağımlılığa göre. Bu dosyadaki haftalık hedefler geçmiş kayıttır.
 
@@ -24,18 +26,18 @@ son-guncelleme: 2026-12-15
 
 ### Hafta 4 (5 - 11 Eki): Temel Widget'lar ve State
 - [x] Giriş ekranı: Email/şifre formu, validation, hata mesajları (#84)
-- [x] Auth state management: Token saklama (flutter_secure_storage), auto-login (#97 açık, şifreli saklama yerel)
+- [x] Auth state management: Token saklama (flutter_secure_storage), auto-login (#97 birleşti, 24 Ekim; şifreli saklama yerel)
 - [x] Ortak widget'lar: Loading, Error, Empty states, Custom AppBar
 - [ ] Responsive layout: Web için breakpoint'ler (Fatma ile senkron)
 - [x] PR'lar: Her ekran/widget ayrı PR
 
 ### Hafta 5 (12 - 18 Eki): Öğrenci - Bildirim Listesi
-- [x] **USR 05 "Üstlen" uçtan uca** (ilk ekran önceliği) (#98 açık)
+- [x] **USR 05 "Üstlen" uçtan uca** (ilk ekran önceliği) (#98 birleşti, 24 Ekim)
 - [x] Bildirim listesi: Infinite scroll, pull-to-refresh
 - [x] Bildirim kartı: Kategori rengi, durum rozeti, konum, thumbnail
 - [x] Boş durum: "Henüz bildirim yok" illustrasyonu
 - [x] Hata durumu: "Yeniden dene" butonu
-- [ ] API entegrasyonu: `contracts` paketinden DTO kullanımı
+- [x] API entegrasyonu: `contracts` paketinden DTO kullanımı (PR [#388](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/388), 21 Aralık; `report_json.dart` DTO'lara bağlandı)
 
 ### Hafta 6 (19 - 25 Eki): Öğrenci - Bildirim Oluşturma
 - [x] **USR 01 "Bildirim Aç"**: Fotoğraf çekme/galeri seçme

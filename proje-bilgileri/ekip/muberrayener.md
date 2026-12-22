@@ -1,10 +1,12 @@
 ---
 title: Fatma Müberra Yener - Kişisel Plan
 durum: Taslak
-son-guncelleme: 2026-12-16
+son-guncelleme: 2026-12-22
 ---
 
 # Fatma Müberra Yener (@muberrayener) - Kişisel Plan
+
+← [İndeks](../00-index.md)
 
 > **Güncel görevler (1 Kasım 2026):** [Kalan işler planı](../planlar/2026-11-01-kalan-isler.md) ve `gh issue list --assignee muberrayener`. Son tarih yok; sıra bağımlılığa göre. Bu dosyadaki haftalık hedefler geçmiş kayıttır.
 

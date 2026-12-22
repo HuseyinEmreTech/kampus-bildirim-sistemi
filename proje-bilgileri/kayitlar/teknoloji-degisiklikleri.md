@@ -1,7 +1,7 @@
 ---
 title: Teknoloji Değişiklikleri
 durum: Güncel
-son-guncelleme: 2026-12-14
+son-guncelleme: 2026-12-22
 ---
 
 # Teknoloji Değişiklikleri
@@ -21,7 +21,7 @@ Projede teknoloji yığınına eklenen, değiştirilen veya elenen her şey bura
 | CI | GitHub Actions | Kabul, kullanımda ([plan](../planlar/2026-10-02-repo-iskeleti.md)) |
 | Konum | GPS (`geolocator`); izin yoksa bina listesi | Kabul |
 | Konteyner | Podman, podman-compose | Kabul |
-| Kod kalitesi | Yerelde `dart analyze`, `flutter analyze`, `dart test --coverage`; PR'da SonarQube Cloud Free | Öneri ([ADR-02](../adr/02-kalite-araci-sonarqube-cloud.md)); Cloud denenmedi |
+| Kod kalitesi | Yerelde `dart analyze`, `flutter analyze`, `dart test --coverage`; PR'da SonarQube Cloud Free | Kabul, uygulanıyor ([ADR-02](../adr/02-kalite-araci-sonarqube-cloud.md)) |
 | Dokümantasyon | Markdown, Obsidian vault (`proje-bilgileri`) | Kabul |
 | Bilgi grafiği | Graphify | Değerlendiriliyor, kurulmadı |
 
@@ -68,6 +68,6 @@ Projede teknoloji yığınına eklenen, değiştirilen veya elenen her şey bura
 | Mikroservis, mesaj kuyruğu, önbellek | Ölçek küçük; gereksiz karmaşıklık borcu |
 | Firebase, Serverpod | Yukarıda |
 
-## 15 Kasım 2026
+## 9 Aralık 2026
 
-- [#180](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/180): CI işine PostgreSQL 16, seed ve gerçek HTTP sunucusuyla çalışan E2E eklendi. Sunucu erişilemiyorsa iş hata verir. Adımlar [E2E test rehberinde](../ekip/test-rehberi.md#6-github-actions).
+- [#180](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/180): CI işine PostgreSQL 16, seed ve gerçek HTTP sunucusuyla çalışan E2E eklendi. Sunucu erişilemiyorsa iş hata verir. Adımlar [E2E test rehberinde](../ekip/test-rehberi.md#6-github-actions). PR [#204](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/204) 15 Kasım'da açıldı, 9 Aralık'ta birleşti ve #180'i kapattı.

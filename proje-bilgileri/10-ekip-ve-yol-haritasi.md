@@ -1,7 +1,7 @@
 ---
 title: Ekip ve 15 Haftalık Yol Haritası
 durum: Onaylandı
-son-guncelleme: 2026-12-14
+son-guncelleme: 2026-12-22
 ---
 
 # Ekip ve 15 Haftalık Yol Haritası
@@ -54,7 +54,7 @@ Aşağıdaki eski sprint hedefleri tamamlandı iddiası değildir. Kişiye atanm
 | 12 | 30 Kas - 6 Ara | 4 Ara | **Özellik dondurma (Pazar 6 Ara)**; dağıtım denemesi, APK |
 | 13 | 7 - 13 Ara | 11 Ara | Kapsam, ADR'lar, README, dağıtım düzeltmeleri |
 | 14 | 14 - 20 Ara | 18 Ara | **Test ve prova haftası:** kod donuk, yalnızca hata düzeltme; **Pazar 20 Ara teslim adayı** |
-| 15 | 21 - 27 Ara | 25 Ara | **Son teslim 23 Ara 00:00** (hoca duyurusu, 24 Kas): GitHub adresi 22 Ara Salı gönderilir; 2. sunum tarihi sorulacak |
+| 15 | 21 - 27 Ara | 25 Ara | **Son teslim 23 Ara 00:00** (hoca duyurusu, 24 Kas): GitHub adresi 22 Ara Salı gönderilir; 2. sunum tarihi hoca yanıtında doğrulanmadı, yanıt bekleniyor |
 
 Kişi kişi güncel işler [teslim duyurusunda](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/236#issuecomment-7633807257); [1 Kasım planı](planlar/2026-11-01-kalan-isler.md) geçmiş durum ve bağımlılık kaydıdır.
 
@@ -103,7 +103,7 @@ Yapılmayanlar: Wiki (dokümanlar repoda), Discussions (konuşma issue'larda ve 
 | Kayıt | Kim yazar | Ne zaman |
 | --- | --- | --- |
 | PR açıklaması (şablon) | PR'ı açan | Her PR; commit başına kayıt yerine geçer |
-| **Günlük rapor** (`ekip/raporlar/<kişi>/YYYY-AA-GG.md`, [şablon](Templates/gunluk-rapor.md)) | Herkes yalnızca kendi klasörüne | Çalışılan her gün; o günün PR'ıyla birlikte. Ne yaptım, ne yapamadım ve neden, plandan ne değişti, hangi tercihi neden yaptım, yapay zeka, takıldığım yer, sıradaki. Katkı raporunun kaynağı |
+| **Günlük rapor** (`ekip/raporlar/<kişi>/YYYY-MM-DD.md`, [şablon](Templates/gunluk-rapor.md)) | Herkes yalnızca kendi klasörüne | Çalışılan her gün; o günün PR'ıyla birlikte. Ne yaptım, ne yapamadım ve neden, plandan ne değişti, hangi tercihi neden yaptım, yapay zeka, takıldığım yer, sıradaki. Katkı raporunun kaynağı |
 | Haftalık kayıt (`haftalik/`) | Hüseyin Emre | Her Pazar; birleşen PR listesinden derlenir |
 | Hata, teknoloji, SonarQube, Skill kayıtları (`kayitlar/`) | İlgili PR'ın sahibi | Olduğu PR'da |
 | ADR (`adr/`) | Hüseyin Emre (taslağı herkes önerebilir) | Geri dönülmesi zor kararda |
@@ -114,8 +114,8 @@ Herkes yalnızca kendi dosyasına yazdığı için kayıtlarda merge çakışmas
 
 | Soru | Kime | Durum |
 | --- | --- | --- |
-| Sunum tarihleri ve biçimi | Hoca | Açık |
+| Sunum tarihleri ve biçimi | Hoca | Doğrulanmadı; yanıt bekleniyor |
 | Teslim tarihi | Hoca | Yanıtlandı (24 Kasım): son teslim 23 Aralık 2026 00:00, erişilebilir GitHub adresi paylaşılarak |
-| Dart için SonarQube Cloud kabul mü ([ADR-02](adr/02-kalite-araci-sonarqube-cloud.md)) | Hoca | Açık |
+| Dart için SonarQube Cloud kabul mü ([ADR-02](adr/02-kalite-araci-sonarqube-cloud.md)) | Hoca | Uygulanıyor; hoca görüşü doğrulanmadı |
 | VPS var mı | Ekip | Yanıtlandı: lider 11 Aralık’ta HTTPS kurulumunu ve uçtan uca akışı doğruladı ([duyuru](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/236#issuecomment-7633807257)) |
 | Güncel görev dağılımı | Lider ve görev sahibi | Ekip tablosu ve atanmış issue’lar; eski haftalık beceri tahmini güncel atama değildir |

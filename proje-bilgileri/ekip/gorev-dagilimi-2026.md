@@ -1,7 +1,7 @@
 ---
 title: Bordo Takım - Görev Dağılımı ve Rol Tanımları
 durum: Taslak
-son-guncelleme: 2026-12-13
+son-guncelleme: 2026-12-22
 ---
 
 # Bordo Takım - Görev Dağılımı ve Rol Tanımları
@@ -11,6 +11,8 @@ son-guncelleme: 2026-12-13
 > **1 Kasım 2026:** Bu dağılım ilk plandır. Güncel görevler: [Kalan işler planı](../planlar/2026-11-01-kalan-isler.md).
 >
 > **12 Aralık 2026:** Üyeler, roller, sahiplik ve gerçekleşen görevler bugünkü `.github/CODEOWNERS` dosyasına ve issue'lara göre güncellendi. İlk planın haftalık tablosu (eski 3. bölüm) gerçekleşmediği için çıkarıldı; git geçmişinde durur.
+>
+> **22 Aralık 2026:** Bu dosya 12 Aralık 2026 anlık görüntüsü olarak tutulur; 3. bölümdeki issue listeleri ve PR sayıları tarihseldir. Güncel sayılar [katkı raporunda](katki-raporu.md), güncel atama ilgili issue'dadır. Onay tablosu boş olduğu için durum Taslak'tır.
 
 Bu doküman 7 kişilik Bordo Takımı için proje rollerini, sorumlulukları ve görev dağılımını tanımlar. Hoca ekibi 6 kişi olarak dağıttı; Murat Yaman sonradan eklendi (ekip 6 → 7, PR #95).
 
@@ -36,7 +38,7 @@ Sorumlu ve yedek `.github/CODEOWNERS` dosyasındaki sahiplerdir; o yolda birleş
 |--------------|---------|-------|----------|
 | `campus_domain` | **Hüseyin Emre** | Ertuğrul | Domain entities, value objects, kurallar (Rule 00-07) |
 | `campus_application` | **Hüseyin Emre** | Ertuğrul | Use case'ler, servisler, repository arayüzleri |
-| `campus_contracts` | **Hüseyin Emre** | Ertuğrul | DTO'lar (#94, Müberra); teslimde app ve server bağlı değil ([ADR-09](../adr/09-campus-contracts-teslim-sonrasi.md)) |
+| `campus_contracts` | **Hüseyin Emre** | Ertuğrul | DTO'lar (#94, Müberra); app ve server DTO'lara bağlı (PR #388, 21 Aralık; [ADR-09](../adr/09-campus-contracts-teslim-sonrasi.md) kararı tarihseldir) |
 | `campus_infrastructure`, `db/`, `compose.yaml` | **Ertuğrul** | Hüseyin Emre | PostgreSQL repository'leri, dosya depolama, migration |
 | `campus_server` | **Çağdaş** | Hüseyin Emre | Shelf router, endpoint'ler, auth middleware, hata eşleme, `openapi.yaml` |
 | `campus_app` `lib/mobil/` | **Yusuf** | Hüseyin Emre | Android mobil uygulama |

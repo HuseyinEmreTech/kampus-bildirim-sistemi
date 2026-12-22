@@ -6,6 +6,8 @@ son-guncelleme: 2026-11-24
 
 # Teslime Kadar Kalan İşler: Uygulama Planı
 
+> **24 Kasım 2026 planı (tarihsel anlık görüntü).** Planın yazıldığı günkü durum burada korunur; güncel teslim takvimi [#236 duyurusunda](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/236#issuecomment-7633807257) ve [ekip ve yol haritasında](../10-ekip-ve-yol-haritasi.md).
+
 ← [İndeks](../00-index.md) · Önceki plan: [Kalan işler (1 Kasım)](2026-11-01-kalan-isler.md) · [Ekip ve yol haritası](../10-ekip-ve-yol-haritasi.md)
 
 > **Yapay zeka ile uygulayanlar için:** Bu planı görev görev uygula (`superpowers:subagent-driven-development` önerilir ya da `superpowers:executing-plans`). Adımlar `- [ ]` ile işaretli. Her görev bir issue'dur; issue gövdesi bu plandaki bölümün kopyasıdır.
@@ -317,11 +319,11 @@ Spec'in açıkça söylemediği ama demoda bir kullanıcıyı ilk vuracak duruml
 
 ## Hocaya sorulacaklar (Hüseyin)
 
-- Sunum tarihleri ve biçimi; 1. sunum yapıldı mı, yapılmadıysa ne zaman.
+- Sunum tarihleri ve biçimi; 1. sunum yapıldı mı, yapılmadıysa ne zaman. **Doğrulanmadı: hoca yanıtı bu belgeye işlenmedi.**
 - ~~Teslim dersi 25 Aralık mı~~ → Yanıtlandı (24 Kasım duyurusu): son teslim 23 Aralık 00:00, GitHub adresi paylaşılarak.
 - **Teslim tarihi teyidi:** 8 Kasım duyurusunda "Teslim: 31.12.2026", 24 Kasım duyurusunda "23 Aralık 00:00" yazıyor. Plan daha erken olan ve daha sonra yayımlanan 23 Aralık'a göre kuruldu.
-- Sunum tarihi (teslimden önce, en fazla 25 dk) ve her üyenin konuşması bekleniyor mu.
-- Katkı raporu repoda mı yoksa ayrı mı isteniyor; hoca sorulmazsa repoda `proje-bilgileri/ekip/katki-raporu.md` (#224).
+- Sunum tarihi (teslimden önce, en fazla 25 dk) ve her üyenin konuşması bekleniyor mu. **Doğrulanmadı: yanıt bekleniyor.** (#225 kapsam değişerek kapandı: ortak sunum dokümanı hazırlanmayacak.)
+- Katkı raporu repoda mı yoksa ayrı mı isteniyor; hoca sorulmazsa repoda `proje-bilgileri/ekip/katki-raporu.md`. #224 kapandı (21 Aralık); rapor repoda duruyor.
 
 ## Issue numaraları
 
