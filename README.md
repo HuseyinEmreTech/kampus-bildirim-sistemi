@@ -655,7 +655,7 @@ Yapılan hatalar ve düzeltmeleri [hata kayıtlarında](proje-bilgileri/kayitlar
 
 ## 16. Proje durumu ve yol haritası
 
-**22 Aralık 2026:** Son teslim 23 Aralık 00:00. `v1.0.0` 21 Aralık 2026'da GitHub'da yayımlandı (APK sürüme eklendi). SonarCloud `main` dalında açık bulgu 0, kalite kapısı OK, kapsam %95,8 (22 Aralık 2026'da SonarCloud API'den okundu). Domain/Application, PostgreSQL, API, Android ve HTML/JS istemcileri `main`'de mevcut; bu ifade bütün kabul satırlarının tamamlandığı anlamına gelmez. Güncel işler ve sahipleri [11 Aralık teslim takviminde](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/236#issuecomment-7633807257), ayrıntılı durumlar ilgili issue/PR’da izlenir.
+**Proje tamamlandı (22 Aralık 2026).** Teslim sürümü `v1.0.0` GitHub Releases'te (APK ekli). Özellikler donduruldu; teslim 23 Aralık 2026 00:00. SonarCloud `main` dalında açık bulgu 0, kalite kapısı OK, kapsam %95,8 (22 Aralık 2026'da SonarCloud API'den okundu). Domain/Application, PostgreSQL, API, Android ve HTML/JS istemcileri `main`'de ve canlıdadır. Elle kabul turu 19 Aralık 2026'da kısmen yapıldı; canlıda denenemeyen satırlar ve ayrıntı [demo senaryosunda](proje-bilgileri/ekip/demo-senaryosu.md). Geçmiş işler ve sahipleri [11 Aralık teslim takviminde](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/236#issuecomment-7633807257).
 
 | Tarih | Hedef / durum |
 | --- | --- |
