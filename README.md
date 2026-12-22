@@ -12,7 +12,7 @@
 > - **Sağlık kontrolü:** <https://194-62-52-90.sslip.io/health> `OK` döner. API uçları (`/api/...`) giriş ister.
 > - **Hesaplar:** canlıda örnek veri yüklenmez; hesaplar sunucuda açılır. Giriş bilgileri repoda tutulmaz, değerlendirme için ekipten istenir.
 > - **Ortam:** Ubuntu 22.04 sanal sunucu (2 çekirdek, 4 GB), `compose.prod.yaml` ile Dart sunucusu, PostgreSQL 16, Python ve C# servisleri. HTTPS'yi Caddy sağlar (Let's Encrypt sertifikası).
-> - **Güvenlik:** web trafiği için dışarıya yalnız Caddy (80, 443) açılır. Veritabanı iç ağdadır, sunucu ve servis portları yalnız sunucunun kendisine açıktır. Sunucu veritabanına kısıtlı hesapla bağlanır, sırlar yalnız sunucudaki `.env`'dedir ([güvenlik](proje-bilgileri/06-security-and-privacy.md)).
+> - **Güvenlik:** web trafiği için dışarıya yalnız Caddy (80, 443) açılır. Veritabanı iç ağdadır, sunucu ve servis portları yalnız sunucunun kendisine açıktır. Sunucu veritabanına kısıtlı hesapla bağlanır; sunucunun sırları sunucudaki `.env` dosyasında, GitHub Actions sırları (`CANLI_SSH_KEY`, `SONAR_TOKEN`) GitHub Secrets'tadır ([güvenlik](proje-bilgileri/06-security-and-privacy.md)).
 > - **Güncelleme:** `main`'e giren her sürüm, CI yeşil bitince otomatik kurulur ([ADR-10](proje-bilgileri/adr/10-canliya-otomatik-dagitim.md)).
 
 **Kampüs sorun bildirim sistemi.** Öğrenci kampüste gördüğü sorunu fotoğraf ve konumla bildirir, görevli "ilgileniyorum" diyerek üstlenir ve çözer, çözülünce öğrenciye sistemde haber gider.
@@ -55,7 +55,7 @@ Ekip sayısı, GitHub hesapları, roller ve kişisel planlar [ekip tablosunda](p
 | İsim | Campus Report |
 | Tür | Ders projesi (canlı demo ve sunum için; üretim sistemi değil) |
 | Ölçek | Tek kampüs, en fazla birkaç yüz kullanıcı |
-| İstemci | Flutter (Dart) |
+| İstemci | Flutter (Dart) mobil; HTML/CSS/JS web (`web/`) |
 | Sunucu | Dart (Shelf) |
 | Veritabanı | PostgreSQL 16 |
 | Geliştirme yaklaşımı | Önce spec, sonra feature branch ile küçük iterasyonlar |
@@ -83,7 +83,7 @@ Ekip sayısı, GitHub hesapları, roller ve kişisel planlar [ekip tablosunda](p
 1. Öğrenci giriş yapar, sorunun fotoğrafını çeker, konumu ve kategoriyi seçer, gönderir.
 2. Sistem doğrular (konum kampüs içinde mi, fotoğraf jpeg/png ve 5 MB altında mı) ve bildirimi `Yeni` olarak kaydeder.
 3. Görevli listeyi açar, bir bildirimi "ilgileniyorum" diyerek üstlenir; bildirim `Ustlenildi` olur, başkası üstlenemez.
-4. Görevli çözünce `Cozuldu` işaretler (isteğe bağlı notla).
+4. Görevli sonuç fotoğrafı zorunlu olarak (isteğe bağlı notla) çözüldü işaretler.
 5. Aynı işlemde, bildirimi açan öğrenciye "çözüldü" bildirimi oluşur.
 
 ```mermaid
@@ -102,7 +102,7 @@ Roller: **Student** (bildirim açar, kendi bildirimlerini görür) ve **Staff** 
 
 - E-posta ve parola ile giriş, iki rol
 - Fotoğraflı ve konumlu sorun bildirimi
-- Görevlinin bildirimleri listelemesi, üstlenmesi, çözüldü işaretlemesi
+- Görevlinin bildirimleri listelemesi, üstlenmesi, sonuç fotoğrafı zorunlu olarak çözüldü işaretlemesi
 - Öğrenciye uygulama içi "çözüldü" bildirimi ve okunmamış sayısı
 - Öğrencinin kendi bildirimlerini ve durumlarını görmesi
 
@@ -165,7 +165,7 @@ flowchart LR
 | Application | `packages/application` | Kullanım senaryoları ve depo arayüzleri |
 | Domain | `packages/domain` | Varlıklar, değer nesneleri, Rule 00-07; hiçbir pakete bağlı değil |
 | Infrastructure | `packages/infrastructure` | PostgreSQL depoları ve fotoğraf dosyası gerçeklemeleri |
-| Contracts | `packages/contracts` | İstemcinin okuduğu yanıt sınıfları (`dto.dart`); uygulamanın bunlara bağlanması teslimden sonra ([ADR-09](proje-bilgileri/adr/09-campus-contracts-teslim-sonrasi.md)) |
+| Contracts | `packages/contracts` | İstemcinin ve sunucunun kullandığı yanıt DTO'ları (`dto.dart`); uygulama (`report_json.dart`) ve sunucu (`report_mapper.dart`) bunlara #305 ile bağlandı ([ADR-09](proje-bilgileri/adr/09-campus-contracts-teslim-sonrasi.md)) |
 | Python rapor servisi | `services/python-report-service` | Çekirdek API'den görevli listesini okuyup CSV dışa aktarır; veri yazmaz |
 | C# istatistik servisi | `services/rapor-istatistik` | Veritabanını salt okunur bağlantıyla okuyup sayıları ve CSV'yi verir; çekirdeğin JWT'sini aynı sırla doğrular |
 | PostgreSQL 16 | `db/` | Tek veritabanı; şema `db/migrations/` içindeki SQL dosyalarıyla kurulur |
@@ -241,13 +241,13 @@ Bu sözleşme giriş/yenileme/çıkış, kullanıcı, bina, bildirim ve durum ge
 
 | Risk | Karar |
 | --- | --- |
-| Fotoğrafta kişi görünebilir | Ekranda uyarı (karar; istemcilerde henüz uygulanmadı) |
+| Fotoğrafta kişi görünebilir | Ekranda uyarı: mobilde uygulandı ("Fotoğrafta kişi olmasın."); web istemcisinde yok |
 | Fotoğraf dosyasında konum (EXIF) | Yüklemede temizlenir |
 | Konum kişisel veridir | Yalnızca bildirim anında alınır; kampüs dışı konum `422 OUTSIDE_CAMPUS` ile reddedilir (#292) |
 | Yetkisiz erişim | Rol tabanlı yetki, sunucu tarafında her endpoint'te |
 | Spam | IP başına dakikada 100 istek, girişte dakikada 5 deneme |
 | Zararlı dosya | Yalnızca jpeg/png, en fazla 5 MB, sunucu adı üretir |
-| Gizli bilgi sızması | Sırlar yalnızca `.env`; repo'ya girmez |
+| Gizli bilgi sızması | Sırlar `.env` ve GitHub Secrets'ta; repo'ya girmez |
 | Parola | bcrypt, iş yükü 12 |
 | SQL Injection | Yalnızca parametreli sorgu |
 | Tarayıcıda XSS, çerçeveleme, adres sızması | Caddy her yanıta HSTS, `X-Content-Type-Options` ve `Referrer-Policy` ekler; web sayfalarına ayrıca `Content-Security-Policy` ve `X-Frame-Options` (`Caddyfile`, #363) |
@@ -264,7 +264,7 @@ Sırasıyla: veritabanı, Dart sunucusu, ardından istemciler ve yan servisler. 
 
 | Araç | Sürüm |
 | --- | --- |
-| Dart | 3.13.0 |
+| Dart | 3.13.5 (`Dockerfile` imajı); `^3.13.0` (`pubspec.yaml`) |
 | Flutter | 3.47.0 |
 | Konteyner | Podman + podman-compose **veya** Docker + Docker Compose |
 | Git | 2.55.0 |
@@ -277,6 +277,7 @@ Herkes kendi ortamını kullanır; konteyner için **Podman veya Docker** serbes
 
 ```bash
 cp .env.example .env        # değişkenleri doldur, şifreyi değiştir
+flutter pub get             # kökte (workspace): Dart ve Flutter bağımlılıkları
 podman compose up -d        # veya: docker compose up -d
 ```
 
@@ -350,9 +351,24 @@ docker compose exec -T db rm /tmp/campus-yedek.dump
 
 ```bash
 cd packages/server
+set -a
+source ../../.env
+set +a
 dart run bin/server.dart
 # http://localhost:8080/health
 ```
+
+Sunucu `.env` dosyasını kendisi yüklemez; `packages/server/bin/server.dart` yalnızca `Platform.environment` okur. Bash satırları (`.env` değişkenlerini ortama verme) 22 Aralık 2026'da geçici bir ortam dosyasıyla sınandı. PowerShell karşılığı (doğrulanmadı):
+
+```powershell
+Get-Content ..\..\.env | Where-Object { $_ -match '^\s*[^#].*=' } | ForEach-Object {
+  $ad, $deger = $_ -split '=', 2
+  [Environment]::SetEnvironmentVariable($ad.Trim(), $deger.Trim(), 'Process')
+}
+dart run bin/server.dart
+```
+
+Sunucuyu konteynerde çalıştırmak için `docker compose -f compose.prod.yaml up -d --build` kullanılır (aşağıdaki "Canlı ortam"); compose `.env` dosyasını kendisi okur.
 
 Sunucu `DATABASE_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `FILES_DIR` ve dört `CAMPUS_*` kampüs sınırı değeri tanımlı değilse günlüğe yazıp açılmaz (`.env.example`).
 
@@ -398,7 +414,7 @@ dotnet run --project src/RaporIstatistik
 dotnet test   # veritabanı gerekmez
 ```
 
-Yerel compose'daki PostgreSQL `5440` portunda açılır; servis README'sindeki örnek `5432` başka bir kurulum içindir. Servis `GET /health` ile `200 { "status": "ok" }` döner. Testleri CI'da çalışıyor; C# servisi compose'a eklenmiştir ve `compose.prod.yaml`'da `servisler` profiliyle çalışır.
+Yerel compose'daki PostgreSQL `5440` portunda açılır. Servis `GET /health` ile `200 { "status": "ok" }` döner. Testleri CI'da çalışıyor; C# servisi compose'a eklenmiştir ve `compose.prod.yaml`'da `servisler` profiliyle çalışır.
 
 **Web istemcisi (HTML/CSS/JS)**
 
@@ -506,6 +522,8 @@ Sunucu ortam değişkenleri; örnek değerler `.env.example`'da.
 | `PORT` | `8080` | Doğrudan `dart run` ile açılan sunucunun portu (0-65535). Testte `0`, işletim sisteminin boş port seçmesini sağlar; gerçek port başlangıç günlüğünde yazılır. Compose varsayılan 8080'i kullanır. |
 | `FILES_DIR` | (yok) | Fotoğrafların saklanacağı klasör; tanımlı değilse sunucu açılmaz (canlıda `/data/files`) |
 | `CAMPUS_SW_LAT`, `CAMPUS_SW_LNG`, `CAMPUS_NE_LAT`, `CAMPUS_NE_LNG` | (yok) | Kampüs sınırı dikdörtgeninin güneybatı ve kuzeydoğu köşeleri (Rule 06). Eksik ya da geçersizse sunucu açılmaz. Gerçek kampüs sınırı doğrulanmadı |
+| `CORS_ORIGINS` | boş | Virgülle ayrılmış tam origin listesi (ör. `http://localhost:8000`); joker, yol ve sonda `/` kabul edilmez. Boşsa tarayıcıya çapraz kaynak izni verilmez; hatalı ayar sunucuyu başlatmaz. `.env.example`'da localhost adresleri yazılıdır; canlıda web ve API aynı adresten sunulduğu için boşaltılır |
+| `LOGIN_RATE_LIMIT_PER_MINUTE` | `5` | Giriş ucunda IP başına dakikada deneme sayısı; pozitif tam sayı olmalı, geçersiz değerde sunucu açılmaz. Demo gününde `.env`'de artırılabilir; `compose.prod.yaml` bu değişkeni sunucuya aktarır |
 | `TRUSTED_PROXIES` | boş | Sunucu bir ters proxy arkasındaysa proxy IP'leri, virgülle; istek sınırı gerçek istemci IP'sini buradan okur |
 
 Doğrudan başlatılan sunucuda `PORT` tanımsızsa 8080 kullanılır. `compose.prod.yaml` konteyner içinde varsayılan 8080'i korur; bilgisayardan erişilen port `SERVER_PORT` ile değişir. Demo verisinin örnek fotoğrafları için yukarıdaki demo verisi adımına bak (`db/seed/demo-fotolar/`).
@@ -564,7 +582,7 @@ flowchart LR
     cd --> vps["VPS: git pull,<br/>compose up, /health"]
 ```
 
-**1. Yerelde (commit ve push öncesi).** `bash scripts/hook-kur.sh` ile kurulan kancalar her commit'te `gorev-kontrol.sh` çalıştırır: dal adı, commit mesajı, önce test kuralı, `print` ve `default` yasağı, sır taraması. Hata varsa commit olmaz; `--no-verify` kullanılmaz.
+**1. Yerelde (commit ve push öncesi).** `bash scripts/hook-kur.sh` ile kurulan üç kanca çalışır: `.githooks/pre-commit` → `gorev-kontrol.sh staged` (sır/kişisel dosya taraması, `print` ve `default` yasağı, SQL uyarısı, değişen Dart dosyalarında biçim; `main`'e doğrudan commit engeli); `.githooks/commit-msg` → `gorev-kontrol.sh mesaj` (commit mesajı kuralı); `.githooks/pre-push` → `gorev-kontrol.sh dal` (dal adı, commit mesajları, önce test kuralı, günlük rapor uyarısı, kod kuralları ve biçim; `main`'de çalışmaz). Hata varsa commit/push olmaz; `--no-verify` kullanılmaz.
 
 **2. CI (her PR'da ve `main`'e her push'ta).** İşler GitHub Actions'ta paralel koşar:
 
@@ -635,7 +653,7 @@ Yapılan hatalar ve düzeltmeleri [hata kayıtlarında](proje-bilgileri/kayitlar
 
 ## 16. Proje durumu ve yol haritası
 
-**14 Aralık 2026:** 14. haftadayız (test ve prova haftası). Domain/Application, PostgreSQL, API, Android ve HTML/JS istemcileri main’de mevcut; bu ifade bütün kabul satırlarının tamamlandığı anlamına gelmez. Güncel işler ve sahipleri [11 Aralık teslim takviminde](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/236#issuecomment-7633807257), ayrıntılı durumlar ilgili issue/PR’da izlenir.
+**22 Aralık 2026:** Son teslim 23 Aralık 00:00. `v1.0.0` 21 Aralık 2026'da GitHub'da yayımlandı (APK sürüme eklendi). SonarCloud `main` dalında açık bulgu 0, kalite kapısı OK, kapsam %95,8 (22 Aralık 2026'da SonarCloud API'den okundu). Domain/Application, PostgreSQL, API, Android ve HTML/JS istemcileri `main`'de mevcut; bu ifade bütün kabul satırlarının tamamlandığı anlamına gelmez. Güncel işler ve sahipleri [11 Aralık teslim takviminde](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/236#issuecomment-7633807257), ayrıntılı durumlar ilgili issue/PR’da izlenir.
 
 | Tarih | Hedef / durum |
 | --- | --- |

@@ -1,7 +1,7 @@
 ---
 title: Güvenlik ve Gizlilik
 durum: Taslak
-son-guncelleme: 2026-12-21
+son-guncelleme: 2026-12-22
 ---
 
 # Güvenlik ve Gizlilik
@@ -16,7 +16,7 @@ Uygulama kampüs sorunlarını (arıza, temizlik, güvenlik) bildirmek içindir;
 
 | Risk | Karar |
 | --- | --- |
-| Fotoğrafta kişi görünebilir | Karar: bildirim ekranında "fotoğrafta kişi olmamasına dikkat edin" uyarısı. **Henüz uygulanmadı:** mobil (`report_create_screen.dart`) ve web istemcisinde böyle bir metin yok |
+| Fotoğrafta kişi görünebilir | Karar: bildirim ekranında "fotoğrafta kişi olmamasına dikkat edin" uyarısı. **Mobilde uygulandı** (`report_create_screen.dart:189`: "Fotoğrafta kişi olmasın."); **web istemcisinde uygulanmadı** (`web/` HTML/JS dosyalarında böyle bir metin yok) |
 | Fotoğraf dosyasında konum (EXIF) olabilir | Yüklemede EXIF temizlenir; konum yalnızca formdan alınır |
 | Konum kişisel veridir | Yalnızca bildirim anında alınır: mobilde tek seferlik `Geolocator.getCurrentPosition` ya da bina seçimi; sürekli takip yok. Kampüs sınırı denetimi (Rule 06) uygulandı (#292): sunucu `CAMPUS_*` değerlerini açılışta yükler (`server.dart`, `campus_bounds_config.dart`); eksik ya da hatalıysa açılmaz. Sınır dışındaki GPS koordinatı `422 OUTSIDE_CAMPUS` ile reddedilir |
 | Yetkisiz erişim | Rol tabanlı yetki; öğrenci yalnızca kendi bildirimlerini, görevli tüm bildirimleri görür; her endpoint'te sunucu tarafında kontrol |
@@ -77,4 +77,4 @@ Giriş sınırının süreç testleri `PORT=0` ile kendi sunucusunu açar; işle
 
 PORT sınırları saf yapılandırma fonksiyonunda sınanır; geçersiz ayarla gerçek sunucunun dinlemeye başlamadan çıkması da ayrı bir süreç testiyle doğrulanır. Hazır olma okuyucusu JSON olmayan ve hazır olmayı bildirmeyen günlük satırlarını atlar. Süreç testleri soğuk derleme için en fazla 45 saniye hazır olma süresi ve test başına 2 dakika üst sınır kullanır; sunucu erken kapanırsa beklemek yerine test hemen başarısız olur.
 
-Sunucu `LOGIN_RATE_LIMIT_PER_MINUTE` değerini başlangıçta okur. Tanımsızsa IP başına dakikada 5 giriş isteği kabul edilir. Başarılı ve başarısız girişler sayılır. Sıfır, negatif, boş veya tam sayı olmayan değerde sunucu açılmaz. Daha yüksek değer yalnızca `dart run` ile doğrudan çalıştırılan test sunucusunda verilebilir; demo için kullanılan `compose.prod.yaml` bu değişkeni sunucuya aktarmıyor. Canlı compose varsayılanı 5 olarak kalır.
+Sunucu `LOGIN_RATE_LIMIT_PER_MINUTE` değerini başlangıçta okur. Tanımsızsa IP başına dakikada 5 giriş isteği kabul edilir. Başarılı ve başarısız girişler sayılır. Sıfır, negatif, boş veya tam sayı olmayan değerde sunucu açılmaz. Değer `compose.prod.yaml`'da `${LOGIN_RATE_LIMIT_PER_MINUTE:-5}` ile sunucuya aktarılır; demo gününde `.env`'de artırılabilir (varsayılan 5). `.env.example` ve `scripts/compose-prod-test.sh` bu aktarımı doğrular.

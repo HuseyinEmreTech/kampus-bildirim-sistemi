@@ -1,7 +1,7 @@
 ---
 title: Veritabanı Şeması
 durum: Güncel
-son-guncelleme: 2026-12-21
+son-guncelleme: 2026-12-22
 ---
 
 # Veritabanı Şeması
@@ -19,7 +19,7 @@ Diyagram [Domain tasarımı](03-domain-design.md) içindedir (ER diyagramı böl
 | `sessions` | `user_id` | `users` | Hayır | Oturumun sahibi |
 | `reports` | `reporter_id` | `users` | Hayır | Bildirimi açan öğrenci |
 | `reports` | `assignee_id` | `users` | Evet | Üstlenen görevli; `Yeni` iken boş |
-| `reports` | `building_id` | `buildings` | Evet | Yalnızca konum kaynağı `Building` ise dolu |
+| `reports` | `building_id` | `buildings` | Evet | Konum kaynağı `Building` ise zorunlu (`building_id IS NOT NULL`); `Gps` iken boş olmasını engelleyen kısıt yok (kısıt tek yönlü) |
 | `status_history` | `report_id` | `reports` | Hayır | Hangi bildirimin geçmişi |
 | `status_history` | `changed_by` | `users` | Hayır | Durumu değiştiren kişi |
 | `notifications` | `user_id` | `users` | Hayır | Haberi alan kişi |

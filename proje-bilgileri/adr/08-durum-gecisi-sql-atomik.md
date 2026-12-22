@@ -1,7 +1,7 @@
 ---
 title: "ADR-08: Durum Geçişi Yarışa Karşı SQL'de Atomik"
 durum: Kabul edildi
-son-guncelleme: 2026-12-21
+son-guncelleme: 2026-12-22
 ---
 
 # ADR-08: Durum Geçişi Yarışa Karşı SQL'de Atomik
@@ -22,7 +22,7 @@ Dokümanlar (`02`, `11`) kuralın `Report.assign(Actor)` gibi domain metotların
 - Depo tek bir koşullu `UPDATE` çalıştırır (`report_repository_impl.dart`):
   - üstlenme: `... WHERE report_id = $1 AND assignee_id IS NULL AND status = 'Yeni'`
   - çözme: `... WHERE report_id = $1 AND assignee_id = $2 AND status = 'Ustlenildi'`
-- Domain metotları üretimde çağrılmaz. Yalnızca testlerde çağrılır: domain testlerinde (`packages/domain/test/report/report_test.dart`) ve application ile server testlerinin sahte depolarında (`packages/application/test/support/fake_report_repository.dart`, `packages/server/test/support/fake_report_repository.dart`).
+- Domain metotları üretimde çağrılmaz. Yalnızca testlerde çağrılır: domain testlerinde (`packages/domain/test/report/report_test.dart`) ve application testlerinin sahte deposunda (`packages/application/test/support/fake_report_repository.dart`). Server testlerinin sahte deposu (`packages/server/test/support/fake_report_repository.dart`) `assign`/`resolve` çağrılarında domain metodunu çağırmaz; çağrıyı kaydedip önceden ayarlanan sonucu döner (dosyadaki `assignedReport` yardımcısı yalnızca test verisi kurarken `Report.assign` kullanır).
 
 Yani kuralın **gerçekten uygulanan** hâli SQL'dedir; domain metotları ise aynı kuralın okunabilir ifadesidir.
 
@@ -51,7 +51,7 @@ AGENTS.md'deki "Durum yalnızca metotla değişir" kuralı **domain nesnesi** i�
 
 - **Kural iki yerde yazılı:** domain metodu ve SQL koşulu. Biri değişirse diğeri unutulabilir. Bunu yakalayan, aynı senaryoları kapsayan testlerdir (domain testi ve `@Tags(['db'])` depo testleri).
 - Domain metotları üretimde çalışmadığı için "domain kuralı koruyor" demek **yanlış**; doğrusu "kuralı belgeliyor ve test ediyor".
-- **Sahte depolar üretimden farklı yoldan gider.** Application ve server testlerinin sahte depoları geçişi domain metoduyla yapar; üretimde ise aynı geçişi SQL yapar. Bu testler kuralın doğru yazıldığını gösterir, SQL koşulunun doğru olduğunu göstermez; onu yalnızca gerçek PostgreSQL ile çalışan depo testleri sınar.
+- **Sahte depolar üretimden farklı yoldan gider.** Application testlerinin sahte deposu geçişi domain metoduyla (`Report.assign`/`Report.resolve`) yapar; server testlerinin sahte deposu geçişi domain metodunu çağırmadan doğrudan sonuç döner. Üretimde ise aynı geçişi SQL yapar. Bu testler kuralın doğru yazıldığını gösterir, SQL koşulunun doğru olduğunu göstermez; onu yalnızca gerçek PostgreSQL ile çalışan depo testleri sınar.
 - Hata nedeninin ayrımı (zaten üstlenilmiş mi, yok mu, yetkisiz mi) için başarısız `UPDATE`'ten sonra durum okunur; bu ikinci sorgu yarıştan etkilenmez çünkü karar zaten verilmiştir.
 
 ## Açık sorular
@@ -67,3 +67,4 @@ AGENTS.md'deki "Durum yalnızca metotla değişir" kuralı **domain nesnesi** i�
 | 2026-12-09 | Hüseyin Emre'nin 6 Aralık incelemesi: sahte depoların domain metodunu çağırdığı, CI'ın DB testlerini koştuğu ve AGENTS.md ilişkisi eklendi. |
 | 2026-12-12 | Değişiklik geçmişi şablona uygun tablo yapıldı (#229, #300) |
 | 2026-12-21 | Durum "Önerildi"den "Kabul edildi"ye çevrildi (lider kararı, #389) |
+| 2026-12-22 | Sahte depolar notu düzeltildi: yalnız application sahte deposu geçişi domain metoduyla yapar; server sahte deposu `assign`/`resolve` çağrılarında domain metodunu çağırmaz |

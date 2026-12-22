@@ -6,7 +6,7 @@ Bu dosya, ekipteki herkesin yapay zeka aracına (Claude Code, Codex, Gemini, Cop
 
 - Kampüs sorun bildirim sistemi; **ders projesi**, canlı demo ve sunum için. Üretim sistemi değil.
 - Ölçek: tek kampüs, en fazla birkaç yüz kullanıcı. 7 kişilik ekip (hoca 6 kişi dağıttı, Murat sonradan katıldı), 15 haftalık dönem.
-- Flutter (Android) istemci, Dart (Shelf) sunucu, PostgreSQL 16.
+- Flutter (Android) istemci, HTML/CSS/JS web istemcisi (`web/`), Dart (Shelf) sunucu, PostgreSQL 16; yan servisler `services/python-report-service` (Python) ve `services/rapor-istatistik` (C#).
 - **En basit çalışan çözüm.** Mikroservis, kuyruk, önbellek, ORM, kod üretimi, durum yönetimi paketi, DI paketi yok.
 - Ayrıntı: `proje-bilgileri/01-project-scope.md`, `proje-bilgileri/03-domain-design.md` (kurallar Rule 00-07), `proje-bilgileri/05-api-design.md`, `proje-bilgileri/11-kod-mimarisi-ve-korumalar.md`.
 

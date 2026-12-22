@@ -1,14 +1,14 @@
 ---
 title: Domain Tasarımı
-durum: Taslak
-son-guncelleme: 2026-12-14
+durum: Güncel
+son-guncelleme: 2026-12-22
 ---
 
 # Domain Tasarımı
 
 ← [İndeks](00-index.md)
 
-Kodda `packages/domain` yalnızca `Report` (aggregate root), değer nesneleri (`Photo`, `Location`, `ReportId`, `UserId`) ve enum'ları içerir. `User`, `Building`, `Notification` ve `StatusHistory` için domain sınıfı yoktur; bunlar tablodur ve `packages/infrastructure/lib/src/repository/` altındaki depolar okur, yazar. Aşağıdaki tablolar alanları ve kuralları bu ayrımdan bağımsız anlatır.
+Kodda `packages/domain` yalnızca `Report` (aggregate root), değer nesneleri (`Photo`, `Location`, `ReportId`, `UserId`, `CampusArea`), enum'lar ve çekirdek tipleri (`Result`, `Clock`, `DomainError`, `Unit`, `IdGenerator`, `UuidPattern`) içerir. `User`, `Building`, `Notification` ve `StatusHistory` için domain sınıfı yoktur; bunlar tablodur ve `packages/infrastructure/lib/src/repository/` altındaki depolar okur, yazar. Aşağıdaki tablolar alanları ve kuralları bu ayrımdan bağımsız anlatır.
 
 ## Durum akışı
 

@@ -1,7 +1,7 @@
 ---
 title: Geliştirme Süreci
 durum: Taslak
-son-guncelleme: 2026-12-14
+son-guncelleme: 2026-12-22
 ---
 
 # Geliştirme Süreci
@@ -80,6 +80,8 @@ Hepsi `pull_request`'te çalışır; `Görev adımları` dışındakiler `main`'
 | `infrastructure-db.yml` | `Infrastructure PostgreSQL (3 paralel koşu)` | `packages/infrastructure` tam paketi gerçek PostgreSQL'de üç kez koşar; atlanan test varsa hata |
 | `gorev-adimlari.yml` | `Görev adımları` | `gorev-kontrol-test.sh` ve `gorev-kontrol.sh pr <no>`: dal adı, commit mesajları, önce test, kod kuralları, PR başlığı, yapay zeka beyanı, adım kanıtı. PR açıklaması düzenlenince de çalışır |
 
+`kontrol` işi ayrıca **Compose servisleri ve Caddy istatistik yönlendirmesi** adımında `bash scripts/compose-servisler-test.sh` çalıştırır: C# servisinin profil, kısıtlı veritabanı hesabı, ortak ağ/erişim sırrı ve yerel port ayarlarıyla birlikte `Caddyfile` içindeki `/api/stats/*` bloğunun `rapor-istatistik:8080` hedefine yönlendiğini sınar (`docker compose config`; konteyner açmaz, Docker motoru gerekmez).
+
 **Canlıya otomatik dağıtım (CD) var** (`.github/workflows/canli.yml`, #326, [ADR-10](adr/10-canliya-otomatik-dagitim.md)). Kullanılan sırlar `SONAR_TOKEN` ve `CANLI_SSH_KEY`. `main`'de CI yeşil bitince `canli.yml` sunucuya yalnız `scripts/canli-guncelle.sh` çalıştırabilen bir anahtarla bağlanır. Canlı ortam: [ADR-06](adr/06-demo-ve-canli-ortam.md).
 
 ## Kalite
@@ -118,12 +120,6 @@ Testlerin çalıştırılması (repo kökünden, `flutter pub get` sonrası):
 | C# istatistik servisi | `services/rapor-istatistik` içinde `dotnet test RaporIstatistik.slnx` | `C# rapor-istatistik` |
 | Web istemcisi | `web/` içinde `python3 -m http.server 8000`, tarayıcıda `http://localhost:8000/tests/index.html` | `Web testleri` |
 | Kapsam (Sonar ile aynı sayı) | `bash scripts/kapsam.sh` | `sonar` |
-
-## CI işleri
-
-| İş | Adım ve denetlenen davranış |
-| --- | --- |
-| `CI / kontrol` | **Compose servisleri ve Caddy istatistik yönlendirmesi**: `bash scripts/compose-servisler-test.sh`, C# servisinin profil, kısıtlı veritabanı hesabı, ortak ağ/erişim sırrı ve yerel port ayarlarıyla birlikte `Caddyfile` içindeki `/api/stats/*` bloğunun `rapor-istatistik:8080` hedefine yönlendiğini sınar. `docker compose config` kullanır; konteyner açmaz, Docker motoru gerekmez. |
 
 ## Tamamlanma ölçütü (her PR için)
 
