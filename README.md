@@ -264,7 +264,7 @@ Sırasıyla: veritabanı, Dart sunucusu, ardından istemciler ve yan servisler. 
 
 | Araç | Sürüm |
 | --- | --- |
-| Dart | 3.13.5 (`Dockerfile` imajı); `^3.13.0` (`pubspec.yaml`) |
+| Dart | 3.13.0 veya üstü (`pubspec.yaml`: `^3.13.0`); sunucu imajı `dart:3.13.5` ile derlenir (`Dockerfile`) |
 | Flutter | 3.47.0 |
 | Konteyner | Podman + podman-compose **veya** Docker + Docker Compose |
 | Git | 2.55.0 |
@@ -300,7 +300,7 @@ Her örnek bildirimin geçmişi, bildiren kişi tarafından `created_at` anında
 podman compose exec -T db psql -U campus -d campus < db/seed/001_ornek.sql
 ```
 
-Sunum için demo verisi (001'in üstüne: 5 bina, 3 öğrenci, 1 görevli, 10 bildirim). Tarihler yükleme anına göredir; sunum günü yüklenirse bildirimler "bugün", "dün" görünür. İki kez çalıştırmak güvenlidir. Bildirimlerin örnek fotoğrafları `db/seed/demo-fotolar/` klasöründedir (gerçek fotoğraf değil, düz renkli "Demo fotoğrafı" resimleri):
+Sunum için demo verisi (001'in üstüne: 5 bina daha, 3 öğrenci, 1 görevli, 10 bildirim; ikisi birlikte yüklenirse `/api/buildings` 10 bina döndürür). Tarihler yükleme anına göredir; sunum günü yüklenirse bildirimler "bugün", "dün" görünür. İki kez çalıştırmak güvenlidir. Bildirimlerin örnek fotoğrafları `db/seed/demo-fotolar/` klasöründedir (gerçek fotoğraf değil, düz renkli "Demo fotoğrafı" resimleri):
 
 ```bash
 podman compose exec -T db psql -v ON_ERROR_STOP=1 -U campus -d campus < db/seed/002_demo.sql
@@ -358,12 +358,12 @@ dart run bin/server.dart
 # http://localhost:8080/health
 ```
 
-Sunucu `.env` dosyasını kendisi yüklemez; `packages/server/bin/server.dart` yalnızca `Platform.environment` okur. Bash satırları (`.env` değişkenlerini ortama verme) 22 Aralık 2026'da geçici bir ortam dosyasıyla sınandı. PowerShell karşılığı (doğrulanmadı):
+Sunucu `.env` dosyasını kendisi yüklemez; `packages/server/bin/server.dart` yalnızca `Platform.environment` okur. `.env`'deki `DATABASE_URL` tek tırnak içinde olmalıdır (`.env.example`'daki gibi): adresteki `&` karakteri tırnaksız `source` ile komutu böler, değişken boş kalır ve sunucu "DATABASE_URL tanımlı olmalı" diyerek kapanır. Bash satırları temiz bir klonda (`.env.example`'dan kopyalanmış `.env` ile) 22 Aralık 2026'da yeniden sınandı. PowerShell karşılığı (doğrulanmadı):
 
 ```powershell
 Get-Content ..\..\.env | Where-Object { $_ -match '^\s*[^#].*=' } | ForEach-Object {
   $ad, $deger = $_ -split '=', 2
-  [Environment]::SetEnvironmentVariable($ad.Trim(), $deger.Trim(), 'Process')
+  [Environment]::SetEnvironmentVariable($ad.Trim(), $deger.Trim().Trim("'"), 'Process')
 }
 dart run bin/server.dart
 ```
@@ -539,6 +539,8 @@ Ortam ayrıntısı: [geliştirme ortamı](proje-bilgileri/07-development-environ
 - **Geliştirme döngüsü:** Red, Green, Refactor. Test adlandırma: `Metot_Senaryo_BeklenenSonuc`.
 
 Ayrıntı: [geliştirme süreci](proje-bilgileri/08-development-process.md#test).
+
+**Tek paketin testi.** Paketin klasöründe `flutter test` (ya da `dart run test`); Flutter workspace'inde düz `dart test` `dart pub` çözümlemesinde takılıp çıkış 65 verir (temiz klonda `packages/domain` ile görüldü, 49 test geçti). Web testleri: `CHROME_PATH=<chrome yolu> node web/tests/coverage.mjs` (temiz klonda 75/75 geçti).
 
 **Kapsam nasıl ölçülür.** `bash scripts/kapsam.sh` bütün Dart paketlerinin testlerini kapsamla koşar, tek bir `coverage/lcov.info` yazar ve paket paket satır kapsamını basar; Python servisinin kapsamı `services/python-report-service/coverage.xml`'e yazılır. SonarCloud işi (`.github/workflows/sonar.yml`) aynı betiği kullanır, yani Sonar'a giden LCOV dosyası yerelde de aynı yolla üretilir (Sonar yüzdeyi kendi satır sayımıyla hesaplar; küçük fark olabilir). Veritabanı testleri için önce `DATABASE_URL` tanımlanır ve migration'lar uygulanır (yukarıdaki "Veritabanı (PostgreSQL 16)"). Kapsam dışı bırakılan dosyalar `sonar-project.properties` içindeki `sonar.coverage.exclusions` satırındadır. Kodun çoğu Dart olduğu için SonarQube'un Dart desteği olmayan sürümüyle yapılan taramada kapsam düşük görünür ([ADR-02](proje-bilgileri/adr/02-kalite-araci-sonarqube-cloud.md)).
 
