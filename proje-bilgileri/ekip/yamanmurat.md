@@ -1,7 +1,7 @@
 ---
 title: Murat Yaman - Kişisel Plan
 durum: Taslak
-son-guncelleme: 2026-12-14
+son-guncelleme: 2026-12-22
 ---
 
 # Murat Yaman (@yamanmurat761) - Kişisel Plan
@@ -47,3 +47,5 @@ son-guncelleme: 2026-12-14
 - [2026-12-05](raporlar/yamanmurat/2026-12-05.md): Üç PR'da 26 Kasım inceleme maddeleri (#176, #209, #227), adım kutuları, #164 ve #229 durumu
 - [2026-12-13](raporlar/yamanmurat/2026-12-13.md): Web bina süzgeci açıldı (#338), #335 ve #336 inceleme taslağı
 - [2026-12-14](raporlar/yamanmurat/2026-12-14.md): Web sayfalarına CSP ve Referrer-Policy (#363), `bekliyor` etiketi anlatımı (#351), eskiyen doküman satırları (#358)
+- [2026-12-15](raporlar/yamanmurat/2026-12-15.md): Katkı raporunda kendi bölümüm dolduruldu (#224, PR #374)
+- [2026-12-21](raporlar/yamanmurat/2026-12-21.md): Sonar `css:S4666`: tekrar eden `.report-card` kuralı birleştirildi (#389; PR #402 ve #407 ile main'de)

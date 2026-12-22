@@ -7,6 +7,12 @@ son-guncelleme: YYYY-AA-GG
 
 # Hafta N: GG Ay YYYY
 
+<!--
+Şablon notu: Kopyaladıktan sonra `hafta`, tarih ve `durum` alanlarını doldur.
+Aşağıdaki göreli bağlantılar `proje-bilgileri/haftalik/` derinliğine göredir;
+şablonu başka derinlikte bir yere kopyalarsan bağlantı yollarını o klasöre göre düzelt.
+-->
+
 ← [Haftalık kayıtlar](00-haftalik-index.md) · [İndeks](../00-index.md)
 
 ## Özet

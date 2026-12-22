@@ -1,7 +1,7 @@
 ---
 title: SonarQube Puanları ve Bulgu Çözüm Günlüğü
 durum: Güncel
-son-guncelleme: 2026-12-20
+son-guncelleme: 2026-12-22
 ---
 
 # SonarQube Puanları ve Bulgu Çözüm Günlüğü
@@ -39,7 +39,7 @@ kapısı sonucu **ilk CI taramasına kadar doğrulanmadı**.
 | `C# rapor-istatistik` | `services/rapor-istatistik` içinde `dotnet test RaporIstatistik.slnx` (.NET 10) | Lider birleştirmez |
 | `Web testleri` | `web/` küçük bir HTTP sunucusundan verilir, `web/tests/index.html` başsız Chrome'da açılır; sonuç `data-result` alanından (`pass` / `fail`) okunur | Lider birleştirmez |
 
-İki iş de şimdilik zorunlu kontrol değil (zorunlu olan yalnızca SonarCloud); kırmızıyken birleşme teknik olarak engellenmiyor, lider birleştirmiyor. Lider bu iki işi zorunlu kontrollere ekleyecek (6 Aralık, #253 incelemesi).
+İki iş bugün zorunlu kontrol (22 Aralık `gh api .../branches/main/protection` doğrulaması): zorunlu kontroller **SonarCloud Code Analysis**, **C# rapor-istatistik** ve **Web testleri**. Zorunlu kontrollere ne zaman eklendikleri bu kayıtta doğrulanmadı.
 
 Web test sayfasında 16 test var (#250'de 17 yazıyordu; doğru sayı 16, CI'da da 16/16). Web işi yerelde iki yönde denendi: testler geçince 16/16 ve çıkış 0, bir test bilerek bozulunca 15/16 ve çıkış 1. CI'daki ilk çalıştırmanın sonucu PR'da.
 
@@ -140,14 +140,14 @@ Soru: Öğrenci (edu) e-postasıyla kullanılabilecek, SonarQube'a benzer ve Dar
 
 **Değerlendirme:** Codacy ve DeepSource Dart için çoğunlukla `dartanalyzer` kurallarını sarar; yani yerelde `dart analyze` ile aynı şeyi bulut arayüzünde gösterirler. SonarQube'un Dart analizörü Sonar'ın kendi kural setidir ve hocanın kullandığı ürün ailesidir. Bu yüzden **SonarQube Cloud birincil, yerel `dart analyze` tamamlayıcı**; **Codecov** kapsam rozeti için isteğe bağlı bir ekstra olabilir.
 
-### Karar (öneri)
+### Karar (öneri) — 30 Eylül 2026 araştırması (tarihsel)
 
 Karşılaştırma matrisi ve gerekçeler: [ADR-02](../adr/02-kalite-araci-sonarqube-cloud.md).
 
 **A + D birlikte (isteğe bağlı: Codecov ile kapsam rozeti):** Yerelde her commit'te `dart analyze`, `flutter analyze` ve `dart test --coverage`; kod reposu GitHub'da açılınca **SonarQube Cloud Free** ile Dart taraması ve kapsam. Yerel Community sunucusu yalnızca `secrets`, `docker`, `yaml` taraması için kalır (isteğe bağlı).
 
-- Hocaya sorulacak: SonarQube Cloud kabul mü, yoksa yerel SonarQube mu bekleniyor?
-- Doğrulanmadı: Cloud'un ücretsiz planı bu repo için gerçekten kurulup Dart taramasının çalıştığı; kod olmadığı için henüz denenemez.
+- Hocaya sorulacak: SonarQube Cloud kabul mü, yoksa yerel SonarQube mu bekleniyor? *(30 Eylül 2026 kaydı, tarihsel; hoca yanıtı doğrulanmadı.)*
+- Doğrulanmadı: Cloud'un ücretsiz planı bu repo için gerçekten kurulup Dart taramasının çalıştığı; kod olmadığı için henüz denenemez. *(30 Eylül kaydı; sonradan kuruldu ve doğrulandı — yukarıdaki "Araç durumu".)*
 - Kod reposu açılınca ilk iş: Cloud'da projeyi bağla, boş `sonar-project.properties` ile taramayı doğrula.
 
 ## Ölçülen metrikler
@@ -173,6 +173,7 @@ Karşılaştırma matrisi ve gerekçeler: [ADR-02](../adr/02-kalite-araci-sonarq
 | 2026-12-06 | `8ea8218` (main) | SonarQube Cloud | 0 | 0 | 0 | 5 | %94,3 | %0,0 | 1 sa 12 dk | 7.624 satır; 6 Aralık'ta birleşen 12 PR'dan sonra. 24 Kasım-6 Aralık arasında `main` analizi yok, çünkü `main`'e PR girmedi. Kalite kapısı: geçti; güvenilirlik, güvenlik ve bakım puanları A |
 | 2026-12-15 | `bd33f03` (main) | SonarQube Cloud | 0 | 0 | 0 | 6 | %95,1 | %0,0 | 1 sa 11 dk | Ara ölçüm (teslim adayından önce); 9,4 bin satır. Kalite kapısı: geçti; güvenlik, güvenilirlik ve bakım notları A; güvenlik noktası 0. Değerler 15 Aralık 22:30'da SonarCloud arayüzünden (Özet ve Sorunlar sayfaları) okundu; teknik borç, Sorunlar sayfasındaki toplam düzeltme çabasıdır. Son ölçüm 20 Aralık'ta teslim adayında |
 | 2026-12-20 | `4d17cc1` (main) | SonarQube Cloud | 0 | 0 | 0 | 4 | %95,6 | %0,0 | 1 sa 1 dk | **Son ölçüm (teslim adayı).** 10.033 satır (ncloc). Kalite kapısı (Sonar way): geçti; güvenilirlik, güvenlik, bakım ve güvenlik incelemesi notları A. #357 ve #380 birleştikten sonraki son `main` analizi (19 Aralık 23:07). `main`'in ucu `52a3fb5` yalnız README'ye dokunuyor; onun analizi bir önceki satırda (23:07:26), değerler aynı. Değerler 20 Aralık 21:18'de SonarCloud API'sinden okundu (`api/measures/component`, `api/issues/search`, `api/qualitygates/project_status`, `api/project_analyses/search`). `v1.0.0-rc.1` etiketi bu ölçüm anında yoktu (doğrulanmadı: etiketin hangi commit'e atılacağı) |
+| 2026-12-22 | `f40fd84` (main) | SonarQube Cloud | 0 | 0 | 0 | 0 | %95,8 | %0,3 | doğrulanmadı | Açık bulgu 0: bug, güvenlik açığı, kod kokusu ve güvenlik noktası yok; kalite kapısı OK. Son `main` analizi 21 Aralık 16:45 UTC (`f40fd84`; #402, #405 ve #407 sonrası). Değerler 22 Aralık'ta `api/measures/component` (`coverage`, `duplicated_lines_density`, `bugs`, `vulnerabilities`, `code_smells`, `security_hotspots`) ve `api/qualitygates/project_status` ile okundu. Teknik borç bu okumada alınmadı |
 
 ## Bulgu çözüm günlüğü
 
@@ -223,8 +224,8 @@ Aynı listede görünen 3 × `dart:S107` yukarıdaki gerekçeyle kabul edildi; S
 
 | Kural | Dosya | Durum |
 | --- | --- | --- |
-| `dart:S107` × 3 (13 parametre) | `packages/domain/lib/src/report/report.dart:40,106,203` | **Kabul edildi** (6 Aralık tablosundaki gerekçe). SonarCloud'da hâlâ "Accepted" işaretli değil: kabul edilmiş bulgu sayısı 0. İşaretleme proje yöneticisi yetkisi ister |
-| `css:S4666` (`.report-card` seçicisi ikinci kez tanımlanmış, ilk tanım 164. satır) | `web/css/style.css:334` | Açık; 15 Aralık'ta #371 ile geldi. Sahibinde, karar bekliyor (düzeltme ya da gerekçeli kabul) |
+| `dart:S107` × 3 (13 parametre) | `packages/domain/lib/src/report/report.dart:40,106,203` | **Kapandı:** #405 ile parametreler değer nesnelerinde toplandı (21 Aralık); 22 Aralık okumasında açık bulgu 0 |
+| `css:S4666` (`.report-card` seçicisi ikinci kez tanımlanmış, ilk tanım 164. satır) | `web/css/style.css:334` | **Kapandı:** #402 ve #407 ile tekrar eden kural birleştirildi (21 Aralık); 22 Aralık okumasında açık bulgu 0 |
 
 **15 Aralık'taki üç yeni bulgunun kural anahtarları** (ara ölçümde "doğrulanmadı" yazılmıştı; 20 Aralık'ta API'den okundu):
 

@@ -1,7 +1,7 @@
 ---
 title: Demo senaryosu ve elle kabul turu
 durum: Taslak
-son-guncelleme: 2026-12-19
+son-guncelleme: 2026-12-22
 ---
 
 # Demo senaryosu ve elle kabul turu
@@ -43,7 +43,7 @@ Varsayılan giriş sınırı IP başına dakikada beştir. Dört hesapla girişt
 ### Cihazlar ve roller
 
 - Öğrenci akışı Android telefonda, görevli akışı web tarayıcıda gösterilir. İkinci öğrenci ve ikinci görevli için ayrı tarayıcı sekmesi ya da ayrı pencere kullanılır; web oturumu sekmeye özel `sessionStorage` içinde tutulur.
-- Android cihaz [#238](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/238) kaydına göre Yusuf'tadır. Turda kullanılacak cihazın sahibi, modeli ve Android sürümü belli olunca tabloya yazılır; **şu an doğrulanmadı**.
+- Turda kullanılan cihaz ve sürüm kabul tablosuna yazıldı (19 Aralık: Samsung A35 — Windows'ta görünen ad —, Android 17, One UI 9.0, APK v0.9.0). Cihazın sahibi [#238](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/238) kaydına göre Yusuf'tur; turda kullanan kişinin kim olduğu bu belgede doğrulanmadı.
 - Kim neyi gösterir (plan): Kerem akışı yönetir ve ekran kaydını tutar, Murat web görevli ekranını kullanır, Yusuf Android'i. Roller tur öncesinde ekiple teyit edilir.
 - Android APK canlıya bağlanır: sürümün [Releases](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/releases) sayfasındaki `campus-report-<sürüm>.apk` dosyası ya da `flutter run --dart-define=API_URL=https://194-62-52-90.sslip.io` ([README](../../README.md)). Yayın (release) APK'sı açık metin HTTP'ye bağlanmaz. Yerel ağ yedeği için telefonda düz `http://` kullanımı **doğrulanmadı ve büyük olasılıkla çalışmaz**: `flutter build apk --debug --dart-define=API_URL=http://<bilgisayarın-ip>:8080` önerilebilir, ama `packages/app/android/app/src/debug/AndroidManifest.xml` yalnız `INTERNET` iznini verir; `usesCleartextTraffic` ya da ağ güvenlik yapılandırması yoktur ve Android 9 ve üstü varsayılan olarak düz HTTP'yi debug sürümde de engeller. VPS provasında bu da denenir. Çalışmazsa yedek olarak telefon yerine emülatör (`http://10.0.2.2:8080`) ya da yalnız web ile yerel ağ demosu yazılır.
 
@@ -127,8 +127,6 @@ Her satıra tarih, cihaz/model ve sürüm (Android sürümü, APK sürümü ya d
 | Konu | Durum |
 | --- | --- |
 | Canlıda ikinci öğrenci ve ikinci görevli hesabı | Lider hesapların açıldığını yazdı, ama turda yalnızca bir öğrenci ve bir görevli hesabı elde vardı. İkinci öğrenci ve ikinci görevli gelmeden USR 02-c, 03-c, 05-b, 06-b canlıda ve arayüzden denenemez (yalnız yerel yedekte HTTP ile gözlendi). |
-| Android cihazın sahibi, modeli ve Android sürümü | Doğrulanmadı; gerçek cihaz Yusuf'ta ([#238](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/238)). |
-| VPS provası | Lider 18–19 Aralık için planladı ([#181](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/181) yorumu); tarih ve cihaz o turda tabloya yazılır. |
 | Kampüs sınırı | Canlıda İskenderun geneli (lider, 16 Aralık); yerelde `.env.example` örneği. Yukarıdaki "Bilinen risk" bölümü. |
 | Yerel yedekte telefonda düz HTTP | Doğrulanmadı; büyük olasılıkla çalışmaz. VPS provasında denenir, çalışmazsa emülatör ya da yalnız web (yukarıdaki "Cihazlar ve roller"). |
 | Demo süresi | Teslim planında süre çelişkili (25 dakika ya da 2 × 10 dakika); hocaya soruldu mu, cevap geldi mi **doğrulanmadı**. Bu senaryo 10 dakikalıktır. |

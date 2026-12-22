@@ -1,10 +1,12 @@
 ---
 title: Çağdaş Kemal Ağca - Kişisel Plan
 durum: Taslak
-son-guncelleme: 2026-12-15
+son-guncelleme: 2026-12-22
 ---
 
 # Çağdaş Kemal Ağca (@Cagdas3307) - Kişisel Plan
+
+← [İndeks](../00-index.md)
 
 > **Güncel görevler (1 Kasım 2026):** [Kalan işler planı](../planlar/2026-11-01-kalan-isler.md) ve `gh issue list --assignee Cagdas3307`. Son tarih yok; sıra bağımlılığa göre. Bu dosyadaki haftalık hedefler geçmiş kayıttır.
 >
