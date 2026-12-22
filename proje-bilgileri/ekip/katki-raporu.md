@@ -20,7 +20,7 @@ Sayılar 22 Aralık 2026 itibarıyla güncellendi: `main`'e birleşen PR ve aç�
 | Ertuğrul Pekdemir (`ertrlpkdmr`) | 55 | 0 | 5, 6, 7, 8, 9, 12, 13, 14 | 21 |
 | Yusuf Ekenel (`yusufekenel`) | 61 | 0 | 5, 6, 7, 8, 9, 11, 12, 13, 14, 15 | 20 |
 | Çağdaş Kemal Ağca (`Cagdas3307`) | 44 | 0 | 5, 6, 7, 8, 11, 12, 13, 14, 15 | 24 |
-| Murat Yaman (`yamanmurat761`) | 13 | 1 (#406) | 6, 7, 8, 11, 12, 13, 14, 15 | 2 |
+| Murat Yaman (`yamanmurat761`) | 13 | 0 | 6, 7, 8, 11, 12, 13, 14, 15 | 3 |
 | Fatma Müberra Yener (`muberrayener`) | 15 | 0 | 5, 6, 7, 10, 11, 13, 14 | 9 |
 | Emir Kerem Çakıcı (`KeremC23`) | 14 | 0 | 7, 9, 11, 12, 13, 14 | 7 |
 
@@ -95,13 +95,13 @@ Depo squash-merge kullandığı için `main`'deki her commit bir PR'a karşılı
 ### Murat Yaman (`yamanmurat761`), web istemcisi
 
 1. **Sorumlu olduğu modüller:** `web/` (HTML/CSS/JS istemcisi), sunucu tarafı alan denetimi (#242), SQL incelemesi (#186).
-2. **PR, commit ve aktif haftalar:** 13 birleşen PR (#99, #128, #186, #194, #242, #247, #341, #365, #366, #367, #371, #374, #402; 22 Aralık sayımı), 1 açık PR (#406); aktif haftalar 6, 7, 8, 11, 12, 13, 14, 15.
+2. **PR, commit ve aktif haftalar:** 13 birleşen PR (#99, #128, #186, #194, #242, #247, #341, #365, #366, #367, #371, #374, #402; 22 Aralık sayımı, bu raporu güncelleyen #406 hariç), açık PR yok; aktif haftalar 6, 7, 8, 11, 12, 13, 14, 15.
 3. **Yapay zeka araçları ve modeller:** Claude Code, Claude Opus 5.5.
-4. **Yapay zeka çıktısına müdahale:** Kodu büyük ölçüde Claude Code yazdı. Sonucu kendim denedim: [#371](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/371)'deki yeni arayüzü önizlemede açıp liste, detay ve durum geçmişine baktım. "Bu koddaki her satırı hocaya anlatabilirim" kutusunu her PR'da kendim işaretledim ([#341](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/341), [#365](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/365), [#366](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/366), [#367](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/367), [#371](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/371)). [#341](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/341)'de hocanın üç sorusunu yapay zekaya bırakmadım, kendi seçimlerimle cevapladım.
+4. **Yapay zeka çıktısına müdahale:** Kodu büyük ölçüde Claude Code yazdı. Sonucu kendim denedim: [#371](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/371)'deki yeni arayüzü önizlemede açıp liste, detay ve durum geçmişine baktım. "Bu koddaki her satırı hocaya anlatabilirim" kutusunu her PR'da kendim işaretledim ([#341](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/341), [#365](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/365), [#366](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/366), [#367](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/367), [#371](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/371), [#374](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/374), [#402](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/402)). [#341](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/341)'de hocanın üç sorusunu yapay zekaya bırakmadım, kendi seçimlerimle cevapladım.
 5. **Zorluklar ve çözümleri:**
    - **Ekibe sonradan katılmak:** Ekip 6 kişiyken eklendim (#95). Bana ayrı bir alan olarak web istemcisi (`web/`) verildi; böylece başkalarının koduna dokunmadan başlayabildim ([#99](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/99)).
    - **Kodu anlamak:** JS'yi ve projenin yapısını anlamakta zorlandım. Yapay zekadan kararları seçenekli sorular olarak istedim ve seçimi ben yaptım ([#365](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/365)'teki Referrer-Policy ve CSP seçimleri). Sunuma kadar kendi dosyalarımı (`web/js/reports.js`, `web/css/style.css`) tekrar okuyacağım.
-6. **Yazdığı testler:** `main`'e 2 test dosyası.
+6. **Yazdığı testler:** `main`'e 3 test dosyası (`web/tests/api.test.js`, `web/tests/reports.test.js`, `web/tests/style.test.js`).
 
 ### Fatma Müberra Yener (`muberrayener`), web ve test
 
