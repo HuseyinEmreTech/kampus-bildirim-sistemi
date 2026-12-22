@@ -1,7 +1,7 @@
 ---
 title: "ADR-05: Web Yüzeyi HTML/JS, Flutter Web Dondurulur"
 durum: Kabul edildi
-son-guncelleme: 2026-12-21
+son-guncelleme: 2026-12-22
 ---
 
 # ADR-05: Web Yüzeyi HTML/JS, Flutter Web Dondurulur
@@ -41,7 +41,7 @@ son-guncelleme: 2026-12-21
 ### Değiş tokuşlar
 
 - Dondurulmuş Flutter Web kodu teslimde repoda kalır; silinmesi (#222) 10 Aralık son hafta planında **teslim sonrasına** ertelendi. Hoca ya da Sonar bu ölü kodu sorabilir.
-- Web testleri tarayıcıda koşuyor ve kapsam üretmiyor; bu yüzden `web/js/**` kapsam ölçümünden çıkarıldı ([indeks](../00-index.md)).
+- Web testleri tarayıcıda koşuyor; `web/tests/coverage.mjs` LCOV üretir (`coverage/web-lcov.info`) ve `sonar-project.properties` içindeki `sonar.javascript.lcov.reportPaths=coverage/web-lcov.info` ile Sonar'a gönderilir (#299). Bu yüzden `web/js/**` kapsama dahildir.
 - `CORS_ORIGINS` boşsa tarayıcıya hiçbir farklı kaynak için izin verilmez; web API'den farklı bir adresten sunulursa değer yazılmalı. Canlıda web ve API aynı adresten sunulur (#221; PR #324 12 Aralık'ta birleşti).
 
 ## Açık sorular
@@ -55,3 +55,4 @@ son-guncelleme: 2026-12-21
 | --- | --- |
 | 2026-12-12 | İlk taslak; 1 Kasım kararının kaydı (#229, #300) |
 | 2026-12-21 | Durum "Önerildi"den "Kabul edildi"ye çevrildi (lider kararı, #389) |
+| 2026-12-22 | Web JS kapsamı notu düzeltildi: `web/tests/coverage.mjs` LCOV üretir ve Sonar'a gönderilir (#299) |

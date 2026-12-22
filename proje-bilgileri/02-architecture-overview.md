@@ -1,7 +1,7 @@
 ---
 title: Mimari Genel Bakış
 durum: Güncel
-son-guncelleme: 2026-12-14
+son-guncelleme: 2026-12-22
 ---
 
 # Mimari Genel Bakış
@@ -55,7 +55,8 @@ flowchart LR
     mobil -- "REST/JSON + JWT" --> server
     web -- "REST/JSON + JWT" --> server
     python -- "REST/JSON, görevli belirteci" --> server
-    mobil -.-> contracts
+    mobil --> contracts
+    server --> contracts
     server --> application
     server --> infrastructure
     application --> domain
@@ -66,7 +67,7 @@ flowchart LR
     csharp -- "salt okunur SQL" --> db
 ```
 
-- **Mobil ve web** yalnızca çekirdeğin REST API'siyle konuşur. `contracts` paketinde mobilin okuyacağı yanıt sınıfları (`dto.dart`) var, ama uygulama henüz bunlara bağlanmadı; bağlama teslimden sonra yapılacak ([ADR-09](adr/09-campus-contracts-teslim-sonrasi.md)). Diyagramdaki kesikli ok bu yüzden.
+- **Mobil ve web** yalnızca çekirdeğin REST API'siyle konuşur. `contracts` paketindeki yanıt DTO'ları (`dto.dart`) uygulama (`packages/app/lib/mobil/features/reports/data/report_json.dart`) ve sunucu (`packages/server/lib/src/mapper/report_mapper.dart`) tarafından #305 ile kullanılıyor (21 Aralık 2026, PR #388; [ADR-09](adr/09-campus-contracts-teslim-sonrasi.md)).
 - **Python rapor servisi** (`services/python-report-service`) `GET /api/reports/export` ucunda, gelen isteğin `Authorization` başlığıyla çekirdeğin `GET /api/reports` ucunu çağırır ve CSV üretir; veritabanına bağlanmaz. Canlıda Caddy `/api/reports/export*` isteklerini bu servise yönlendirir.
 - **C# istatistik servisi** (`services/rapor-istatistik`, .NET 10) `GET /api/stats/summary` ve `GET /api/stats/export.csv` uçlarını yalnız `Staff` rolüne açar; veritabanını `default_transaction_read_only=on` bağlantısıyla okur, çekirdeğin erişim belirtecini aynı `JWT_ACCESS_SECRET` ile doğrular. Canlıda Caddy `/api/stats/*` isteklerini bu servise yönlendirir; port ayrıca yalnız `127.0.0.1`'e açılır.
 - İki yan servis de `compose.prod.yaml`'da `servisler` profilindedir; çekirdek onlara bağlı değildir, kapalıyken etkilenmez.
