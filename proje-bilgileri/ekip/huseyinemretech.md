@@ -1,10 +1,12 @@
 ---
 title: Hüseyin Emre - Kişisel Plan
 durum: Taslak
-son-guncelleme: 2026-12-10
+son-guncelleme: 2026-12-22
 ---
 
 # Hüseyin Emre (@HuseyinEmreTech) - Kişisel Plan
+
+← [İndeks](../00-index.md)
 
 > **Güncel görevler (1 Kasım 2026):** [Kalan işler planı](../planlar/2026-11-01-kalan-isler.md) ve `gh issue list --assignee HuseyinEmreTech`. Son tarih yok; sıra bağımlılığa göre. Bu dosyadaki haftalık hedefler geçmiş kayıttır.
 
@@ -143,8 +145,8 @@ Bu, [ADR-02](../adr/02-kalite-araci-sonarqube-cloud.md) kararının (Dart tarama
 - **Boş klasör tuzağı:** Git boş klasörleri tutmaz; yol listelerini (`sources`/`tests`) dosya bazlı doğrula.
 - **Branch koruması:** `main` en az 1 onay + doğrusal geçmiş istiyor; bu yüzden merge `--squash` ile ve owner bypass'ıyla yapıldı.
 
-### Açık kalanlar
-- Coverage (`flutter test --coverage` + `sonar.dart.lcov.reportPaths`), README'ye Quality Gate badge ve branch protection'da `SonarCloud Code Analysis` zorunlu check — planlı, henüz yapılmadı.
+### Açık kalanlar (12 Ekim 2026 durumu, tarihsel)
+- Coverage (`flutter test --coverage` + `sonar.dart.lcov.reportPaths`), README'ye Quality Gate badge ve branch protection'da `SonarCloud Code Analysis` zorunlu check — planlı, henüz yapılmadı. *(Not: kapsam ölçümü sonradan geldi; `SonarCloud Code Analysis` bugün zorunlu kontrol. Bu bölüm 12 Ekim kaydıdır.)*
 - Ekip erişimi: SonarCloud → organization → Members üzerinden üyelerin eklenmesi.
 - `analysis_options.yaml`'de commit'lenmemiş yerel değişiklik var (bu işin kapsamı dışında).
 

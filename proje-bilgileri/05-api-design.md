@@ -1,7 +1,7 @@
 ---
 title: API Tasarımı
 durum: Güncel
-son-guncelleme: 2026-12-21
+son-guncelleme: 2026-12-22
 ---
 
 # API Tasarımı
@@ -61,7 +61,7 @@ Makinenin okuyabileceği tanım: `packages/server/openapi.yaml` (OpenAPI 3). Gö
 | 404 | `NOT_FOUND` | Kayıt yok |
 | 409 | `CONFLICT` | Bildirim zaten üstlenilmiş |
 | 409 | `INVALID_TRANSITION` | Bildirimin şu anki durumunda bu işlem yapılamaz |
-| 413 | `PAYLOAD_TOO_LARGE` | İstek gövdesi 6 MB'ı geçiyor (5 MB fotoğraf + form alanları); büyük istek okunmadan reddedilir |
+| 413 | `PAYLOAD_TOO_LARGE` | İstek gövdesi 6 MB'ı geçiyor (5 MB fotoğraf + form alanları); `Content-Length` biliniyorsa ve 6 MB'ı aşıyorsa gövde okunmadan reddedilir, parçalı gövdede 6 MB'a kadar okunur ve sınır aşıldığı anda `413` döner (`body_limit_middleware.dart`) |
 | 422 | `OUTSIDE_CAMPUS` | Konum kampüs dışında (Rule 06; sınırın üstü içeride sayılır) |
 | 422 | `BUILDING_NOT_FOUND` | Seçilen bina yok |
 | 408 | `REQUEST_TIMEOUT` | İstek gövdesi zamanında gelmedi: iki bayt grubu arasında 30 saniyeden uzun sessizlik (toplam süre değil, boşta kalma süresi). Fotoğraf yüklemesi yarıda kesilir ya da takılırsa görülür; kaydedilen yarım dosya silinir |
@@ -156,7 +156,7 @@ curl "http://localhost:8080/api/me/notifications?page=1&pageSize=20" \
       "notificationId": "8a1f0c3e-5b7d-4c21-9e4a-2f6b7d9c1a10",
       "reportId": "d4816d0a-cd8e-4442-98c0-65d3ba11be70",
       "type": "ReportResolved",
-      "message": "Bildiriminiz çözüldü: B blok 2. kat koridor lambası",
+      "message": "Bildiriminiz çözüldü.",
       "createdAt": "2026-10-02T11:40:00.000Z",
       "readAt": null
     }
@@ -203,7 +203,7 @@ Hiç bildirim yoksa `items` boş dizi, `unreadCount` 0 döner. Yalnızca öğren
       "status": "Yeni",
       "place": "B blok 2. kat",
       "buildingName": null,
-      "photoUrl": "/photos/1.jpg",
+      "photoUrl": "/files/d4816d0a-cd8e-4442-98c0-65d3ba11be70/3f9a0c1e5b7d42a8916e0b2c4d6f8a10.jpg",
       "assigneeId": null,
       "createdAt": "2026-10-02T09:15:00.000Z"
     }
@@ -226,7 +226,7 @@ Hiç bildirim yoksa `items` boş dizi, `unreadCount` 0 döner. Yalnızca öğren
   "status": "Cozuldu",
   "place": "B blok 2. kat",
   "buildingName": "B Blok",
-  "photoUrl": "/photos/1.jpg",
+  "photoUrl": "/files/d4816d0a-cd8e-4442-98c0-65d3ba11be70/3f9a0c1e5b7d42a8916e0b2c4d6f8a10.jpg",
   "createdAt": "2026-10-02T09:15:00.000Z",
   "history": [
     {
@@ -240,7 +240,7 @@ Hiç bildirim yoksa `items` boş dizi, `unreadCount` 0 döner. Yalnızca öğren
       "note": "Lamba değiştirildi."
     }
   ],
-  "resolutionPhotoUrl": "/photos/resolution-1.jpg",
+  "resolutionPhotoUrl": "/files/d4816d0a-cd8e-4442-98c0-65d3ba11be70/7c2e4a6b8d0f41359a7b9c1d3e5f7a92.jpg",
   "resolutionNote": "Lamba değiştirildi."
 }
 ```
@@ -249,7 +249,7 @@ Hiç bildirim yoksa `items` boş dizi, `unreadCount` 0 döner. Yalnızca öğren
 
 ### Fotoğraf sunumu
 
-`GET /files/{reportId}/{ad}` (giriş gerekir): bildirimin `photoUrl` ya da `resolutionPhotoUrl` adresindeki fotoğrafı bayt olarak döner. İki fotoğraf da bildirimin kimliğiyle klasörlenir; sunucu oluşturmada kimliği fotoğrafı kaydetmeden önce üretir, bu yüzden adres her zaman `/files/<reportId>/<ad>` biçimindedir (#304). `Content-Type` uzantıdan (`image/jpeg` ya da `image/png`), `Cache-Control: private`; dosya belleğe alınmadan akıtılır. Yetki Rule 01'dir ve bildirim detayındakiyle aynı kullanım senaryosundadır: öğrenci yalnızca kendi bildiriminin, görevli her bildirimin fotoğrafını görür. Adres o bildirimin fotoğraf adreslerinden biri değilse, dosya yoksa ya da kullanıcı yetkili değilse hepsi aynı `404 NOT_FOUND` döner; böylece başkasının dosyasının var olup olmadığı öğrenilemez. `..` gibi yol aşma denemeleri de `404` alır. Giriş yapmamış istek `401`.
+`GET /files/{reportId}/{ad}` (giriş gerekir): bildirimin `photoUrl` ya da `resolutionPhotoUrl` adresindeki fotoğrafı bayt olarak döner. İki fotoğraf da bildirimin kimliğiyle klasörlenir; sunucu oluşturmada kimliği fotoğrafı kaydetmeden önce üretir, bu yüzden adres her zaman `/files/<reportId>/<ad>` biçimindedir (#304). `Content-Type` uzantıdan (`image/jpeg` ya da `image/png`), `Cache-Control: no-store`; dosya belleğe alınmadan akıtılır. (`file_endpoints.dart` `private` yazar; `server.dart`'taki middleware sırasında dıştaki `securityHeaders` bu değeri `no-store` ile değiştirir.) Yetki Rule 01'dir ve bildirim detayındakiyle aynı kullanım senaryosundadır: öğrenci yalnızca kendi bildiriminin, görevli her bildirimin fotoğrafını görür. Adres o bildirimin fotoğraf adreslerinden biri değilse, dosya yoksa ya da kullanıcı yetkili değilse hepsi aynı `404 NOT_FOUND` döner; böylece başkasının dosyasının var olup olmadığı öğrenilemez. `..` gibi yol aşma denemeleri de `404` alır. Giriş yapmamış istek `401`.
 
 ### Bildirim detayı
 

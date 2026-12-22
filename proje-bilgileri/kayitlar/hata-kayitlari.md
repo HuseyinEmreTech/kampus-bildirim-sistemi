@@ -1,7 +1,7 @@
 ---
 title: Hata Kayıtları
 durum: Güncel
-son-guncelleme: 2026-12-12
+son-guncelleme: 2026-12-22
 ---
 
 # Hata Kayıtları
@@ -72,7 +72,7 @@ Bizim yaptığımız hatalar.
 | --- | --- | --- |
 | [PR #14](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/14) | AI taslağı dönem süresi ve backend tercihini kapsamla farklı ele aldı | İnsan 16 hafta yerine 15 haftayı ve Dart backend kararını korudu. |
 | [PR #207](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/207) | Python servisi location.place beklerken çekirdek place döndürüyor | Gerçek çekirdek yanıtıyla eşleme ve test verisi düzeltildi. Sorunun AI kaynaklı olduğu ayrıca doğrulanmadı. |
-| [PR #206 incelemesi](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/206#issuecomment-7126315080) | E2E yardımcısı pytest conftest modülünü içe aktarıyordu, fotoğraf testi Türkçe mesaja bağlıydı | İnceleme modül bağımlılığını ters çevirme ve code/details kontrolünü koruma düzeltmesi istedi. Düzeltmenin birleşmesi bekleniyor. |
+| [PR #206 incelemesi](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/206#issuecomment-7126315080) | E2E yardımcısı pytest conftest modülünü içe aktarıyordu, fotoğraf testi Türkçe mesaja bağlıydı | İnceleme modül bağımlılığını ters çevirme ve code/details kontrolünü koruma düzeltmesi istedi. Düzeltme PR #206 ile birleşti (9 Aralık). |
 
 Bu satırlar özgün PR beyanlarından derlendi. AI'ya atfedilemeyen bir kod sorunu AI hatası olarak kesinleştirilmedi.
 

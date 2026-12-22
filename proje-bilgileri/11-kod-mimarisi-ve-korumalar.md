@@ -1,7 +1,7 @@
 ---
 title: Kod Mimarisi ve Korumalar
 durum: Onaylandı
-son-guncelleme: 2026-12-14
+son-guncelleme: 2026-12-22
 ---
 
 # Kod Mimarisi ve Korumalar
@@ -45,7 +45,8 @@ kampus-bildirim-sistemi/
 ├── test/
 │   ├── architecture_test.dart   # mimari koruma testi (import ve bağımlılık kontrolü)
 │   ├── e2e/                     # gerçek sunucuya karşı HTTP kabul testleri (Python, pytest)
-│   └── security/                # gerçek HTTP güvenlik kabulü
+│   ├── security/                # gerçek HTTP güvenlik kabulü
+│   └── veri/                    # demo seed yükleme betiği (Python)
 └── proje-bilgileri/             # dokümantasyon
 ```
 
@@ -54,7 +55,7 @@ kampus-bildirim-sistemi/
 | Paket | Klasör | Neyi içerir | Hangi paketlere bağlanabilir | Sahibi |
 | --- | --- | --- | --- | --- |
 | `campus_domain` | `packages/domain` | Varlıklar, değer nesneleri, enum'lar, kurallar (Rule 00-07), `Result` tipi (`core/result.dart`), domain hataları | **Hiçbiri** (yalnızca Dart çekirdeği; `dart:io` yasak) | Hüseyin Emre |
-| `campus_application` | `packages/application` | Kullanım senaryosu servisleri, repository ve depolama arayüzleri, uygulama hataları (`AppError`) | `campus_domain` (`dart:io` yasak) | Hüseyin Emre |
+| `campus_application` | `packages/application` | Kullanım senaryosu servisleri, repository arayüzleri (`ReportRepository`), uygulama hataları (`AppError`); fotoğraf saklama arayüzü yoktur, `LocalFileStorage` `infrastructure` içindedir | `campus_domain` (`dart:io` yasak) | Hüseyin Emre |
 | `campus_contracts` | `packages/contracts` | API yanıt DTO'ları (JSON) ve testleri; uygulama (`report_json.dart`) ve sunucu (`report_mapper.dart`) bunları kullanır ([ADR-09](adr/09-campus-contracts-teslim-sonrasi.md)) | **Hiçbiri** (`dart:io` yasak) | Hüseyin Emre |
 | `campus_infrastructure` | `packages/infrastructure` | PostgreSQL repository'leri, dosya depolama, EXIF temizleme | `campus_domain`, `campus_application`, dış paketler | Ertuğrul Pekdemir |
 | `campus_server` | `packages/server` | Shelf endpoint'leri, kimlik doğrulama ara katmanı, parola hash (`password_hasher.dart`), hata eşleme, `bin/server.dart` (tek bağlama noktası) | Hepsi | Çağdaş Kemal Ağca |
@@ -93,15 +94,15 @@ Her satır bir hata türünü kapatır. Hiçbiri "dikkatli olun" demez; hepsi ya
 | K4 | `sealed` hata tipleri ve `switch` | Unutulan hata eşlemesi | Uygulama hataları `sealed class AppError` altındadır; sunucudaki eşleme `switch` ifadesidir. Yeni hata eklenip HTTP karşılığı yazılmazsa derleme hatası olur |
 | K5 | Görev testleri | Kuralın yanlış anlaşılması | Kabul ölçütü için testler görevle birlikte önce kırmızı yazılır; sonra kodla yeşile çevrilir |
 | K6 | CI | Bozuk kodun `main`'e girmesi | Her PR'da: biçim, `dart analyze --fatal-infos`, mimari test, tüm paketlerin testleri. Biri kırmızıysa birleştirme düğmesi kapalı. **"Biçim" adımı kaldırılamaz.** |
-| K7 | `main` koruması | Git kaosu | Doğrudan push yok, PR zorunlu, 1 onay, CODEOWNER onayı, yeni commit gelince onay düşer, açık yorum varken birleşmez, doğrusal geçmiş (depo ayarında yalnızca squash açık), force-push ve silme kapalı; **zorunlu statü kontrolleri `SonarCloud Code Analysis`** (2 Ekim 2026'da kuruldu), **`C# rapor-istatistik`** ve **`Web testleri`**. `enforce_admins` kapalı: yönetici `--admin` ile atlatabilir |
-| K8 | `CODEOWNERS` | Çekirdeğe habersiz değişiklik | `.github/`, `sonar-project.properties`, `packages/domain`, `packages/application`, `packages/contracts`, `test/`, `AGENTS.md`, `analysis_options.yaml` değişirse Hüseyin Emre'nin onayı zorunlu; `packages/app/lib/` değişirse @yusufekenel veya @muberrayener'in onayı zorunlu. `web/` için @yamanmurat761, `services/python-report-service/` için @muberrayener, `services/rapor-istatistik/` için @Cagdas3307. Her alanda **@HuseyinEmreTech yedek sahiptir** |
+| K7 | `main` koruması | Git kaosu | Doğrudan push yok, PR zorunlu, 1 onay, CODEOWNER onayı, yeni commit gelince onay düşer, açık yorum varken birleşmez, doğrusal geçmiş (depo ayarında yalnızca squash açık), force-push ve silme kapalı; **zorunlu statü kontrolleri `SonarCloud Code Analysis`** (12 Ekim 2026'da kuruldu; commit `89c3659`, [ADR-02](adr/02-kalite-araci-sonarqube-cloud.md)), **`C# rapor-istatistik`** ve **`Web testleri`**. `enforce_admins` kapalı: yönetici `--admin` ile atlatabilir |
+| K8 | `CODEOWNERS` | Çekirdeğe habersiz değişiklik | `.github/`, `packages/domain`, `packages/application`, `packages/contracts` ve `test/` değişirse @HuseyinEmreTech veya @ertrlpkdmr'nin onayı zorunlu (#302); `packages/app/lib/` genel satırı @yusufekenel, @muberrayener veya @HuseyinEmreTech'ten birini ister, platform alt satırları `lib/mobil/` için @yusufekenel + @HuseyinEmreTech, `lib/web/` için @muberrayener + @HuseyinEmreTech, `lib/ortak/` için üçünü listeler. `web/` için @yamanmurat761 + @HuseyinEmreTech, `services/python-report-service/` için @muberrayener + @HuseyinEmreTech, `services/rapor-istatistik/` için @Cagdas3307 + @HuseyinEmreTech, `packages/infrastructure/`, `packages/server/`, `db/`, `compose.yaml` ve `.env.example` kendi sahibi + @HuseyinEmreTech. Yalnız `sonar-project.properties`, `AGENTS.md`, `CLAUDE.md`, `pubspec.yaml` ve `analysis_options.yaml` tek sahiplidir (@HuseyinEmreTech) |
 | K9 | Görev kartı (issue şablonu) | Kapsam dışına taşma | Her görevde: kabul ölçütü, dokunulacak dosyalar, **dokunulmayacak dosyalar**, bağlı testler |
 | K10 | PR şablonu | Anlaşılmadan alınan AI kodu | Her PR'da "ne yaptım, AI'a ne sordum, neyi değiştirdim, hangi satırı anlatamıyorum" bölümleri; inceleyen en az bir "bu satır neden böyle?" sorusu sorar, yazar cevaplar |
 | K11 | `AGENTS.md` | AI aracının mimariyi bozması | Ekipteki herkesin AI aracı aynı kural dosyasını okur: katman tablosu, yasaklar, test zorunluluğu, küçük parça kuralı |
 
 ### 3.1 Paylaşılan CI ve Sonar dosyaları
 
-Bu dosyalar tüm ekibin ortak altyapısıdır. Bir görevin kapsamında değilse **dokunulmaz**; kapsamındaysa [`CODEOWNERS`](11-kod-mimarisi-ve-korumalar.md#3-koruma-katmanları) gereği Hüseyin Emre'nin onayı gerekir. İhlali `main` korumasını kilitleyebilir.
+Bu dosyalar tüm ekibin ortak altyapısıdır. Bir görevin kapsamında değilse **dokunulmaz**; kapsamındaysa [`CODEOWNERS`](../.github/CODEOWNERS) gereği `.github/` için Hüseyin Emre veya Ertuğrul Pekdemir'in, tek sahipli dosyalarda (ör. `sonar-project.properties`) Hüseyin Emre'nin onayı gerekir. İhlali `main` korumasını kilitleyebilir.
 
 - **`.github/workflows/sonar.yml` silinemez veya boşaltılamaz.** `main`'in zorunlu statü kontrolü olan `SonarCloud Code Analysis`'i üreten tek yerdir. Silinirse bu kontrol hiç üretilmez ve **PR, onay verilse bile birleşemez (BLOCKED kalır)**.
 - **`sonar-project.properties` takımın SonarCloud projesine bağlıdır** (`HuseyinEmreTech_Yapay-Zeka-Destekli-Yazilim-Gelistirme`). Kişisel proje anahtarı (`sonar.projectKey`, `sonar.organization`) yazılmaz; `sonar.sources` tüm paketleri kapsar ve `sonar.dart.lcov.reportPaths` korunur.
@@ -116,25 +117,25 @@ Bu dosyalar tüm ekibin ortak altyapısıdır. Bir görevin kapsamında değilse
 
 Satır biçimi: `<yol> <kullanıcı...>`.
 
-- `/packages/domain/ @HuseyinEmreTech` — domain'e dokunmak Hüseyin Emre onayı ister.
-- `/packages/app/lib/ @yusufekenel @muberrayener` — uygulama kodu; sahipleri mobil (Yusuf) ve web (Müberra).
+- `/packages/domain/ @HuseyinEmreTech @ertrlpkdmr` — domain'e dokunmak Hüseyin Emre veya Ertuğrul Pekdemir onayı ister (#302).
+- `/packages/app/lib/ @yusufekenel @muberrayener @HuseyinEmreTech` — uygulama kodu; genel satırın sahipleri mobil (Yusuf), web (Müberra) ve lider (Hüseyin Emre). Platform alt klasörleri (`lib/mobil/`, `lib/web/`, `lib/ortak/`) için aşağıdaki özel satırlar geçerlidir.
 - Aynı satırda birden fazla sahip varsa, içlerinden **birinin** onayı yeterlidir.
 
 Kim hangi yolun sahibi: `.github/CODEOWNERS`, [ekip ve yol haritası](10-ekip-ve-yol-haritasi.md) ve `AGENTS.md` paket sahipliği.
 
-**Uygulama (`campus_app`) sahipliği neden paylaşımlı.** Mobil uygulama `packages/app/lib/` altındadır; web istemcisi Flutter değil, kökteki `web/` klasöründe HTML/JS'tir (ADR-05). Flutter'daki `lib/web/` donduruldu (#222), `packages/app/web/` klasörü yoktur. Mobil ve dondurulan Flutter web kodu aynı `packages/app/lib/` altında durduğu için CODEOWNERS bu klasörü Yusuf, Müberra ve lidere verir (`.github/CODEOWNERS:33`); bu yüzden `lib/`'e dokunan her PR bu üç sahipten birinin onayını ister. Yazar kendi PR'ını onaylayamadığı için, PR'ı açan sahip değilse **diğer** sahip onaylar: örneğin Yusuf'un mobil PR'ını (`packages/app/lib/`'e dokunduğu için) Flutter web sahibi Müberra onaylar. Bu **kurulumun gereğidir, hata değil**; "kendi kısmının dışına çıkma" değil, ortak kod tabanının tek sahiplik satırında toplanmasının sonucudur.
+**Uygulama (`campus_app`) sahipliği neden paylaşımlı.** Mobil uygulama `packages/app/lib/` altındadır; web istemcisi Flutter değil, kökteki `web/` klasöründe HTML/JS'tir (ADR-05). Flutter'daki `lib/web/` donduruldu (#222), `packages/app/web/` klasörü yoktur. CODEOWNERS'ta genel `/packages/app/lib/` satırı Yusuf, Müberra ve Hüseyin Emre'yi listeler (`.github/CODEOWNERS:33`); altındaki platform satırları `lib/mobil/` için @yusufekenel + @HuseyinEmreTech, `lib/web/` için @muberrayener + @HuseyinEmreTech, `lib/ortak/` için üçünü listeler. GitHub son eşleşen satırı kullandığı için `lib/mobil/` altındaki bir dosya Yusuf veya Hüseyin Emre onayı ister; Müberra'dan onay gerekmez. Genel satır taşınmamış kök dosyaları (ör. `lib/main.dart`) kapsar. Bu **kurulumun gereğidir, hata değil**; "kendi kısmının dışına çıkma" değil, ortak kod tabanının sahiplik satırlarında toplanmasının sonucudur.
 
 **Alan dışına taşmamak.** Görev kartındaki (K9) "dokunulmayacak dosyalar" listesine uyulur. Başka birinin sahiplendiği klasöre dokunmak ek onay gerektirir; kapsam dışına taşan PR (ör. sunucu/CI dosyaları) request-changes ile geri çevrilir.
 
 **Karar (2026-10-15).** Ortak `lib/` yüzünden mobil bir PR'ın web sahibini zorunlu onaylayıcı olarak çağırmasını önlemek için `packages/app/lib/` platform bazında ayrılır:
 
-- `lib/mobil/` — yalnız mobil (Android) kodu → @yusufekenel
-- `lib/web/` — yalnız web kodu → @muberrayener
-- `lib/ortak/` — iki platformun paylaştığı kod (modeller, ortak widget'lar) → @yusufekenel @muberrayener
+- `lib/mobil/` — yalnız mobil (Android) kodu → @yusufekenel + @HuseyinEmreTech
+- `lib/web/` — yalnız web kodu → @muberrayener + @HuseyinEmreTech
+- `lib/ortak/` — iki platformun paylaştığı kod (modeller, ortak widget'lar) → @yusufekenel @muberrayener @HuseyinEmreTech
 
-`CODEOWNERS`'ta özel satırlar genel `/packages/app/lib/` satırından **sonra** yazılır; GitHub son eşleşen satırı kullandığı için mobil dosya yalnız Yusuf'u, web dosya yalnız Müberra'yı gerektirir. Genel satır geçiş döneminde henüz taşınmamış dosyaları kapsar.
+`CODEOWNERS`'ta özel satırlar genel `/packages/app/lib/` satırından **sonra** yazılır; GitHub son eşleşen satırı kullandığı için mobil dosya Yusuf veya Hüseyin Emre onayı, web dosya Müberra veya Hüseyin Emre onayı ister. Genel satır geçiş döneminde henüz taşınmamış dosyaları kapsar.
 
-**Yedek sahip (2026-10-15).** `require_code_owner_reviews` yazarın kendi PR'ını onaylamasını kabul etmez. Tek sahipli bir alanda (ör. `packages/server/` → Çağdaş, `packages/infrastructure/` → Ertuğrul) yazar kendi PR'ı için onay bulamaz ve PR bypass'a kalır. Bunu bitirmek için her alana **@HuseyinEmreTech ikinci (yedek) sahip** olarak eklendi: tek sahipli yolda yazar yerine lead onay verir, PR normal akışla ilerler. Paylaşımlı yollarda (domain, application, contracts, `.github/`, `sonar-project.properties`) zaten tek sahip Hüseyin Emre'dir.
+**Yedek sahip (2026-10-15; #302 güncellemesi).** `require_code_owner_reviews` yazarın kendi PR'ını onaylamasını kabul etmez. Tek sahipli bir alanda (ör. `packages/server/` → Çağdaş, `packages/infrastructure/` → Ertuğrul) yazar kendi PR'ı için onay bulamaz ve PR bypass'a kalır. Bunu bitirmek için alanlara **@HuseyinEmreTech ikinci (yedek) sahip** olarak eklendi; #302 ile `domain`, `application`, `contracts`, `test/` ve `.github/` için ikinci sahip **@ertrlpkdmr** oldu. Bugün yalnız `sonar-project.properties`, `AGENTS.md`, `CLAUDE.md`, `pubspec.yaml` ve `analysis_options.yaml` tek sahiplidir (@HuseyinEmreTech).
 
 ## 4. Domain'in hataya kapalı biçimi
 
@@ -162,7 +163,7 @@ GPS ile alınır; konum izni verilmezse **bina listesinden** seçilir.
 | --- | --- | --- | --- |
 | Domain birim testleri | `packages/domain/test/` | - | Her PR |
 | Servis testleri (sahte repository ile) | `packages/application/test/` | - | Her PR |
-| Kabul testleri (görevle birlikte) | İlgili paketin `test/kabul/` klasörü | - | Her PR |
+| Kabul testleri (görevle birlikte) | `packages/application/test/kabul/` | - | Her PR |
 | Entegrasyon testleri (gerçek PostgreSQL) | `packages/infrastructure/test/` | `db` | PostgreSQL servis konteyneriyle (`infrastructure-db.yml` ve `ci.yml`) |
 | Sunucu testleri (HTTP) | `packages/server/test/` | - | Her PR |
 | Widget testleri | `packages/app/test/` | - | Her PR |

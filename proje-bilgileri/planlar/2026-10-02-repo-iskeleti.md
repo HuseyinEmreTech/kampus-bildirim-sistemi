@@ -1,7 +1,7 @@
 ---
 title: "Uygulama Planı: Repo İskeleti ve Korumalar"
-durum: Onay bekliyor
-son-guncelleme: 2026-10-02
+durum: Tamamlandı
+son-guncelleme: 2026-12-22
 ---
 
 # Repo İskeleti ve Korumalar: Uygulama Planı

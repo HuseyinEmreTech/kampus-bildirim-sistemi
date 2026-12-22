@@ -8,6 +8,12 @@ pr: "#"
 
 # Rapor: Ad Soyad, YYYY-AA-GG
 
+<!--
+Şablon notu: Kopyaladıktan sonra `title`, `kisi`, `tarih`, `hafta` ve `pr` alanlarını doldur.
+Aşağıdaki göreli bağlantılar `proje-bilgileri/ekip/raporlar/<kullanıcı-adın>/` derinliğine göredir;
+şablonu başka derinlikte bir yere kopyalarsan bağlantı yollarını o klasöre göre düzelt.
+-->
+
 ← [Plan](../../ad-soyad.md) · [Ekip ve yol haritası](../../../10-ekip-ve-yol-haritasi.md)
 
 ## Ne yaptım

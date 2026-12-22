@@ -1,7 +1,7 @@
 ---
 title: "Uygulama Planı: Kalan İşler ve Görev Dağılımı"
 durum: Güncel
-son-guncelleme: 2026-11-24
+son-guncelleme: 2026-12-22
 ---
 
 # Kalan İşler ve Görev Dağılımı: Uygulama Planı
@@ -21,6 +21,8 @@ son-guncelleme: 2026-11-24
 ## Çalışma düzeni
 
 **Son tarih yok.** Vize dönemi nedeniyle görevler haftaya bağlanmadı; milestone ve `[Hafta NN]` öneki kullanılmaz. Sırayı yalnızca bağımlılık belirler: bir görevin bağımlılıkları birleştiyse başlanabilir. Sınavı olan yoğunluğuna göre alır; yapamayacak olan issue'ya yazar, görev başkasına geçer.
+
+*(1 Kasım 2026 planı, tarihsel: "son tarih yok" o günkü durumdu; son teslim tarihi sonradan 23 Aralık 2026 00:00 olarak duyuruldu, [teslim planı](2026-11-24-teslim-plani.md).)*
 
 ## 24 Kasım 2026 durumu
 

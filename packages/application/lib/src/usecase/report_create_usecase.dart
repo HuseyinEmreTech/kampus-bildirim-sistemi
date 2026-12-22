@@ -16,19 +16,21 @@ final class ReportCreateUseCase {
     CreateReportCommand command,
   ) async {
     final reportResult = Report.create(
-      reporterId: command.reporterId,
-      category: command.category,
-      description: command.description,
-      photoUrl: command.photoUrl,
-      photoContentType: command.photoContentType,
-      photoSizeBytes: command.photoSizeBytes,
-      latitude: command.latitude,
-      longitude: command.longitude,
-      locationSource: command.locationSource,
-      place: command.place,
-      buildingId: command.buildingId,
-      createdAt: _clock.now(),
-      id: command.reportId,
+      ReportDraft(
+        reporterId: command.reporterId,
+        category: command.category,
+        description: command.description,
+        photoUrl: command.photoUrl,
+        photoContentType: command.photoContentType,
+        photoSizeBytes: command.photoSizeBytes,
+        latitude: command.latitude,
+        longitude: command.longitude,
+        locationSource: command.locationSource,
+        place: command.place,
+        buildingId: command.buildingId,
+        createdAt: _clock.now(),
+        id: command.reportId,
+      ),
     );
 
     return switch (reportResult) {

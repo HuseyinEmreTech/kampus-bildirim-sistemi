@@ -1,7 +1,7 @@
 ---
 title: Katkı Raporu
 durum: Taslak
-son-guncelleme: 2026-12-21
+son-guncelleme: 2026-12-22
 ---
 
 # Katkı Raporu
@@ -10,27 +10,27 @@ son-guncelleme: 2026-12-21
 
 Her üyenin bölümünde altı alan var. **Sayısal alanlar** (modüller, PR ve commit sayısı, aktif haftalar, yapay zeka araçları, test dosyaları) 6 Aralık 2026'da GitHub geçmişinden çıkarıldı; yöntem en altta. **Kişisel alanları** ("Yapay zeka çıktısına müdahale", "Zorluklar ve çözümleri") her üye kendi cümlesiyle, kendi PR'ıyla doldurur. Lider bu alanları başkası adına yazmaz.
 
-Sayılar 6 Aralık 2026 gecesi itibarıyladır; teslimden önce bir kez daha güncellenir.
+Sayılar 22 Aralık 2026 itibarıyla güncellendi: `main`'e birleşen PR ve açık PR sayıları `gh pr list` ile bugün doğrulandı (açık PR yalnız #406). Aktif hafta ve test dosyası sütunları eski kayıtlardan (6-16 Aralık) korunur; kişi bölümlerindeki sayım notları o nottaki tarih itibarıyla geçerlidir.
 
 ## Özet tablo
 
 | Kişi | `main`'e birleşen PR | Açık PR | Aktif haftalar | `main`'e eklediği test dosyası |
 | --- | --- | --- | --- | --- |
-| Hüseyin Emre (`HuseyinEmreTech`) | 45 (+9 PR'sız erken commit) | 2 | 1, 3, 5, 6, 7, 11, 12 | 19 |
-| Ertuğrul Pekdemir (`ertrlpkdmr`) | 40 | 6 | 5, 6, 7, 8, 9, 12 | 21 |
-| Yusuf Ekenel (`yusufekenel`) | 34 | 3 | 5, 6, 7, 8, 9, 11, 12 | 20 |
-| Çağdaş Kemal Ağca (`Cagdas3307`) | 31 | 4 | 5, 6, 7, 8, 11, 12 | 24 |
+| Hüseyin Emre (`HuseyinEmreTech`) | 77 (+9 PR'sız erken commit) | 0 | 1, 3, 5, 6, 7, 11, 12, 13, 14, 15 | 19 |
+| Ertuğrul Pekdemir (`ertrlpkdmr`) | 55 | 0 | 5, 6, 7, 8, 9, 12, 13, 14 | 21 |
+| Yusuf Ekenel (`yusufekenel`) | 61 | 0 | 5, 6, 7, 8, 9, 11, 12, 13, 14, 15 | 20 |
+| Çağdaş Kemal Ağca (`Cagdas3307`) | 44 | 0 | 5, 6, 7, 8, 11, 12, 13, 14, 15 | 24 |
 | Murat Yaman (`yamanmurat761`) | 13 | 0 | 6, 7, 8, 11, 12, 13, 14, 15 | 3 |
-| Fatma Müberra Yener (`muberrayener`) | 11 | 2 | 5, 6, 7, 10, 11, 13, 14 | 9 |
-| Emir Kerem Çakıcı (`KeremC23`) | 11 | 0 | 7, 9, 11, 12, 13 | 7 |
+| Fatma Müberra Yener (`muberrayener`) | 15 | 0 | 5, 6, 7, 10, 11, 13, 14 | 9 |
+| Emir Kerem Çakıcı (`KeremC23`) | 14 | 0 | 7, 9, 11, 12, 13, 14 | 7 |
 
-**KeremC23 sayım notu (13 Aralık 2026):** Yalnız bu satır ve aşağıdaki kişisel bölüm yeniden kontrol edildi. Diğer üyelerin satırları ve denge yorumu 6 Aralık kaydıyla korunur. #289 ve #328 main’e birleşti; güncel sonuç 11 birleşen PR / 11 main commit’i ve bu raporu taşıyan #334 hariç 0 açık PR’dır. #334 henüz birleşmedi; bu yüzden birleşmiş katkıya eklenmedi. Git/PR tarihleri aktif hafta hesabının kaynağıdır; 25 Ekim tarihli günlükteki hafta 6 için aynı tarihe ait commit doğrulanmadığından Git aktivitesine eklenmedi.
+**KeremC23 sayım notu (13 Aralık 2026):** Yalnız bu satır ve aşağıdaki kişisel bölüm yeniden kontrol edildi. Diğer üyelerin satırları ve denge yorumu 6 Aralık kaydıyla korunur. #289 ve #328 main’e birleşti; güncel sonuç 11 birleşen PR / 11 main commit’i ve bu raporu taşıyan #334 hariç 0 açık PR’dır. *(22 Aralık durum notu: #334 sonradan birleşti; güncel sayım tablosunda dahildir.)* Git/PR tarihleri aktif hafta hesabının kaynağıdır; 25 Ekim tarihli günlükteki hafta 6 için aynı tarihe ait commit doğrulanmadığından Git aktivitesine eklenmedi.
 
-**muberrayener sayım notu (16 Aralık 2026):** Yalnız bu satır ve aşağıdaki kişisel bölüm güncellendi. Aşağıdaki denge yorumu 6 Aralık kaydıdır.
+**muberrayener sayım notu (16 Aralık 2026):** Yalnız bu satır ve aşağıdaki kişisel bölüm güncellendi. *(22 Aralık not: Denge yorumu ve tablo bugün güncellendi.)*
 
 Depo squash-merge kullandığı için `main`'deki her commit bir PR'a karşılık gelir; kişi başı `main` commit sayısı birleşen PR sayısına eşittir. Hüseyin Emre'nin 9 commit'i, `main` koruması açılmadan önce PR'sız atıldı.
 
-**Denge.** Birleşen PR'lar dört kişide yoğun (45 / 40 / 34 / 31), üç kişide düşük (4 / 2 / 2). Düşük olanların açık PR'ları var (toplam 9); bunlar birleşince tablo güncellenir.
+**Denge.** Birleşen PR'lar dört kişide yoğun (77 / 61 / 55 / 44), üç kişide düşük (15 / 14 / 13). Bugün açık tek PR #406 (Murat'ın bu raporun kendi bölümü düzeltmesi); birleşince tablo güncellenir.
 
 ## 3-24 Kasım: `main`'in boş kalması
 
@@ -46,7 +46,7 @@ Depo squash-merge kullandığı için `main`'deki her commit bir PR'a karşılı
 ### Hüseyin Emre (`HuseyinEmreTech`), teknik lider
 
 1. **Sorumlu olduğu modüller:** `packages/application`, `packages/domain`, CI ve kontrol betikleri, PR incelemesi, `proje-bilgileri/` (kayıtlar, ADR'ler, planlar).
-2. **PR, commit ve aktif haftalar:** 45 birleşen PR, 9 erken commit; aktif haftalar 1, 3, 5, 6, 7, 11, 12.
+2. **PR, commit ve aktif haftalar:** 77 birleşen PR, 9 erken commit (22 Aralık sayımı); aktif haftalar 1, 3, 5, 6, 7, 11, 12, 13, 14, 15.
 3. **Yapay zeka araçları ve modeller** (PR beyanlarından): Claude Code (Opus 5/5.5, Sonnet 5/5.5), 14 PR; OpenCode, DeepSeek V4 Pro, 13 PR; OpenCode, Kimi K2.7 Code, 3 PR. 14 erken PR'da beyan yok; bunlara geriye dönük "araç doğrulanmadı" notu yazıldı.
 4. **Yapay zeka çıktısına müdahale:** *(kendisi dolduracak)*
 5. **Zorluklar ve çözümleri:** *(kendisi dolduracak)*
@@ -55,7 +55,7 @@ Depo squash-merge kullandığı için `main`'deki her commit bir PR'a karşılı
 ### Ertuğrul Pekdemir (`ertrlpkdmr`), backend altyapı
 
 1. **Sorumlu olduğu modüller:** `packages/infrastructure` (PostgreSQL depoları, dosya depolama), `db/` (migration, seed), canlı ortam (`compose.prod.yaml`, Caddy).
-2. **PR, commit ve aktif haftalar:** 40 birleşen PR; aktif haftalar 5, 6, 7, 8, 9, 12.
+2. **PR, commit ve aktif haftalar:** 55 birleşen PR (22 Aralık sayımı); aktif haftalar 5, 6, 7, 8, 9, 12, 13, 14.
 3. **Yapay zeka araçları ve modeller:** Claude Code; 4 PR'da model adı yazılı (Claude Sonnet 5.5).
 4. **Yapay zeka çıktısına müdahale:**
    - Bağlantı havuzu test kapsamı ([#34](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/34)): Başta yazılan testler yalnızca gerçek veritabanına bağlı olduğu için SonarCloud yeni kod kapsamı %14,3'te kaldı ve Hüseyin değişiklik istedi. Veritabanı gerektirmeyen sahte havuzlu birim testleri (`5f15f7d`) ekleyerek kapıyı geçtim.
@@ -71,7 +71,7 @@ Depo squash-merge kullandığı için `main`'deki her commit bir PR'a karşılı
 ### Yusuf Ekenel (`yusufekenel`), mobil
 
 1. **Sorumlu olduğu modüller:** `packages/app/lib/mobil` (öğrenci ve görevli ekranları), Android yapılandırması.
-2. **PR, commit ve aktif haftalar:** 34 birleşen PR; aktif haftalar 5, 6, 7, 8, 9, 11, 12.
+2. **PR, commit ve aktif haftalar:** 61 birleşen PR (22 Aralık sayımı); aktif haftalar 5, 6, 7, 8, 9, 11, 12, 13, 14, 15.
 3. **Yapay zeka araçları ve modeller:** Claude Code; 25 PR'da model adı yazılı (Claude Opus 5).
 4. **Yapay zeka çıktısına müdahale:**
    - Testler geçiyordu ama gerçek kullanımı görmek için uygulamanın telefonda da denenmesini istedim. Gönder düğmesinin telefonun gezinme tuşlarının altında kaldığını gördüm ve düzelttirdim ([#313](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/313)).
@@ -82,7 +82,7 @@ Depo squash-merge kullandığı için `main`'deki her commit bir PR'a karşılı
 ### Çağdaş Kemal Ağca (`Cagdas3307`), backend API
 
 1. **Sorumlu olduğu modüller:** `packages/server` (uçlar, kimlik doğrulama, hata eşleme), `services/rapor-istatistik` (C#), API dokümanı.
-2. **PR, commit ve aktif haftalar:** 39 birleşen PR (12 Aralık; tablodaki 31, 6 Aralık sayısı); aktif haftalar 5, 6, 7, 8, 11, 12.
+2. **PR, commit ve aktif haftalar:** 44 birleşen PR (22 Aralık sayımı); aktif haftalar 5, 6, 7, 8, 11, 12, 13, 14, 15.
 3. **Yapay zeka araçları ve modeller:** Claude Code, 38 PR'da; #33'ün beyanında yalnız "Claude" yazıyor; model adı #216, #217 ve #218'den itibaren yazılı (Claude Opus 5.5, claude.ai uygulaması). VS Code Copilot otomatik tamamlama (#113).
 4. **Yapay zeka çıktısına müdahale:**
    - README'deki komut PowerShell 7'ye göre yazıldığı için benim bilgisayarımdaki PowerShell 5.1'de çalışmayacaktı, iki sürümde de çalışan try/catch'li haliyle güncelleyip denemeyi öyle yaptık ([#284](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/284)).
@@ -95,7 +95,7 @@ Depo squash-merge kullandığı için `main`'deki her commit bir PR'a karşılı
 ### Murat Yaman (`yamanmurat761`), web istemcisi
 
 1. **Sorumlu olduğu modüller:** `web/` (HTML/CSS/JS istemcisi), sunucu tarafı alan denetimi (#242), SQL incelemesi (#186).
-2. **PR, commit ve aktif haftalar:** 13 birleşen PR (#99, #128, #186, #194, #242, #247, #341, #365, #366, #367, #371, #374, #402; 21 Aralık, bu raporu güncelleyen PR hariç), açık PR yok; aktif haftalar 6, 7, 8, 11, 12, 13, 14, 15.
+2. **PR, commit ve aktif haftalar:** 13 birleşen PR (#99, #128, #186, #194, #242, #247, #341, #365, #366, #367, #371, #374, #402; 22 Aralık sayımı, bu raporu güncelleyen #406 hariç), açık PR yok; aktif haftalar 6, 7, 8, 11, 12, 13, 14, 15.
 3. **Yapay zeka araçları ve modeller:** Claude Code, Claude Opus 5.5.
 4. **Yapay zeka çıktısına müdahale:** Kodu büyük ölçüde Claude Code yazdı. Sonucu kendim denedim: [#371](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/371)'deki yeni arayüzü önizlemede açıp liste, detay ve durum geçmişine baktım. "Bu koddaki her satırı hocaya anlatabilirim" kutusunu her PR'da kendim işaretledim ([#341](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/341), [#365](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/365), [#366](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/366), [#367](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/367), [#371](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/371), [#374](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/374), [#402](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/402)). [#341](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/341)'de hocanın üç sorusunu yapay zekaya bırakmadım, kendi seçimlerimle cevapladım.
 5. **Zorluklar ve çözümleri:**
@@ -106,7 +106,7 @@ Depo squash-merge kullandığı için `main`'deki her commit bir PR'a karşılı
 ### Fatma Müberra Yener (`muberrayener`), web ve test
 
 1. **Sorumlu olduğu modüller:** `services/python-report-service` (Python rapor dışa aktarma), `packages/contracts` DTO'ları ([#254](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/254)), web bildirim listesi, mobil bildirim ekranı, CI ve kontrol betikleri, canlı kurulum dosyaları.
-2. **PR, commit ve aktif haftalar** (16 Aralık): 11 birleşen PR (#74, #129, #207, #254, #290, #348, #354, #360, #364, #372, #373), 2 açık PR (#381, #382); aktif haftalar 5, 6, 7, 10, 11, 13, 14.
+2. **PR, commit ve aktif haftalar** (22 Aralık sayımı): 15 birleşen PR (#74, #129, #207, #254, #290, #348, #354, #360, #364, #372, #373, #381, #382, #384, #385), 0 açık PR; aktif haftalar 5, 6, 7, 10, 11, 13, 14.
 3. **Yapay zeka araçları ve modeller:** GitHub Copilot / Copilot SDK (VS Code); `gpt-6-luna`, `mai-code-2-flash`, `hawk-redtail`.
 4. **Yapay zeka çıktısına müdahale:**
    - Python servisini Caddy arkasına alırken yapılandırma testten önce değiştirilmişti. Değişiklikleri geri alıp önce kırmızı testi ekledim, sonra yeşile çevirdim. Compose'u çalıştırınca çıkan Caddy-sunucu IP çakışması için de sunucuya ayrı IP verip regresyon testi ekledim ([#290](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/290)).
@@ -134,14 +134,14 @@ Depo squash-merge kullandığı için `main`'deki her commit bir PR'a karşılı
 
 ## Genel değerlendirme
 
-**ADR gerektiren kararlar:** Dart arka uç ve PostgreSQL ([ADR-01](../adr/01-dart-backend-postgresql.md)), SonarQube Cloud ([ADR-02](../adr/02-kalite-araci-sonarqube-cloud.md)), katmanlı mimari ([ADR-03](../adr/03-katmanli-mimari-ve-tek-dil.md)), çok dilli web ve servisler ([ADR-04](../adr/04-cok-dilli-web-ve-servisler.md)), demo ve canlı ortam ([ADR-06](../adr/06-demo-ve-canli-ortam.md)). Durum geçişinin SQL'de yapılması için ADR-08 incelemede (#266).
+**ADR gerektiren kararlar:** Dart arka uç ve PostgreSQL ([ADR-01](../adr/01-dart-backend-postgresql.md)), SonarQube Cloud ([ADR-02](../adr/02-kalite-araci-sonarqube-cloud.md)), katmanlı mimari ([ADR-03](../adr/03-katmanli-mimari-ve-tek-dil.md)), çok dilli web ve servisler ([ADR-04](../adr/04-cok-dilli-web-ve-servisler.md)), demo ve canlı ortam ([ADR-06](../adr/06-demo-ve-canli-ortam.md)). Durum geçişinin SQL'de yapılması ADR-08 ile kabul edildi ([#266](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/266) 9 Aralık'ta birleşti).
 
-**Teknik borç** (14 Aralık):
-- `campus_contracts` DTO'ları yazıldı ama uygulama ve sunucu henüz kullanmıyor; bağlama teslim sonrasına bırakıldı ([ADR-09](../adr/09-campus-contracts-teslim-sonrasi.md), #305).
-- SonarCloud: 3 × `dart:S107` kabul edildi ([Sonar kaydı](../kayitlar/sonarqube-puanlari.md)).
+**Teknik borç** (22 Aralık güncellemesi):
+- `campus_contracts` bağlama 14 Aralık'ta hâlâ açıktı; app ve sunucu DTO'lara #305 kapsamında bağlandı (PR #388, 21 Aralık; [ADR-09](../adr/09-campus-contracts-teslim-sonrasi.md) kararı tarihseldir).
+- SonarCloud: 3 × `dart:S107` kabul edilmişti; #405 ile parametreler değer nesnelerinde toplanarak kapatıldı (21 Aralık). `css:S4666` #402 ve #407 ile çözüldü (21 Aralık; [Sonar kaydı](../kayitlar/sonarqube-puanlari.md)).
 - 6 Aralık'tan beri kapananlar: mobilin gerçek sunucuya bağlanması (#170), Rule 06 kampüs dışı bildirim reddi (#164, #292), 2 × `dart:S3776` (#323), çıkış ucu ve CORS sertleştirmesi (#232).
 
-**Sunum planı:** Ortak sunum dokümanı yok; herkes kendi bölümünü sunar ve kendi kodunu anlatır (#225). Süre ve biçim derste hocaya sorulacak.
+**Sunum planı:** Ortak sunum dokümanı yok; herkes kendi bölümünü sunar ve kendi kodunu anlatır (#225, kapsam değişerek kapandı). Süre ve biçimle hoca yanıtı geldi mi: doğrulanmadı.
 
 ## Yöntem
 

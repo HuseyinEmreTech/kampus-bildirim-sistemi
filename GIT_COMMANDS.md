@@ -10,12 +10,12 @@ cd kampus-bildirim-sistemi
 # Bağımlılıkları yükle (Dart workspace)
 dart pub get
 
-# PostgreSQL başlat (podman-compose)
-podman compose up -d
-
-# Environment dosyası
+# Environment dosyası (compose up'tan önce)
 cp .env.example .env
 # .env dosyasını düzenle: DATABASE_URL, JWT_ACCESS_SECRET, JWT_REFRESH_SECRET, FILES_DIR ve dört CAMPUS_* (CAMPUS_SW_LAT, CAMPUS_SW_LNG, CAMPUS_NE_LAT, CAMPUS_NE_LNG)
+
+# PostgreSQL başlat (podman-compose)
+podman compose up -d
 ```
 
 ## Geliştirme Döngüsü (Her Sprint İçin)
@@ -87,7 +87,7 @@ dart test test/architecture_test.dart
 # Paket testleri
 for d in packages/domain packages/application packages/contracts packages/infrastructure packages/server; do
   if find "$d/test" -name '*_test.dart' 2>/dev/null | grep -q .; then
-    (cd "$d" && dart test -x bekliyor -x db)
+    (cd "$d" && dart test -x db)
   fi
 done
 
@@ -102,7 +102,7 @@ gh pr create --fill --base main
 
 ```bash
 gh api repos/HuseyinEmreTech/kampus-bildirim-sistemi/collaborators/<USERNAME> -X PUT -f permission=push
-# <USERNAME>: ertrlpkdmr, Cagdas3307, muberrayener, yusufekenel, KeremC23
+# <USERNAME>: ertrlpkdmr, Cagdas3307, muberrayener, yusufekenel, KeremC23, yamanmurat761
 ```
 
 ## Label Yönetimi
@@ -122,11 +122,11 @@ gh api repos/HuseyinEmreTech/kampus-bildirim-sistemi/labels -f name="app:mobile"
 # pubspec.yaml version: 1.0.0+1 -> 1.0.1+2
 
 # Tag ve release
-git tag -a v1.0.0 -m "Release v1.0.0 - Hafta 12 Demo"
+git tag -a v1.0.0 -m "Release v1.0.0 - Teslim sürümü"
 git push origin v1.0.0
 
-# GitHub Release (APK artifact ile)
-gh release create v1.0.0 --title "v1.0.0 - Hafta 12 Demo" --notes-file CHANGELOG.md packages/app/build/app-release.apk
+# GitHub Release (release published olunca .github/workflows/yayin.yml APK'yı ve imajları ekler)
+gh release create v1.0.0 --title "v1.0.0 - Teslim sürümü" --generate-notes
 ```
 
 ## Yararlı Alias'lar (~/.bashrc veya ~/.zshrc'ye ekle)

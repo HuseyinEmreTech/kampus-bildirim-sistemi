@@ -37,7 +37,7 @@ Lütfen güvenlik açıklarını **herkese açık issue açarak bildirmeyin.** �
 
 ## Uyguladığımız güvenlik uygulamaları
 
-- **Sır yönetimi:** Şifre, token ve `.env` repoya girmez (`.gitignore`: `.env`, `.env.*`; yalnızca `.env.example` takip edilir). CI'ın kullandığı tek sır `SONAR_TOKEN`, GitHub Secrets'tadır; canlı sunucunun sırları sunucudaki `.env` dosyasındadır. Bir sır sızarsa ilgili anahtar iptal edilip yenisi üretilir.
+- **Sır yönetimi:** Şifre, token ve `.env` repoya girmez (`.gitignore`: `.env`, `.env.*`; yalnızca `.env.example` takip edilir). CI'ın kullandığı sırlar `SONAR_TOKEN` (SonarQube Cloud taraması) ve `CANLI_SSH_KEY` (canlıya otomatik dağıtım); ikisi de GitHub Secrets'tadır, değerleri repoda yazılı değildir. Canlı sunucunun sırları sunucudaki `.env` dosyasındadır. Bir sır sızarsa ilgili anahtar iptal edilip yenisi üretilir.
 - **Statik analiz ve kalite:** Her PR'da ve `main`'e push'ta SonarQube Cloud Dart, Python ve web kaynaklarını tarar; Quality Gate (`SonarCloud Code Analysis`) `main` için zorunlu kontroldür. CI'da ayrıca `dart analyze --fatal-infos` ve gerçek HTTP üzerinde güvenlik başlığı/CORS testi (`test/security/check_http.py`) çalışır.
 - **Sır taraması:** GitHub secret scanning ve push protection açıktır.
 - **Bağımlılıklar:** GitHub Dependabot uyarıları ve güvenlik güncellemeleri açıktır (`.github/dependabot.yml` yok; düzenli sürüm güncellemesi PR'ı açılmaz).

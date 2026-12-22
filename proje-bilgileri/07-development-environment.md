@@ -1,7 +1,7 @@
 ---
 title: Geliştirme Ortamı
 durum: Güncel
-son-guncelleme: 2026-12-14
+son-guncelleme: 2026-12-22
 ---
 
 # Geliştirme Ortamı
@@ -32,6 +32,7 @@ Proje için **zorunlu tek bir makine veya araç yoktur.** Her geliştirici kendi
 | Yusuf Ekenel (@yusufekenel) | (doldurulacak) | (doldurulacak) | |
 | Fatma Müberra Yener (@muberrayener) | (doldurulacak) | (doldurulacak) | |
 | Emir Kerem Çakıcı (@KeremC23) | (doldurulacak) | (doldurulacak) | |
+| Murat Yaman (@yamanmurat761) | (doldurulacak) | (doldurulacak) | |
 
 ## Örnek: Hüseyin Emre (@HuseyinEmreTech)
 

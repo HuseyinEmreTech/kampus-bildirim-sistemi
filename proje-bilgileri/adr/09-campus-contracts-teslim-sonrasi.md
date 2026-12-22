@@ -1,7 +1,7 @@
 ---
 title: "ADR-09: campus_contracts Teslim Sonrasına Bırakıldı"
 durum: Kabul edildi
-son-guncelleme: 2026-12-14
+son-guncelleme: 2026-12-22
 ---
 
 # ADR-09: campus_contracts Teslim Sonrasına Bırakıldı
