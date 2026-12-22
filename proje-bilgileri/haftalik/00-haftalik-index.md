@@ -26,4 +26,4 @@ Her hafta bir dosya: o haftanın **proje kararları**, **teknoloji yığını de
 | 11 | 23-29 Kasım 2026 | 17 PR: teslim planı, görev adımları, mobil sunucu kaynakları | [Sonradan derlendi](hafta-11-2026-11-29.md) |
 | 12 | 30 Kasım-6 Aralık 2026 | 12 PR: detay ucu, demo verisi, canlı ortam, ADR-06 | [Sonradan derlendi](hafta-12-2026-12-06.md) |
 | 13 | 7-13 Aralık 2026 | 69 PR: fotoğraf sunumu, Rule 06, web ve mobil istemci canlıya bağlandı, ADR-08 ve ADR-09 | [Sonradan derlendi](hafta-13-2026-12-13.md) |
-| 14 | 14-20 Aralık 2026 | Kayıt henüz yazılmadı; yeni hafta için [şablon](../Templates/haftalik.md) kopyalanır | — |
+| 14 | 14-20 Aralık 2026 | 38 PR: canlıya otomatik dağıtım, web detay ve çözme akışı, mobil arayüz yenileme, APK ve imaj yayını | [Sonradan derlendi](hafta-14-2026-12-20.md) |
