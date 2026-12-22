@@ -10,7 +10,7 @@ son-guncelleme: 2026-12-22
 
 Kampüs sorun bildirim sistemi. Öğrenci kampüste gördüğü sorunu fotoğraf ve konumla bildirir, görevli üstlenir ve çözer, çözülünce öğrenciye sistemde haber gider.
 
-> **Son durum (22 Aralık 2026):** Özellikler dondu; teslim öncesi hata, test ve belge düzeltmeleri sürüyor. Ekip sayısı ve roller [ekip tablosunda](10-ekip-ve-yol-haritasi.md#1-ekip), güncel tarihler [teslim takviminde](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/236#issuecomment-7633807257). Dil/iş dağılımı ve çok dilli yüzeyler: [ADR-04](adr/04-cok-dilli-web-ve-servisler.md).
+> **Son durum (22 Aralık 2026): proje tamamlandı.** Özellikler dondu, teslim sürümü `v1.0.0`; teslim 23 Aralık 2026 00:00. Ekip sayısı ve roller [ekip tablosunda](10-ekip-ve-yol-haritasi.md#1-ekip), güncel tarihler [teslim takviminde](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/236#issuecomment-7633807257). Dil/iş dağılımı ve çok dilli yüzeyler: [ADR-04](adr/04-cok-dilli-web-ve-servisler.md).
 
 ## Buradan başla
 
