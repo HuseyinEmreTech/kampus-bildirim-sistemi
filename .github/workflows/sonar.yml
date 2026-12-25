@@ -39,14 +39,16 @@ jobs:
           cache-dependency-path: services/python-report-service/requirements-dev.txt
       - name: Python bağımlılıkları
         working-directory: services/python-report-service
-        run: python -m pip install -r requirements-dev.txt
-      - uses: subosito/flutter-action@v2
+        # --only-binary=:all: (SonarCloud S8541): kaynak paket kurulum kodu çalıştırır.
+        run: "python -m pip install --only-binary=:all: -r requirements-dev.txt"
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: stable
           flutter-version: 3.47.0
           cache: true
       - name: Bağımlılıklar
-        run: flutter pub get
+        # --enforce-lockfile (SonarCloud S8550): pubspec.lock'taki sürümlerden sapma.
+        run: flutter pub get --enforce-lockfile
       - name: Veritabanı şeması (migration'lar sırayla)
         env:
           PGPASSWORD: ci-test
@@ -64,6 +66,6 @@ jobs:
       - name: Web testleri ve kapsamı
         run: node web/tests/coverage.mjs
       - name: SonarQube Cloud taraması
-        uses: SonarSource/sonarqube-scan-action@v8
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

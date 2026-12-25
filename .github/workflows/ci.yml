@@ -42,14 +42,16 @@ jobs:
           cache: pip
           cache-dependency-path: test/e2e/requirements.txt
       - name: E2E bağımlılıkları
-        run: python -m pip install -r test/e2e/requirements.txt
-      - uses: subosito/flutter-action@v2
+        # --only-binary=:all: (SonarCloud S8541): kaynak paket kurulum kodu çalıştırır.
+        run: "python -m pip install --only-binary=:all: -r test/e2e/requirements.txt"
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: stable
           flutter-version: 3.47.0
           cache: true
       - name: Dart test bağımlılıkları
-        run: flutter pub get
+        # --enforce-lockfile (SonarCloud S8550): pubspec.lock'taki sürümlerden sapma.
+        run: flutter pub get --enforce-lockfile
       - name: Zorunlu modda kapalı sunucuyu doğrula
         run: |
           set +e
@@ -138,12 +140,13 @@ jobs:
       CAMPUS_NE_LNG: "36.1770"
     steps:
       - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: stable
           flutter-version: 3.47.0
           cache: true
-      - run: flutter pub get
+      # --enforce-lockfile (SonarCloud S8550): pubspec.lock'taki sürümlerden sapma.
+      - run: flutter pub get --enforce-lockfile
       - name: Şema ve gerçek veritabanı testleri
         run: |
           for f in $(ls db/migrations/V*.sql | sort -V); do
@@ -170,7 +173,8 @@ jobs:
           cache-dependency-path: services/python-report-service/requirements-dev.txt
       - name: Bağımlılıklar
         working-directory: services/python-report-service
-        run: python -m pip install -r requirements-dev.txt
+        # --only-binary=:all: (SonarCloud S8541): kaynak paket kurulum kodu çalıştırır.
+        run: "python -m pip install --only-binary=:all: -r requirements-dev.txt"
       - name: Python servis testleri
         working-directory: services/python-report-service
         run: python -m pytest -q
@@ -211,13 +215,14 @@ jobs:
         run: bash scripts/canli-guncelle-test.sh
       - name: Compose servisleri ve Caddy istatistik yönlendirmesi
         run: bash scripts/compose-servisler-test.sh
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: stable
           flutter-version: 3.47.0
           cache: true
       - name: Bağımlılıklar
-        run: flutter pub get
+        # --enforce-lockfile (SonarCloud S8550): pubspec.lock'taki sürümlerden sapma.
+        run: flutter pub get --enforce-lockfile
       - name: Biçim
         run: dart format --output=none --set-exit-if-changed .
       - name: Analiz
