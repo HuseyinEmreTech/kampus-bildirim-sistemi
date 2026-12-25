@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../../shared/app_theme.dart';
-import '../../../../shared/ui/breathing.dart';
 import '../../../../shared/ui/buttons.dart';
 import '../../../../shared/ui/motion.dart';
 import '../../../../shared/ui/skeleton.dart';
+import '../../../../shared/ui/state_message.dart';
 import '../../data/report_list_item.dart';
 import '../student/widgets/report_card.dart';
 
@@ -104,7 +104,7 @@ class ReportListBody extends StatelessWidget {
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.only(top: 72),
-            child: _StateMessage(
+            child: StateMessage(
               icon: Icons.error_outline_rounded,
               title: 'Bildirimler yüklenemedi',
               action: PrimaryButton(
@@ -122,7 +122,7 @@ class ReportListBody extends StatelessWidget {
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.only(top: 56),
-            child: _StateMessage(
+            child: StateMessage(
               icon: Icons.inbox_rounded,
               title: emptyMessage,
               hint: emptyHint ?? 'Yenilemek için aşağı çekin',
@@ -173,53 +173,6 @@ class ReportListBody extends StatelessWidget {
   VoidCallback? _tapOf(ReportListItem report) {
     final onTap = this.onTap;
     return onTap == null ? null : () => onTap(report);
-  }
-}
-
-/// Boş ya da hata durumu: yuvarlak zeminde simge, başlık, isteğe bağlı
-/// açıklama ve düğme.
-class _StateMessage extends StatelessWidget {
-  const _StateMessage({
-    required this.icon,
-    required this.title,
-    this.hint,
-    this.action,
-  });
-
-  final IconData icon;
-  final String title;
-  final String? hint;
-  final Widget? action;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final hint = this.hint;
-    final action = this.action;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 32),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          BreathingIcon(icon: icon, size: 40),
-          const SizedBox(height: 16),
-          Text(
-            title,
-            style: theme.textTheme.titleMedium,
-            textAlign: TextAlign.center,
-          ),
-          if (hint != null) ...[
-            const SizedBox(height: 4),
-            Text(
-              hint,
-              style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
-              textAlign: TextAlign.center,
-            ),
-          ],
-          if (action != null) ...[const SizedBox(height: 16), action],
-        ],
-      ),
-    );
   }
 }
 

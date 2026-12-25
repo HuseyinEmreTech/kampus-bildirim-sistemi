@@ -60,8 +60,8 @@ void main() {
 
     final paddingWidget = tester.widget<Padding>(
       find
-          .ancestor(
-            of: find.byIcon(Icons.error_outline_rounded),
+          .descendant(
+            of: find.byType(StateMessage),
             matching: find.byType(Padding),
           )
           .first,
