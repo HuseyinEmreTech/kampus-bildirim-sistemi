@@ -1,7 +1,7 @@
 ---
 title: Teknoloji Değişiklikleri
 durum: Güncel
-son-guncelleme: 2026-12-22
+son-guncelleme: 2026-12-25
 ---
 
 # Teknoloji Değişiklikleri
@@ -59,6 +59,7 @@ Projede teknoloji yığınına eklenen, değiştirilen veya elenen her şey bura
 | 2026-11-09 | Canlı ortamda HTTPS | Yok (sunucu yalnızca HTTP, 8080) | Caddy 2 (`caddy:2-alpine`), `compose.prod.yaml`'da isteğe bağlı `https` profili; ayarlar `Caddyfile` (6 MB istek sınırı, HSTS, `nosniff`, sunucu başlıkları gizli). Caddy ağda sabit IP alır, sunucu `TRUSTED_PROXIES` ile yalnızca ona güvenir; `8080` varsayılan olarak yalnızca `127.0.0.1`'e açık | Sertifikayı kendisi alıp yeniler, yapılandırması birkaç satır (Nginx + certbot'a göre sade). Ürün koduna bağımlılık eklemez, yalnızca imaj. Gerçek alan adıyla sertifika alma doğrulanmadı. İnceleme düzeltmeleri: PR #203 (26 Kasım denetimi, #249) |
 | 2026-12-12 | Mobil Türkçe dil ayarı | Yok: Flutter'ın kendi metinleri İngilizce (geri düğmesi "Back", sayaç "characters remaining") | `flutter_localizations` (Flutter SDK'nın parçası; yanında dolaylı olarak `intl` gelir), `locale: tr` | Cihaz denemesi tur 1 (#238) bulgusu: ekran okuyucu İngilizce metin okuyordu. Onay: Hüseyin, [#271](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/issues/271) |
 | 2026-12-14 | Sürüm yayını (Release ve Packages) | Yok; APK elle derlenip elle paylaşılıyordu, GitHub'da sürüm ve paket yoktu | `.github/workflows/yayin.yml`: GitHub'da sürüm yayınlanınca APK (Flutter 3.47.0, JDK 17, canlı adres) sürüme eklenir; Dart sunucusu, Python ve C# imajları `ghcr.io/huseyinemretech/`'e gönderilir. Eklenen tek action GitHub'ın kendi `actions/setup-java`'sı; sır yok (`GITHUB_TOKEN`) | Lider kararı (#361). APK debug anahtarıyla imzalı; kalıcı imza teslim sonrası |
+| 2026-12-25 | C# servisinde `Microsoft.Bcl.Cryptography` | Dolaylı bağımlılık, 10.0.2 (`JwtBearer` üzerinden) | 10.0.16'ya doğrudan sabitlendi | CVE-2026-128145 (yüksek, hizmet engelleme). `JwtBearer` 10.0.16 da 10.0.2'yi getirdiği için yalnızca onu yükseltmek yetmiyor (#389) |
 
 ## Elenenler
 

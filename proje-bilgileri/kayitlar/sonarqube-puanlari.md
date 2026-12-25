@@ -1,7 +1,7 @@
 ---
 title: SonarQube Puanları ve Bulgu Çözüm Günlüğü
 durum: Güncel
-son-guncelleme: 2026-12-22
+son-guncelleme: 2026-12-25
 ---
 
 # SonarQube Puanları ve Bulgu Çözüm Günlüğü
@@ -236,6 +236,27 @@ Aynı listede görünen 3 × `dart:S107` yukarıdaki gerekçeyle kabul edildi; S
 | `dart:S3358` (iç içe üçlü ifade) | `packages/app/lib/mobil/features/reports/data/report_json.dart` | **Kapandı:** #357 ile, SonarCloud durumu `FIXED` (19 Aralık 23:07) |
 
 15 Aralık'tan bu yana: 6 bulgudan 2'si kapandı, yeni bulgu yok; teknik borç 1 sa 11 dk'dan 1 sa 1 dk'ya indi (kalan 3 × 20 dk + 1 dk). Kapsam %95,1'den %95,6'ya çıktı; #380 web JS'i kapsam ölçümüne kattı (`web` %98,0).
+
+## Sonar ayarı dışındaki dosyaların taraması (2026-12-25)
+
+SonarCloud yalnızca `sonar-project.properties`'teki klasörleri tarar. `main` (`9a2e2af`) bu ayar olmadan yerel SonarQube Community 26.12.0.136340 ile, C# servisi de ayrıca SonarScanner for .NET 12.2.0 ile tarandı.
+
+| Tarama | Güvenlik bulgusu | Düzeltmeden sonra |
+| --- | --- | --- |
+| Tüm depo | 6 | 0 |
+| C# servisi | 3 (2'si yukarıdakilerle aynı) | 0 |
+
+| Kural | Dosya | Değerlendirme ve çözüm |
+| --- | --- | --- |
+| `secrets:S6698`, `csharpsquid:S2068` | `DatabaseUrl.cs` | Şifre değil, örnek adres metni; metin değiştirildi |
+| `secrets:S6698` | `.github/workflows/ci.yml` | Geçici CI veritabanının şifresi; adres `$PGPASSWORD` ile kuruluyor |
+| `javascript:S5332` | `web/tests/coverage.mjs` | Ağa çıkmayan yer tutucu adres; `https` yapıldı |
+| `xml:S5332` | `AndroidManifest.xml` | `usesCleartextTraffic="false"` eklendi (Android 8.1 ve öncesinde varsayılan açıktı) |
+| `kotlin:S7204` | `build.gradle.kts` | Flutter release'te R8'i zaten açıyor; ayar açıkça yazıldı |
+
+Sonar'ın göstermediği bir bulgu `dotnet list package --vulnerable` ile çıktı: `Microsoft.Bcl.Cryptography` 10.0.2 (CVE-2026-128145), 10.0.16'ya sabitlendi.
+
+**Yerel taramada kapsam neden farklı çıkar:** Community sürümü Dart'ı taramaz. SonarCloud'da ölçülen 4.974 satırın 4.205'i Dart'tır; yerel tarama yalnızca web ve Python gibi kalan kısmı görür. Kapsam raporları da depoda tutulmaz, üretilmeden taranırsa kapsam %0 çıkar.
 
 ## Özet (her hafta güncellenir)
 

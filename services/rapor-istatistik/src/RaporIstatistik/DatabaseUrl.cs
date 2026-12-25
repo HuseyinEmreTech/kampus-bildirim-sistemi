@@ -4,7 +4,7 @@ namespace RaporIstatistik;
 
 /// <summary>
 /// Çekirdekle aynı <c>DATABASE_URL</c> biçimini
-/// (<c>postgres://kullanici:parola@host:5432/campus?sslmode=disable</c>)
+/// (<c>postgres://host:5432/campus?sslmode=disable</c>; kullanıcı adı ve parola host'tan önce)
 /// Npgsql bağlantı dizesine çevirir.
 /// </summary>
 public static class DatabaseUrl
@@ -16,7 +16,8 @@ public static class DatabaseUrl
             || uri.Scheme is not ("postgres" or "postgresql"))
         {
             throw new InvalidOperationException(
-                "DATABASE_URL postgres://kullanici:parola@host:port/veritabani biçiminde olmalı.");
+                "DATABASE_URL postgres://host:port/veritabani biçiminde olmalı; "
+                + "kullanıcı adı ve parola host'tan önce yazılır.");
         }
 
         var userInfo = uri.UserInfo.Split(':', 2);
