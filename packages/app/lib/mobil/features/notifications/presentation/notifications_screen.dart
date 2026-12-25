@@ -5,11 +5,11 @@ import 'package:flutter/material.dart';
 import '../../../shared/app_theme.dart';
 import '../../../shared/date_format.dart';
 import '../../../shared/readable_width.dart';
-import '../../../shared/ui/breathing.dart';
 import '../../../shared/ui/buttons.dart';
 import '../../../shared/ui/motion.dart';
 import '../../../shared/ui/skeleton.dart';
 import '../../../shared/ui/sliding_segments.dart';
+import '../../../shared/ui/state_message.dart';
 import '../data/notification_item.dart';
 import '../data/notifications_source.dart';
 
@@ -21,6 +21,9 @@ const _stripWidth = 4.0;
 
 /// Listenin üstünde gösterilen süzgeç.
 enum _Filter { all, unread }
+
+/// Boş ve hata durumlarının üstten boşluğu.
+const _statePadding = EdgeInsets.fromLTRB(32, 56, 32, 0);
 
 /// Bildirimlerin "ayrı bir kutu" olarak gösterildiği bölüm: öğrencinin
 /// "çözüldü" bildirimleri, günlere göre gruplanmış (USR 03).
@@ -233,9 +236,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     if (_loadFailed && _items.isEmpty) {
       return [
         SliverToBoxAdapter(
-          child: _StateMessage(
+          child: StateMessage(
             icon: Icons.error_outline_rounded,
             title: 'Bildirimler yüklenemedi',
+            padding: _statePadding,
+            mainAxisSize: MainAxisSize.max,
             action: PrimaryButton(
               onPressed: _retry,
               icon: Icons.refresh_rounded,
@@ -248,10 +253,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     if (_items.isEmpty) {
       return const [
         SliverToBoxAdapter(
-          child: _StateMessage(
+          child: StateMessage(
             icon: Icons.notifications_none_rounded,
             title: 'Henüz bildirim yok',
             hint: 'Bildiriminiz çözülünce burada görürsünüz.',
+            padding: _statePadding,
+            mainAxisSize: MainAxisSize.max,
           ),
         ),
       ];
@@ -262,9 +269,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     if (shown.isEmpty) {
       return const [
         SliverToBoxAdapter(
-          child: _StateMessage(
+          child: StateMessage(
             icon: Icons.done_all_rounded,
             title: 'Okunmamış bildirim yok',
+            padding: _statePadding,
+            mainAxisSize: MainAxisSize.max,
           ),
         ),
       ];
@@ -525,51 +534,6 @@ class _SkeletonRow extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Boş ya da hata durumu: nefes alan simge, başlık, açıklama ve düğme.
-class _StateMessage extends StatelessWidget {
-  const _StateMessage({
-    required this.icon,
-    required this.title,
-    this.hint,
-    this.action,
-  });
-
-  final IconData icon;
-  final String title;
-  final String? hint;
-  final Widget? action;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final hint = this.hint;
-    final action = this.action;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(32, 56, 32, 0),
-      child: Column(
-        children: [
-          BreathingIcon(icon: icon, size: 40),
-          const SizedBox(height: 16),
-          Text(
-            title,
-            style: theme.textTheme.titleMedium,
-            textAlign: TextAlign.center,
-          ),
-          if (hint != null) ...[
-            const SizedBox(height: 4),
-            Text(
-              hint,
-              style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
-              textAlign: TextAlign.center,
-            ),
-          ],
-          if (action != null) ...[const SizedBox(height: 16), action],
-        ],
       ),
     );
   }
