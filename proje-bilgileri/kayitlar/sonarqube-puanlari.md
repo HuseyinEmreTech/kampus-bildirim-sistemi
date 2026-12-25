@@ -258,6 +258,21 @@ Sonar'ın göstermediği bir bulgu `dotnet list package --vulnerable` ile çıkt
 
 **Yerel taramada kapsam neden farklı çıkar:** Community sürümü Dart'ı taramaz. SonarCloud'da ölçülen 4.974 satırın 4.205'i Dart'tır; yerel tarama yalnızca web ve Python gibi kalan kısmı görür. Kapsam raporları da depoda tutulmaz, üretilmeden taranırsa kapsam %0 çıkar.
 
+### SonarCloud kapsamının genişletilmesi ve kabul edilen bulgu (2026-12-25)
+
+[#417](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/417) `sonar.sources`'a C# servisini, Android ana dosyalarını ve `.github/workflows`'u ekledi. Birleşince `main` taraması (`cdd3acc`) 19 yeni bulgu gösterdi, kalite kapısı ERROR, güvenlik notu C oldu; bulguların hepsi workflow dosyalarındaydı. Kapsamı genişletmenin yan etkisi bu kadar beklenmedikti; PR taramasında 0 görünmüştü, çünkü PR taraması yalnızca yeni kodu sayar.
+
+[#419](https://github.com/HuseyinEmreTech/kampus-bildirim-sistemi/pull/419) bulguları şöyle gideriyor:
+
+| Kural | Yer | Çözüm |
+| --- | --- | --- |
+| `githubactions:S7637` | 7 | Üçüncü taraf action'lar tam commit SHA'sına sabitlendi |
+| `githubactions:S8550` | 6 | `flutter pub get --enforce-lockfile` |
+| `githubactions:S8541` | 3 | `pip install --only-binary=:all:` |
+| `githubactions:S8544` | 3 | **Bilinçli kabul edildi, düzeltilmedi** |
+
+**S8544 (pip kurulumlarında sürüm kilidi/hash) kabul gerekçesi:** Çözümü `--require-hashes`, bunun için `requirements-dev.txt` ve `test/e2e/requirements.txt` dosyalarının `==` ve `--hash=sha256:` satırlarıyla yeniden yazılması gerekir. Bu dosyalar yalnızca CI'da test araçlarını kurar; üretim imajına girmez (`services/python-report-service/requirements.txt` ayrıdır). Teslim sonrası bu işe girmek, çalışan CI'ı kırma riskine değmez. Karar: lider (Hüseyin Emre), 25 Aralık 2026. SonarCloud'da bu bulgular "Accepted" olarak işaretlenmedi; işaretleme ayrıca yapılırsa buraya yazılır. Düzeltme sonrası kalan bulgu sayısı ve kapı durumu `main` taramasıyla doğrulanacak, o zamana kadar bu satırlar plan niteliğindedir.
+
 ## Özet (her hafta güncellenir)
 
 | Hafta | Yeni bulgu | Çözülen | Kalan | Coverage |
