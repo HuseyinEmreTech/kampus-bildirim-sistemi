@@ -15,12 +15,13 @@ void main() {
   final shaKalibi = RegExp(r'^[0-9a-f]{40}$');
 
   test('workflowUcuncuTarifActionlar_tamCommitShaIleSabitlenmis', () {
-    final dosyalar = workflowKlasoru
-        .listSync()
-        .whereType<File>()
-        .where((dosya) => dosya.path.endsWith('.yml'))
-        .toList()
-      ..sort((a, b) => a.path.compareTo(b.path));
+    final dosyalar =
+        workflowKlasoru
+            .listSync()
+            .whereType<File>()
+            .where((dosya) => dosya.path.endsWith('.yml'))
+            .toList()
+          ..sort((a, b) => a.path.compareTo(b.path));
 
     final sabitlenmemis = <String>[];
     for (final dosya in dosyalar) {
@@ -40,7 +41,8 @@ void main() {
     expect(
       sabitlenmemis,
       isEmpty,
-      reason: 'Üçüncü taraf actionlar tam commit SHA ile sabitlenmeli: '
+      reason:
+          'Üçüncü taraf actionlar tam commit SHA ile sabitlenmeli: '
           '${sabitlenmemis.join(', ')}',
     );
   });
